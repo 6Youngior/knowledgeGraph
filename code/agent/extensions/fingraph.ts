@@ -100,8 +100,14 @@ export function buildHeader(theme: ThemeLike, ctx: HeaderContext): {
 
 export default function fingraphExtension(pi: ExtensionAPI) {
   let currentEvent: string | undefined;
+  let researchView: "desk" | "quant" | undefined;
+  let businessQuery: string | undefined;
+  let portfolioSymbols: string[] | undefined;
   pi.on("session_start", async (_event: unknown, ctx: ExtensionContext) => {
     currentEvent = undefined;
+    researchView = undefined;
+    businessQuery = undefined;
+    portfolioSymbols = undefined;
     if (ctx.mode !== "tui") return;
     ctx.ui.setHeader((_tui, theme) => buildHeader(theme, ctx));
     ctx.ui.setTitle(`${PRODUCT_NAME} · ${PRODUCT_DESCRIPTION}`);
@@ -109,12 +115,33 @@ export default function fingraphExtension(pi: ExtensionAPI) {
   });
 
   pi.on("tool_execution_end", async event => {
-    if (event.isError || event.toolName !== "mcp__fingraph__related_stocks") return;
+    if (event.isError) return;
+    if (!["mcp__fingraph__related_stocks", "mcp__fingraph__screen_stocks",
+      "mcp__fingraph__analyze_portfolio", "mcp__fingraph__quant_research"].includes(event.toolName)) return;
     for (const item of event.result?.content ?? []) {
       if (item.type !== "text") continue;
       try {
         const result = JSON.parse(item.text);
-        if (result.found && typeof result.event?.id === "string") currentEvent = result.event.id;
+        if (!result.found) continue;
+        if (event.toolName === "mcp__fingraph__related_stocks" && typeof result.event?.id === "string") {
+          currentEvent = result.event.id;
+          researchView = undefined;
+        } else if (event.toolName === "mcp__fingraph__screen_stocks" && typeof result.query === "string") {
+          currentEvent = undefined;
+          researchView = "desk";
+          businessQuery = result.query;
+          portfolioSymbols = undefined;
+        } else if (event.toolName === "mcp__fingraph__analyze_portfolio" && Array.isArray(result.symbols)) {
+          const symbols = result.symbols.filter((symbol: unknown) => typeof symbol === "string");
+          if (symbols.length < 2 || symbols.length > 20) continue;
+          currentEvent = undefined;
+          researchView = "desk";
+          businessQuery = undefined;
+          portfolioSymbols = symbols;
+        } else if (event.toolName === "mcp__fingraph__quant_research") {
+          currentEvent = undefined;
+          researchView = "quant";
+        }
       } catch { /* Other MCP content does not change the research selection. */ }
     }
   });
@@ -156,7 +183,10 @@ export default function fingraphExtension(pi: ExtensionAPI) {
 
         const target = new URL(base);
         if (currentEvent) target.searchParams.set("event", currentEvent);
-        const targetUrl = currentEvent ? target.toString() : base;
+        if (researchView) target.searchParams.set("view", researchView);
+        if (researchView === "desk" && businessQuery) target.searchParams.set("query", businessQuery);
+        if (researchView === "desk" && portfolioSymbols) target.searchParams.set("symbols", portfolioSymbols.join(","));
+        const targetUrl = currentEvent || researchView ? target.toString() : base;
 
         if (arg === "--no-open") {
           ctx.ui.notify(`研究服务正常：${targetUrl}（未打开网页）`, "info");

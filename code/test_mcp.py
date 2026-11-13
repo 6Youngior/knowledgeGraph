@@ -132,6 +132,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual({t.name for t in tools.tools}, {
                 "overview", "search_entities", "related_stocks", "read_source",
                 "price_history", "company_financials", "entity_relations", "quant_research",
+                "screen_stocks", "analyze_portfolio",
             })
             overview = tool_value(await session.call_tool("overview", {}))
             self.assertIn("knowledge", overview)

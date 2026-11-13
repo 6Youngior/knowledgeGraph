@@ -155,6 +155,31 @@ test("health failure is reported", async () => {
   assert.equal(openModule.calls.length, 0);
 });
 
+test("/web follows the last business search and portfolio selection", async () => {
+  makeContext();
+  process.env.FINGRAPH_WEB_URL = base;
+  openModule.calls.length = 0;
+  const deliver = (name, value) => state.events.tool_execution_end[0]({
+    toolName: `mcp__fingraph__${name}`, isError: false,
+    result: { content: [{ type: "text", text: JSON.stringify(value) }] },
+  }, ctx);
+  await deliver('screen_stocks', { found: true, query: '光模块' });
+  await state.commands.web.handler('', ctx);
+  let url = new URL(openModule.calls.at(-1).url);
+  assert.equal(url.searchParams.get('view'), 'desk');
+  assert.equal(url.searchParams.get('query'), '光模块');
+  await deliver('analyze_portfolio', { found: true, symbols: ['300308.SZ', '300502.SZ'] });
+  await state.commands.web.handler('', ctx);
+  url = new URL(openModule.calls.at(-1).url);
+  assert.equal(url.searchParams.get('symbols'), '300308.SZ,300502.SZ');
+  assert.equal(url.searchParams.has('query'), false);
+  await deliver('quant_research', { found: true });
+  await state.commands.web.handler('', ctx);
+  url = new URL(openModule.calls.at(-1).url);
+  assert.equal(url.searchParams.get('view'), 'quant');
+  assert.equal(url.searchParams.has('symbols'), false);
+});
+
 test("URL and argument validation", async () => {
   makeContext();
   process.env.FINGRAPH_WEB_URL = "file:///tmp/page.html";

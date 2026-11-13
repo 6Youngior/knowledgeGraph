@@ -7,10 +7,12 @@ import threading
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
+from pydantic import StrictFloat
 
 from financial_tools import FinancialResearch
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
+from stock_research import StockResearch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -154,6 +156,18 @@ def company_financials(symbol: str, periods: int = 4) -> dict:
 def quant_research(view: str = "ranking", limit: int = 10) -> dict:
     """查询AI股票池的Qlib量价基线；view为ranking预测排序、backtest模拟结果、overview实验信息。"""
     return QuantResearch(DATA_DIR / "quant" / "baseline.json", service.as_of).analyze(view, limit)
+
+
+@mcp.tool()
+def screen_stocks(query: str = "", sort_by: str = "return_20d", limit: int = 15) -> dict:
+    """按财报业务筛选AI股票并比较历史表现和模型排序；空query查全池，支持光模块、CPU、服务器或公司名称。"""
+    return StockResearch(DATA_DIR, research=research_cache.get()).screen(query, sort_by, limit)
+
+
+@mcp.tool()
+def analyze_portfolio(symbols: list[str], weights: list[StrictFloat] | None = None, lookback: int = 60) -> dict:
+    """检查2—20只股票过去20—252交易日的买入持有收益、波动、回撤、相关性和共同业务；weights省略为等权。"""
+    return StockResearch(DATA_DIR, research=research_cache.get()).portfolio(symbols, weights, lookback)
 
 
 if __name__ == "__main__":

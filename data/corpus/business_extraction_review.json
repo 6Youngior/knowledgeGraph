@@ -1,0 +1,600 @@
+{
+  "schema_version": "business-extraction-review-v1",
+  "reviewed_at": "2026-11-14",
+  "passages": 30,
+  "model_requests": 30,
+  "schema_valid_results": 28,
+  "model_relation_proposals": 117,
+  "reviewed_model_evidence": 101,
+  "manual_business_facts": [
+    {
+      "symbol": "300502.SZ",
+      "source_id": "src:filing-4924a9a422a24e081ccf2f69:p9:0",
+      "page": 9,
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217634932.PDF#page=9",
+      "subject": "新易盛",
+      "product": "光模块",
+      "quote": "目前，公司业务主要涵盖全系列光通信应用的光模块，公司一直致力于高性能光模块的研发、生产和销售，产品服务于\n\n数据中心、数据通信、5G 无线网络、电信传输、固网接入、智能电网、安防监控等领域的国内外客户。",
+      "relation_id": "rel:c41e565d6184cfba",
+      "method": "source_review"
+    },
+    {
+      "symbol": "300308.SZ",
+      "source_id": "src:filing-be61b02069c49a983b3555d7:p10:0",
+      "page": 10,
+      "published_at": "2023-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-28/1217655323.PDF#page=10",
+      "subject": "中际旭创",
+      "product": "光模块",
+      "quote": "公司主营业务为高端光通信收发模块以及光器件的研发、生产及销售，公司目前业务主要通过全资\n\n子公司苏州旭创和控股子公司成都储翰开展。",
+      "relation_id": "rel:55ef0943988882b1",
+      "method": "source_review"
+    },
+    {
+      "symbol": "688047.SH",
+      "source_id": "src:filing-b44349e25eeabcacfd23d8a5:p11:0",
+      "page": 11,
+      "published_at": "2023-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-24/1217620227.PDF#page=11",
+      "subject": "龙芯中科",
+      "product": "CPU",
+      "quote": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、\n3A5000、3C5000、3D5000 组成的性能由低到高的完整系列。",
+      "relation_id": "rel:ce96ad9b85788cd5",
+      "method": "source_review"
+    },
+    {
+      "symbol": "300394.SZ",
+      "source_id": "src:filing-6bb264c40c3fa1b07a4afee6:p12:0",
+      "page": 12,
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217636956.PDF#page=12",
+      "subject": "天孚通信",
+      "product": "光器件",
+      "quote": "公司立足光通信领域，长期致力于各类中高速光器件产品的研发、生产、销售和服务，为下游客户提供垂直整合一\n站式解决方案，包括高速率同轴器件封装解决方案，高速率BOX 器件封装解决方案，AWG 系列光器件无源解决方案、\n\n微光学解决方案等。",
+      "relation_id": "rel:04944066f1bbc553",
+      "method": "source_review"
+    },
+    {
+      "symbol": "002335.SZ",
+      "source_id": "src:filing-a22fa64f6a72475aeba11e5b:p9:0",
+      "page": 9,
+      "published_at": "2023-08-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217716139.PDF#page=9",
+      "subject": "科华数据",
+      "product": "数据中心服务",
+      "quote": "公司作为国内领先的高安全\n\n数据中心服务商，拥有10 年以上数据中心建设运营经验，推出通用型托管、大型定制化、敏捷交付型、高算力等全场\n\n景数据中心产品，打造AI⁺智慧能源专家系统和AI⁺DCIM 智慧运营管理平台两大运维“利器”，制定全行业数据中心解决\n\n方案，可为客户提供包括数据中心选址咨询、规划设计、产品方案、集成管理、工程实施、IDC 租赁、网络连接、云服\n\n务、运维管理在内的全生命周期服务。",
+      "relation_id": "rel:b415e0b84598385f",
+      "method": "source_review"
+    },
+    {
+      "symbol": "002261.SZ",
+      "source_id": "src:filing-b4fda0784a9f233bcedd6ae9:p9:0",
+      "page": 9,
+      "published_at": "2023-08-10",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-10/1217501292.PDF#page=9",
+      "subject": "拓维信息",
+      "product": "IOC智能运行系统",
+      "quote": "在智慧交通领域，公司在报告期内自研IOC 智能运行系统、路段一本\n\n账产品解决方案等数字化产品与解决方案，突破了城市隧道、路段分中心等市场，并在贵州、湖南等省份实现商用落地。",
+      "relation_id": "rel:21e36de8793c19ae",
+      "method": "source_review"
+    },
+    {
+      "symbol": "688041.SH",
+      "source_id": "src:filing-b9786528a76fb929019261c6:p10:review",
+      "page": 10,
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217637267.PDF#page=10",
+      "subject": "海光信息",
+      "product": "CPU",
+      "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）。",
+      "relation_id": "rel:f1e8525b715e9f9a",
+      "method": "source_review"
+    },
+    {
+      "symbol": "600584.SH",
+      "source_id": "src:filing-6dbd52e0404cf70f83fb73eb:p8:review",
+      "page": 8,
+      "published_at": "2023-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217652365.PDF#page=8",
+      "subject": "长电科技",
+      "product": "集成电路成品制造与测试服务",
+      "quote": "公司主要经营模式为根据客户订单及需求，按为客户定制的个性化标准或行业标准提供专业\n和系统的集成电路成品生产制造、测试以及全方位的端到端的一站式解决方案。",
+      "relation_id": "rel:ffccb8195453b1e9",
+      "method": "source_review"
+    },
+    {
+      "symbol": "002281.SZ",
+      "source_id": "src:filing-ce88f3199a41c6addafd9dfb:p9:review",
+      "page": 9,
+      "published_at": "2023-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217651472.PDF#page=9",
+      "subject": "光迅科技",
+      "product": "光模块",
+      "quote": "传输类光模块包括直接调\n\n制光模块和相干光模块，支持10Gb/s、100Gb/s、400Gb/s 等速率，用于城域、远距离长途传输系统。",
+      "relation_id": "rel:b55dd963d02738ae",
+      "method": "source_review"
+    }
+  ],
+  "before": {
+    "entities": 112,
+    "relations": 128,
+    "documents": 56,
+    "events": 10,
+    "stocks": 8
+  },
+  "after": {
+    "entities": 225,
+    "relations": 236,
+    "documents": 87,
+    "events": 10,
+    "stocks": 8
+  },
+  "scope": "开发语料的来源审阅与补注，不是独立标注测试集，不报告Precision/Recall/F1。",
+  "documents": [
+    {
+      "symbol": "000034.SZ",
+      "source_id": "src:filing-272a6563266a37377da257df:p12:1",
+      "page": 12,
+      "pdf_sha256": "272a6563266a37377da257df27dac37922c17fda0cda3aa1922a8862cd937ac0",
+      "text_sha256": "d2702f59d0882437dcb1b54ee78645652b1f9355b694d481e639ee8eeebca0da",
+      "published_at": "2023-08-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217718436.PDF#page=12",
+      "result_sha256": "dc46d20affc2ee6f3ce237b8aa842545f316fe3334ecd7c1e8c924fee087406f",
+      "accepted_relations": [
+        "rel:b84a2d6aa4a497c0",
+        "rel:0ef50f7a6d16adac"
+      ]
+    },
+    {
+      "symbol": "688608.SH",
+      "source_id": "src:filing-b31905e1ff9556621fd8727f:p12:0",
+      "page": 12,
+      "pdf_sha256": "b31905e1ff9556621fd8727fc806b998dc4d8a18c0fdd8208091dbb5689f018f",
+      "text_sha256": "42b41538facb154e18d939f6c60494365948482ea36d7d1fdb86d1938eda7dd4",
+      "published_at": "2023-08-23",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-23/1217607834.PDF#page=12",
+      "result_sha256": "2ff239d92d909e1f8d4a0f42f396a01ef81a5c68444d8ac77a9bdb2ab3dbeeb9",
+      "accepted_relations": [
+        "rel:39b4c770bddf6023",
+        "rel:c4ef996a57164836"
+      ]
+    },
+    {
+      "symbol": "688256.SH",
+      "source_id": "src:filing-7e224106f4b0c9696ce51952:p10:0",
+      "page": 10,
+      "pdf_sha256": "7e224106f4b0c9696ce5195254f5ac42f5c14a1571d4fd60f18f916c4a72c645",
+      "text_sha256": "c262536b1a82ccb0d7e8e2d6949895e598c66138b032c67687d54a5a71b8c197",
+      "published_at": "2023-08-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217715657.PDF#page=10",
+      "result_sha256": "a8963b7ac46dc82a85322504318869b408031c9bb5e53b4aed5543b48bbcd046",
+      "accepted_relations": [
+        "rel:350cf20381d6e1ba"
+      ]
+    },
+    {
+      "symbol": "002156.SZ",
+      "source_id": "src:filing-a63677d65240500559d7d10f:p9:0",
+      "page": 9,
+      "pdf_sha256": "a63677d65240500559d7d10f7d22d755d71b20642d23c88f08cbf6ec264e734e",
+      "text_sha256": "4aeb1b8ae4c83db82ac748c1e438856380e173ba9d8d551a0d48339c09570260",
+      "published_at": "2023-08-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217707036.PDF#page=9",
+      "result_sha256": "14061fcbcb3a58f3842d2ef57c8bd90d42c314710cf781c14b7ce6c3b93462dc",
+      "accepted_relations": [
+        "rel:366582524507cd0d"
+      ]
+    },
+    {
+      "symbol": "600584.SH",
+      "source_id": "src:filing-6dbd52e0404cf70f83fb73eb:p8:0",
+      "page": 8,
+      "pdf_sha256": "6dbd52e0404cf70f83fb73eb87e31be93f1285762de8e94cd305b5c014850222",
+      "text_sha256": "25cdf5fe06fb3050914b433434695c412ca9ec9b0cdcd07628293faf68bff31f",
+      "published_at": "2023-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217652365.PDF#page=8",
+      "result_sha256": "bf26788fba3b47ac802c26192a66ebbb28ea1d198733c4f04ba342ca59b9650c",
+      "accepted_relations": []
+    },
+    {
+      "symbol": "603296.SH",
+      "source_id": "src:filing-01e856fc13f47c7be57e17c1:p10:0",
+      "page": 10,
+      "pdf_sha256": "01e856fc13f47c7be57e17c14d5e4b3d709bea96dce3249cc2dfd8a591907287",
+      "text_sha256": "1d38761d88394b9bfb2bf2e1020dddfec4e124bc1ae3defc5c2b5d7ae07591c9",
+      "published_at": "2023-08-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217714474.PDF#page=10",
+      "result_sha256": "694b57a4486c328e81940b847fd117c81b19782ea17867ac0950fc1f08e86662",
+      "accepted_relations": [
+        "rel:af8e549967de847a",
+        "rel:383e738d9721b59d",
+        "rel:2d6647a80c6812e9",
+        "rel:e93d2b910a704530",
+        "rel:3153e65ad0d12eda",
+        "rel:87c14ae5e3417041",
+        "rel:fb3d05fade483ac3"
+      ]
+    },
+    {
+      "symbol": "002049.SZ",
+      "source_id": "src:filing-cc204ffc44156334a59402d2:p9:0",
+      "page": 9,
+      "pdf_sha256": "cc204ffc44156334a59402d23c68017b42e552b7eadb60ab5127089480a0358b",
+      "text_sha256": "5edeb370347d0710594e59bbcff54a1563fac6f19a6765f2df0b7e41e8137732",
+      "published_at": "2023-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-24/1217618356.PDF#page=9",
+      "result_sha256": "7d9ce253314e794b4d1f009ab60b5a3d85c7bebd3cba21068c48645a0088bbae",
+      "accepted_relations": [
+        "rel:dd66933340fa5f93",
+        "rel:298d32eca7767ffc",
+        "rel:8002ea1a443357ac",
+        "rel:b39db57f0ef661a2",
+        "rel:305ab0a0b18a1d38"
+      ]
+    },
+    {
+      "symbol": "688047.SH",
+      "source_id": "src:filing-b44349e25eeabcacfd23d8a5:p11:0",
+      "page": 11,
+      "pdf_sha256": "b44349e25eeabcacfd23d8a50a710465665420e934543ee20ce64c3f4d9de46c",
+      "text_sha256": "d259a689f9a773432f9e0878ecc0c7d047e6a7f7e2491ce64038f832ca89e8c2",
+      "published_at": "2023-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-24/1217620227.PDF#page=11",
+      "result_sha256": "5725263abffcb5d5616513af31b25416896cab91e4e0ee9c45fabf754a6a00f9",
+      "accepted_relations": [
+        "rel:4513ab9b55cdacab",
+        "rel:b7db5e0c9fa41171",
+        "rel:40da7b623ba5c744",
+        "rel:f474b1d65e2f5f2b",
+        "rel:5dd2a994e9ea7c40",
+        "rel:0d47a6d377471b6d",
+        "rel:3e9b0b33821e79da",
+        "rel:509f8b0815865c20"
+      ]
+    },
+    {
+      "symbol": "002837.SZ",
+      "source_id": "src:filing-81f421078df27f1b43e8cb1a:p9:0",
+      "page": 9,
+      "pdf_sha256": "81f421078df27f1b43e8cb1ae798f75f859a51cc746ebba4ad78070ceb888788",
+      "text_sha256": "9d7003d5d4c498b7a877c90a0df5566647e43cb3b10921a4bdcf4703341e5e28",
+      "published_at": "2023-08-22",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-22/1217595873.PDF#page=9",
+      "result_sha256": "1c306b74233de249af8bdcf6885d5e2190567b227ee7433134d3d0d169985d99",
+      "accepted_relations": [
+        "rel:3a8854b6945b5a18",
+        "rel:21dd3d6439f60437",
+        "rel:45ab4bd7c0136847"
+      ]
+    },
+    {
+      "symbol": "601138.SH",
+      "source_id": "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0",
+      "page": 8,
+      "pdf_sha256": "c0b4bc8ef485404bcdcf67e6653cc38b278764d6bd57798116f5b0cdbdf474b4",
+      "text_sha256": "2a8a2c88db15ae40309ae2013384c542c0fa03341b5267c6ce0f2e9d91b7bb31",
+      "published_at": "2023-08-09",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-09/1217490714.PDF#page=8",
+      "result_sha256": "bbf64bc82977bad544f3c934ce533034d84618bf715a00c7799fdbdfa294fff2",
+      "accepted_relations": [
+        "rel:6b4045c49003cd6b",
+        "rel:44cfe7812a571879",
+        "rel:147534d0f39bf6c3"
+      ]
+    },
+    {
+      "symbol": "603986.SH",
+      "source_id": "src:filing-777e816d146190f306baf294:p8:1",
+      "page": 8,
+      "pdf_sha256": "777e816d146190f306baf29418ed963fe1b6c5eee13b93a69b0dd80ed1bcd6bc",
+      "text_sha256": "396a1bfb579b7df93aae28b63ec489560d2efc9634672f1e359990f261ecd138",
+      "published_at": "2023-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217647479.PDF#page=8",
+      "result_sha256": "523ce2b2c4cf4f6be873795d71ec863e903d1e22d14fb089adf255e3af889bb1",
+      "accepted_relations": [
+        "rel:d0bc6eb6d8c4d743",
+        "rel:9bb32744ffdd2cd8",
+        "rel:0ba7f210634f7ada",
+        "rel:85188c6b4a4daa37",
+        "rel:9ba44ede2f241493",
+        "rel:4a9fec173ab46890",
+        "rel:a7cfe5b8068b7aa6",
+        "rel:9f91278dd83a9f68"
+      ]
+    },
+    {
+      "symbol": "300502.SZ",
+      "source_id": "src:filing-4924a9a422a24e081ccf2f69:p9:0",
+      "page": 9,
+      "pdf_sha256": "4924a9a422a24e081ccf2f69b824a96ebb29eca60822d961e1b7d335370b2e9b",
+      "text_sha256": "665b8a7d744bf50401a408420e9a0ea67b477d2e8dae7f5c7101ccbdba2e528a",
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217634932.PDF#page=9",
+      "result_sha256": "00abbbbea01fdc9c46db6d46253d102d698fe76244b2f3b9977326aeb3efa7af",
+      "accepted_relations": [
+        "rel:807c4bb5b301dca8"
+      ]
+    },
+    {
+      "symbol": "688347.SH",
+      "source_id": "src:filing-7a9f465463760e50186f8ab5:p9:0",
+      "page": 9,
+      "pdf_sha256": "7a9f465463760e50186f8ab5a8548ba96d2d70a3991eb387018c399d0015a316",
+      "text_sha256": "f56c478fd14498da294ba322e84ce414edb487e4383ce14b62dc60e415a6f579",
+      "published_at": "2023-08-30",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-30/1217702524.PDF#page=9",
+      "result_sha256": "c9f2e7f32e0d79bcfb79aab66d94728373c9f6ce0b69915be5555a764b8d242d",
+      "accepted_relations": [
+        "rel:08e3546a18e8de71"
+      ]
+    },
+    {
+      "symbol": "301236.SZ",
+      "source_id": "src:filing-815336b510970e0ef5381fa5:p12:0",
+      "page": 12,
+      "pdf_sha256": "815336b510970e0ef5381fa5c83a9329d54859db3ac0eb4fe436c1717fa691d7",
+      "text_sha256": "a59d0f7dc99cdf4fc607ec4711933b42d0606e06431c566ba481f289655866d2",
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217638429.PDF#page=12",
+      "result_sha256": "ae3f8c31b3f4383e8b4d4db767375167244ddcca5d53033fd8206c076adae59e",
+      "accepted_relations": [
+        "rel:bb7a9578a066776c",
+        "rel:2f85107280fa5fba",
+        "rel:aa86241eded4b060",
+        "rel:5316526f39971bce",
+        "rel:bff733a627d6465e",
+        "rel:b0751a404432b17c",
+        "rel:eabd06afc7983f72",
+        "rel:a286b2a47b9ec71a"
+      ]
+    },
+    {
+      "symbol": "603019.SH",
+      "source_id": "src:filing-98da5ba22cc28b94570b2a2f:p10:0",
+      "page": 10,
+      "pdf_sha256": "98da5ba22cc28b94570b2a2f0f67ab5ee486eb04d8a3a8ea77634a18d9562fb5",
+      "text_sha256": "2dafd47ce58e9f957fb10ec978c66aae17e27e3c49dbe1f3bdd82a3b76f977d2",
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217637210.PDF#page=10",
+      "result_sha256": "b7755c9049e9ba5da75735c8daf285ee2fbcdfa0c6447e98f4ddb641a459eace",
+      "accepted_relations": [
+        "rel:ca27ece6bef98b67"
+      ]
+    },
+    {
+      "symbol": "603893.SH",
+      "source_id": "src:filing-a23ec24b0f917ab745257c23:p9:0",
+      "page": 9,
+      "pdf_sha256": "a23ec24b0f917ab745257c23d4d6aa671a41818eea94a90f59c9dd87cabef195",
+      "text_sha256": "7d2cf6b1f2e9541f010b9a4e2e5551c7899a48d542ba72bfc02d3d26d65b3b4d",
+      "published_at": "2023-08-15",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-15/1217532763.PDF#page=9",
+      "result_sha256": "52ac31d7e9b03291f874edba0f4a5c6a747ebc4ad2a188991f5ed51bfa29eaf7",
+      "accepted_relations": [
+        "rel:cc1ed68ffe2f5be9",
+        "rel:df5e27091f0a288e",
+        "rel:1bccb237e1333232",
+        "rel:b79e2526046d4529",
+        "rel:9e1a805c09051335",
+        "rel:bb98939f33b48f3b",
+        "rel:eff7de8d64b1c208",
+        "rel:a28843d6a313323b"
+      ]
+    },
+    {
+      "symbol": "603912.SH",
+      "source_id": "src:filing-7d40ca476170a3d495192c33:p9:0",
+      "page": 9,
+      "pdf_sha256": "7d40ca476170a3d495192c33039c81b717dc9e169dab54b9bb2bb30cfe50a303",
+      "text_sha256": "049f46657ab34ec726a02705b04225542cfe89f58bb2eccfc89710bb9766a2f6",
+      "published_at": "2023-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-24/1217616644.PDF#page=9",
+      "result_sha256": "3f2be1a45777508a9e0c1c990aa23b62e3f63515f836fb3835bb10f675434423",
+      "accepted_relations": [
+        "rel:65df3b93ee8c6ff8",
+        "rel:a21353371452f62f",
+        "rel:124de99d5a878ded",
+        "rel:db704e68595fba30",
+        "rel:9d1863ed8d012c7d",
+        "rel:2bbc325de3200899",
+        "rel:ac6d9855f8e50eca"
+      ]
+    },
+    {
+      "symbol": "688362.SH",
+      "source_id": "src:filing-4c8c4492f44703bfa620fa5e:p12:0",
+      "page": 12,
+      "pdf_sha256": "4c8c4492f44703bfa620fa5e7c307b0d3328decf4170c645d3d8d3056d47ad22",
+      "text_sha256": "00a719e37541237ac6e8f4651f0d4472f7e632fcb16762e40101cfa48f026be3",
+      "published_at": "2023-08-18",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-18/1217561058.PDF#page=12",
+      "result_sha256": "d9ef563bbf6b04b6055fd26e89b62b3efd3e1ae04e387d48dfb7346c3530c8ca",
+      "accepted_relations": [
+        "rel:92ebddc192c0a55b",
+        "rel:ead7795d047137ca"
+      ]
+    },
+    {
+      "symbol": "300570.SZ",
+      "source_id": "src:filing-cc4d2f5abc3ee2c22486fa44:p9:0",
+      "page": 9,
+      "pdf_sha256": "cc4d2f5abc3ee2c22486fa44ba71a25252e497f99974b101b1fb688ebbe3d5c1",
+      "text_sha256": "104e4658e6a97a92d249a7dc2c9e8063460c176c47c8bc31631d42661e3b892f",
+      "published_at": "2023-08-18",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-18/1217563846.PDF#page=9",
+      "result_sha256": "06c56bbfd28173cdd3e1b1b6b19124e1b9db32f46e3563704c111785d88ff085",
+      "accepted_relations": [
+        "rel:ae4373d45f7060f0"
+      ]
+    },
+    {
+      "symbol": "688111.SH",
+      "source_id": "src:filing-97d10deebc9a21ba9cb6a899:p13:0",
+      "page": 13,
+      "pdf_sha256": "97d10deebc9a21ba9cb6a8995fb4142de0364f6ca0e9e16755d38b2eb73a2081",
+      "text_sha256": "d06b020fe2eda532a6504d8258e27fc500966cf8d92aa00b95bbd0879df84712",
+      "published_at": "2023-08-23",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-23/1217608494.PDF#page=13",
+      "result_sha256": "28f7a5161c50c8f8782962803b026b751aa802fc0799f85203df2ffa010a3009",
+      "accepted_relations": [
+        "rel:3a2fc7d5cebb6f4a",
+        "rel:27ff191c152acfae"
+      ]
+    },
+    {
+      "symbol": "002261.SZ",
+      "source_id": "src:filing-b4fda0784a9f233bcedd6ae9:p9:0",
+      "page": 9,
+      "pdf_sha256": "b4fda0784a9f233bcedd6ae903d90ed44ce0cfb3a9782d66aa3298d03c1aa39b",
+      "text_sha256": "7df59b65819539e3b266410337bbdf1e1fecd205f134a61d6943889e5543548e",
+      "published_at": "2023-08-10",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-10/1217501292.PDF#page=9",
+      "result_sha256": "02b346e98965d1ab13672c841b9faec9ff9d59a828a9328178b22bf0b5da6d08",
+      "accepted_relations": []
+    },
+    {
+      "symbol": "300499.SZ",
+      "source_id": "src:filing-544af23f8f0f048d31809854:p11:0",
+      "page": 11,
+      "pdf_sha256": "544af23f8f0f048d3180985407ef2177010b326a98620997fd60f47fa1ada58e",
+      "text_sha256": "629233a3c8a0e7cfad5018c3e15d67bc9d972292160a62372b32cd677a27a461",
+      "published_at": "2023-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-24/1217620038.PDF#page=11",
+      "result_sha256": "6828e0b8e886a298bf5c4ab25d14579afa4f9c2ec3a917622b6ad9818a9467bd",
+      "accepted_relations": [
+        "rel:b2955220dac8c270",
+        "rel:5a40927047323d83",
+        "rel:568ba321fafaf631",
+        "rel:947d90013f4a001e"
+      ]
+    },
+    {
+      "symbol": "688385.SH",
+      "source_id": "src:filing-078d10ba468f65ebef34bdc3:p17:1",
+      "page": 17,
+      "pdf_sha256": "078d10ba468f65ebef34bdc3f13933ddb22b1ee506b05874efe70c96c11b7c73",
+      "text_sha256": "2b6c2da0f2ed281b615dc8f4420168394cb7a58846126f6fc3ba421fe0077433",
+      "published_at": "2023-08-29",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-29/1217677306.PDF#page=17",
+      "result_sha256": "65c4c36a3f795f023938ef3bef050b530378b83a8ed9a021906ae3d6341ceb05",
+      "accepted_relations": [
+        "rel:76120e06b351787e",
+        "rel:86b6616b4f2d15c7",
+        "rel:41cdbeff39ac4ac4",
+        "rel:678bfd4970b59ca3",
+        "rel:dfe58bdaa142de1c",
+        "rel:e022e6e6f740874f"
+      ]
+    },
+    {
+      "symbol": "300394.SZ",
+      "source_id": "src:filing-6bb264c40c3fa1b07a4afee6:p12:0",
+      "page": 12,
+      "pdf_sha256": "6bb264c40c3fa1b07a4afee6b4a449b44ba4882cfea25a83790a0ac666634a77",
+      "text_sha256": "bde42b3b18fe6ec6ae4f10e7dc11466010389ecd1c998d4c0abc22c0ca040bfb",
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217636956.PDF#page=12",
+      "result_sha256": "555ab67f89164ea312a80f32db39b8e4843bfce5189d26dd3779b9a8581d0878",
+      "accepted_relations": [
+        "rel:039c92114e3bd254",
+        "rel:632a118b3478f9cb",
+        "rel:5c587d2d6bfd685e",
+        "rel:6abcd5a58e56afe0"
+      ]
+    },
+    {
+      "symbol": "002335.SZ",
+      "source_id": "src:filing-a22fa64f6a72475aeba11e5b:p9:0",
+      "page": 9,
+      "pdf_sha256": "a22fa64f6a72475aeba11e5b73d523ed48322234a4396fa9ff7ab0a8b2f9d5be",
+      "text_sha256": "82f5f9175017b44aea96dd01cb8d509d704e9621477b65c8166386920c49603d",
+      "published_at": "2023-08-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217716139.PDF#page=9",
+      "result_sha256": "bb2f146fd6a218ee0eef2447940ce766a2a7004678c64ac59aaa34964f1a4e8d",
+      "accepted_relations": []
+    },
+    {
+      "symbol": "301018.SZ",
+      "source_id": "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0",
+      "page": 9,
+      "pdf_sha256": "d4b698c5d5dd74e5ddc4e8041ceece1c70ca43d8a6a88a43a8cadb6f06a05a76",
+      "text_sha256": "300c2b4ff0826f2c470cd916caa6f88cda64a3eebf23c0c615ef284df0e14b2c",
+      "published_at": "2023-08-30",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-30/1217699854.PDF#page=9",
+      "result_sha256": "2c2362bd532cb923a0de0f17699a58d2631fc73eca7586690b25c95e0771c7de",
+      "accepted_relations": [
+        "rel:145dd272e672289e",
+        "rel:bc6c79aef6dbf12f",
+        "rel:1a500aa6760199af"
+      ]
+    },
+    {
+      "symbol": "002230.SZ",
+      "source_id": "src:filing-f8b3c180797be0681daa7cee:p10:0",
+      "page": 10,
+      "pdf_sha256": "f8b3c180797be0681daa7cee4794279ca5cadf2e72b1e9892f1e83cfee18e1e5",
+      "text_sha256": "882ae89aef0ba3a435d8d11f9260434d65c996b9e691a82d739d6ab7562ac04c",
+      "published_at": "2023-08-12",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-12/1217523022.PDF#page=10",
+      "result_sha256": "10d45a668b0ac489a737b0949433069c61a8199fb4cc9a99897f115ae24dc5dc",
+      "accepted_relations": [
+        "rel:3e2792e5b7682763",
+        "rel:c3c65b1366e0cc0d",
+        "rel:c5dc3d8d962f74aa",
+        "rel:77fd6287319bc868",
+        "rel:63e41e28b0b4cb2d",
+        "rel:5fd8a0f5301e6061"
+      ]
+    },
+    {
+      "symbol": "000977.SZ",
+      "source_id": "src:filing-91fb812ad24174bc33c09b21:p9:0",
+      "page": 9,
+      "pdf_sha256": "91fb812ad24174bc33c09b210c3b4d3cc3999324c3a2f785ced442431d91293a",
+      "text_sha256": "194b3a1f523dc9a06d58188556b8131d170508be1ed81d5f9768525aa83909d0",
+      "published_at": "2023-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217656119.PDF#page=9",
+      "result_sha256": "4cfe21f558731325e6a4962b303f3580fb8b45b5fbaf6b83c3e2d1d66bf2181b",
+      "accepted_relations": [
+        "rel:b6e72bebbc465eea",
+        "rel:3c473b8de4534078"
+      ]
+    },
+    {
+      "symbol": "688249.SH",
+      "source_id": "src:filing-c8c444127cdc25683e370d8b:p23:0",
+      "page": 23,
+      "pdf_sha256": "c8c444127cdc25683e370d8b548fb8b4c21fb463f5e19d1b21c4c1bd71464e51",
+      "text_sha256": "ad66ce71c974e4763c2695c7097251b4655a019326d734750cb865e10e41940f",
+      "published_at": "2023-08-16",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-16/1217544518.PDF#page=23",
+      "result_sha256": "9ba141adb0755ab2256d6ea59951a14a03c9f1574b8564064f1cefcbc9dc4480",
+      "accepted_relations": [
+        "rel:d3ec9c1d68bf8d32",
+        "rel:4f12c016abfb03eb",
+        "rel:e94d41fb2f407762",
+        "rel:98074cdd3e6f23d1",
+        "rel:177e7d9375a1c78b"
+      ]
+    },
+    {
+      "symbol": "300418.SZ",
+      "source_id": "src:filing-19cf625f9bc888d69068af82:p14:0",
+      "page": 14,
+      "pdf_sha256": "19cf625f9bc888d69068af82e9ab21e4bb81949f2c1702f7a107a76b28b0d8c3",
+      "text_sha256": "27f427dd4e5ae05822ee78998b1a0128fac6cb3262fadaa3bc20ba805c81432a",
+      "published_at": "2023-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217637770.PDF#page=14",
+      "result_sha256": "f3e83281083b7b134024a833a17da2cc99c56ae55edd30755454267d7880794c",
+      "accepted_relations": []
+    }
+  ],
+  "entity_resolution": [
+    {
+      "canonical_id": "product:server",
+      "merged_id": "服务器",
+      "reason": "原有“服务器产品”和“服务器”均为通用服务器产品类别，保留各来源与时间。"
+    }
+  ]
+}

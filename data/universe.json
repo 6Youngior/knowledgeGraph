@@ -342,7 +342,14 @@
       "role_source_type": "annual_report",
       "role_source_checked_at": "2026-11-12",
       "role_status": "research_scope",
-      "role_note": "研究范围标签；不作为图谱关系或股票受益结论。具体业务以所引报告正文为准。"
+      "role_note": "研究范围标签；不作为图谱关系或股票受益结论。具体业务以所引报告正文为准。",
+      "aliases": [
+        "华虹半导体",
+        "华虹公司",
+        "华虹半导体有限公司"
+      ],
+      "alias_source": "https://www.sse.com.cn/disclosure/announcement/listing/ipo/c/c_20230803_5724565.shtml",
+      "alias_note": "同一代码在2023年上市公告及历史报告使用的名称；当前简称沿用已核实的证券目录。"
     },
     {
       "symbol": "600584.SH",

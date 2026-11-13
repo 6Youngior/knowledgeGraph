@@ -1,17 +1,17 @@
 {
   "schema_version": "document-catalog-v1",
-  "documents": 168,
-  "input_prepared_records": 171,
+  "documents": 303,
+  "input_prepared_records": 306,
   "duplicates": 3,
   "companies": 40,
-  "pages": 34065,
-  "chunks": 58010,
-  "text_characters": 60812204,
+  "pages": 61266,
+  "chunks": 103004,
+  "text_characters": 108666054,
   "version_counts": {
     "observed_version": 2,
-    "original_filing": 164,
+    "original_filing": 299,
     "updated_filing": 2
   },
-  "catalog_sha256": "5f99d9f95aaf14507def4d9d18aac5f91d9130b997caf9c302d9107981fea461",
+  "catalog_sha256": "9bd3c3ac70beb82e6c98c75f7590c469a9291f61e4452f7c4ae1b3e747473b13",
   "text_included": false
 }

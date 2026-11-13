@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "FinGraph",
-    "as_of": "2026-11-13",
+    "as_of": "2026-11-14",
     "description": "面向人工智能产业，记录公司、产品、行业及证券之间的关系，并保留原文证据与披露日期。"
   },
   "nodes": [
@@ -493,6 +493,7 @@
       "description": "国产 DCU 与 CPU 厂商；2022-08-12 于上交所科创板上市（688041.SH）。",
       "source_ids": [
         "src:filing-38e0177906a207432512a988:p14:0",
+        "src:filing-b9786528a76fb929019261c6:p10:review",
         "src:filing-b9786528a76fb929019261c6:p9:0",
         "src:hygon-adapt",
         "src:sse-hygon"
@@ -1034,7 +1035,8 @@
       "aliases": [],
       "description": "报告主体，主营电子行业服务器、存储及交换类产品",
       "source_ids": [
-        "src:filing-396f017d7ee363ae37f79a4e:p12:1"
+        "src:filing-396f017d7ee363ae37f79a4e:p12:1",
+        "src:filing-91fb812ad24174bc33c09b21:p9:0"
       ],
       "properties": {}
     },
@@ -1043,11 +1045,19 @@
       "label": "服务器产品",
       "type": "Product",
       "aliases": [
-        "服务器及部件"
+        "服务器",
+        "服务器及部件",
+        "训练服务器产品"
       ],
       "description": "公司分产品收入中的服务器产品",
       "source_ids": [
-        "src:filing-396f017d7ee363ae37f79a4e:p12:1"
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0",
+        "src:filing-396f017d7ee363ae37f79a4e:p12:1",
+        "src:filing-42d0dec3e163249587eba5ca:p9:0",
+        "src:filing-4dcdc2280f8683512f1b63da:p9:0",
+        "src:filing-7e224106f4b0c9696ce51952:p10:0",
+        "src:filing-91fb812ad24174bc33c09b21:p9:0",
+        "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
       ],
       "properties": {}
     },
@@ -1084,7 +1094,8 @@
       ],
       "description": "报告主体，从事高端计算机、存储、安全、数据中心产品研发及制造",
       "source_ids": [
-        "src:filing-4a019403c7a57174c6c3d8e8:p7:0"
+        "src:filing-4a019403c7a57174c6c3d8e8:p7:0",
+        "src:filing-98da5ba22cc28b94570b2a2f:p10:0"
       ],
       "properties": {}
     },
@@ -1134,7 +1145,8 @@
       "description": "公司基于多种技术节点和技术平台提供的集成电路晶圆代工业务。",
       "source_ids": [
         "src:filing-229b1f1c5a52d5d5fb300f86:p10:0",
-        "src:filing-6a44b7cfe77129d47089ae71:p11:0"
+        "src:filing-6a44b7cfe77129d47089ae71:p11:0",
+        "src:filing-7a9f465463760e50186f8ab5:p9:0"
       ],
       "properties": {}
     },
@@ -1182,6 +1194,7 @@
       ],
       "description": "报告主体，专注于人工智能芯片产品研发与技术创新",
       "source_ids": [
+        "src:filing-7e224106f4b0c9696ce51952:p10:0",
         "src:filing-eda895e90e5bbc9976bce9e9:p9:0"
       ],
       "properties": {}
@@ -1193,6 +1206,11 @@
       "aliases": [],
       "description": "公司所属行业，属软件和信息技术服务业",
       "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1",
+        "src:filing-777e816d146190f306baf294:p8:1",
+        "src:filing-a23ec24b0f917ab745257c23:p9:0",
+        "src:filing-b31905e1ff9556621fd8727f:p12:0",
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0",
         "src:filing-b81391d19a7c6f18f68a4f63:p11:0",
         "src:filing-b9786528a76fb929019261c6:p9:0",
         "src:filing-eda895e90e5bbc9976bce9e9:p9:0"
@@ -1241,19 +1259,8 @@
       "description": "包括交换机、路由器、WLAN、SDN、PON、智能管理与运维服务等",
       "source_ids": [
         "src:filing-42d0dec3e163249587eba5ca:p9:0",
-        "src:filing-4dcdc2280f8683512f1b63da:p9:0"
-      ],
-      "properties": {}
-    },
-    {
-      "id": "服务器",
-      "label": "服务器",
-      "type": "Product",
-      "aliases": [],
-      "description": "包括通用计算服务器、人工智能计算服务器、关键业务计算服务器、边缘计算服务器等",
-      "source_ids": [
-        "src:filing-42d0dec3e163249587eba5ca:p9:0",
-        "src:filing-4dcdc2280f8683512f1b63da:p9:0"
+        "src:filing-4dcdc2280f8683512f1b63da:p9:0",
+        "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
       ],
       "properties": {}
     },
@@ -1261,11 +1268,16 @@
       "id": "存储产品",
       "label": "存储产品",
       "type": "Product",
-      "aliases": [],
+      "aliases": [
+        "ParaStor",
+        "XStor1000"
+      ],
       "description": "包括企业级智能全闪存存储、混合闪存存储、分布式存储、数据备份与保护、存储网络设备等",
       "source_ids": [
         "src:filing-42d0dec3e163249587eba5ca:p9:0",
-        "src:filing-4dcdc2280f8683512f1b63da:p9:0"
+        "src:filing-4dcdc2280f8683512f1b63da:p9:0",
+        "src:filing-91fb812ad24174bc33c09b21:p9:0",
+        "src:filing-98da5ba22cc28b94570b2a2f:p10:0"
       ],
       "properties": {}
     },
@@ -1301,7 +1313,8 @@
       ],
       "description": "高端智能制造及工业互联网解决方案服务商",
       "source_ids": [
-        "src:filing-34d02741f6651eba443de0b3:p9:0"
+        "src:filing-34d02741f6651eba443de0b3:p9:0",
+        "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
       ],
       "properties": {}
     },
@@ -1345,7 +1358,8 @@
       "aliases": [],
       "description": "公司深耕的工业互联网领域",
       "source_ids": [
-        "src:filing-34d02741f6651eba443de0b3:p9:0"
+        "src:filing-34d02741f6651eba443de0b3:p9:0",
+        "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
       ],
       "properties": {}
     },
@@ -1393,7 +1407,8 @@
       ],
       "description": "光电子器件、模块和子系统产品的研发、生产及销售企业",
       "source_ids": [
-        "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+        "src:filing-ce88f3199a41c6addafd9dfb:p9:0",
+        "src:filing-ce88f3199a41c6addafd9dfb:p9:review"
       ],
       "properties": {}
     },
@@ -1461,6 +1476,7 @@
       ],
       "description": "数据中心内互联用有源光缆产品",
       "source_ids": [
+        "src:filing-cc4d2f5abc3ee2c22486fa44:p9:0",
         "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
       ],
       "properties": {}
@@ -1518,7 +1534,8 @@
       "aliases": [],
       "description": "公司所属行业，提供封装测试代工服务",
       "source_ids": [
-        "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+        "src:filing-81fc1a53e6d2714eba7891f1:p10:0",
+        "src:filing-a63677d65240500559d7d10f:p9:0"
       ],
       "properties": {}
     },
@@ -1645,8 +1662,1335 @@
       ],
       "description": "公司主营业务所属的高端光通信领域。",
       "source_ids": [
+        "src:filing-4924a9a422a24e081ccf2f69:p9:0",
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0",
         "src:filing-be61b02069c49a983b3555d7:p10:0"
       ],
+      "properties": {}
+    },
+    {
+      "id": "company:神州数码",
+      "label": "神州数码",
+      "type": "Company",
+      "aliases": [],
+      "description": "报告主体，开展信创产业布局和自主品牌基础架构产品设计",
+      "source_ids": [
+        "src:filing-272a6563266a37377da257df:p12:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:神州鲲泰",
+      "label": "神州鲲泰",
+      "type": "Product",
+      "aliases": [
+        "神州鲲泰系列产品及解决方案"
+      ],
+      "description": "神州数码自主品牌系列产品及解决方案",
+      "source_ids": [
+        "src:filing-272a6563266a37377da257df:p12:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:神州鲲泰新一代中心训练服务器",
+      "label": "神州鲲泰新一代中心训练服务器",
+      "type": "Product",
+      "aliases": [],
+      "description": "基于鲲鹏920+昇腾910处理器推出的训练服务器",
+      "source_ids": [
+        "src:filing-272a6563266a37377da257df:p12:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:hengxuan_tech",
+      "label": "恒玄科技",
+      "type": "Company",
+      "aliases": [],
+      "description": "专业的集成电路设计企业，采用Fabless模式，主营智能音视频SoC芯片设计、研发及销售",
+      "source_ids": [
+        "src:filing-b31905e1ff9556621fd8727f:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:smart_av_soc",
+      "label": "智能音视频SoC芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司主营业务产品，智能音视频设备的主控平台芯片",
+      "source_ids": [
+        "src:filing-b31905e1ff9556621fd8727f:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company_tongfu_microelectronics",
+      "label": "通富微电子股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "通富微电"
+      ],
+      "description": "国内领先的集成电路封装测试服务提供商",
+      "source_ids": [
+        "src:filing-a63677d65240500559d7d10f:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "华勤技术",
+      "label": "华勤技术",
+      "type": "Company",
+      "aliases": [],
+      "description": "智能硬件产品研发设计、生产制造和运营服务的平台型公司",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "智能手机",
+      "label": "智能手机",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司ODM业务产品线之一",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "笔记本电脑",
+      "label": "笔记本电脑",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司ODM业务产品线之一",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "平板电脑",
+      "label": "平板电脑",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司ODM业务产品线之一",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "AI服务器",
+      "label": "AI服务器",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司服务器业务组成部分",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "通用服务器",
+      "label": "通用服务器",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司服务器业务组成部分",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "交换机",
+      "label": "交换机",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司服务器业务组成部分",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "紫光国芯微电子股份有限公司",
+      "label": "紫光国芯微电子股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "紫光国微"
+      ],
+      "description": "国内综合性集成电路上市公司，以特种集成电路、智能安全芯片为两大主业。",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "智能终端安全芯片",
+      "label": "智能终端安全芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "以POS机安全芯片、非接触读写器芯片等为代表的智能终端安全芯片。",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "SIM卡芯片",
+      "label": "SIM卡芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "智能卡安全芯片的一种。",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "金融IC卡芯片",
+      "label": "金融IC卡芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "智能卡安全芯片的一种。",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "电子证照芯片",
+      "label": "电子证照芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "智能卡安全芯片的一种。",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "集成电路",
+      "label": "集成电路",
+      "type": "Industry",
+      "aliases": [],
+      "description": "电子信息产业的基础和核心，战略性、基础性和先导性产业。",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:龙芯中科",
+      "label": "龙芯中科",
+      "type": "Company",
+      "aliases": [],
+      "description": "处理器及配套芯片研制、销售及服务企业，采用Fabless模式",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:龙芯1号",
+      "label": "龙芯1号",
+      "type": "Product",
+      "aliases": [],
+      "description": "龙芯中科研制的处理器芯片系列之一",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:龙芯2号",
+      "label": "龙芯2号",
+      "type": "Product",
+      "aliases": [],
+      "description": "龙芯中科研制的处理器芯片系列之一",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:龙芯3号",
+      "label": "龙芯3号",
+      "type": "Product",
+      "aliases": [],
+      "description": "龙芯中科研制的处理器芯片系列之一",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:桥片",
+      "label": "桥片",
+      "type": "Product",
+      "aliases": [],
+      "description": "龙芯中科研制的配套芯片",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:3A5000",
+      "label": "3A5000",
+      "type": "Product",
+      "aliases": [],
+      "description": "基于LA架构的处理器芯片型号",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:3C5000",
+      "label": "3C5000",
+      "type": "Product",
+      "aliases": [],
+      "description": "基于LA架构的处理器芯片型号",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:3D5000",
+      "label": "3D5000",
+      "type": "Product",
+      "aliases": [],
+      "description": "基于LA架构的处理器芯片型号",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:yingweike",
+      "label": "深圳市英维克科技股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "英维克"
+      ],
+      "description": "精密温控节能解决方案和产品提供商",
+      "source_ids": [
+        "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:coolinside",
+      "label": "Coolinside 液冷机柜及全链条液冷解决方案",
+      "type": "Product",
+      "aliases": [
+        "Coolinside"
+      ],
+      "description": "英维克推出的针对算力设备和数据中心的液冷机柜及全链条液冷解决方案",
+      "source_ids": [
+        "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:cybermate",
+      "label": "CyberMate 机房专用空调",
+      "type": "Product",
+      "aliases": [
+        "CyberMate"
+      ],
+      "description": "英维克数据中心风冷解决方案中的机房专用空调",
+      "source_ids": [
+        "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:xrow",
+      "label": "XRow 列间空调",
+      "type": "Product",
+      "aliases": [
+        "XRow"
+      ],
+      "description": "英维克数据中心风冷解决方案中的列间空调",
+      "source_ids": [
+        "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "兆易创新",
+      "label": "兆易创新",
+      "type": "Company",
+      "aliases": [],
+      "description": "集成电路设计企业，主要业务为存储器、微控制器和传感器的研发、技术支持和销售",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "nor_flash",
+      "label": "NOR Flash",
+      "type": "Product",
+      "aliases": [
+        "代码型闪存芯片"
+      ],
+      "description": "公司存储器产品之一，用于存储代码及少量数据",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "nand_flash",
+      "label": "NAND Flash",
+      "type": "Product",
+      "aliases": [
+        "数据型闪存芯片"
+      ],
+      "description": "公司存储器产品之一，属于SLC NAND",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "dram",
+      "label": "DRAM",
+      "type": "Product",
+      "aliases": [
+        "动态随机存取存储器"
+      ],
+      "description": "公司自有品牌存储器产品，包括利基型DDR3L、DDR4",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "gd32_mcu",
+      "label": "GD32™系列MCU",
+      "type": "Product",
+      "aliases": [
+        "GD32系列MCU"
+      ],
+      "description": "基于ARM Cortex-M系列及RISC-V内核的32位通用MCU产品",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "gd30_series",
+      "label": "GD30系列产品",
+      "type": "Product",
+      "aliases": [],
+      "description": "围绕MCU相关生态建设的电源管理、电机驱动、锂电池管理等产品",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "touch_chip",
+      "label": "触控芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司传感器业务产品，包含自容和互容两大品类",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "fingerprint_chip",
+      "label": "指纹识别芯片",
+      "type": "Product",
+      "aliases": [
+        "指纹芯片"
+      ],
+      "description": "公司传感器业务产品，包括电容指纹、OLED屏下镜头式指纹",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "hua_hong_semiconductor",
+      "label": "华虹半导体",
+      "type": "Company",
+      "aliases": [],
+      "description": "全球领先的特色工艺晶圆代工企业",
+      "source_ids": [
+        "src:filing-7a9f465463760e50186f8ab5:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:softstone",
+      "label": "软通动力",
+      "type": "Company",
+      "aliases": [
+        "软通动力信息技术（集团）股份有限公司"
+      ],
+      "description": "数字化创新业务服务提供商",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:isscloud_devops",
+      "label": "iSSCloud 云原生DevOps平台",
+      "type": "Product",
+      "aliases": [
+        "iSSCloud 云原生DevOps平台"
+      ],
+      "description": "面向软件供应链安全、敏捷研发实践等的DevOps平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:isscloud_itsm",
+      "label": "iSSCloud ITSM 一体化运维平台",
+      "type": "Product",
+      "aliases": [
+        "iSSCloud ITSM 一体化运维平台"
+      ],
+      "description": "以Platform Ops理念为根本的一体化运维平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:multicloud_management",
+      "label": "多云管理平台",
+      "type": "Product",
+      "aliases": [],
+      "description": "云原生工具产品",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:container_platform",
+      "label": "容器平台",
+      "type": "Product",
+      "aliases": [],
+      "description": "云原生工具产品",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:devops_platform",
+      "label": "DevOps平台",
+      "type": "Product",
+      "aliases": [],
+      "description": "云原生工具产品",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:multicloud_db_management",
+      "label": "多云数据库管理平台",
+      "type": "Product",
+      "aliases": [],
+      "description": "云原生工具产品",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:zhongming_3",
+      "label": "云上中台•重明3.0",
+      "type": "Product",
+      "aliases": [
+        "云上中台•重明3.0"
+      ],
+      "description": "云原生工具产品",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:tianxuan_2_maas",
+      "label": "软通天璇2.0MaaS平台",
+      "type": "Product",
+      "aliases": [
+        "软通天璇2.0MaaS平台"
+      ],
+      "description": "MaaS平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:瑞芯微",
+      "label": "瑞芯微",
+      "type": "Company",
+      "aliases": [],
+      "description": "专业的集成电路设计企业，AIoT SoC芯片供应商",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:智能应用处理器芯片",
+      "label": "智能应用处理器芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司主要产品，内置CPU和GPU，可按需增加NPU、ISP及多媒体视频编解码器等处理内核",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:RK3588系列",
+      "label": "RK3588系列",
+      "type": "Product",
+      "aliases": [],
+      "description": "高性能通用应用处理器",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:RV1109/RV1126系列",
+      "label": "RV1109/RV1126系列",
+      "type": "Product",
+      "aliases": [],
+      "description": "机器视觉处理器",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:RK3588M",
+      "label": "RK3588M",
+      "type": "Product",
+      "aliases": [],
+      "description": "车载处理器，通过车规AEC-Q100认证",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:RK3588J",
+      "label": "RK3588J",
+      "type": "Product",
+      "aliases": [],
+      "description": "工业控制处理器",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:电源管理芯片",
+      "label": "电源管理芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "数模混合芯片，通常与智能应用处理器芯片配套",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:快充协议芯片",
+      "label": "快充协议芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "数模混合芯片，含手机专用适配器芯片、手机专用终端芯片及多协议快充适配器芯片",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:jiageli",
+      "label": "佳力图",
+      "type": "Company",
+      "aliases": [],
+      "description": "机房环境控制企业，提供精密空调设备、机房环境一体化产品及节能技术服务",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "industry:computer-room-environment-control",
+      "label": "机房环境控制行业",
+      "type": "Industry",
+      "aliases": [],
+      "description": "数据中心机房内部湿度、温度、环境监控和管理等行业",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "industry:special-equipment-manufacturing",
+      "label": "专用设备制造业",
+      "type": "Industry",
+      "aliases": [],
+      "description": "中国证监会行业分类，行业代码C35",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:precision-air-conditioning",
+      "label": "精密空调设备",
+      "type": "Product",
+      "aliases": [],
+      "description": "佳力图主要产品之一",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:integrated-computer-room-environment",
+      "label": "机房环境一体化产品",
+      "type": "Product",
+      "aliases": [],
+      "description": "佳力图主要产品之一",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:energy-saving-service",
+      "label": "节能技术服务",
+      "type": "Product",
+      "aliases": [],
+      "description": "包括老旧数据中心节能改造服务及数据中心运行维护服务",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:wet-film-humidifier",
+      "label": "湿膜加湿器",
+      "type": "Product",
+      "aliases": [],
+      "description": "应客户特别要求提供，与精密空调配套使用",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:precise-air-supply-fan",
+      "label": "精确送风机",
+      "type": "Product",
+      "aliases": [],
+      "description": "应客户特别要求提供，与精密空调配套使用",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:甬矽电子",
+      "label": "甬矽电子",
+      "type": "Company",
+      "aliases": [],
+      "description": "集成电路封装测试企业，提供一站式封装与测试解决方案",
+      "source_ids": [
+        "src:filing-4c8c4492f44703bfa620fa5e:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:集成电路封装测试服务",
+      "label": "集成电路封装测试服务",
+      "type": "Product",
+      "aliases": [
+        "封装和测试服务"
+      ],
+      "description": "公司为集成电路设计企业提供的封装与测试解决方案及加工服务",
+      "source_ids": [
+        "src:filing-4c8c4492f44703bfa620fa5e:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "industry:集成电路封测",
+      "label": "集成电路封测",
+      "type": "Industry",
+      "aliases": [
+        "集成电路封测行业"
+      ],
+      "description": "集成电路封装与测试行业",
+      "source_ids": [
+        "src:filing-4c8c4492f44703bfa620fa5e:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:太辰光",
+      "label": "深圳太辰光通信股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "太辰光"
+      ],
+      "description": "光通信器件及光传感产品研发、制造、销售和服务企业",
+      "source_ids": [
+        "src:filing-cc4d2f5abc3ee2c22486fa44:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company_jinshan_office",
+      "label": "金山办公",
+      "type": "Company",
+      "aliases": [],
+      "description": "办公软件研发企业，2023年半年度报告主体",
+      "source_ids": [
+        "src:filing-97d10deebc9a21ba9cb6a899:p13:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_wps_office",
+      "label": "WPS Office",
+      "type": "Product",
+      "aliases": [
+        "WPS Office 办公软件"
+      ],
+      "description": "公司核心办公软件产品，覆盖桌面版与移动版多端",
+      "source_ids": [
+        "src:filing-97d10deebc9a21ba9cb6a899:p13:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_jinshan_docs",
+      "label": "金山文档",
+      "type": "Product",
+      "aliases": [],
+      "description": "支持多人实时协作的在线文档服务",
+      "source_ids": [
+        "src:filing-97d10deebc9a21ba9cb6a899:p13:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:gaolan",
+      "label": "广州高澜节能技术股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "高澜股份"
+      ],
+      "description": "电力电子装置用纯水冷却设备及控制系统研发、设计、生产和销售企业",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:dc-water-cooling",
+      "label": "直流输电换流阀纯水冷却设备及附件",
+      "type": "Product",
+      "aliases": [
+        "直流水冷产品"
+      ],
+      "description": "公司开发和销售的主要产品之一",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:new-energy-water-cooling",
+      "label": "新能源发电变流器纯水冷却设备及附件",
+      "type": "Product",
+      "aliases": [
+        "新能源发电水冷产品"
+      ],
+      "description": "公司开发和销售的主要产品之一",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:flexible-ac-water-cooling",
+      "label": "柔性交流输配电晶闸管阀纯水冷却设备及附件",
+      "type": "Product",
+      "aliases": [
+        "柔性交流水冷产品"
+      ],
+      "description": "公司开发和销售的主要产品之一",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:electric-drive-water-cooling",
+      "label": "大功率电气传动变频器纯水冷却设备及附件",
+      "type": "Product",
+      "aliases": [
+        "电气传动水冷产品"
+      ],
+      "description": "公司开发和销售的主要产品之一",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:复旦微电",
+      "label": "复旦微电",
+      "type": "Company",
+      "aliases": [],
+      "description": "Fabless模式下的集成电路设计企业，报告主体",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:安全与识别芯片",
+      "label": "安全与识别芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司产品线之一",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:非挥发存储器",
+      "label": "非挥发存储器",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司产品线之一",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:智能电表芯片",
+      "label": "智能电表芯片",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司产品线之一",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:FPGA及其他产品",
+      "label": "FPGA及其他产品",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司产品线之一",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:集成电路测试服务",
+      "label": "集成电路测试服务",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司提供的服务之一",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:天孚通信",
+      "label": "苏州天孚光通信股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "天孚通信"
+      ],
+      "description": "光器件整体解决方案提供商",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:高速同轴光器件产品解决方案",
+      "label": "高速同轴光器件产品解决方案",
+      "type": "Product",
+      "aliases": [],
+      "description": "高速率同轴器件封装解决方案",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:高速光引擎/BOX器件封装解决方案",
+      "label": "高速光引擎/BOX器件封装解决方案",
+      "type": "Product",
+      "aliases": [],
+      "description": "高速率BOX器件封装解决方案",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:微光学产品解决方案",
+      "label": "微光学产品解决方案",
+      "type": "Product",
+      "aliases": [],
+      "description": "微光学解决方案",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:shenling",
+      "label": "申菱环境",
+      "type": "Company",
+      "aliases": [
+        "广东申菱环境系统股份有限公司"
+      ],
+      "description": "专业特种空调及空气环境调节设备企业，提供数据中心温控解决方案",
+      "source_ids": [
+        "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:precision-air-conditioner",
+      "label": "精密空调",
+      "type": "Product",
+      "aliases": [
+        "房间级精密空调",
+        "列间行级精密空调",
+        "机柜级背板空调"
+      ],
+      "description": "用于数据中心等场景的高精度温湿度调控空调设备",
+      "source_ids": [
+        "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:liquid-cooling-system",
+      "label": "液冷温控系统",
+      "type": "Product",
+      "aliases": [
+        "元件级液冷温控系统",
+        "液冷系统"
+      ],
+      "description": "面向高密数据中心的液冷散热温控系统",
+      "source_ids": [
+        "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:dpc-phase-change-cooling",
+      "label": "DPC相变冷却系统",
+      "type": "Product",
+      "aliases": [],
+      "description": "公司数据服务板块的相变冷却产品",
+      "source_ids": [
+        "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company_科大讯飞",
+      "label": "科大讯飞股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "科大讯飞"
+      ],
+      "description": "人工智能核心技术研发与产业化应用企业",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_讯飞开放平台",
+      "label": "讯飞开放平台",
+      "type": "Product",
+      "aliases": [],
+      "description": "国家新一代人工智能开放创新平台，为开发者提供AI能力及解决方案",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_AI学习机",
+      "label": "AI学习机",
+      "type": "Product",
+      "aliases": [],
+      "description": "科大讯飞C端智能硬件产品",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_智能办公本",
+      "label": "智能办公本",
+      "type": "Product",
+      "aliases": [],
+      "description": "科大讯飞C端智能硬件产品",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_智能录音笔",
+      "label": "智能录音笔",
+      "type": "Product",
+      "aliases": [],
+      "description": "科大讯飞C端智能硬件产品",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_翻译机",
+      "label": "翻译机",
+      "type": "Product",
+      "aliases": [],
+      "description": "科大讯飞C端智能硬件产品",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_智能助听器",
+      "label": "智能助听器",
+      "type": "Product",
+      "aliases": [],
+      "description": "科大讯飞C端智能硬件产品",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company_jinghe",
+      "label": "晶合集成",
+      "type": "Company",
+      "aliases": [],
+      "description": "半导体代工企业，报告主体",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_ddic",
+      "label": "DDIC平台产品",
+      "type": "Product",
+      "aliases": [
+        "DDIC"
+      ],
+      "description": "显示驱动芯片平台产品，已实现量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_cis",
+      "label": "CIS平台产品",
+      "type": "Product",
+      "aliases": [
+        "CIS"
+      ],
+      "description": "图像传感器芯片平台产品，已实现量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_mcu",
+      "label": "MCU平台产品",
+      "type": "Product",
+      "aliases": [
+        "MCU"
+      ],
+      "description": "微控制器平台产品，已实现量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product_pmic",
+      "label": "PMIC平台产品",
+      "type": "Product",
+      "aliases": [
+        "PMIC"
+      ],
+      "description": "电源管理芯片平台产品，已实现量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "industry_semiconductor_foundry",
+      "label": "半导体代工",
+      "type": "Industry",
+      "aliases": [],
+      "description": "半导体产业链中的代工环节",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:新易盛",
+      "label": "成都新易盛通信技术股份有限公司",
+      "type": "Company",
+      "aliases": [
+        "新易盛"
+      ],
+      "description": "光模块研发、生产和销售企业",
+      "source_ids": [
+        "src:filing-4924a9a422a24e081ccf2f69:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:optical-module",
+      "label": "光模块",
+      "type": "Product",
+      "aliases": [],
+      "source_ids": [
+        "src:filing-4924a9a422a24e081ccf2f69:p9:0",
+        "src:filing-be61b02069c49a983b3555d7:p10:0",
+        "src:filing-ce88f3199a41c6addafd9dfb:p9:review"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:cpu",
+      "label": "CPU",
+      "type": "Product",
+      "aliases": [
+        "中央处理器"
+      ],
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0",
+        "src:filing-b9786528a76fb929019261c6:p10:review"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "product:optical-components",
+      "label": "光器件",
+      "type": "Product",
+      "aliases": [],
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:科华数据",
+      "label": "科华数据",
+      "type": "Company",
+      "source_ids": [
+        "src:filing-a22fa64f6a72475aeba11e5b:p9:0"
+      ],
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "product:idc-services",
+      "label": "数据中心服务",
+      "type": "Product",
+      "aliases": [],
+      "source_ids": [
+        "src:filing-a22fa64f6a72475aeba11e5b:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:拓维信息",
+      "label": "拓维信息",
+      "type": "Company",
+      "source_ids": [
+        "src:filing-b4fda0784a9f233bcedd6ae9:p9:0"
+      ],
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "product:ioc-system",
+      "label": "IOC智能运行系统",
+      "type": "Product",
+      "aliases": [],
+      "source_ids": [
+        "src:filing-b4fda0784a9f233bcedd6ae9:p9:0"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "company:长电科技",
+      "label": "长电科技",
+      "type": "Company",
+      "source_ids": [
+        "src:filing-6dbd52e0404cf70f83fb73eb:p8:review"
+      ],
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "product:ic-production-testing",
+      "label": "集成电路成品制造与测试服务",
+      "type": "Product",
+      "source_ids": [
+        "src:filing-6dbd52e0404cf70f83fb73eb:p8:review"
+      ],
+      "aliases": [],
       "properties": {}
     }
   ],
@@ -1692,7 +3036,16 @@
       ],
       "evidence": "2025年12月，智谱新一代基座模型GLM-4.7",
       "disclosed_at": "2026-01-08",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:chinadaily-zhipu-ipo"
+          ],
+          "evidence": "2025年12月，智谱新一代基座模型GLM-4.7",
+          "disclosed_at": "2026-01-08"
+        }
+      ]
     },
     {
       "id": "rel:minimax-m25-developed-by-minimax",
@@ -1705,7 +3058,16 @@
       ],
       "evidence": "Today we're introducing our latest model, MiniMax-M2.5.",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:minimax-m25"
+          ],
+          "evidence": "Today we're introducing our latest model, MiniMax-M2.5.",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:minimax-m21-developed-by-minimax",
@@ -1718,7 +3080,16 @@
       ],
       "evidence": "Your name is MiniMax-M2.1 and is built by MiniMax.",
       "disclosed_at": "2026-11-07",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:minimax-m21-github"
+          ],
+          "evidence": "Your name is MiniMax-M2.1 and is built by MiniMax.",
+          "disclosed_at": "2026-11-07"
+        }
+      ]
     },
     {
       "id": "rel:zhipu-listed-as-02513",
@@ -1731,7 +3102,16 @@
       ],
       "evidence": "2026年1月8日，北京智谱华章科技股份有限公司（02513.HK）正式在香港联合交易所挂牌上市",
       "disclosed_at": "2026-01-08",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:chinadaily-zhipu-ipo"
+          ],
+          "evidence": "2026年1月8日，北京智谱华章科技股份有限公司（02513.HK）正式在香港联合交易所挂牌上市",
+          "disclosed_at": "2026-01-08"
+        }
+      ]
     },
     {
       "id": "rel:mthreads-listed-as-688795",
@@ -1744,7 +3124,16 @@
       ],
       "evidence": "证券简称为“摩尔线程”，证券代码为“688795”",
       "disclosed_at": "2025-12-04",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:sse-mthreads-ipo"
+          ],
+          "evidence": "证券简称为“摩尔线程”，证券代码为“688795”",
+          "disclosed_at": "2025-12-04"
+        }
+      ]
     },
     {
       "id": "rel:minimax-listed-as-00100",
@@ -1757,7 +3146,16 @@
       ],
       "evidence": "MiniMax（0100.HK）正式登陸港交所",
       "disclosed_at": "2026-01-09",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:acn-minimax-ipo"
+          ],
+          "evidence": "MiniMax（0100.HK）正式登陸港交所",
+          "disclosed_at": "2026-01-09"
+        }
+      ]
     },
     {
       "id": "rel:alibaba-listed-as-09988",
@@ -1770,7 +3168,16 @@
       ],
       "evidence": "NYSE: BABA and HKEX: 9988",
       "disclosed_at": "2019-11-26",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:alibaba-hkex-listing"
+          ],
+          "evidence": "NYSE: BABA and HKEX: 9988",
+          "disclosed_at": "2019-11-26"
+        }
+      ]
     },
     {
       "id": "rel:mthreads-produces-s5000",
@@ -1783,7 +3190,16 @@
       ],
       "evidence": "MTT S5000是专为大模型训练、推理及高性能计算而设计的全功能GPU智算卡",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-glm5"
+          ],
+          "evidence": "MTT S5000是专为大模型训练、推理及高性能计算而设计的全功能GPU智算卡",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:mthreads-produces-musa",
@@ -1796,7 +3212,16 @@
       ],
       "evidence": "MUSA软件栈的敏捷性是实现Day-0适配的关键",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-glm5"
+          ],
+          "evidence": "MUSA软件栈的敏捷性是实现Day-0适配的关键",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:zhipu-produces-zai",
@@ -1809,7 +3234,16 @@
       ],
       "evidence": "GLM-5 is also available on developer platform api.z.ai and BigModel.cn",
       "disclosed_at": "2026-11-06",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:zai-glm5"
+          ],
+          "evidence": "GLM-5 is also available on developer platform api.z.ai and BigModel.cn",
+          "disclosed_at": "2026-11-06"
+        }
+      ]
     },
     {
       "id": "rel:zhipu-produces-bigmodel",
@@ -1822,7 +3256,16 @@
       ],
       "evidence": "GLM-5 is also available on developer platform api.z.ai and BigModel.cn",
       "disclosed_at": "2026-11-06",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:zai-glm5"
+          ],
+          "evidence": "GLM-5 is also available on developer platform api.z.ai and BigModel.cn",
+          "disclosed_at": "2026-11-06"
+        }
+      ]
     },
     {
       "id": "rel:zhipu-produces-coding-plan",
@@ -1835,7 +3278,16 @@
       ],
       "evidence": "编程订阅产品表现尤为突出，上线短时间内即实现过亿的年度经常性收入",
       "disclosed_at": "2026-01-08",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:chinadaily-zhipu-ipo"
+          ],
+          "evidence": "编程订阅产品表现尤为突出，上线短时间内即实现过亿的年度经常性收入",
+          "disclosed_at": "2026-01-08"
+        }
+      ]
     },
     {
       "id": "rel:minimax-produces-agent",
@@ -1848,7 +3300,16 @@
       ],
       "evidence": "M2.5 已经在 MiniMax Agent 中全面上线",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:minimax-m25-cn"
+          ],
+          "evidence": "M2.5 已经在 MiniMax Agent 中全面上线",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:alibaba-produces-bailian",
@@ -1861,7 +3322,16 @@
       ],
       "evidence": "大模型服务平台百炼 - 大模型应用构建 - 阿里云",
       "disclosed_at": "2026-11-07",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:aliyun-bailian-product"
+          ],
+          "evidence": "大模型服务平台百炼 - 大模型应用构建 - 阿里云",
+          "disclosed_at": "2026-11-07"
+        }
+      ]
     },
     {
       "id": "rel:mtt-s5000-supports-minimax-m25",
@@ -1874,7 +3344,16 @@
       ],
       "evidence": "成功实现了对MiniMax新一代大模型MiniMax M2.5的Day-0极速适配",
       "disclosed_at": "2026-02-14",
-      "relation_group": "adaptation"
+      "relation_group": "adaptation",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-minimax"
+          ],
+          "evidence": "成功实现了对MiniMax新一代大模型MiniMax M2.5的Day-0极速适配",
+          "disclosed_at": "2026-02-14"
+        }
+      ]
     },
     {
       "id": "rel:bailian-hosts-glm5",
@@ -1887,7 +3366,16 @@
       ],
       "evidence": "glm-5模型的推理服务供应商为阿里云百炼",
       "disclosed_at": "2026-11-06",
-      "relation_group": "distribution"
+      "relation_group": "distribution",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:aliyun-glm5"
+          ],
+          "evidence": "glm-5模型的推理服务供应商为阿里云百炼",
+          "disclosed_at": "2026-11-06"
+        }
+      ]
     },
     {
       "id": "rel:bailian-hosts-minimax-m25",
@@ -1900,7 +3388,16 @@
       ],
       "evidence": "MiniMax-M2.5模型的推理服务供应商为阿里云百炼",
       "disclosed_at": "2026-11-06",
-      "relation_group": "distribution"
+      "relation_group": "distribution",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:aliyun-minimax"
+          ],
+          "evidence": "MiniMax-M2.5模型的推理服务供应商为阿里云百炼",
+          "disclosed_at": "2026-11-06"
+        }
+      ]
     },
     {
       "id": "rel:zhipu-belongs-to-foundation-model",
@@ -1913,7 +3410,16 @@
       ],
       "evidence": "专注通用人工智能（AGI）的研发",
       "disclosed_at": "2026-01-08",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:chinadaily-zhipu-ipo"
+          ],
+          "evidence": "专注通用人工智能（AGI）的研发",
+          "disclosed_at": "2026-01-08"
+        }
+      ]
     },
     {
       "id": "rel:minimax-belongs-to-foundation-model",
@@ -1926,7 +3432,16 @@
       ],
       "evidence": "全球領先的通用人工智能科技公司",
       "disclosed_at": "2026-01-09",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:acn-minimax-ipo"
+          ],
+          "evidence": "全球領先的通用人工智能科技公司",
+          "disclosed_at": "2026-01-09"
+        }
+      ]
     },
     {
       "id": "rel:mthreads-belongs-to-gpu",
@@ -1939,7 +3454,16 @@
       ],
       "evidence": "全功能GPU",
       "disclosed_at": "2026-02-12",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-glm5"
+          ],
+          "evidence": "全功能GPU",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:alibaba-belongs-to-cloud-maas",
@@ -1952,7 +3476,16 @@
       ],
       "evidence": "glm-5模型的推理服务供应商为阿里云百炼",
       "disclosed_at": "2026-11-06",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:aliyun-glm5"
+          ],
+          "evidence": "glm-5模型的推理服务供应商为阿里云百炼",
+          "disclosed_at": "2026-11-06"
+        }
+      ]
     },
     {
       "id": "rel:glm5-release-released-model",
@@ -1965,7 +3498,16 @@
       ],
       "evidence": "智谱正式发布新一代大模型GLM-5",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-glm5"
+          ],
+          "evidence": "智谱正式发布新一代大模型GLM-5",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:glm5-release-concerns-zhipu",
@@ -1978,7 +3520,16 @@
       ],
       "evidence": "智谱正式发布新一代大模型GLM-5",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-glm5"
+          ],
+          "evidence": "智谱正式发布新一代大模型GLM-5",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:minimax-release-released-model",
@@ -1991,7 +3542,16 @@
       ],
       "evidence": "今天我们来介绍 MiniMax-M2.5",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:minimax-m25-cn"
+          ],
+          "evidence": "今天我们来介绍 MiniMax-M2.5",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:minimax-release-concerns-minimax",
@@ -2004,7 +3564,16 @@
       ],
       "evidence": "M2.5 已经在 MiniMax Agent 中全面上线",
       "disclosed_at": "2026-02-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:minimax-m25-cn"
+          ],
+          "evidence": "M2.5 已经在 MiniMax Agent 中全面上线",
+          "disclosed_at": "2026-02-12"
+        }
+      ]
     },
     {
       "id": "rel:mtt-minimax-adapt-concerns-model",
@@ -2017,7 +3586,16 @@
       ],
       "evidence": "成功实现了对MiniMax新一代大模型MiniMax M2.5的Day-0极速适配",
       "disclosed_at": "2026-02-14",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-minimax"
+          ],
+          "evidence": "成功实现了对MiniMax新一代大模型MiniMax M2.5的Day-0极速适配",
+          "disclosed_at": "2026-02-14"
+        }
+      ]
     },
     {
       "id": "rel:mtt-minimax-adapt-concerns-product",
@@ -2030,7 +3608,16 @@
       ],
       "evidence": "旗舰级AI训推一体全功能GPU MTT S5000",
       "disclosed_at": "2026-02-14",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-minimax"
+          ],
+          "evidence": "旗舰级AI训推一体全功能GPU MTT S5000",
+          "disclosed_at": "2026-02-14"
+        }
+      ]
     },
     {
       "id": "rel:mtt-minimax-adapt-concerns-company",
@@ -2043,7 +3630,16 @@
       ],
       "evidence": "摩尔线程在其旗舰级AI训推一体全功能GPU MTT S5000上",
       "disclosed_at": "2026-02-14",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-minimax"
+          ],
+          "evidence": "摩尔线程在其旗舰级AI训推一体全功能GPU MTT S5000上",
+          "disclosed_at": "2026-02-14"
+        }
+      ]
     },
     {
       "id": "rel:r1-developed-by-deepseek",
@@ -2056,7 +3652,16 @@
       ],
       "evidence": "We introduce our first-generation reasoning models, DeepSeek-R1-Zero and DeepSeek-R1.",
       "disclosed_at": "2026-11-07",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-github"
+          ],
+          "evidence": "We introduce our first-generation reasoning models, DeepSeek-R1-Zero and DeepSeek-R1.",
+          "disclosed_at": "2026-11-07"
+        }
+      ]
     },
     {
       "id": "rel:deepseek-produces-chat",
@@ -2069,7 +3674,16 @@
       ],
       "evidence": "chat.deepseek.com",
       "disclosed_at": "2025-01-20",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-api"
+          ],
+          "evidence": "chat.deepseek.com",
+          "disclosed_at": "2025-01-20"
+        }
+      ]
     },
     {
       "id": "rel:deepseek-produces-api",
@@ -2082,7 +3696,16 @@
       ],
       "evidence": "Website & API are live now",
       "disclosed_at": "2025-01-20",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-api"
+          ],
+          "evidence": "Website & API are live now",
+          "disclosed_at": "2025-01-20"
+        }
+      ]
     },
     {
       "id": "rel:r1-distill-developed-by-deepseek",
@@ -2095,7 +3718,16 @@
       ],
       "evidence": "we have open-sourced DeepSeek-R1-Zero, DeepSeek-R1, and six dense models distilled from DeepSeek-R1 based on Llama and Qwen",
       "disclosed_at": "2026-11-07",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-github"
+          ],
+          "evidence": "we have open-sourced DeepSeek-R1-Zero, DeepSeek-R1, and six dense models distilled from DeepSeek-R1 based on Llama and Qwen",
+          "disclosed_at": "2026-11-07"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-developed-by-alibaba",
@@ -2108,7 +3740,16 @@
       ],
       "evidence": "Alibaba has launched Qwen3, the latest generation of its open-sourced large language model (LLM) family",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-alibaba-cloud"
+          ],
+          "evidence": "Alibaba has launched Qwen3, the latest generation of its open-sourced large language model (LLM) family",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-235b-developed-by-alibaba",
@@ -2122,7 +3763,16 @@
       "evidence": "MoE models (30B with 3B active, and 235B with 22B active)",
       "disclosed_at": "2025-04-29",
       "relation_group": "direct",
-      "attribution_scope": "Qwen3 series-level; official Alibaba Cloud press release 2025-04-29 lists the 30B/235B MoE variants"
+      "attribution_scope": "Qwen3 series-level; official Alibaba Cloud press release 2025-04-29 lists the 30B/235B MoE variants",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-alibaba-cloud"
+          ],
+          "evidence": "MoE models (30B with 3B active, and 235B with 22B active)",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-30b-developed-by-alibaba",
@@ -2136,7 +3786,16 @@
       "evidence": "MoE models (30B with 3B active, and 235B with 22B active)",
       "disclosed_at": "2025-04-29",
       "relation_group": "direct",
-      "attribution_scope": "Qwen3 series-level; official Alibaba Cloud press release 2025-04-29 lists the 30B/235B MoE variants"
+      "attribution_scope": "Qwen3 series-level; official Alibaba Cloud press release 2025-04-29 lists the 30B/235B MoE variants",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-alibaba-cloud"
+          ],
+          "evidence": "MoE models (30B with 3B active, and 235B with 22B active)",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:alibaba-produces-qwen-chat",
@@ -2149,7 +3808,16 @@
       ],
       "evidence": "Qwen Chat Web (chat.qwen.ai)",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-blog"
+          ],
+          "evidence": "Qwen Chat Web (chat.qwen.ai)",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:alibaba-produces-modelscope",
@@ -2162,7 +3830,16 @@
       ],
       "evidence": "ModelScope",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-github"
+          ],
+          "evidence": "ModelScope",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:mthreads-produces-gpu",
@@ -2175,7 +3852,16 @@
       ],
       "evidence": "摩尔线程团队",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-qwen3"
+          ],
+          "evidence": "摩尔线程团队",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:mthreads-gpu-supports-qwen3",
@@ -2188,7 +3874,16 @@
       ],
       "evidence": "率先完成了Qwen3全系列模型在全功能GPU上的高效支持",
       "disclosed_at": "2025-04-29",
-      "relation_group": "adaptation"
+      "relation_group": "adaptation",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-qwen3"
+          ],
+          "evidence": "率先完成了Qwen3全系列模型在全功能GPU上的高效支持",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:mthreads-gpu-belongs-to-gpu",
@@ -2201,7 +3896,16 @@
       ],
       "evidence": "全功能GPU",
       "disclosed_at": "2025-04-29",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-qwen3"
+          ],
+          "evidence": "全功能GPU",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:hygon-produces-dcu",
@@ -2244,7 +3948,16 @@
       ],
       "evidence": "证券简称为“海光信息”，证券代码为“688041”",
       "disclosed_at": "2022-08-12",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:sse-hygon"
+          ],
+          "evidence": "证券简称为“海光信息”，证券代码为“688041”",
+          "disclosed_at": "2022-08-12"
+        }
+      ]
     },
     {
       "id": "rel:hygon-belongs-to-ai-chip",
@@ -2257,7 +3970,16 @@
       ],
       "evidence": "AI 加速卡",
       "disclosed_at": "2025-02-04",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hygon-adapt"
+          ],
+          "evidence": "AI 加速卡",
+          "disclosed_at": "2025-02-04"
+        }
+      ]
     },
     {
       "id": "rel:baidu-produces-qianfan",
@@ -2270,7 +3992,16 @@
       ],
       "evidence": "百度智能云千帆平台",
       "disclosed_at": "2025-02-03",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:baidu-date"
+          ],
+          "evidence": "百度智能云千帆平台",
+          "disclosed_at": "2025-02-03"
+        }
+      ]
     },
     {
       "id": "rel:baidu-listed-as-09888",
@@ -2283,7 +4014,16 @@
       ],
       "evidence": "股份代號：9888",
       "disclosed_at": "2021-03-23",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hkex-baidu-prospectus"
+          ],
+          "evidence": "股份代號：9888",
+          "disclosed_at": "2021-03-23"
+        }
+      ]
     },
     {
       "id": "rel:baidu-belongs-to-cloud-maas",
@@ -2296,7 +4036,16 @@
       ],
       "evidence": "模型推理托管能力",
       "disclosed_at": "2025-02-05",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:baidu-qianfan"
+          ],
+          "evidence": "模型推理托管能力",
+          "disclosed_at": "2025-02-05"
+        }
+      ]
     },
     {
       "id": "rel:tencent-produces-hai",
@@ -2309,7 +4058,16 @@
       ],
       "evidence": "腾讯云「HAI」上",
       "disclosed_at": "2025-02-02",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:tencent-date"
+          ],
+          "evidence": "腾讯云「HAI」上",
+          "disclosed_at": "2025-02-02"
+        }
+      ]
     },
     {
       "id": "rel:tencent-listed-as-00700",
@@ -2322,7 +4080,16 @@
       ],
       "evidence": "Tencent Holdings Limited (00700)",
       "disclosed_at": "2005-03-30",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hkex-tencent-archive"
+          ],
+          "evidence": "Tencent Holdings Limited (00700)",
+          "disclosed_at": "2005-03-30"
+        }
+      ]
     },
     {
       "id": "rel:tencent-belongs-to-cloud-maas",
@@ -2335,7 +4102,16 @@
       ],
       "evidence": "腾讯云「HAI」",
       "disclosed_at": "2025-02-02",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:tencent-date"
+          ],
+          "evidence": "腾讯云「HAI」",
+          "disclosed_at": "2025-02-02"
+        }
+      ]
     },
     {
       "id": "rel:chinatelecom-produces-ctyun",
@@ -2348,7 +4124,16 @@
       ],
       "evidence": "天翼云",
       "disclosed_at": "2025-02-05",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:ctyun-r1"
+          ],
+          "evidence": "天翼云",
+          "disclosed_at": "2025-02-05"
+        }
+      ]
     },
     {
       "id": "rel:chinatelecom-listed-as-00728",
@@ -2361,7 +4146,16 @@
       ],
       "evidence": "stock code: 728",
       "disclosed_at": "2003-04-28",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hkex-chinatelecom"
+          ],
+          "evidence": "stock code: 728",
+          "disclosed_at": "2003-04-28"
+        }
+      ]
     },
     {
       "id": "rel:chinatelecom-belongs-to-cloud-maas",
@@ -2374,7 +4168,16 @@
       ],
       "evidence": "天翼云",
       "disclosed_at": "2025-02-05",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:ctyun-r1"
+          ],
+          "evidence": "天翼云",
+          "disclosed_at": "2025-02-05"
+        }
+      ]
     },
     {
       "id": "rel:hygon-dcu-supports-r1",
@@ -2387,7 +4190,16 @@
       ],
       "evidence": "国产化适配，并正式上线",
       "disclosed_at": "2025-02-04",
-      "relation_group": "adaptation"
+      "relation_group": "adaptation",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hygon-adapt"
+          ],
+          "evidence": "国产化适配，并正式上线",
+          "disclosed_at": "2025-02-04"
+        }
+      ]
     },
     {
       "id": "rel:hygon-dcu-supports-qwen3",
@@ -2400,7 +4212,16 @@
       ],
       "evidence": "已完成对Qwen3全部8款模型",
       "disclosed_at": "2025-04-29",
-      "relation_group": "adaptation"
+      "relation_group": "adaptation",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hygon-qwen3"
+          ],
+          "evidence": "已完成对Qwen3全部8款模型",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:tencent-hai-hosts-r1",
@@ -2413,7 +4234,16 @@
       ],
       "evidence": "DeepSeek-R1 大模型支持一键部署至腾讯云「HAI」上",
       "disclosed_at": "2025-02-02",
-      "relation_group": "distribution"
+      "relation_group": "distribution",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:tencent-date"
+          ],
+          "evidence": "DeepSeek-R1 大模型支持一键部署至腾讯云「HAI」上",
+          "disclosed_at": "2025-02-02"
+        }
+      ]
     },
     {
       "id": "rel:baidu-qianfan-hosts-r1",
@@ -2426,7 +4256,16 @@
       ],
       "evidence": "DeepSeek-R1和DeepSeek-V3模型已在百度智能云千帆平台上架",
       "disclosed_at": "2025-02-03",
-      "relation_group": "distribution"
+      "relation_group": "distribution",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:baidu-date"
+          ],
+          "evidence": "DeepSeek-R1和DeepSeek-V3模型已在百度智能云千帆平台上架",
+          "disclosed_at": "2025-02-03"
+        }
+      ]
     },
     {
       "id": "rel:ctyun-hosts-r1",
@@ -2439,7 +4278,16 @@
       ],
       "evidence": "天翼云成为国内最早支持 DeepSeek-R1 模型的云服务商之一",
       "disclosed_at": "2025-02-05",
-      "relation_group": "distribution"
+      "relation_group": "distribution",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:ctyun-r1"
+          ],
+          "evidence": "天翼云成为国内最早支持 DeepSeek-R1 模型的云服务商之一",
+          "disclosed_at": "2025-02-05"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-belongs-to-foundation-model",
@@ -2452,7 +4300,16 @@
       ],
       "evidence": "Qwen family of large language models",
       "disclosed_at": "2025-04-29",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-blog"
+          ],
+          "evidence": "Qwen family of large language models",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:alibaba-belongs-to-foundation-model",
@@ -2465,7 +4322,16 @@
       ],
       "evidence": "Qwen team, Alibaba Cloud",
       "disclosed_at": "2025-04-29",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-github"
+          ],
+          "evidence": "Qwen team, Alibaba Cloud",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:deepseek-belongs-to-open-source",
@@ -2478,7 +4344,16 @@
       ],
       "evidence": "6 small models fully open-sourced",
       "disclosed_at": "2025-01-20",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-api"
+          ],
+          "evidence": "6 small models fully open-sourced",
+          "disclosed_at": "2025-01-20"
+        }
+      ]
     },
     {
       "id": "rel:r1-belongs-to-open-source",
@@ -2491,7 +4366,16 @@
       ],
       "evidence": "MIT License",
       "disclosed_at": "2025-01-20",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-api"
+          ],
+          "evidence": "MIT License",
+          "disclosed_at": "2025-01-20"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-belongs-to-open-source",
@@ -2504,7 +4388,16 @@
       ],
       "evidence": "Apache 2.0 license",
       "disclosed_at": "2025-04-29",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-blog"
+          ],
+          "evidence": "Apache 2.0 license",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:alibaba-belongs-to-open-source",
@@ -2517,7 +4410,16 @@
       ],
       "evidence": "open-weighting",
       "disclosed_at": "2025-04-29",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-blog"
+          ],
+          "evidence": "open-weighting",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:deepseek-belongs-to-ai-infrastructure",
@@ -2530,7 +4432,16 @@
       ],
       "evidence": "Website & API are live now",
       "disclosed_at": "2025-01-20",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-api"
+          ],
+          "evidence": "Website & API are live now",
+          "disclosed_at": "2025-01-20"
+        }
+      ]
     },
     {
       "id": "rel:tencent-belongs-to-ai-infrastructure",
@@ -2543,7 +4454,16 @@
       ],
       "evidence": "腾讯云「HAI」",
       "disclosed_at": "2025-02-02",
-      "relation_group": "industry"
+      "relation_group": "industry",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:tencent-date"
+          ],
+          "evidence": "腾讯云「HAI」",
+          "disclosed_at": "2025-02-02"
+        }
+      ]
     },
     {
       "id": "rel:r1-release-released-model",
@@ -2556,7 +4476,16 @@
       ],
       "evidence": "DeepSeek-R1 Release",
       "disclosed_at": "2025-01-20",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-api"
+          ],
+          "evidence": "DeepSeek-R1 Release",
+          "disclosed_at": "2025-01-20"
+        }
+      ]
     },
     {
       "id": "rel:r1-release-concerns-deepseek",
@@ -2569,7 +4498,16 @@
       ],
       "evidence": "DeepSeek-R1 Release",
       "disclosed_at": "2025-01-20",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:deepseek-r1-api"
+          ],
+          "evidence": "DeepSeek-R1 Release",
+          "disclosed_at": "2025-01-20"
+        }
+      ]
     },
     {
       "id": "rel:hygon-adapt-concerns-r1",
@@ -2582,7 +4520,16 @@
       ],
       "evidence": "DeepSeek V3 和 R1 模型",
       "disclosed_at": "2025-02-04",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hygon-adapt"
+          ],
+          "evidence": "DeepSeek V3 和 R1 模型",
+          "disclosed_at": "2025-02-04"
+        }
+      ]
     },
     {
       "id": "rel:hygon-adapt-concerns-dcu",
@@ -2595,7 +4542,16 @@
       ],
       "evidence": "海光 DCU",
       "disclosed_at": "2025-02-04",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hygon-adapt"
+          ],
+          "evidence": "海光 DCU",
+          "disclosed_at": "2025-02-04"
+        }
+      ]
     },
     {
       "id": "rel:hygon-adapt-concerns-hygon",
@@ -2608,7 +4564,16 @@
       ],
       "evidence": "海光信息技术团队",
       "disclosed_at": "2025-02-04",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:hygon-adapt"
+          ],
+          "evidence": "海光信息技术团队",
+          "disclosed_at": "2025-02-04"
+        }
+      ]
     },
     {
       "id": "rel:tencent-hai-concerns-r1",
@@ -2621,7 +4586,16 @@
       ],
       "evidence": "DeepSeek-R1 大模型",
       "disclosed_at": "2025-02-02",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:tencent-date"
+          ],
+          "evidence": "DeepSeek-R1 大模型",
+          "disclosed_at": "2025-02-02"
+        }
+      ]
     },
     {
       "id": "rel:tencent-hai-concerns-product",
@@ -2634,7 +4608,16 @@
       ],
       "evidence": "腾讯云「HAI」",
       "disclosed_at": "2025-02-02",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:tencent-date"
+          ],
+          "evidence": "腾讯云「HAI」",
+          "disclosed_at": "2025-02-02"
+        }
+      ]
     },
     {
       "id": "rel:tencent-hai-concerns-company",
@@ -2647,7 +4630,16 @@
       ],
       "evidence": "深圳市腾讯计算机系统有限公司",
       "disclosed_at": "2025-02-02",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:tencent-date"
+          ],
+          "evidence": "深圳市腾讯计算机系统有限公司",
+          "disclosed_at": "2025-02-02"
+        }
+      ]
     },
     {
       "id": "rel:baidu-qianfan-concerns-r1",
@@ -2661,7 +4653,17 @@
       ],
       "evidence": "DeepSeek-R1和 DeepSeek-V3模型",
       "disclosed_at": "2025-02-03",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:baidu-qianfan",
+            "src:baidu-date"
+          ],
+          "evidence": "DeepSeek-R1和 DeepSeek-V3模型",
+          "disclosed_at": "2025-02-03"
+        }
+      ]
     },
     {
       "id": "rel:baidu-qianfan-concerns-product",
@@ -2675,7 +4677,17 @@
       ],
       "evidence": "百度智能云千帆平台",
       "disclosed_at": "2025-02-03",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:baidu-qianfan",
+            "src:baidu-date"
+          ],
+          "evidence": "百度智能云千帆平台",
+          "disclosed_at": "2025-02-03"
+        }
+      ]
     },
     {
       "id": "rel:baidu-qianfan-concerns-company",
@@ -2689,7 +4701,17 @@
       ],
       "evidence": "百度智能云",
       "disclosed_at": "2025-02-03",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:baidu-qianfan",
+            "src:baidu-date"
+          ],
+          "evidence": "百度智能云",
+          "disclosed_at": "2025-02-03"
+        }
+      ]
     },
     {
       "id": "rel:ctyun-concerns-r1",
@@ -2702,7 +4724,16 @@
       ],
       "evidence": "DeepSeek-R1 模型",
       "disclosed_at": "2025-02-05",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:ctyun-r1"
+          ],
+          "evidence": "DeepSeek-R1 模型",
+          "disclosed_at": "2025-02-05"
+        }
+      ]
     },
     {
       "id": "rel:ctyun-concerns-product",
@@ -2715,7 +4746,16 @@
       ],
       "evidence": "天翼云",
       "disclosed_at": "2025-02-05",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:ctyun-r1"
+          ],
+          "evidence": "天翼云",
+          "disclosed_at": "2025-02-05"
+        }
+      ]
     },
     {
       "id": "rel:ctyun-concerns-company",
@@ -2728,7 +4768,16 @@
       ],
       "evidence": "中国电信今日宣布",
       "disclosed_at": "2025-02-05",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:ctyun-r1"
+          ],
+          "evidence": "中国电信今日宣布",
+          "disclosed_at": "2025-02-05"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-release-released-model",
@@ -2741,7 +4790,16 @@
       ],
       "evidence": "We released the Qwen3 series",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-github"
+          ],
+          "evidence": "We released the Qwen3 series",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-release-concerns-alibaba",
@@ -2754,7 +4812,16 @@
       ],
       "evidence": "Qwen team, Alibaba Cloud",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:qwen3-github"
+          ],
+          "evidence": "Qwen team, Alibaba Cloud",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-mtt-concerns-model",
@@ -2767,7 +4834,16 @@
       ],
       "evidence": "Qwen3全系列模型",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-qwen3"
+          ],
+          "evidence": "Qwen3全系列模型",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-mtt-concerns-product",
@@ -2780,7 +4856,16 @@
       ],
       "evidence": "全功能GPU",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-qwen3"
+          ],
+          "evidence": "全功能GPU",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "id": "rel:qwen3-mtt-concerns-company",
@@ -2793,7 +4878,16 @@
       ],
       "evidence": "摩尔线程团队",
       "disclosed_at": "2025-04-29",
-      "relation_group": "direct"
+      "relation_group": "direct",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:mthreads-qwen3"
+          ],
+          "evidence": "摩尔线程团队",
+          "disclosed_at": "2025-04-29"
+        }
+      ]
     },
     {
       "source": "company:langchao-xinxi",
@@ -2802,11 +4896,28 @@
       "label": "提供产品",
       "evidence": "服务器产品           7,806,243.85",
       "source_ids": [
-        "src:filing-396f017d7ee363ae37f79a4e:p12:1"
+        "src:filing-396f017d7ee363ae37f79a4e:p12:1",
+        "src:filing-91fb812ad24174bc33c09b21:p9:0"
       ],
-      "disclosed_at": "2026-08-29",
+      "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:790f940644eac0e6"
+      "id": "rel:790f940644eac0e6",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-396f017d7ee363ae37f79a4e:p12:1"
+          ],
+          "evidence": "服务器产品           7,806,243.85",
+          "disclosed_at": "2026-08-29"
+        },
+        {
+          "source_ids": [
+            "src:filing-91fb812ad24174bc33c09b21:p9:0"
+          ],
+          "evidence": "涵盖高中低端各类型服务器的云计算Iaas 层系列产品",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:langchao-xinxi",
@@ -2819,7 +4930,16 @@
       ],
       "disclosed_at": "2026-08-29",
       "relation_group": "direct",
-      "id": "rel:acafe5b6fa8216e0"
+      "id": "rel:acafe5b6fa8216e0",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-396f017d7ee363ae37f79a4e:p12:1"
+          ],
+          "evidence": "存储类、交换类\n                         627,577.41",
+          "disclosed_at": "2026-08-29"
+        }
+      ]
     },
     {
       "source": "company:langchao-xinxi",
@@ -2832,7 +4952,16 @@
       ],
       "disclosed_at": "2026-08-29",
       "relation_group": "industry",
-      "id": "rel:1dc7c4c21a56fc2f"
+      "id": "rel:1dc7c4c21a56fc2f",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-396f017d7ee363ae37f79a4e:p12:1"
+          ],
+          "evidence": "电子行业             8,437,872.72",
+          "disclosed_at": "2026-08-29"
+        }
+      ]
     },
     {
       "source": "company:shuguang",
@@ -2845,7 +4974,16 @@
       ],
       "disclosed_at": "2026-08-26",
       "relation_group": "direct",
-      "id": "rel:519c4d29e32b4a65"
+      "id": "rel:519c4d29e32b4a65",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-4a019403c7a57174c6c3d8e8:p7:0"
+          ],
+          "evidence": "公司推出首个单机柜级640卡产品scaleX640",
+          "disclosed_at": "2026-08-26"
+        }
+      ]
     },
     {
       "source": "company:shuguang",
@@ -2858,7 +4996,16 @@
       ],
       "disclosed_at": "2026-08-26",
       "relation_group": "direct",
-      "id": "rel:6d69ff6f3349ba88"
+      "id": "rel:6d69ff6f3349ba88",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-4a019403c7a57174c6c3d8e8:p7:0"
+          ],
+          "evidence": "公司推出首款无线缆箱式超节点scaleX40",
+          "disclosed_at": "2026-08-26"
+        }
+      ]
     },
     {
       "source": "SMIC",
@@ -2901,7 +5048,16 @@
       ],
       "disclosed_at": "2026-08-28",
       "relation_group": "direct",
-      "id": "rel:ce5b55e168f8c10d"
+      "id": "rel:ce5b55e168f8c10d",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6a44b7cfe77129d47089ae71:p11:0"
+          ],
+          "evidence": "为客户提供设计服务与IP 支持、光掩模制造等一站式配套服务",
+          "disclosed_at": "2026-08-28"
+        }
+      ]
     },
     {
       "source": "SMIC",
@@ -2974,7 +5130,16 @@
       ],
       "disclosed_at": "2026-08-08",
       "relation_group": "direct",
-      "id": "rel:eae35e8c2e22a8bb"
+      "id": "rel:eae35e8c2e22a8bb",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-eda895e90e5bbc9976bce9e9:p9:0"
+          ],
+          "evidence": "公司云端产品线目前包括云端智能芯片及板卡、智能整机",
+          "disclosed_at": "2026-08-08"
+        }
+      ]
     },
     {
       "source": "company:中科寒武纪科技股份有限公司",
@@ -2987,7 +5152,16 @@
       ],
       "disclosed_at": "2026-08-08",
       "relation_group": "direct",
-      "id": "rel:6037a57ab724da93"
+      "id": "rel:6037a57ab724da93",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-eda895e90e5bbc9976bce9e9:p9:0"
+          ],
+          "evidence": "公司云端产品线目前包括云端智能芯片及板卡、智能整机",
+          "disclosed_at": "2026-08-08"
+        }
+      ]
     },
     {
       "source": "company:中科寒武纪科技股份有限公司",
@@ -3000,7 +5174,16 @@
       ],
       "disclosed_at": "2026-08-08",
       "relation_group": "industry",
-      "id": "rel:e71e53cebf69c6c6"
+      "id": "rel:e71e53cebf69c6c6",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-eda895e90e5bbc9976bce9e9:p9:0"
+          ],
+          "evidence": "公司所处行业属于“软件和信息技术服务业”中的“集\n成电路设计”",
+          "disclosed_at": "2026-08-08"
+        }
+      ]
     },
     {
       "source": "紫光股份",
@@ -3034,7 +5217,7 @@
     },
     {
       "source": "紫光股份",
-      "target": "服务器",
+      "target": "product:server",
       "type": "PRODUCES",
       "label": "提供产品",
       "evidence": "2、服务器：通用计算服务器、人工智能计算服务器、关键业务计算服务器、边缘计算服务器等",
@@ -3044,7 +5227,7 @@
       ],
       "disclosed_at": "2023-08-25",
       "relation_group": "direct",
-      "id": "rel:4a9df9116a1bc92c",
+      "id": "rel:9a7c3977560f20c5",
       "evidence_records": [
         {
           "source_ids": [
@@ -3133,7 +5316,16 @@
       ],
       "disclosed_at": "2026-08-29",
       "relation_group": "industry",
-      "id": "rel:317e6f3e0ea27901"
+      "id": "rel:317e6f3e0ea27901",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-42d0dec3e163249587eba5ca:p9:0"
+          ],
+          "evidence": "作为数字化及AI 解决方案领导者，公司立足新一代信息通信领域",
+          "disclosed_at": "2026-08-29"
+        }
+      ]
     },
     {
       "source": "company:foxconn_industrial_internet",
@@ -3146,7 +5338,16 @@
       ],
       "disclosed_at": "2026-08-12",
       "relation_group": "direct",
-      "id": "rel:10279501b3b117cd"
+      "id": "rel:10279501b3b117cd",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-34d02741f6651eba443de0b3:p9:0"
+          ],
+          "evidence": "GPU AI 机柜出货量同比增长3.2 倍",
+          "disclosed_at": "2026-08-12"
+        }
+      ]
     },
     {
       "source": "company:foxconn_industrial_internet",
@@ -3159,7 +5360,16 @@
       ],
       "disclosed_at": "2026-08-12",
       "relation_group": "direct",
-      "id": "rel:5d425a4e997f51f2"
+      "id": "rel:5d425a4e997f51f2",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-34d02741f6651eba443de0b3:p9:0"
+          ],
+          "evidence": "ASIC AI 机柜出货量同比增长3 倍",
+          "disclosed_at": "2026-08-12"
+        }
+      ]
     },
     {
       "source": "company:foxconn_industrial_internet",
@@ -3172,7 +5382,16 @@
       ],
       "disclosed_at": "2026-08-12",
       "relation_group": "direct",
-      "id": "rel:2cc1673be18f60df"
+      "id": "rel:2cc1673be18f60df",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-34d02741f6651eba443de0b3:p9:0"
+          ],
+          "evidence": "ASIC CPU 服务器出货量同比增长2.5 倍",
+          "disclosed_at": "2026-08-12"
+        }
+      ]
     },
     {
       "source": "company:foxconn_industrial_internet",
@@ -3181,11 +5400,28 @@
       "label": "所属产业",
       "evidence": "公司深耕工业互联网领域",
       "source_ids": [
-        "src:filing-34d02741f6651eba443de0b3:p9:0"
+        "src:filing-34d02741f6651eba443de0b3:p9:0",
+        "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
       ],
-      "disclosed_at": "2026-08-12",
+      "disclosed_at": "2023-08-09",
       "relation_group": "industry",
-      "id": "rel:147534d0f39bf6c3"
+      "id": "rel:147534d0f39bf6c3",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-34d02741f6651eba443de0b3:p9:0"
+          ],
+          "evidence": "公司深耕工业互联网领域",
+          "disclosed_at": "2026-08-12"
+        },
+        {
+          "source_ids": [
+            "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
+          ],
+          "evidence": "公司是全球领先的高端智能制造及工业互联网解决方案服务商",
+          "disclosed_at": "2023-08-09"
+        }
+      ]
     },
     {
       "source": "company_yuanguang",
@@ -3198,7 +5434,16 @@
       ],
       "disclosed_at": "2023-08-25",
       "relation_group": "direct",
-      "id": "rel:c3a9fe8a809ae6c6"
+      "id": "rel:c3a9fe8a809ae6c6",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6f3033ef7691b965a676f94c:p10:0"
+          ],
+          "evidence": "主营业务为光芯片的研发、设计、生产与销售",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
     },
     {
       "source": "company_yuanguang",
@@ -3211,7 +5456,16 @@
       ],
       "disclosed_at": "2023-08-25",
       "relation_group": "industry",
-      "id": "rel:82c26b8896301d11"
+      "id": "rel:82c26b8896301d11",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6f3033ef7691b965a676f94c:p10:0"
+          ],
+          "evidence": "公司聚焦于光芯片行业",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3224,7 +5478,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:02de110331e1ab83"
+      "id": "rel:02de110331e1ab83",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "传输类光收发模块、光放大器、波长管理类光器件",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3237,7 +5500,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:581c198b6ef81475"
+      "id": "rel:581c198b6ef81475",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "光放大器包括：EDFA（掺铒光纤放大器）、RFA（拉曼放大器）",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3250,7 +5522,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:f54696604870b9c4"
+      "id": "rel:f54696604870b9c4",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "波长和功率管理类光器件包括：MUX/DEMUX（复用/解复用）、WSS（波长交换开关）、MCS（Multicast Switch）等",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3263,7 +5544,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:25f0a058e8363d41"
+      "id": "rel:25f0a058e8363d41",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "提供数据中心内互联光模块、数据中心互联光模块、AOC（有源光缆）等产品",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3276,7 +5566,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:43bd686e183da9cf"
+      "id": "rel:43bd686e183da9cf",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "数据中心互联光模块包括400G ZR QSFP-DD DCO、400G ZR+ QSFP-DD DCO 等产品",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3289,7 +5588,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:9ae8dbee102b91fa"
+      "id": "rel:9ae8dbee102b91fa",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "提供数据中心内互联光模块、数据中心互联光模块、AOC（有源光缆）等产品",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3302,7 +5610,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "direct",
-      "id": "rel:1f6350af8d600126"
+      "id": "rel:1f6350af8d600126",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "公司接入类产品支持固网接入和无线接入应用",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:光迅科技",
@@ -3315,7 +5632,16 @@
       ],
       "disclosed_at": "2023-08-26",
       "relation_group": "industry",
-      "id": "rel:1377bf717ef022fd"
+      "id": "rel:1377bf717ef022fd",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:0"
+          ],
+          "evidence": "公司在全球光器件行业排名保持第四",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     },
     {
       "source": "company:澜起科技",
@@ -3328,7 +5654,16 @@
       ],
       "disclosed_at": "2023-08-24",
       "relation_group": "industry",
-      "id": "rel:1a9670e291a54684"
+      "id": "rel:1a9670e291a54684",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b81391d19a7c6f18f68a4f63:p11:0"
+          ],
+          "evidence": "公司是一家集成电路设计企业",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3341,7 +5676,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "industry",
-      "id": "rel:87f038883abd5651"
+      "id": "rel:87f038883abd5651",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "公司的主营业务为集成电路封装测试",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3354,7 +5698,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "direct",
-      "id": "rel:a2dd46f078a2625a"
+      "id": "rel:a2dd46f078a2625a",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "目前公司集成电路封装产品主要有 DIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、MCM（MCP）、SiP、WLP、TSV、Bumping、MEMS、Fan-Out 等多个系列",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3367,7 +5720,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "direct",
-      "id": "rel:3797bf3d4fa3dd7f"
+      "id": "rel:3797bf3d4fa3dd7f",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "目前公司集成电路封装产品主要有 DIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、MCM（MCP）、SiP、WLP、TSV、Bumping、MEMS、Fan-Out 等多个系列",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3380,7 +5742,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "direct",
-      "id": "rel:08f696ead6b74468"
+      "id": "rel:08f696ead6b74468",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "目前公司集成电路封装产品主要有 DIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、MCM（MCP）、SiP、WLP、TSV、Bumping、MEMS、Fan-Out 等多个系列",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3393,7 +5764,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "direct",
-      "id": "rel:81252e2cde25b4d6"
+      "id": "rel:81252e2cde25b4d6",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "目前公司集成电路封装产品主要有 DIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、MCM（MCP）、SiP、WLP、TSV、Bumping、MEMS、Fan-Out 等多个系列",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3406,7 +5786,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "direct",
-      "id": "rel:02ce90714967d046"
+      "id": "rel:02ce90714967d046",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "目前公司集成电路封装产品主要有 DIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、MCM（MCP）、SiP、WLP、TSV、Bumping、MEMS、Fan-Out 等多个系列",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3419,7 +5808,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "direct",
-      "id": "rel:5a962ae652ea9aa9"
+      "id": "rel:5a962ae652ea9aa9",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "目前公司集成电路封装产品主要有 DIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、MCM（MCP）、SiP、WLP、TSV、Bumping、MEMS、Fan-Out 等多个系列",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company_huatian_tech",
@@ -3432,7 +5830,16 @@
       ],
       "disclosed_at": "2023-08-29",
       "relation_group": "direct",
-      "id": "rel:ca25cac4aec2423b"
+      "id": "rel:ca25cac4aec2423b",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81fc1a53e6d2714eba7891f1:p10:0"
+          ],
+          "evidence": "目前公司集成电路封装产品主要有 DIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、MCM（MCP）、SiP、WLP、TSV、Bumping、MEMS、Fan-Out 等多个系列",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
     },
     {
       "source": "company:苏州旭创",
@@ -3445,7 +5852,16 @@
       ],
       "disclosed_at": "2023-08-28",
       "relation_group": "direct",
-      "id": "rel:8252965f8712e6d4"
+      "id": "rel:8252965f8712e6d4",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-be61b02069c49a983b3555d7:p10:0"
+          ],
+          "evidence": "全资子公司苏州旭创致力于高端光通信收发模块的研发、设计、封装、测试和销售",
+          "disclosed_at": "2023-08-28"
+        }
+      ]
     },
     {
       "source": "company:中际旭创",
@@ -3458,7 +5874,16 @@
       ],
       "disclosed_at": "2023-08-28",
       "relation_group": "industry",
-      "id": "rel:c472cdaf1bf21c21"
+      "id": "rel:c472cdaf1bf21c21",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-be61b02069c49a983b3555d7:p10:0"
+          ],
+          "evidence": "公司主营业务为高端光通信收发模块以及光器件的研发、生产及销售",
+          "disclosed_at": "2023-08-28"
+        }
+      ]
     },
     {
       "source": "company:hygon",
@@ -3471,7 +5896,2392 @@
       ],
       "disclosed_at": "2023-08-25",
       "relation_group": "industry",
-      "id": "rel:19ab3eae85834102"
+      "id": "rel:19ab3eae85834102",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b9786528a76fb929019261c6:p9:0"
+          ],
+          "evidence": "公司属于“1、新一代信息技术产业”中“1.3、新兴软件和新型信息技术服务”中“1.3.4、新型信息技术服务”之“6520、集成电路设计”",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:神州数码",
+      "target": "product:神州鲲泰",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "持续打造自主品牌“神州鲲泰”系列产品及解决方案",
+      "source_ids": [
+        "src:filing-272a6563266a37377da257df:p12:1"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:b84a2d6aa4a497c0",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-272a6563266a37377da257df:p12:1"
+          ],
+          "evidence": "持续打造自主品牌“神州鲲泰”系列产品及解决方案",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "company:神州数码",
+      "target": "product:神州鲲泰新一代中心训练服务器",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司推出了基于鲲鹏920+昇腾910 处理器的神州鲲泰新一代中心训练服务器",
+      "source_ids": [
+        "src:filing-272a6563266a37377da257df:p12:1"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:0ef50f7a6d16adac",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-272a6563266a37377da257df:p12:1"
+          ],
+          "evidence": "公司推出了基于鲲鹏920+昇腾910 处理器的神州鲲泰新一代中心训练服务器",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "company:hengxuan_tech",
+      "target": "product:smart_av_soc",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司的主营业务是智能音视频SoC 芯片设计、研发及销售",
+      "source_ids": [
+        "src:filing-b31905e1ff9556621fd8727f:p12:0"
+      ],
+      "disclosed_at": "2023-08-23",
+      "relation_group": "direct",
+      "id": "rel:39b4c770bddf6023",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b31905e1ff9556621fd8727f:p12:0"
+          ],
+          "evidence": "公司的主营业务是智能音视频SoC 芯片设计、研发及销售",
+          "disclosed_at": "2023-08-23"
+        }
+      ]
+    },
+    {
+      "source": "company:hengxuan_tech",
+      "target": "industry:集成电路设计",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司所处行业属于“软件和信息技术服务业”中的“集成电路设计”",
+      "source_ids": [
+        "src:filing-b31905e1ff9556621fd8727f:p12:0"
+      ],
+      "disclosed_at": "2023-08-23",
+      "relation_group": "industry",
+      "id": "rel:c4ef996a57164836",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b31905e1ff9556621fd8727f:p12:0"
+          ],
+          "evidence": "公司所处行业属于“软件和信息技术服务业”中的“集成电路设计”",
+          "disclosed_at": "2023-08-23"
+        }
+      ]
+    },
+    {
+      "source": "company:中科寒武纪科技股份有限公司",
+      "target": "product:server",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "整机亦由公司自研的训练服务器产品",
+      "source_ids": [
+        "src:filing-7e224106f4b0c9696ce51952:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:350cf20381d6e1ba",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7e224106f4b0c9696ce51952:p10:0"
+          ],
+          "evidence": "整机亦由公司自研的训练服务器产品",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "company_tongfu_microelectronics",
+      "target": "industry_ic_packaging_testing",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司是一家国内领先、世界先进的集成电路封装测试服务提供商",
+      "source_ids": [
+        "src:filing-a63677d65240500559d7d10f:p9:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "industry",
+      "id": "rel:366582524507cd0d",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a63677d65240500559d7d10f:p9:0"
+          ],
+          "evidence": "公司是一家国内领先、世界先进的集成电路封装测试服务提供商",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "华勤技术",
+      "target": "product:server",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:1b29343d54acd952",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+          ],
+          "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "华勤技术",
+      "target": "智能手机",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司各业务的产品线涵盖智能手机",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:383e738d9721b59d",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+          ],
+          "evidence": "公司各业务的产品线涵盖智能手机",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "华勤技术",
+      "target": "笔记本电脑",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司各业务的产品线涵盖智能手机、笔记本电脑",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:2d6647a80c6812e9",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+          ],
+          "evidence": "公司各业务的产品线涵盖智能手机、笔记本电脑",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "华勤技术",
+      "target": "平板电脑",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司各业务的产品线涵盖智能手机、笔记本电脑、平板电脑",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:e93d2b910a704530",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+          ],
+          "evidence": "公司各业务的产品线涵盖智能手机、笔记本电脑、平板电脑",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "华勤技术",
+      "target": "AI服务器",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:3153e65ad0d12eda",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+          ],
+          "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "华勤技术",
+      "target": "通用服务器",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:87c14ae5e3417041",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+          ],
+          "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "华勤技术",
+      "target": "交换机",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+      "source_ids": [
+        "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:fb3d05fade483ac3",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-01e856fc13f47c7be57e17c1:p10:0"
+          ],
+          "evidence": "公司服务器业务主要包括通用服务器、交换机与AI 服务器",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "紫光国芯微电子股份有限公司",
+      "target": "智能终端安全芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "以POS 机安全芯片、非接触读写器芯片等为代表的智能终端安全芯片",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:dd66933340fa5f93",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-cc204ffc44156334a59402d2:p9:0"
+          ],
+          "evidence": "以POS 机安全芯片、非接触读写器芯片等为代表的智能终端安全芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "紫光国芯微电子股份有限公司",
+      "target": "SIM卡芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "以SIM 卡芯片、金融IC 卡芯片、电子证照芯片等为代表的智能卡安全芯片",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:298d32eca7767ffc",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-cc204ffc44156334a59402d2:p9:0"
+          ],
+          "evidence": "以SIM 卡芯片、金融IC 卡芯片、电子证照芯片等为代表的智能卡安全芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "紫光国芯微电子股份有限公司",
+      "target": "金融IC卡芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "以SIM 卡芯片、金融IC 卡芯片、电子证照芯片等为代表的智能卡安全芯片",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:8002ea1a443357ac",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-cc204ffc44156334a59402d2:p9:0"
+          ],
+          "evidence": "以SIM 卡芯片、金融IC 卡芯片、电子证照芯片等为代表的智能卡安全芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "紫光国芯微电子股份有限公司",
+      "target": "电子证照芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "以SIM 卡芯片、金融IC 卡芯片、电子证照芯片等为代表的智能卡安全芯片",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:b39db57f0ef661a2",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-cc204ffc44156334a59402d2:p9:0"
+          ],
+          "evidence": "以SIM 卡芯片、金融IC 卡芯片、电子证照芯片等为代表的智能卡安全芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "紫光国芯微电子股份有限公司",
+      "target": "集成电路",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司为国内主要的综合性集成电路上市公司之一",
+      "source_ids": [
+        "src:filing-cc204ffc44156334a59402d2:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "industry",
+      "id": "rel:305ab0a0b18a1d38",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-cc204ffc44156334a59402d2:p9:0"
+          ],
+          "evidence": "公司为国内主要的综合性集成电路上市公司之一",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:龙芯1号",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:4513ab9b55cdacab",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:龙芯2号",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:b7db5e0c9fa41171",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:龙芯3号",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:40da7b623ba5c744",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:桥片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:f474b1d65e2f5f2b",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片及桥片等配套芯片",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:3A5000",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:5dd2a994e9ea7c40",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:3C5000",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:0d47a6d377471b6d",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:3D5000",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:3e9b0b33821e79da",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "industry:集成电路设计",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "国民经济行业为“6520 集成电路设计”",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "industry",
+      "id": "rel:509f8b0815865c20",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "国民经济行业为“6520 集成电路设计”",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:yingweike",
+      "target": "product:coolinside",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司已推出针对算力设备和数据中心的Coolinside 液冷机柜及全链条液冷解决方案",
+      "source_ids": [
+        "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+      ],
+      "disclosed_at": "2023-08-22",
+      "relation_group": "direct",
+      "id": "rel:3a8854b6945b5a18",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+          ],
+          "evidence": "公司已推出针对算力设备和数据中心的Coolinside 液冷机柜及全链条液冷解决方案",
+          "disclosed_at": "2023-08-22"
+        }
+      ]
+    },
+    {
+      "source": "company:yingweike",
+      "target": "product:cybermate",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "数据中心的风冷解决方案包括CyberMate 机房专用空调＆实验室专用空调",
+      "source_ids": [
+        "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+      ],
+      "disclosed_at": "2023-08-22",
+      "relation_group": "direct",
+      "id": "rel:21dd3d6439f60437",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+          ],
+          "evidence": "数据中心的风冷解决方案包括CyberMate 机房专用空调＆实验室专用空调",
+          "disclosed_at": "2023-08-22"
+        }
+      ]
+    },
+    {
+      "source": "company:yingweike",
+      "target": "product:xrow",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "XRow 列间空调",
+      "source_ids": [
+        "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+      ],
+      "disclosed_at": "2023-08-22",
+      "relation_group": "direct",
+      "id": "rel:45ab4bd7c0136847",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-81f421078df27f1b43e8cb1a:p9:0"
+          ],
+          "evidence": "XRow 列间空调",
+          "disclosed_at": "2023-08-22"
+        }
+      ]
+    },
+    {
+      "source": "company:foxconn_industrial_internet",
+      "target": "product:server",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "陆续推出一系列面向多场景及多维度的边缘服务器、数据中心模块化及可拓展的高性能服务器",
+      "source_ids": [
+        "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
+      ],
+      "disclosed_at": "2023-08-09",
+      "relation_group": "direct",
+      "id": "rel:2e1b2a4a7e47bbe1",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
+          ],
+          "evidence": "陆续推出一系列面向多场景及多维度的边缘服务器、数据中心模块化及可拓展的高性能服务器",
+          "disclosed_at": "2023-08-09"
+        }
+      ]
+    },
+    {
+      "source": "company:foxconn_industrial_internet",
+      "target": "网络设备",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司数据中心、企业网络、无线网络设备与终端精密结构件等产品出货持续保持稳定增长",
+      "source_ids": [
+        "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
+      ],
+      "disclosed_at": "2023-08-09",
+      "relation_group": "direct",
+      "id": "rel:44cfe7812a571879",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-c0b4bc8ef485404bcdcf67e6:p8:0"
+          ],
+          "evidence": "公司数据中心、企业网络、无线网络设备与终端精密结构件等产品出货持续保持稳定增长",
+          "disclosed_at": "2023-08-09"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "industry:集成电路设计",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司所处行业属于“软件和信息技术服务业”中的“集成电路设计”",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "industry",
+      "id": "rel:d0bc6eb6d8c4d743",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "公司所处行业属于“软件和信息技术服务业”中的“集成电路设计”",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "nor_flash",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司存储器产品包括闪存芯片（NOR Flash、NAND Flash）",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:9bb32744ffdd2cd8",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "公司存储器产品包括闪存芯片（NOR Flash、NAND Flash）",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "nand_flash",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司存储器产品包括闪存芯片（NOR Flash、NAND Flash）",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:0ba7f210634f7ada",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "公司存储器产品包括闪存芯片（NOR Flash、NAND Flash）",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "dram",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司自有品牌DRAM 产品中，利基型DDR3L 产品",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:85188c6b4a4daa37",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "公司自有品牌DRAM 产品中，利基型DDR3L 产品",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "gd32_mcu",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "GD32™系列MCU 采用了ARM® Cortex®-M3",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:9ba44ede2f241493",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "GD32™系列MCU 采用了ARM® Cortex®-M3",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "gd30_series",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司GD30 系列产品，围绕 MCU 相关生态建设",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:4a9fec173ab46890",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "公司GD30 系列产品，围绕 MCU 相关生态建设",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "touch_chip",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司传感器业务（Sensor）包括触控芯片、指纹识别芯片",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:a7cfe5b8068b7aa6",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "公司传感器业务（Sensor）包括触控芯片、指纹识别芯片",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "兆易创新",
+      "target": "fingerprint_chip",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司传感器业务（Sensor）包括触控芯片、指纹识别芯片",
+      "source_ids": [
+        "src:filing-777e816d146190f306baf294:p8:1"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:9f91278dd83a9f68",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-777e816d146190f306baf294:p8:1"
+          ],
+          "evidence": "公司传感器业务（Sensor）包括触控芯片、指纹识别芯片",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "hua_hong_semiconductor",
+      "target": "wafer_foundry_service",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "提供包括嵌入式/独立式非易失性存储器、功率器件、模拟与电源管理、逻辑与射频等多元化特色工艺平台的晶圆代工及配套服务",
+      "source_ids": [
+        "src:filing-7a9f465463760e50186f8ab5:p9:0"
+      ],
+      "disclosed_at": "2023-08-30",
+      "relation_group": "direct",
+      "id": "rel:08e3546a18e8de71",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7a9f465463760e50186f8ab5:p9:0"
+          ],
+          "evidence": "提供包括嵌入式/独立式非易失性存储器、功率器件、模拟与电源管理、逻辑与射频等多元化特色工艺平台的晶圆代工及配套服务",
+          "disclosed_at": "2023-08-30"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:isscloud_devops",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "软通动力iSSCloud 云原生DevOps平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:bb7a9578a066776c",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "软通动力iSSCloud 云原生DevOps平台",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:isscloud_itsm",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "iSSCloud ITSM 一体化运维平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:2f85107280fa5fba",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "iSSCloud ITSM 一体化运维平台",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:multicloud_management",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "重点推出了多云管理平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:aa86241eded4b060",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "重点推出了多云管理平台",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:container_platform",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "重点推出了多云管理平台、容器平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:5316526f39971bce",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "重点推出了多云管理平台、容器平台",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:devops_platform",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:bff733a627d6465e",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:multicloud_db_management",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台、多云数据库管理平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:b0751a404432b17c",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台、多云数据库管理平台",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:zhongming_3",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台、多云数据库管理平台、iSSCloud ITSM 一体化运维平台、云上中台•重明3.0",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:eabd06afc7983f72",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台、多云数据库管理平台、iSSCloud ITSM 一体化运维平台、云上中台•重明3.0",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:softstone",
+      "target": "product:tianxuan_2_maas",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台、多云数据库管理平台、iSSCloud ITSM 一体化运维平台、云上中台•重明3.0、软通天璇2.0MaaS 平台",
+      "source_ids": [
+        "src:filing-815336b510970e0ef5381fa5:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:a286b2a47b9ec71a",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-815336b510970e0ef5381fa5:p12:0"
+          ],
+          "evidence": "重点推出了多云管理平台、容器平台、DevOps 平台、多云数据库管理平台、iSSCloud ITSM 一体化运维平台、云上中台•重明3.0、软通天璇2.0MaaS 平台",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:shuguang",
+      "target": "存储产品",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司为用户提供包括分布式文件、分布式块、分布式对象、混闪和全闪系列集中式存储等产品及一体化解决方案",
+      "source_ids": [
+        "src:filing-98da5ba22cc28b94570b2a2f:p10:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:ca27ece6bef98b67",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-98da5ba22cc28b94570b2a2f:p10:0"
+          ],
+          "evidence": "公司为用户提供包括分布式文件、分布式块、分布式对象、混闪和全闪系列集中式存储等产品及一体化解决方案",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "industry:集成电路设计",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司是专业的集成电路设计企业",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "industry",
+      "id": "rel:cc1ed68ffe2f5be9",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "公司是专业的集成电路设计企业",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "product:智能应用处理器芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司产品以智能应用处理器芯片为主",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "direct",
+      "id": "rel:df5e27091f0a288e",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "公司产品以智能应用处理器芯片为主",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "product:RK3588系列",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "高性能的应用处理器，如RK3588 系列",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "direct",
+      "id": "rel:1bccb237e1333232",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "高性能的应用处理器，如RK3588 系列",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "product:RV1109/RV1126系列",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "机器视觉处理器包含RV1109/RV1126 系列",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "direct",
+      "id": "rel:b79e2526046d4529",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "机器视觉处理器包含RV1109/RV1126 系列",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "product:RK3588M",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "车载处理器包含RK3588M、RK3358M、RK3308M 等",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "direct",
+      "id": "rel:9e1a805c09051335",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "车载处理器包含RK3588M、RK3358M、RK3308M 等",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "product:RK3588J",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "工业控制处理器包含RK3588J、RK3568J、RK3358J 等",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "direct",
+      "id": "rel:bb98939f33b48f3b",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "工业控制处理器包含RK3588J、RK3568J、RK3358J 等",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "product:电源管理芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司的数模混合芯片包括电源管理芯片",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "direct",
+      "id": "rel:eff7de8d64b1c208",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "公司的数模混合芯片包括电源管理芯片",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:瑞芯微",
+      "target": "product:快充协议芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "三种细分产品系列的快充协议芯片",
+      "source_ids": [
+        "src:filing-a23ec24b0f917ab745257c23:p9:0"
+      ],
+      "disclosed_at": "2023-08-15",
+      "relation_group": "direct",
+      "id": "rel:a28843d6a313323b",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a23ec24b0f917ab745257c23:p9:0"
+          ],
+          "evidence": "三种细分产品系列的快充协议芯片",
+          "disclosed_at": "2023-08-15"
+        }
+      ]
+    },
+    {
+      "source": "company:jiageli",
+      "target": "industry:computer-room-environment-control",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司所处的细分行业为机房环境控制行业",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "industry",
+      "id": "rel:65df3b93ee8c6ff8",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7d40ca476170a3d495192c33:p9:0"
+          ],
+          "evidence": "公司所处的细分行业为机房环境控制行业",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:jiageli",
+      "target": "industry:special-equipment-manufacturing",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司属于专用设备制造业（行业代码：C35）",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "industry",
+      "id": "rel:a21353371452f62f",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7d40ca476170a3d495192c33:p9:0"
+          ],
+          "evidence": "公司属于专用设备制造业（行业代码：C35）",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:jiageli",
+      "target": "product:precision-air-conditioning",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司主要产品为精密空调设备、机房环境一体化产品",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:124de99d5a878ded",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7d40ca476170a3d495192c33:p9:0"
+          ],
+          "evidence": "公司主要产品为精密空调设备、机房环境一体化产品",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:jiageli",
+      "target": "product:integrated-computer-room-environment",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司主要产品为精密空调设备、机房环境一体化产品",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:db704e68595fba30",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7d40ca476170a3d495192c33:p9:0"
+          ],
+          "evidence": "公司主要产品为精密空调设备、机房环境一体化产品",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:jiageli",
+      "target": "product:energy-saving-service",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "为客户提供技术服务业务，包括旨在解决老旧数据中心高能耗问题的节能改造服务以及数据中心的运行维护服务等",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:9d1863ed8d012c7d",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7d40ca476170a3d495192c33:p9:0"
+          ],
+          "evidence": "为客户提供技术服务业务，包括旨在解决老旧数据中心高能耗问题的节能改造服务以及数据中心的运行维护服务等",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:jiageli",
+      "target": "product:wet-film-humidifier",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司还会应客户的特别要求提供湿膜加湿器、精确送风机等产品",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:2bbc325de3200899",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7d40ca476170a3d495192c33:p9:0"
+          ],
+          "evidence": "公司还会应客户的特别要求提供湿膜加湿器、精确送风机等产品",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:jiageli",
+      "target": "product:precise-air-supply-fan",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司还会应客户的特别要求提供湿膜加湿器、精确送风机等产品",
+      "source_ids": [
+        "src:filing-7d40ca476170a3d495192c33:p9:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:ac6d9855f8e50eca",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-7d40ca476170a3d495192c33:p9:0"
+          ],
+          "evidence": "公司还会应客户的特别要求提供湿膜加湿器、精确送风机等产品",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:甬矽电子",
+      "target": "product:集成电路封装测试服务",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供一站式的集成电路封装与测试解决方案",
+      "source_ids": [
+        "src:filing-4c8c4492f44703bfa620fa5e:p12:0"
+      ],
+      "disclosed_at": "2023-08-18",
+      "relation_group": "direct",
+      "id": "rel:92ebddc192c0a55b",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-4c8c4492f44703bfa620fa5e:p12:0"
+          ],
+          "evidence": "公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供一站式的集成电路封装与测试解决方案",
+          "disclosed_at": "2023-08-18"
+        }
+      ]
+    },
+    {
+      "source": "company:甬矽电子",
+      "target": "industry:集成电路封测",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "从成立之初即聚焦集成电路封测业务中的先进封装领域",
+      "source_ids": [
+        "src:filing-4c8c4492f44703bfa620fa5e:p12:0"
+      ],
+      "disclosed_at": "2023-08-18",
+      "relation_group": "industry",
+      "id": "rel:ead7795d047137ca",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-4c8c4492f44703bfa620fa5e:p12:0"
+          ],
+          "evidence": "从成立之初即聚焦集成电路封测业务中的先进封装领域",
+          "disclosed_at": "2023-08-18"
+        }
+      ]
+    },
+    {
+      "source": "company:太辰光",
+      "target": "product:AOC",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "光模块、有源光缆等",
+      "source_ids": [
+        "src:filing-cc4d2f5abc3ee2c22486fa44:p9:0"
+      ],
+      "disclosed_at": "2023-08-18",
+      "relation_group": "direct",
+      "id": "rel:ae4373d45f7060f0",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-cc4d2f5abc3ee2c22486fa44:p9:0"
+          ],
+          "evidence": "光模块、有源光缆等",
+          "disclosed_at": "2023-08-18"
+        }
+      ]
+    },
+    {
+      "source": "company_jinshan_office",
+      "target": "product_wps_office",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "WPS Office 办公软件是公司的核心产品",
+      "source_ids": [
+        "src:filing-97d10deebc9a21ba9cb6a899:p13:0"
+      ],
+      "disclosed_at": "2023-08-23",
+      "relation_group": "direct",
+      "id": "rel:3a2fc7d5cebb6f4a",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-97d10deebc9a21ba9cb6a899:p13:0"
+          ],
+          "evidence": "WPS Office 办公软件是公司的核心产品",
+          "disclosed_at": "2023-08-23"
+        }
+      ]
+    },
+    {
+      "source": "company_jinshan_office",
+      "target": "product_jinshan_docs",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "金山文档是一款支持多人实时协作的在线文档服务",
+      "source_ids": [
+        "src:filing-97d10deebc9a21ba9cb6a899:p13:0"
+      ],
+      "disclosed_at": "2023-08-23",
+      "relation_group": "direct",
+      "id": "rel:27ff191c152acfae",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-97d10deebc9a21ba9cb6a899:p13:0"
+          ],
+          "evidence": "金山文档是一款支持多人实时协作的在线文档服务",
+          "disclosed_at": "2023-08-23"
+        }
+      ]
+    },
+    {
+      "source": "company:gaolan",
+      "target": "product:dc-water-cooling",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司开发和销售的主要产品包括直流输电换流阀纯水冷却设备及附件（直流水冷产品）",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:b2955220dac8c270",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-544af23f8f0f048d31809854:p11:0"
+          ],
+          "evidence": "公司开发和销售的主要产品包括直流输电换流阀纯水冷却设备及附件（直流水冷产品）",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:gaolan",
+      "target": "product:new-energy-water-cooling",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "新能源发电变流器纯水冷却设备及附件（新能源发电水冷产品）",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:5a40927047323d83",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-544af23f8f0f048d31809854:p11:0"
+          ],
+          "evidence": "新能源发电变流器纯水冷却设备及附件（新能源发电水冷产品）",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:gaolan",
+      "target": "product:flexible-ac-water-cooling",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "柔性交流输配电晶闸管阀纯水冷却设备及附件（柔性交流水冷产品）",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:568ba321fafaf631",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-544af23f8f0f048d31809854:p11:0"
+          ],
+          "evidence": "柔性交流输配电晶闸管阀纯水冷却设备及附件（柔性交流水冷产品）",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:gaolan",
+      "target": "product:electric-drive-water-cooling",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "大功率电气传动变频器纯水冷却设备及附件（电气传动水冷产品）",
+      "source_ids": [
+        "src:filing-544af23f8f0f048d31809854:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:947d90013f4a001e",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-544af23f8f0f048d31809854:p11:0"
+          ],
+          "evidence": "大功率电气传动变频器纯水冷却设备及附件（电气传动水冷产品）",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:复旦微电",
+      "target": "product:安全与识别芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司已形\n成丰富的产品线，包括安全与识别芯片",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "disclosed_at": "2023-08-29",
+      "relation_group": "direct",
+      "id": "rel:76120e06b351787e",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+          ],
+          "evidence": "公司已形\n成丰富的产品线，包括安全与识别芯片",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
+    },
+    {
+      "source": "company:复旦微电",
+      "target": "product:非挥发存储器",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "包括安全与识别芯片、非挥发存储器",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "disclosed_at": "2023-08-29",
+      "relation_group": "direct",
+      "id": "rel:86b6616b4f2d15c7",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+          ],
+          "evidence": "包括安全与识别芯片、非挥发存储器",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
+    },
+    {
+      "source": "company:复旦微电",
+      "target": "product:智能电表芯片",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "非挥发存储器、智能电表芯片",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "disclosed_at": "2023-08-29",
+      "relation_group": "direct",
+      "id": "rel:41cdbeff39ac4ac4",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+          ],
+          "evidence": "非挥发存储器、智能电表芯片",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
+    },
+    {
+      "source": "company:复旦微电",
+      "target": "product:FPGA及其他产品",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "智能电表芯片、FPGA 及其他产品",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "disclosed_at": "2023-08-29",
+      "relation_group": "direct",
+      "id": "rel:678bfd4970b59ca3",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+          ],
+          "evidence": "智能电表芯片、FPGA 及其他产品",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
+    },
+    {
+      "source": "company:复旦微电",
+      "target": "product:集成电路测试服务",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "FPGA 及其他产品、集成\n电路测试服务等",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "disclosed_at": "2023-08-29",
+      "relation_group": "direct",
+      "id": "rel:dfe58bdaa142de1c",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+          ],
+          "evidence": "FPGA 及其他产品、集成\n电路测试服务等",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
+    },
+    {
+      "source": "company:复旦微电",
+      "target": "industry:集成电路设计",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "围绕集成电路的设计和研发业务打造自身的核\n心竞争力",
+      "source_ids": [
+        "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+      ],
+      "disclosed_at": "2023-08-29",
+      "relation_group": "industry",
+      "id": "rel:e022e6e6f740874f",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-078d10ba468f65ebef34bdc3:p17:1"
+          ],
+          "evidence": "围绕集成电路的设计和研发业务打造自身的核\n心竞争力",
+          "disclosed_at": "2023-08-29"
+        }
+      ]
+    },
+    {
+      "source": "company:天孚通信",
+      "target": "product:高速同轴光器件产品解决方案",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "高速率同轴器件封装解决方案",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:039c92114e3bd254",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+          ],
+          "evidence": "高速率同轴器件封装解决方案",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:天孚通信",
+      "target": "product:高速光引擎/BOX器件封装解决方案",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "高速率BOX 器件封装解决方案",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:632a118b3478f9cb",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+          ],
+          "evidence": "高速率BOX 器件封装解决方案",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:天孚通信",
+      "target": "product:微光学产品解决方案",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "微光学解决方案",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:5c587d2d6bfd685e",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+          ],
+          "evidence": "微光学解决方案",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:天孚通信",
+      "target": "industry:光通信",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司立足光通信领域",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "industry",
+      "id": "rel:6abcd5a58e56afe0",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+          ],
+          "evidence": "公司立足光通信领域",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:shenling",
+      "target": "product:precision-air-conditioner",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "主要产品包括房间级精密空调、列间行级精密空调、机柜级背板空调",
+      "source_ids": [
+        "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+      ],
+      "disclosed_at": "2023-08-30",
+      "relation_group": "direct",
+      "id": "rel:145dd272e672289e",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+          ],
+          "evidence": "主要产品包括房间级精密空调、列间行级精密空调、机柜级背板空调",
+          "disclosed_at": "2023-08-30"
+        }
+      ]
+    },
+    {
+      "source": "company:shenling",
+      "target": "product:liquid-cooling-system",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "元件级液冷温控系统",
+      "source_ids": [
+        "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+      ],
+      "disclosed_at": "2023-08-30",
+      "relation_group": "direct",
+      "id": "rel:bc6c79aef6dbf12f",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+          ],
+          "evidence": "元件级液冷温控系统",
+          "disclosed_at": "2023-08-30"
+        }
+      ]
+    },
+    {
+      "source": "company:shenling",
+      "target": "product:dpc-phase-change-cooling",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "DPC 相变冷却系统",
+      "source_ids": [
+        "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+      ],
+      "disclosed_at": "2023-08-30",
+      "relation_group": "direct",
+      "id": "rel:1a500aa6760199af",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-d4b698c5d5dd74e5ddc4e804:p9:0"
+          ],
+          "evidence": "DPC 相变冷却系统",
+          "disclosed_at": "2023-08-30"
+        }
+      ]
+    },
+    {
+      "source": "company_科大讯飞",
+      "target": "product_讯飞开放平台",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "科大讯飞依托首批“国家新一代人工智能开放创新平台”——讯飞开放平台",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "disclosed_at": "2023-08-12",
+      "relation_group": "direct",
+      "id": "rel:3e2792e5b7682763",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-f8b3c180797be0681daa7cee:p10:0"
+          ],
+          "evidence": "科大讯飞依托首批“国家新一代人工智能开放创新平台”——讯飞开放平台",
+          "disclosed_at": "2023-08-12"
+        }
+      ]
+    },
+    {
+      "source": "company_科大讯飞",
+      "target": "product_AI学习机",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "disclosed_at": "2023-08-12",
+      "relation_group": "direct",
+      "id": "rel:c3c65b1366e0cc0d",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-f8b3c180797be0681daa7cee:p10:0"
+          ],
+          "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+          "disclosed_at": "2023-08-12"
+        }
+      ]
+    },
+    {
+      "source": "company_科大讯飞",
+      "target": "product_智能办公本",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "disclosed_at": "2023-08-12",
+      "relation_group": "direct",
+      "id": "rel:c5dc3d8d962f74aa",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-f8b3c180797be0681daa7cee:p10:0"
+          ],
+          "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+          "disclosed_at": "2023-08-12"
+        }
+      ]
+    },
+    {
+      "source": "company_科大讯飞",
+      "target": "product_智能录音笔",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "disclosed_at": "2023-08-12",
+      "relation_group": "direct",
+      "id": "rel:77fd6287319bc868",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-f8b3c180797be0681daa7cee:p10:0"
+          ],
+          "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+          "disclosed_at": "2023-08-12"
+        }
+      ]
+    },
+    {
+      "source": "company_科大讯飞",
+      "target": "product_翻译机",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "disclosed_at": "2023-08-12",
+      "relation_group": "direct",
+      "id": "rel:63e41e28b0b4cb2d",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-f8b3c180797be0681daa7cee:p10:0"
+          ],
+          "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+          "disclosed_at": "2023-08-12"
+        }
+      ]
+    },
+    {
+      "source": "company_科大讯飞",
+      "target": "product_智能助听器",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+      "source_ids": [
+        "src:filing-f8b3c180797be0681daa7cee:p10:0"
+      ],
+      "disclosed_at": "2023-08-12",
+      "relation_group": "direct",
+      "id": "rel:5fd8a0f5301e6061",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-f8b3c180797be0681daa7cee:p10:0"
+          ],
+          "evidence": "在AI 学习机、智能办公本、智能录音笔、翻译机、智能助听器等C 端智能硬件产品上形成了领先的品牌",
+          "disclosed_at": "2023-08-12"
+        }
+      ]
+    },
+    {
+      "source": "company:langchao-xinxi",
+      "target": "存储产品",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司服务器、存储产品市场占有率持续保持全球前列",
+      "source_ids": [
+        "src:filing-91fb812ad24174bc33c09b21:p9:0"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:3c473b8de4534078",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-91fb812ad24174bc33c09b21:p9:0"
+          ],
+          "evidence": "公司服务器、存储产品市场占有率持续保持全球前列",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "company_jinghe",
+      "target": "product_ddic",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "disclosed_at": "2023-08-16",
+      "relation_group": "direct",
+      "id": "rel:d3ec9c1d68bf8d32",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-c8c444127cdc25683e370d8b:p23:0"
+          ],
+          "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+          "disclosed_at": "2023-08-16"
+        }
+      ]
+    },
+    {
+      "source": "company_jinghe",
+      "target": "product_cis",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "disclosed_at": "2023-08-16",
+      "relation_group": "direct",
+      "id": "rel:4f12c016abfb03eb",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-c8c444127cdc25683e370d8b:p23:0"
+          ],
+          "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+          "disclosed_at": "2023-08-16"
+        }
+      ]
+    },
+    {
+      "source": "company_jinghe",
+      "target": "product_mcu",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "disclosed_at": "2023-08-16",
+      "relation_group": "direct",
+      "id": "rel:e94d41fb2f407762",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-c8c444127cdc25683e370d8b:p23:0"
+          ],
+          "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+          "disclosed_at": "2023-08-16"
+        }
+      ]
+    },
+    {
+      "source": "company_jinghe",
+      "target": "product_pmic",
+      "type": "PRODUCES",
+      "label": "提供产品",
+      "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "disclosed_at": "2023-08-16",
+      "relation_group": "direct",
+      "id": "rel:98074cdd3e6f23d1",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-c8c444127cdc25683e370d8b:p23:0"
+          ],
+          "evidence": "公司已实现DDIC、CIS、MCU、PMIC 等平台各品类产品量产",
+          "disclosed_at": "2023-08-16"
+        }
+      ]
+    },
+    {
+      "source": "company_jinghe",
+      "target": "industry_semiconductor_foundry",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司所处的半导体代工环节，为半导体产业链中最为重要的环节之一",
+      "source_ids": [
+        "src:filing-c8c444127cdc25683e370d8b:p23:0"
+      ],
+      "disclosed_at": "2023-08-16",
+      "relation_group": "industry",
+      "id": "rel:177e7d9375a1c78b",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-c8c444127cdc25683e370d8b:p23:0"
+          ],
+          "evidence": "公司所处的半导体代工环节，为半导体产业链中最为重要的环节之一",
+          "disclosed_at": "2023-08-16"
+        }
+      ]
+    },
+    {
+      "source": "company:新易盛",
+      "target": "industry:光通信",
+      "type": "BELONGS_TO",
+      "label": "所属产业",
+      "evidence": "公司业务主要涵盖全系列光通信应用的光模块",
+      "source_ids": [
+        "src:filing-4924a9a422a24e081ccf2f69:p9:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "industry",
+      "id": "rel:807c4bb5b301dca8",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-4924a9a422a24e081ccf2f69:p9:0"
+          ],
+          "evidence": "公司业务主要涵盖全系列光通信应用的光模块",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:新易盛",
+      "target": "product:optical-module",
+      "type": "PRODUCES",
+      "evidence": "目前，公司业务主要涵盖全系列光通信应用的光模块，公司一直致力于高性能光模块的研发、生产和销售，产品服务于\n\n数据中心、数据通信、5G 无线网络、电信传输、固网接入、智能电网、安防监控等领域的国内外客户。",
+      "source_ids": [
+        "src:filing-4924a9a422a24e081ccf2f69:p9:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:c41e565d6184cfba",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-4924a9a422a24e081ccf2f69:p9:0"
+          ],
+          "evidence": "目前，公司业务主要涵盖全系列光通信应用的光模块，公司一直致力于高性能光模块的研发、生产和销售，产品服务于\n\n数据中心、数据通信、5G 无线网络、电信传输、固网接入、智能电网、安防监控等领域的国内外客户。",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:中际旭创",
+      "target": "product:optical-module",
+      "type": "PRODUCES",
+      "evidence": "公司主营业务为高端光通信收发模块以及光器件的研发、生产及销售，公司目前业务主要通过全资\n\n子公司苏州旭创和控股子公司成都储翰开展。",
+      "source_ids": [
+        "src:filing-be61b02069c49a983b3555d7:p10:0"
+      ],
+      "disclosed_at": "2023-08-28",
+      "relation_group": "direct",
+      "id": "rel:55ef0943988882b1",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-be61b02069c49a983b3555d7:p10:0"
+          ],
+          "evidence": "公司主营业务为高端光通信收发模块以及光器件的研发、生产及销售，公司目前业务主要通过全资\n\n子公司苏州旭创和控股子公司成都储翰开展。",
+          "disclosed_at": "2023-08-28"
+        }
+      ]
+    },
+    {
+      "source": "company:龙芯中科",
+      "target": "product:cpu",
+      "type": "PRODUCES",
+      "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、\n3A5000、3C5000、3D5000 组成的性能由低到高的完整系列。",
+      "source_ids": [
+        "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+      ],
+      "disclosed_at": "2023-08-24",
+      "relation_group": "direct",
+      "id": "rel:ce96ad9b85788cd5",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b44349e25eeabcacfd23d8a5:p11:0"
+          ],
+          "evidence": "基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、2K1500、2K2000、\n3A5000、3C5000、3D5000 组成的性能由低到高的完整系列。",
+          "disclosed_at": "2023-08-24"
+        }
+      ]
+    },
+    {
+      "source": "company:天孚通信",
+      "target": "product:optical-components",
+      "type": "PRODUCES",
+      "evidence": "公司立足光通信领域，长期致力于各类中高速光器件产品的研发、生产、销售和服务，为下游客户提供垂直整合一\n站式解决方案，包括高速率同轴器件封装解决方案，高速率BOX 器件封装解决方案，AWG 系列光器件无源解决方案、\n\n微光学解决方案等。",
+      "source_ids": [
+        "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:04944066f1bbc553",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6bb264c40c3fa1b07a4afee6:p12:0"
+          ],
+          "evidence": "公司立足光通信领域，长期致力于各类中高速光器件产品的研发、生产、销售和服务，为下游客户提供垂直整合一\n站式解决方案，包括高速率同轴器件封装解决方案，高速率BOX 器件封装解决方案，AWG 系列光器件无源解决方案、\n\n微光学解决方案等。",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:科华数据",
+      "target": "product:idc-services",
+      "type": "PRODUCES",
+      "evidence": "公司作为国内领先的高安全\n\n数据中心服务商，拥有10 年以上数据中心建设运营经验，推出通用型托管、大型定制化、敏捷交付型、高算力等全场\n\n景数据中心产品，打造AI⁺智慧能源专家系统和AI⁺DCIM 智慧运营管理平台两大运维“利器”，制定全行业数据中心解决\n\n方案，可为客户提供包括数据中心选址咨询、规划设计、产品方案、集成管理、工程实施、IDC 租赁、网络连接、云服\n\n务、运维管理在内的全生命周期服务。",
+      "source_ids": [
+        "src:filing-a22fa64f6a72475aeba11e5b:p9:0"
+      ],
+      "disclosed_at": "2023-08-31",
+      "relation_group": "direct",
+      "id": "rel:b415e0b84598385f",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-a22fa64f6a72475aeba11e5b:p9:0"
+          ],
+          "evidence": "公司作为国内领先的高安全\n\n数据中心服务商，拥有10 年以上数据中心建设运营经验，推出通用型托管、大型定制化、敏捷交付型、高算力等全场\n\n景数据中心产品，打造AI⁺智慧能源专家系统和AI⁺DCIM 智慧运营管理平台两大运维“利器”，制定全行业数据中心解决\n\n方案，可为客户提供包括数据中心选址咨询、规划设计、产品方案、集成管理、工程实施、IDC 租赁、网络连接、云服\n\n务、运维管理在内的全生命周期服务。",
+          "disclosed_at": "2023-08-31"
+        }
+      ]
+    },
+    {
+      "source": "company:拓维信息",
+      "target": "product:ioc-system",
+      "type": "PRODUCES",
+      "evidence": "在智慧交通领域，公司在报告期内自研IOC 智能运行系统、路段一本\n\n账产品解决方案等数字化产品与解决方案，突破了城市隧道、路段分中心等市场，并在贵州、湖南等省份实现商用落地。",
+      "source_ids": [
+        "src:filing-b4fda0784a9f233bcedd6ae9:p9:0"
+      ],
+      "disclosed_at": "2023-08-10",
+      "relation_group": "direct",
+      "id": "rel:21e36de8793c19ae",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b4fda0784a9f233bcedd6ae9:p9:0"
+          ],
+          "evidence": "在智慧交通领域，公司在报告期内自研IOC 智能运行系统、路段一本\n\n账产品解决方案等数字化产品与解决方案，突破了城市隧道、路段分中心等市场，并在贵州、湖南等省份实现商用落地。",
+          "disclosed_at": "2023-08-10"
+        }
+      ]
+    },
+    {
+      "source": "company:hygon",
+      "target": "product:cpu",
+      "type": "PRODUCES",
+      "evidence": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）。",
+      "source_ids": [
+        "src:filing-b9786528a76fb929019261c6:p10:review"
+      ],
+      "disclosed_at": "2023-08-25",
+      "relation_group": "direct",
+      "id": "rel:f1e8525b715e9f9a",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-b9786528a76fb929019261c6:p10:review"
+          ],
+          "evidence": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）。",
+          "disclosed_at": "2023-08-25"
+        }
+      ]
+    },
+    {
+      "source": "company:长电科技",
+      "target": "product:ic-production-testing",
+      "type": "PRODUCES",
+      "evidence": "公司主要经营模式为根据客户订单及需求，按为客户定制的个性化标准或行业标准提供专业\n和系统的集成电路成品生产制造、测试以及全方位的端到端的一站式解决方案。",
+      "source_ids": [
+        "src:filing-6dbd52e0404cf70f83fb73eb:p8:review"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:ffccb8195453b1e9",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-6dbd52e0404cf70f83fb73eb:p8:review"
+          ],
+          "evidence": "公司主要经营模式为根据客户订单及需求，按为客户定制的个性化标准或行业标准提供专业\n和系统的集成电路成品生产制造、测试以及全方位的端到端的一站式解决方案。",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
+    },
+    {
+      "source": "company:光迅科技",
+      "target": "product:optical-module",
+      "type": "PRODUCES",
+      "evidence": "传输类光模块包括直接调\n\n制光模块和相干光模块，支持10Gb/s、100Gb/s、400Gb/s 等速率，用于城域、远距离长途传输系统。",
+      "source_ids": [
+        "src:filing-ce88f3199a41c6addafd9dfb:p9:review"
+      ],
+      "disclosed_at": "2023-08-26",
+      "relation_group": "direct",
+      "id": "rel:b55dd963d02738ae",
+      "label": "提供产品",
+      "evidence_records": [
+        {
+          "source_ids": [
+            "src:filing-ce88f3199a41c6addafd9dfb:p9:review"
+          ],
+          "evidence": "传输类光模块包括直接调\n\n制光模块和相干光模块，支持10Gb/s、100Gb/s、400Gb/s 等速率，用于城域、远距离长途传输系统。",
+          "disclosed_at": "2023-08-26"
+        }
+      ]
     }
   ],
   "events": [

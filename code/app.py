@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictFloat
 
 from graph_store import GraphStore
 from extraction import ExtractionService
@@ -19,6 +19,7 @@ from market import MarketData
 from research import ResearchService
 from financial_tools import FinancialResearch
 from quant_tools import QuantResearch
+from stock_research import StockResearch
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -37,6 +38,13 @@ class IngestRequest(BaseModel):
 
 
 class BriefRequest(BaseModel):
+    as_of: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+class PortfolioRequest(BaseModel):
+    symbols: list[str] = Field(min_length=2, max_length=20)
+    weights: list[StrictFloat] | None = None
+    lookback: int = Field(default=60, ge=20, le=252, strict=True)
     as_of: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -85,6 +93,23 @@ def create_app(data_dir: Path | None = None, persist=True):
                       limit: int = Query(default=10, ge=1, le=50),
                       as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
         return QuantResearch(store.data_dir / "quant" / "baseline.json", as_of).analyze(view, limit, include_curve=True)
+
+    @application.get("/api/stocks/screen")
+    def screen_stocks(query: str = Query(default="", max_length=100),
+                      sort_by: Literal["name", "return_20d", "return_60d", "volatility_annualized", "model_score"] = "return_20d",
+                      limit: int = Query(default=40, ge=1, le=50),
+                      as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+        return StockResearch(store.data_dir, as_of).screen(query, sort_by, limit)
+
+    @application.post("/api/portfolio/analyze")
+    def analyze_portfolio(body: PortfolioRequest):
+        return StockResearch(store.data_dir, body.as_of).portfolio(body.symbols, body.weights, body.lookback)
+
+    @application.get("/api/stocks/graph")
+    def business_graph(query: str = Query(default="", max_length=100),
+                       symbols: str | None = Query(default=None, max_length=220),
+                       as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+        return StockResearch(store.data_dir, as_of).business_graph(query, symbols.split(",") if symbols else None)
 
     @application.get("/api/finance/{symbol}")
     def financial_reports(symbol: str, periods: int = Query(default=4, ge=1, le=8),

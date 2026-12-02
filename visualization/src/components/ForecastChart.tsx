@@ -4,10 +4,10 @@ import { LineChart } from 'lucide-react';
 import type { ForecastHistory, ForecastPrediction } from '../types';
 import { EChart } from './EChart';
 
-const GOLD = '#aa500f';
-const BLUE = '#1d50cc';
-const TEAL = '#137259';
-const VIOLET = '#72638f';
+const FORECAST = '#e8c975';
+const HISTORY = '#dae3d3';
+const ACTUAL = '#8bddac';
+const BASELINE = '#b8acd9';
 
 export function formatForecastPercent(value: number | null | undefined): string {
   return typeof value === 'number' && Number.isFinite(value)
@@ -72,9 +72,10 @@ function buildChart({
       type: 'line',
       data,
       showSymbol: points.length < 3,
-      lineStyle: { width: 2.4, color: BLUE },
-      itemStyle: { color: BLUE },
-      areaStyle: { color: BLUE, opacity: .10, origin: 'start' },
+      lineStyle: { width: 2.15, color: HISTORY },
+      itemStyle: { color: HISTORY },
+      areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+        colorStops: [{ offset: 0, color: '#a9c2a836' }, { offset: 1, color: '#a9c2a803' }] }, origin: 'start' },
     });
   }
   const padding = Array<number | null>(Math.max(0, priorDates.length - 1)).fill(null);
@@ -85,34 +86,30 @@ function buildChart({
       type: 'line',
       data: [...padding, 0, ...forecast],
       symbol: 'circle',
-      symbolSize: 5,
+      symbolSize: 4,
       connectNulls: false,
-      lineStyle: { width: 2.5, type: 'dashed', color: GOLD },
-      itemStyle: { color: GOLD },
+      lineStyle: { width: 2.6, type: [6, 5], color: FORECAST },
+      itemStyle: { color: FORECAST },
       markPoint: typeof finalForecast === 'number' ? {
         silent: true,
         symbol: 'circle',
-        symbolSize: 5,
-        label: {
-          show: true, position: 'left', distance: 5,
-          color: '#7a3d10', fontSize: 13, fontWeight: 700,
-          backgroundColor: '#fff6e6', padding: [4, 6], borderColor: '#ca9a64', borderWidth: 1,
-          formatter: () => formatForecastPercent(finalForecast),
-        },
+        symbolSize: 9,
+        itemStyle: { color: FORECAST, borderColor: '#746846', borderWidth: 1.3 },
+        label: { show: false },
         data: [{ name: '五日预测', coord: [labels[labels.length - 1], finalForecast] }],
       } : undefined,
     });
   }
   if (hasActual) {
     series.push({
-      name: '揭晓走势',
+      name: '实际走势',
       type: 'line',
       data: [...padding, 0, ...actual],
       symbol: 'circle',
       symbolSize: 5,
       connectNulls: false,
-      lineStyle: { width: 2.5, color: TEAL },
-      itemStyle: { color: TEAL },
+      lineStyle: { width: 2.5, color: ACTUAL },
+      itemStyle: { color: ACTUAL },
     });
   }
   if (hasBaseline) {
@@ -123,8 +120,8 @@ function buildChart({
       symbol: 'diamond',
       symbolSize: 4,
       connectNulls: false,
-      lineStyle: { width: 1.8, type: 'dotted', color: VIOLET },
-      itemStyle: { color: VIOLET },
+      lineStyle: { width: 1.8, type: 'dotted', color: BASELINE },
+      itemStyle: { color: BASELINE },
     });
   }
   if (hasFuture && series.length) {
@@ -132,30 +129,30 @@ function buildChart({
       silent: true,
       animation: false,
       symbol: 'none',
-      label: { show: true, position: 'end', rotate: 0, distance: 3, color: '#7d481e', fontSize: 12,
-        backgroundColor: '#fff6e6', borderColor: '#ca9a64', borderWidth: 1, padding: [3, 5],
+      label: { show: true, position: 'end', rotate: 0, distance: 7, color: '#e0ce9b', fontSize: 11.5,
         formatter: () => asOf.slice(5).replace('-', '/') + ' 收盘' },
-      lineStyle: { color: '#bf915e', type: 'solid' },
-      data: [{ xAxis: asOf }],
+      lineStyle: { color: '#8c805b', type: 'solid' },
+      data: [{ xAxis: asOf }, { yAxis: 0, label: { show: false }, lineStyle: { color: '#637268', type: 'solid' } }],
     };
     series[0].markArea = {
       silent: true,
-      itemStyle: { color: 'rgba(215,163,83,.14)' },
+      itemStyle: { color: '#e5c27514' },
       data: [[{ xAxis: asOf }, { xAxis: labels.at(-1) }]],
     };
   }
 
   const option: EChartsOption = {
     animation: false,
-    textStyle: { fontFamily: 'Inter, Microsoft YaHei, sans-serif' },
-    grid: { left: 47, right: 22, top: 31, bottom: 30 },
+    textStyle: { fontFamily: 'Segoe UI, Microsoft YaHei, sans-serif' },
+    grid: { left: 45, right: 26, top: 32, bottom: 29 },
     tooltip: {
       trigger: 'axis',
       renderMode: 'richText',
       confine: true,
-      backgroundColor: '#1b2d47',
-      borderColor: '#364b65',
-      textStyle: { color: '#f4f7fc' },
+      backgroundColor: '#263b32',
+      borderColor: '#5f7464',
+      textStyle: { color: '#f2f1e8', fontSize: 13 },
+      axisPointer: { lineStyle: { color: '#a5b6a4' } },
       valueFormatter: (value) => typeof value === 'number'
         ? usePrice ? value.toFixed(2) : formatForecastPercent(value)
         : '—',
@@ -164,11 +161,10 @@ function buildChart({
       type: 'category',
       boundaryGap: false,
       data: labels,
-      axisLine: { lineStyle: { color: '#bfc8d4' } },
+      axisLine: { lineStyle: { color: '#536457' } },
       axisTick: { show: false },
-      splitLine: { show: true, lineStyle: { color: '#e3eaf4' } },
       axisLabel: {
-        color: '#536276',
+        color: '#b9c6b8',
         fontSize: 12,
         hideOverlap: true,
         formatter: (value: string) => value.length === 10 && value[4] === '-' ? value.slice(5).replace('-', '/') : value,
@@ -178,8 +174,8 @@ function buildChart({
       type: 'value',
       scale: true,
       splitNumber: 4,
-      axisLabel: { color: '#536276', fontSize: 12, formatter: usePrice ? '{value}' : '{value}%' },
-      splitLine: { lineStyle: { color: '#d5dde7' } },
+      axisLabel: { color: '#b9c6b8', fontSize: 12, formatter: usePrice ? '{value}' : '{value}%' },
+      splitLine: { lineStyle: { color: '#30473c' } },
     },
     series,
   };
@@ -207,7 +203,7 @@ export function ForecastChart({
   return (
     <>
       <div className="forecast-chart-keys">
-        <span>{chart.usePrice ? '收盘价' : '相对预测日收盘价的累计涨跌'}</span>
+        <span>{chart.usePrice ? '收盘价' : '以回放日收盘价为起点'}</span>
         <div aria-label="曲线图例">
           {chart.showPast ? <span><i className="history" />历史</span> : null}
           {chart.hasForecast ? <span><i className="estimate" />预测</span> : null}

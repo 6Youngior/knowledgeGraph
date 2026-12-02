@@ -33,3 +33,5 @@ Runtime dependency licenses are retained in [licenses/](licenses/).
 | zustand | 4.5.7 | MIT |
 
 The graph uses [React Flow](https://reactflow.dev/) and [Dagre](https://github.com/dagrejs/dagre), following the [official layout example](https://reactflow.dev/examples/layout/dagre). Market charts use [Apache ECharts](https://echarts.apache.org/). No third-party brand assets are used.
+
+The forecast view embeds Instrument Serif and a 600-weight Noto Serif SC subset with its headings and stock names. The font files are distributed under the SIL Open Font License 1.1. [Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif) · [License](licenses/InstrumentSerif-OFL.txt) · [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) · [License](licenses/NotoSerifSC-OFL.txt)

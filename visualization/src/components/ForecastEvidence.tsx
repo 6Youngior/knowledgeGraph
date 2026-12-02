@@ -1,29 +1,30 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import dagre from '@dagrejs/dagre';
 import {
-  Background, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps, type ReactFlowInstance,
+  Background, Controls, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps, type ReactFlowInstance,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ArrowUpRight, FileText, Network } from 'lucide-react';
+import { ArrowUpRight, Building2, CircuitBoard, FileText, Network } from 'lucide-react';
 import type { ForecastGraph, ForecastPrediction, ForecastSource, GraphEdge, GraphNode } from '../types';
 import { formatDate } from '../lib/format';
 import { relationLabel, typeLabel } from '../lib/palette';
 import { formatForecastPercent } from './ForecastChart';
 
-const WIDTH = 134;
-const HEIGHT = 44;
+const WIDTH = 154;
+const HEIGHT = 52;
 const MAX_EDGES = 9;
 const BUSINESS_TYPES = new Set(['Industry', 'Product', 'Business', 'Segment', 'Activity']);
 
-type EvidenceFlowNode = Node<{ label: string; caption: string; category: string }, 'forecastEvidence'>;
+type EvidenceFlowNode = Node<{ label: string; caption: string; category: string; vertical: boolean }, 'forecastEvidence'>;
 
 const EvidenceFlowCard = memo(function EvidenceFlowCard({ data }: NodeProps<EvidenceFlowNode>) {
+  const Icon = data.category === 'business' ? CircuitBoard : Building2;
   return (
     <div className={'forecast-flow-node ' + data.category} title={data.label}>
-      <Handle type="target" position={Position.Left} isConnectable={false} />
-      <span>{data.caption}</span>
-      <strong>{data.label}</strong>
-      <Handle type="source" position={Position.Right} isConnectable={false} />
+      <Handle type="target" position={data.vertical ? Position.Top : Position.Left} isConnectable={false} />
+      <div className="forecast-flow-glyph"><Icon size={17} aria-hidden="true" /></div>
+      <div className="forecast-flow-label"><span>{data.caption}</span><strong>{data.label}</strong></div>
+      <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} isConnectable={false} />
     </div>
   );
 });
@@ -86,10 +87,10 @@ function focusGraph(graph: ForecastGraph | undefined, prediction: ForecastPredic
   };
 }
 
-function toFlowNodes(nodes: GraphNode[], edges: GraphEdge[], anchorIds: Set<string>): EvidenceFlowNode[] {
+function toFlowNodes(nodes: GraphNode[], edges: GraphEdge[], anchorIds: Set<string>, vertical: boolean): EvidenceFlowNode[] {
   if (!nodes.length) return [];
   const layout = new dagre.graphlib.Graph({ multigraph: true }).setDefaultEdgeLabel(() => ({}));
-  layout.setGraph({ rankdir: 'LR', ranksep: 68, nodesep: 12, marginx: 0, marginy: 0 });
+  layout.setGraph({ rankdir: vertical ? 'TB' : 'LR', ranksep: vertical ? 35 : 71, nodesep: 15, marginx: 0, marginy: 0 });
   for (const node of nodes) layout.setNode(node.id, { width: WIDTH, height: HEIGHT });
   for (const edge of edges) layout.setEdge(edge.source, edge.target, {}, edge.id);
   dagre.layout(layout);
@@ -103,6 +104,7 @@ function toFlowNodes(nodes: GraphNode[], edges: GraphEdge[], anchorIds: Set<stri
         label: node.label,
         caption: typeLabel(node.type),
         category: anchorIds.has(node.id) ? 'focus' : BUSINESS_TYPES.has(node.type) ? 'business' : 'company',
+        vertical,
       },
       width: WIDTH,
       height: HEIGHT,
@@ -143,6 +145,7 @@ export function ForecastEvidence({ graph, prediction, asOf }: {
   asOf: string;
 }) {
   const [edgeId, setEdgeId] = useState('');
+  const [vertical, setVertical] = useState(false);
   const canvas = useRef<HTMLDivElement>(null);
   const flow = useRef<ReactFlowInstance<EvidenceFlowNode, Edge> | null>(null);
   const focus = useMemo(() => focusGraph(graph, prediction, asOf), [graph, prediction, asOf]);
@@ -156,7 +159,7 @@ export function ForecastEvidence({ graph, prediction, asOf }: {
     }
     return edge;
   }), [focus]);
-  const flowNodes = useMemo(() => toFlowNodes(focus.nodes, displayEdges, focus.anchorIds), [focus, displayEdges]);
+  const flowNodes = useMemo(() => toFlowNodes(focus.nodes, displayEdges, focus.anchorIds, vertical), [focus, displayEdges, vertical]);
   const hasGraph = !!focus.edges.length;
   useEffect(() => {
     const element = canvas.current;
@@ -164,7 +167,8 @@ export function ForecastEvidence({ graph, prediction, asOf }: {
     let frame = 0;
     const observer = new ResizeObserver(() => {
       window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => { void flow.current?.fitView({ padding: 0.17 }); });
+      setVertical(element.clientWidth <= 535);
+      frame = window.requestAnimationFrame(() => { void flow.current?.fitView({ padding: 0.15 }); });
     });
     observer.observe(element);
     return () => {
@@ -181,7 +185,7 @@ export function ForecastEvidence({ graph, prediction, asOf }: {
     focusable: true,
     selected: edge.id === relation?.id,
     interactionWidth: 23,
-    style: edge.id === relation?.id ? { stroke: '#a25c28', strokeWidth: 2.4 } : { stroke: '#8a9eb8', strokeWidth: 1.4 },
+    className: edge.id === relation?.id ? 'forecast-flow-edge-active' : 'forecast-flow-edge',
     ariaLabel: [focus.labels.get(focus.edges[index].source)?.label, relationLabel(edge.type, edge.label), focus.labels.get(focus.edges[index].target)?.label].join(' · '),
   }));
   const sources = (relation?.source_ids ?? []).map((id) => focus.sources.get(id)).filter((source): source is ForecastSource => !!source);
@@ -194,21 +198,22 @@ export function ForecastEvidence({ graph, prediction, asOf }: {
     <section className="forecast-panel forecast-evidence" aria-labelledby="forecast-graph-title">
       <div className="forecast-panel-head">
         <div>
-          <h2 id="forecast-graph-title"><Network size={17} aria-hidden="true" />{prediction.name} · 业务证据</h2>
+          <h2 id="forecast-graph-title" tabIndex={-1}>业务图谱</h2>
+          <p>{prediction.name}及其同行 · 截至 <time dateTime={asOf}>{asOf}</time></p>
         </div>
         {typeof prediction.peer_count === 'number' && prediction.peer_count > 0 ? (
         <div className="forecast-peer-stats">
           <div>
-            <strong>{prediction.peer_count} 家业务同行</strong>
-            {peerNames?.length ? <span title={peerNames.join('、')}>{peerNames.join('、')}</span> : null}
+            <span>业务同行</span>
+            <strong title={peerNames?.join('、')}>{prediction.peer_count}<small> 家</small></strong>
           </div>
           <div>
-            <strong>{formatForecastPercent(prediction.peer_return_5d_pct)}</strong>
             <span>同行近 5 日均值</span>
+            <strong>{formatForecastPercent(prediction.peer_return_5d_pct)}</strong>
           </div>
           <div>
-            <strong>{formatForecastPercent(prediction.peer_return_20d_pct)}</strong>
             <span>同行近 20 日均值</span>
+            <strong>{formatForecastPercent(prediction.peer_return_20d_pct)}</strong>
           </div>
         </div>
         ) : null}
@@ -217,37 +222,39 @@ export function ForecastEvidence({ graph, prediction, asOf }: {
         <>
           <div ref={canvas} className="forecast-flow" role="region" aria-label="公司与业务关系图">
             <ReactFlow
-              key={focus.nodes.map(({ id }) => id).join('|')}
+              key={Number(vertical) + ':' + focus.nodes.map(({ id }) => id).join('|')}
               nodes={flowNodes}
               edges={flowEdges}
               nodeTypes={NODE_TYPES}
               onInit={(instance) => { flow.current = instance; }}
               fitView
-              fitViewOptions={{ padding: 0.17 }}
-              minZoom={0.31}
-              maxZoom={1.5}
+              fitViewOptions={{ padding: 0.15 }}
+              minZoom={0.27}
+              maxZoom={1.65}
               nodesDraggable={false}
               nodesConnectable={false}
               zoomOnScroll={false}
               zoomOnDoubleClick={false}
               preventScrolling={false}
               panOnDrag
+              attributionPosition="bottom-left"
               onEdgeClick={(_, edge) => setEdgeId(edge.id)}
               onSelectionChange={({ edges }) => { if (edges[0]) setEdgeId(edges[0].id); }}
             >
-              <Background gap={23} size={1} color="#c5cfdc" />
+              <Background gap={18} size={1.2} color="#ced5c7" />
+              <Controls position="top-left" showInteractive={false} />
             </ReactFlow>
           </div>
           <div className="forecast-evidence-readout">
-            <label htmlFor="forecast-relation-picker"><FileText size={14} aria-hidden="true" />关系证据</label>
-            <select id="forecast-relation-picker" value={relation.id} onChange={(event) => setEdgeId(event.target.value)}>
+            <h3><FileText size={16} aria-hidden="true" />财报原文</h3>
+            <select id="forecast-relation-picker" aria-label="关系证据" value={relation.id} onChange={(event) => setEdgeId(event.target.value)}>
               {focus.edges.map((edge) => (
                 <option value={edge.id} key={edge.id}>
                   {focus.labels.get(edge.source)?.label} · {relationLabel(edge.type, edge.label)} · {focus.labels.get(edge.target)?.label}
                 </option>
               ))}
             </select>
-            {relation.disclosed_at ? <p className="forecast-evidence-date">可用日期 {formatDate(relation.disclosed_at)}</p> : null}
+            {relation.disclosed_at ? <p className="forecast-evidence-date">披露于 <time dateTime={relation.disclosed_at}>{formatDate(relation.disclosed_at)}</time></p> : null}
             {quote ? (
               <div className="forecast-evidence-quote">
                 {quote.length > 180 ? (

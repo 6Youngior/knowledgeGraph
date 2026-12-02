@@ -2,7 +2,7 @@
 
 在一个历史交易日收盘后，哪些 AI 产业股票可能在接下来的五个交易日里表现更强？FinGragh Agent 把股票排序、历史行情和同业财报放在同一张研究台里。切换日期会重算可见资料，点击「揭晓实际走势」可以对照随后五个交易日的收盘行情。
 
-[![点击播放 FinGragh Agent 的 23 秒历史回放](docs/final/assets/replay.png)](docs/final/assets/replay-demo.mp4)
+[![观看 FinGragh Agent 的历史回放](docs/final/assets/replay.png)](docs/final/assets/replay-demo.mp4)
 
 ## 开始回放
 

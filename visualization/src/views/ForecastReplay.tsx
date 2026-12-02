@@ -1,22 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Activity, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3,
-  Eye, EyeOff, Loader2, TrendingUp,
+  ArrowDownRight, CalendarDays, ChevronDown, Clock3, Eye, EyeOff, Loader2, TrendingUp,
 } from 'lucide-react';
 import { api, errorMessage } from '../api';
 import { ForecastChart, formatForecastPercent } from '../components/ForecastChart';
 import { ForecastEvidence } from '../components/ForecastEvidence';
+import { ReplayTimeline } from '../components/ReplayTimeline';
 import { useDebounced } from '../hooks/useDebounced';
 import { formatDate } from '../lib/format';
 import type { ForecastPrediction } from '../types';
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-const EXAMPLE_DAY = '2026-01-06';
-
-function shortDay(date: string) {
-  return date.slice(5).replace('-', '/');
-}
 
 function boundedHorizon(value: number | undefined): number {
   return value && Number.isInteger(value) && value > 0 && value <= 20 ? value : 5;
@@ -50,73 +45,29 @@ function ErrorState({ title, error, onRetry }: { title: string; error: unknown; 
   );
 }
 
-function TradingDayControl({ dates, selected, latest, onSelect }: {
-  dates: string[];
-  selected: string;
-  latest: string;
-  onSelect: (date: string) => void;
-}) {
-  const index = dates.indexOf(selected);
-  const [month, setMonth] = useState(selected.slice(0, 7));
-  const [year, monthNumber] = month.split('-').map(Number);
-  const days = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
-  const gaps = (new Date(`${month}-01T00:00:00Z`).getUTCDay() + 6) % 7;
-  const daysWithForecasts = useMemo(() => new Set(dates), [dates]);
-  useEffect(() => setMonth(selected.slice(0, 7)), [selected]);
 
-  function shiftMonth(amount: number) {
-    setMonth(new Date(Date.UTC(year, monthNumber - 1 + amount, 1)).toISOString().slice(0, 7));
+const RANKING_PREVIEW = 5;
+
+function RankTrace({ points, horizon, extent }: { points: (number | null)[]; horizon: number; extent: number }) {
+  let previousAvailable = true;
+  let last = { x: 2, y: 13 };
+  let path = 'M2 13';
+  for (let index = 0; index < horizon; index += 1) {
+    const value = points[index];
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      previousAvailable = false;
+      continue;
+    }
+    last = { x: (index + 1) * 56 / horizon + 2, y: 13 - value / extent * 10 };
+    path += `${previousAvailable ? ' L' : ' M'}${last.x.toFixed(2)} ${last.y.toFixed(2)}`;
+    previousAvailable = true;
   }
-
   return (
-    <section className="forecast-calendar" aria-label="选择预测交易日">
-      <div className="forecast-calendar-head">
-        <h2>{selected === latest ? '最新预测' : '历史回放'}</h2>
-        <button className="forecast-latest" type="button" onClick={() => onSelect(selected === latest ? EXAMPLE_DAY : latest)}
-          hidden={selected === latest && !daysWithForecasts.has(EXAMPLE_DAY)}>
-          {selected === latest ? '试一次回放' : '回到最新'}
-        </button>
-      </div>
-      <div className="forecast-calendar-actions">
-        <button type="button" disabled={index < 1} onClick={() => onSelect(dates[index - 1])} aria-label="上一个交易日"><ChevronLeft size={17} /></button>
-          <select aria-label="选择历史交易日" value={selected} onChange={(event) => onSelect(event.target.value)}>
-            {dates.map((date) => <option key={date} value={date}>{date}</option>)}
-          </select>
-        <button type="button" disabled={index === dates.length - 1} onClick={() => onSelect(dates[index + 1])} aria-label="下一个交易日"><ChevronRight size={17} /></button>
-      </div>
-      <div className="forecast-month">
-        <div className="forecast-month-head">
-          <button type="button" aria-label="上个月" disabled={month <= dates[0].slice(0, 7)} onClick={() => shiftMonth(-1)}><ChevronLeft size={14} /></button>
-          <strong aria-live="polite">{year} 年 {monthNumber} 月</strong>
-          <button type="button" aria-label="下个月" disabled={month >= latest.slice(0, 7)} onClick={() => shiftMonth(1)}><ChevronRight size={14} /></button>
-        </div>
-        <div className="forecast-month-grid">
-          {[...'一二三四五六日'].map((day) => <span className="forecast-weekday" key={day}>{day}</span>)}
-          {Array.from({ length: gaps }, (_, gap) => <span aria-hidden="true" key={`gap-${gap}`} />)}
-          {Array.from({ length: days }, (_, i) => {
-            const date = `${month}-${String(i + 1).padStart(2, '0')}`;
-            return <button type="button" key={date} aria-label={date} aria-current={date === selected ? 'date' : undefined}
-              disabled={!daysWithForecasts.has(date)} onClick={() => onSelect(date)}>{i + 1}</button>;
-          })}
-        </div>
-      </div>
-      <div className="forecast-timeline">
-          <label htmlFor="forecast-date-range">交易日时间轴</label>
-          <input
-            id="forecast-date-range"
-            type="range"
-            aria-label="交易日时间轴"
-            aria-valuetext={selected}
-            min={0}
-            max={dates.length - 1}
-            step={1}
-            value={index}
-            disabled={dates.length === 1}
-            onChange={(event) => onSelect(dates[Number(event.target.value)])}
-          />
-          <div className="forecast-timeline-days"><span>{shortDay(dates[0])}</span><span>{shortDay(latest)}</span></div>
-      </div>
-    </section>
+    <svg className="forecast-rank-trace" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true">
+      <path className="forecast-trace-zero" d="M2 13H58" />
+      <path className="forecast-trace-line" d={path} />
+      <circle cx={last.x} cy={last.y} r="2" />
+    </svg>
   );
 }
 
@@ -129,15 +80,14 @@ function Ranking({ predictions, selected, horizon, comparable, actuals, onSelect
   onSelect: (symbol: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? predictions : predictions.slice(0, 3);
+  const shown = expanded ? predictions : predictions.slice(0, RANKING_PREVIEW);
+  const extent = Math.max(1, ...shown.flatMap(({ forecast_pct }) => (forecast_pct ?? [])
+    .map((value) => typeof value === 'number' && Number.isFinite(value) ? Math.abs(value) : 0)));
   return (
     <section className="forecast-panel forecast-ranking" aria-labelledby="forecast-ranking-title">
       <div className="forecast-panel-head">
-        <div>
-          <h2 id="forecast-ranking-title">五日强弱榜</h2>
-          <p>{comparable ? '按五日累计预测排序' : '按模型得分排序'}</p>
-        </div>
-        <span className="forecast-panel-meta">{predictions.length} 只股票</span>
+        <h2 id="forecast-ranking-title">五日强弱榜</h2>
+        <p><span>{predictions.length} 只股票</span><span>{comparable ? `第 ${horizon} 日累计预测` : '按模型得分排序'}</span></p>
       </div>
       <ol className="forecast-ranking-list" id="forecast-ranked-stocks">
         {shown.map((prediction, index) => {
@@ -155,6 +105,7 @@ function Ranking({ predictions, selected, horizon, comparable, actuals, onSelect
               >
                 <span className="forecast-rank-number">{String(rank).padStart(2, '0')}</span>
                 <span className="forecast-stock-name"><strong>{prediction.name}</strong><small>{prediction.symbol}</small></span>
+                {!actuals && hasPct && prediction.forecast_pct ? <RankTrace points={prediction.forecast_pct} horizon={horizon} extent={extent} /> : null}
                 <span className="forecast-stock-metric">
                   <strong className={metricTone(pct)}>{hasPct ? formatForecastPercent(pct) : finiteText(prediction.score, 3)}</strong>
                   {actuals ? <small>{hasPct ? '预测' : '模型得分'}</small> : null}
@@ -165,13 +116,12 @@ function Ranking({ predictions, selected, horizon, comparable, actuals, onSelect
                     <small>实际</small>
                   </span>
                 ) : null}
-                <ChevronRight className="forecast-stock-arrow" size={17} aria-hidden="true" />
               </button>
             </li>
           );
         })}
       </ol>
-      {predictions.length > 3 ? (
+      {predictions.length > RANKING_PREVIEW ? (
         <button
           className="forecast-expand"
           type="button"
@@ -179,7 +129,7 @@ function Ranking({ predictions, selected, horizon, comparable, actuals, onSelect
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? '仅看前三' : '查看全部 ' + predictions.length + ' 只'}<ChevronDown size={15} aria-hidden="true" />
+          {expanded ? '仅看前五' : '查看全部 ' + predictions.length + ' 只'}<ChevronDown size={15} aria-hidden="true" />
         </button>
       ) : null}
     </section>
@@ -211,7 +161,7 @@ function Comparison() {
     <section className="forecast-panel forecast-comparison" aria-labelledby="forecast-comparison-title">
       <div className="forecast-panel-head">
         <div>
-          <h2 id="forecast-comparison-title"><Activity size={17} aria-hidden="true" />历史区间对照</h2>
+          <h2 id="forecast-comparison-title">历史区间对照</h2>
           <p>{open && backtest ? backtest.start + ' — ' + backtest.end + ' · 收益已扣模拟交易费用' : '独立评测区间的组合结果'}</p>
         </div>
         <button
@@ -299,6 +249,7 @@ function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHori
   const horizon = snapshot.horizon ? boundedHorizon(snapshot.horizon) : fallbackHorizon;
   const outcome = revealed && outcomeQuery.data?.as_of === asOf ? outcomeQuery.data : undefined;
   const sameBasis = snapshot.basis === 'as_of_close';
+  const finalForecast = sameBasis ? prediction.forecast_pct?.[horizon - 1] : null;
   const actualCompatible = sameBasis && (!outcome?.basis || outcome.basis === snapshot.basis);
   const actual = outcome?.outcomes.find((item) => item.symbol === prediction.symbol);
   const actuals = actualCompatible && outcome ? new Map(outcome.outcomes.map((item) => [item.symbol, item.actual_pct[horizon - 1]])) : undefined;
@@ -320,15 +271,18 @@ function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHori
           <section className="forecast-panel forecast-market" aria-labelledby="forecast-chart-title">
             <div className="forecast-panel-head">
               <div className="forecast-security">
-                <h2 id="forecast-chart-title">{prediction.name}</h2>
                 <p className="forecast-ticker">{prediction.symbol}</p>
+                <h2 id="forecast-chart-title">{prediction.name}</h2>
               </div>
-              <div className="forecast-market-stats" aria-live="polite">
-                {!sameBasis ? <span>模型得分 <strong>{finiteText(prediction.score, 3)}</strong></span> : null}
+              <dl className="forecast-market-stats" aria-live="polite">
+                <div className="forecast-estimate">
+                  <dt>{sameBasis ? `第 ${horizon} 日预测` : '模型得分'}</dt>
+                  <dd>{sameBasis ? formatForecastPercent(finalForecast) : finiteText(prediction.score, 3)}</dd>
+                </div>
                 {actualCompatible && typeof finalActual === 'number' && Number.isFinite(finalActual) ? (
-                  <span className="forecast-result">第 {horizon} 日实际 <strong>{formatForecastPercent(finalActual)}</strong></span>
+                  <div className="forecast-result"><dt>第 {horizon} 日实际</dt><dd>{formatForecastPercent(finalActual)}</dd></div>
                 ) : null}
-              </div>
+              </dl>
             </div>
             <ForecastChart
               asOf={asOf}
@@ -351,7 +305,7 @@ function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHori
               >
                 {revealed ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                 {revealed ? '收起实际走势' : '揭晓实际走势'}
-              </button> : <span><Clock3 size={15} aria-hidden="true" />等待五个交易日后结算</span>}
+              </button> : <span><Clock3 size={15} aria-hidden="true" />归档行情暂无五日结果</span>}
               {hasBaseline ? (
                 <label className="forecast-baseline-toggle">
                   <input type="checkbox" checked={showBaseline} onChange={(event) => setShowBaseline(event.target.checked)} />
@@ -366,7 +320,7 @@ function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHori
               ) : null}
               {outcome && !actual ? <span>这只股票没有已录入的实际走势。</span> : null}
               {outcome && actual && !actualCompatible ? <span>实际涨跌采用不同的起点，单列结果。</span> : null}
-              <a className="forecast-evidence-jump" href="#forecast-graph-title">查看同行与财报 <ChevronRight size={14} aria-hidden="true" /></a>
+              <a className="forecast-evidence-jump" href="#forecast-graph-title">查看同行与财报 <ArrowDownRight size={15} aria-hidden="true" /></a>
             </div>
           </section>
         <Ranking predictions={predictions} selected={prediction.symbol} horizon={horizon} comparable={sameBasis} actuals={actuals} onSelect={onSelect} />
@@ -413,7 +367,7 @@ export default function ForecastReplay() {
     <div className="forecast-page">
       <header className="forecast-caption">
         <h1>AI 股票五日预测</h1>
-        {calendar?.market_as_of ? <small>行情截至 {formatDate(calendar.market_as_of)}</small> : null}
+        {calendar?.market_as_of ? <p>行情截至 <time dateTime={calendar.market_as_of}>{formatDate(calendar.market_as_of)}</time></p> : null}
       </header>
       {calendarQuery.isLoading ? <LoadingState /> : null}
       {calendarQuery.isError ? <ErrorState title="无法读取交易日" error={calendarQuery.error} onRetry={calendarQuery.refetch} /> : null}
@@ -422,10 +376,8 @@ export default function ForecastReplay() {
           {requestedDay && requestedDay !== selected ? (
             <p className="forecast-date-notice" role="status">{requestedDay} 暂无预测，已切换到最近可用交易日。</p>
           ) : null}
-          <div className="forecast-session-shell">
-            <TradingDayControl dates={dates} selected={selected} latest={latest} onSelect={selectDay} />
-            {renderDay === selected ? <ForecastSession key={selected} asOf={selected} fallbackHorizon={horizon} /> : <LoadingState />}
-          </div>
+          <ReplayTimeline dates={dates} selected={selected} latest={latest} onSelect={selectDay} />
+          {renderDay === selected ? <ForecastSession key={selected} asOf={selected} fallbackHorizon={horizon} /> : <LoadingState />}
           <Comparison />
         </>
       ) : null}

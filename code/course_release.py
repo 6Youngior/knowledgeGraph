@@ -41,6 +41,7 @@ HOLDOUT_CITATIONS = Path("data/final_benchmark/holdout_citations.json")
 FORECAST_FILES = ("forecast.json", "history.json", "outcomes.json")
 RESEARCH_FORECAST = FORECAST / "research_graph_experiment.json"
 PEER_CONTROLS = FORECAST / "peer_controls.json"
+FILING_FORECAST = FORECAST / "filing_forecast_experiment.json"
 SCHEMA = "fingraph-course-release-v1"
 
 
@@ -271,6 +272,13 @@ def verify():
                   "--work", work / "peer-control-models", "--output", controls)
         match_file(controls, ROOT / PEER_CONTROLS)
         research_hash["peer_controls_sha256"] = sha256(controls)
+    if (ROOT / FILING_FORECAST).is_file():
+        filing_forecast = work / FILING_FORECAST.name
+        run_local(work, "复算两个历史窗口的财报与业务图谱对照", "run_filing_forecast.py", "--source", ROOT / MARKET,
+                  "--graph", work / RESEARCH_GRAPH.name, "--filings", work / FILING_FINANCIALS.name,
+                  "--reference", work / PEER_CONTROLS.name, "--work", work / "filing-forecast-models", "--output", filing_forecast)
+        match_file(filing_forecast, ROOT / FILING_FORECAST)
+        research_hash["filing_forecast_sha256"] = sha256(filing_forecast)
     dump(work / "verified.json", {
         **release, **research_hash, "graph_sha256": sha256(rebuilt_graph), "audit_sha256": sha256(audit),
         "studies": studies, "forecast_sha256": {name: sha256(outputs / name) for name in FORECAST_FILES},

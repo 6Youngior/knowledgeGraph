@@ -6,8 +6,10 @@ from pathlib import Path
 try:
     import numpy as np
     import pandas as pd
+    from filing_financials import SCHEMA_VERSION
     from quant.final_forecast import publish
     from quant.final_model import forward_labels, peer_features
+    from run_filing_forecast import filing_features
 except ModuleNotFoundError as exc:
     if exc.name not in {"numpy", "pandas", "lightgbm"}:
         raise
@@ -61,6 +63,30 @@ class FinalForecastTest(unittest.TestCase):
         self.assertAlmostEqual(returns.iloc[-1][names[0]], 0.20)
         self.assertAlmostEqual(returns.iloc[-1][names[1]], 0.0)
         self.assertTrue(np.isnan(returns.iloc[-1][names[2]]))
+
+    def test_statement_features_follow_announcement_date_and_expire(self):
+        symbol = "603893.SH"
+        calendar = pd.DatetimeIndex(["2025-04-14", "2025-04-15", "2025-08-18", "2025-08-19", "2026-06-30", "2026-07-01"])
+        close = pd.DataFrame({symbol: [10.] * len(calendar)}, index=calendar)
+
+        def filing(source_id, period_end, published, total, earnings=None):
+            values = {"revenue": {"amount_cny": str(total), "comparator_cny": "100"}}
+            if earnings is not None:
+                values["parent_net_profit"] = {"amount_cny": str(earnings)}
+            return {"symbol": symbol, "source_id": source_id, "period_end": period_end, "available_at": published,
+                    "period_type": "half_year" if period_end.endswith("06-30") else "annual", "values": values}
+
+        reports = [filing("annual", "2024-12-31", "2025-04-15", 120, 24),
+                   filing("first_half", "2025-06-30", "2025-08-18", 140),
+                   filing("older_amendment", "2024-12-31", "2025-08-19", 400, 100)]
+        values = filing_features({"schema_version": SCHEMA_VERSION, "reports": reports}, close)
+        growth = values["FILING_REVENUE_GROWTH"][symbol]
+        self.assertTrue(np.isnan(growth.iloc[0]))
+        np.testing.assert_allclose(growth.iloc[1:-1], [0.2, 0.4, 0.4, 0.4])
+        self.assertTrue(np.isnan(growth.iloc[-1]))
+        self.assertEqual(values["FILING_AGE_DAYS"][symbol].iloc[-2], 365)
+        self.assertAlmostEqual(values["FILING_PARENT_MARGIN"][symbol].iloc[1], 0.2)
+        self.assertTrue(values["FILING_PARENT_MARGIN"][symbol].iloc[2:].isna().all())
 
 
 if __name__ == "__main__":

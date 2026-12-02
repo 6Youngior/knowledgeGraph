@@ -152,7 +152,7 @@ def summarize_forecast(predictions, labels, segments):
     }
 
 
-def simulate(predictions, close, segments, horizon):
+def simulate(predictions, close, segments, horizon, *, through=TEST_END):
     from qlib.contrib.evaluate import backtest_daily
     from qlib.contrib.strategy import TopkDropoutStrategy
 
@@ -163,7 +163,7 @@ def simulate(predictions, close, segments, horizon):
     decisions = eligible.index.get_level_values("datetime").unique().sort_values()[::horizon]
     start = close.index[close.index.get_loc(decisions[0]) + 1]
     # Qlib also needs the next session beyond the final simulated close.
-    end = close.index[(close.index <= pd.Timestamp(TEST_END))][-2]
+    end = close.index[(close.index <= pd.Timestamp(through))][-2]
     eligible = eligible.loc[eligible.index.get_level_values("datetime").isin(decisions)]
     settings = {
         "start_time": start.date().isoformat(), "end_time": end.date().isoformat(),

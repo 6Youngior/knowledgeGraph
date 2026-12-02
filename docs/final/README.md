@@ -21,7 +21,7 @@ python -m venv .fingraph/quant-env
 .\.fingraph\quant-env\Scripts\python.exe code/course_release.py verify
 ```
 
-依赖装好后，验证全程可离线。它会重建两版业务图谱，查验财报摘录及手工标注，给三轮对照的已存答卷重新计分。随后复算两版五日预测、宽行业和置换同行对照，并核对交易模拟与发布文件的 SHA-256。检查日志和新结果写入 `.fingraph/reproduction-check/`。
+依赖装好后，验证全程可离线。它会重建两版业务图谱，查验财报摘录及手工标注，给三轮对照的已存答卷重新计分。随后复算五日预测、同行划分对照和两个历史窗口的财务指标对照，核对交易模拟与发布文件的 SHA-256。检查日志和新结果写入 `.fingraph/reproduction-check/`。
 
 复现时也会重建合并报表的 2,280 条财务观察，核对原表页码、披露日和可对读的摘要金额。安装演示依赖后，可用 `.\.venv\Scripts\python.exe code/course_release.py verify-tools` 复算 18 道同业题并检查财报页的披露日期。
 

@@ -27,10 +27,11 @@ const server = http.createServer((req, res) => {
   }
   if (req.url.startsWith("/api/stocks/peers?")) {
     const query = new URL(req.url, "http://localhost").searchParams;
+    const candidates = query.get("symbols")?.split(",") ?? ["300570.SZ"];
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ as_of: query.get("as_of"), business: query.get("business"), candidate_count: 1,
+    res.end(JSON.stringify({ as_of: query.get("as_of"), business: query.get("business"), candidate_count: candidates.length,
       start_date: "2023-06-21", end_date: "2023-06-30", ranked: [{
-        name: "太辰光", symbol: query.get("symbols"), five_day_change_pct: -4.255,
+        name: "太辰光", symbol: candidates[0], five_day_change_pct: -4.255,
         evidence: { title: "2022年半年度报告", page: 9, url: "https://example.test/filing.pdf#page=9" },
       }],
     }));
@@ -116,8 +117,9 @@ test("brand header and command surface", async () => {
 test("/peers renders historical evidence and does not start a model turn", async () => {
   makeContext();
   process.env.FINGRAPH_WEB_URL = base;
-  await state.commands.peers.handler("2023-06-30 光模块 300570.SZ", ctx);
+  await state.commands.peers.handler("2023-06-30 光模块 300570.SZ,300308.SZ", ctx);
   assert.equal(state.messages[0].options.triggerTurn, false);
+  assert.match(state.messages[0].message.content, /图谱有证据 1\/2 家/);
   assert.match(state.messages[0].message.content, /2023-06-21 至 2023-06-30/);
   assert.match(state.messages[0].message.content, /太辰光 \(300570\.SZ\).*第 9 页/);
 });

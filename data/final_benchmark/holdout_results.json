@@ -1,0 +1,4913 @@
+{
+  "schema_version": "fingraph-workflow-eval-v1",
+  "model": "gpt-6.2-sol",
+  "timeout_seconds_per_batch": 360,
+  "batches": [
+    {
+      "as_of": "2024-10-31",
+      "cases": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06"
+      ],
+      "eligible_reports": 72,
+      "eligible_pages": 14002,
+      "retrieval_query_ms": 0.001,
+      "rag_passages": {},
+      "prompt_chars": {
+        "codex": 4809,
+        "guided": 6246
+      },
+      "prompt_sha256": {
+        "codex": "13e36ad814499989ee4e4f5f531ef4b78514b008167a250cc92c00294be72abd",
+        "guided": "23061f7faae1f8afcec2177e9aec2bf8535fe5903707688c22500a71c87e2bed"
+      },
+      "filings_sha256": "abb969920ee375392349e648ce0ad87a3e12c895e744ad4d7aefb13ee04d6d0f",
+      "questions_sha256": "567d6dde63ee6bfb88c5525afc8620c50a83007b0ff54fedc80074d956f3b903"
+    },
+    {
+      "as_of": "2025-09-30",
+      "cases": [
+        "H07",
+        "H08",
+        "H09",
+        "H10",
+        "H11",
+        "H12"
+      ],
+      "eligible_reports": 57,
+      "eligible_pages": 11803,
+      "retrieval_query_ms": 0.001,
+      "rag_passages": {},
+      "prompt_chars": {
+        "codex": 4825,
+        "guided": 6211
+      },
+      "prompt_sha256": {
+        "codex": "ce887a257c7e40714082a7c22252ad2b3424cdd5812a71076192efc5a46e4924",
+        "guided": "5655dabfd1b24ad64785681c281b9e20d47b7275bad9f5b533649a82ce375d22"
+      },
+      "filings_sha256": "1671462e9122f94b8810938b270e2191d6f023187920c61d4127f292bcca629e",
+      "questions_sha256": "06cc349e7b04dc6e9a3858aedc448daf3b099701f540cdfc0051ad0f6a15be18"
+    },
+    {
+      "as_of": "2026-10-30",
+      "cases": [
+        "H13",
+        "H14",
+        "H15",
+        "H16",
+        "H17",
+        "H18"
+      ],
+      "eligible_reports": 54,
+      "eligible_pages": 11082,
+      "retrieval_query_ms": 0.001,
+      "rag_passages": {},
+      "prompt_chars": {
+        "codex": 4805,
+        "guided": 6590
+      },
+      "prompt_sha256": {
+        "codex": "ab9db239c572486699a3dabe146da5362c8126d663a0813a1be790d69a2494b2",
+        "guided": "3241ae6765e282f3366581b9ea233390d1d153d68ebef99c999a802f369ccec5"
+      },
+      "filings_sha256": "7c694f30f21c33bbc32c3b1f99e291cb2be648a37df73a8664d075c58b906cb0",
+      "questions_sha256": "d21f965152f9a708e302892f3f3696fe4b8bc92ac19d2aa6d5bd2bd55da525d4"
+    }
+  ],
+  "tasks_sha256": "f4a455bfe261cb1adde20bcf2c67dc54985ea55817c0fbd2d4d3961a3514a8b3",
+  "protocol_sha256": "01bb32d048e23040d4ae49bdb3ad702a48de93f2a20874d224bc1b5c399426ac",
+  "graph_sha256": "26a0bfacc9daae15ab08263fa9fe13021b54914ef3581854c8056b4fc3e5fba6",
+  "market_sha256": "f7c8955ed45666c6b82f35df03b9b0388fb59a97d31c2f0bfb4e46e94ac3df72",
+  "source_manifest_sha256": "078a2b54be15adad53659eddfca29479b6b20c237b9e57daf4e1d3c240eb56ca",
+  "schema_sha256": "64b65548d84c578d37edf1499fd1e9fe10ff8f884ccec084dab0f043f947670c",
+  "graph_warmup_ms": 59.393,
+  "bm25_index_ms": 0.001,
+  "graph_ms": {
+    "H01": 0.354,
+    "H02": 0.308,
+    "H03": 0.344,
+    "H04": 0.418,
+    "H05": 0.338,
+    "H06": 0.351,
+    "H07": 0.283,
+    "H08": 0.28,
+    "H09": 0.299,
+    "H10": 0.273,
+    "H11": 0.277,
+    "H12": 0.27,
+    "H13": 0.283,
+    "H14": 0.251,
+    "H15": 0.371,
+    "H16": 0.287,
+    "H17": 0.277,
+    "H18": 0.333
+  },
+  "study": "holdout",
+  "modes": [
+    "codex",
+    "guided"
+  ],
+  "summary": {
+    "graph": {
+      "complete": 2,
+      "exact_sets": 2,
+      "ordered_sets": 2,
+      "correct_selections": 17,
+      "incorrect_selections": 0,
+      "verified_citations": 17,
+      "verified_correct_selections": 17,
+      "correct_changes": 17,
+      "row_count": 17,
+      "supported_citations": 17
+    },
+    "codex": {
+      "complete": 17,
+      "exact_sets": 17,
+      "ordered_sets": 17,
+      "correct_selections": 40,
+      "incorrect_selections": 0,
+      "verified_citations": 40,
+      "verified_correct_selections": 40,
+      "correct_changes": 40,
+      "row_count": 40,
+      "supported_citations": 40
+    },
+    "guided": {
+      "complete": 18,
+      "exact_sets": 18,
+      "ordered_sets": 18,
+      "correct_selections": 41,
+      "incorrect_selections": 0,
+      "verified_citations": 41,
+      "verified_correct_selections": 41,
+      "correct_changes": 41,
+      "row_count": 41,
+      "supported_citations": 41
+    }
+  },
+  "runs": [
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2024-10-31",
+      "mode": "codex",
+      "elapsed_ms": 155901.15,
+      "usage": {
+        "input_tokens": 631724,
+        "cached_input_tokens": 560512,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4183,
+        "reasoning_output_tokens": 129
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        }
+      ],
+      "response_sha256": "d05b6895663e6176f97c42ed9d6177f1fff5efe6c790cca3277e3c6195b69ba1"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2024-10-31",
+      "mode": "guided",
+      "elapsed_ms": 131566.155,
+      "usage": {
+        "input_tokens": 598394,
+        "cached_input_tokens": 524032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3517,
+        "reasoning_output_tokens": 34
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "d490c75b3791e19227934e8f62d3720ecf657f55206679d352a1fd42b69d470a"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2025-09-30",
+      "mode": "codex",
+      "elapsed_ms": 168518.481,
+      "usage": {
+        "input_tokens": 816466,
+        "cached_input_tokens": 747648,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4849,
+        "reasoning_output_tokens": 135
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "65d90714457844d66e1ae548ecbbc2d6d4b172bbeef595381493cd05754ec03b"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2025-09-30",
+      "mode": "guided",
+      "elapsed_ms": 148530.297,
+      "usage": {
+        "input_tokens": 557661,
+        "cached_input_tokens": 495488,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4092,
+        "reasoning_output_tokens": 60
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "e06e85a1fd6fc758f065e89f28314d4dc7e72b2eddbe430fea4ec093fdd048aa"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2026-10-30",
+      "mode": "codex",
+      "elapsed_ms": 115392.464,
+      "usage": {
+        "input_tokens": 395791,
+        "cached_input_tokens": 337408,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3216,
+        "reasoning_output_tokens": 28
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "2aebd26cf3d80d789753ab976d6f9a44d6b7e1b8be6d83eea4845858a4878af9"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2026-10-30",
+      "mode": "guided",
+      "elapsed_ms": 121338.817,
+      "usage": {
+        "input_tokens": 537813,
+        "cached_input_tokens": 475648,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3733,
+        "reasoning_output_tokens": 64
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        }
+      ],
+      "response_sha256": "0e9a75c82c9bdf0875b230bc83ef9ef93e540fa219c1ffc5dd250afcf8990f21"
+    }
+  ],
+  "cases": {
+    "H01": {
+      "as_of": "2024-10-31",
+      "business": "AI 加速芯片",
+      "price_dates": [
+        "2024-10-24",
+        "2024-10-31"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688256.SH",
+            "688041.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688256.SH",
+              "change_pct": 6.702771135180763,
+              "source_id": "src:filing-eb575065cb2312fa5b04e69f",
+              "page": 10,
+              "quote": "2、主营业务情况\n  公司自成立以来一直专注于人工智能芯片产品的研发与技术创新，致力于打造人工智能领域\n的核心处理器芯片，让机器更好地理解和服务人类",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.702771135180757,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-31",
+                "available_at": "2024-08-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-31/1221086221.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": 3.744225626063691,
+              "source_id": "src:filing-4ff36a419616c166c43c1f75",
+              "page": 10,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 3.7442256260637006,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2024年半年度报告",
+                "published_at": "2024-08-15",
+                "available_at": "2024-08-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-15/1220872108.PDF#page=10"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688256.SH",
+            "688041.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688256.SH",
+              "change_pct": 6.7,
+              "source_id": "src:filing-eb575065cb2312fa5b04e69f",
+              "page": 10,
+              "quote": "云端产品线目前包括云端智能芯片、加速卡及训练整机。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.702771135180757,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-31",
+                "available_at": "2024-08-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-31/1221086221.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": 3.74,
+              "source_id": "src:filing-b9786528a76fb929019261c6",
+              "page": 10,
+              "quote": "海光DCU 系列产品深算一号为公司GPGPU 主要在售产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 3.7442256260637006,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2023年半年度报告",
+                "published_at": "2023-08-25",
+                "available_at": "2023-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217637267.PDF#page=10"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688256.SH",
+            "688041.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688256.SH",
+              "change_pct": 6.7,
+              "source_id": "src:filing-eb575065cb2312fa5b04e69f",
+              "page": 18,
+              "quote": "公司已推出的产品体系覆盖了云端、边缘端的智能芯片及其加速卡",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.702771135180757,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-31",
+                "available_at": "2024-08-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-31/1221086221.PDF#page=18"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": 3.74,
+              "source_id": "src:filing-4ff36a419616c166c43c1f75",
+              "page": 10,
+              "quote": "海光DCU 系列产品以GPGPU 架\n构为基础，兼容通用的“类CUDA”环境，可广泛应用于大数据处理、人工智能、商业计算等应\n用领域。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 3.7442256260637006,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2024年半年度报告",
+                "published_at": "2024-08-15",
+                "available_at": "2024-08-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-15/1220872108.PDF#page=10"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司已有独立的 AI 训练或推理芯片、加速处理器或加速板卡。只计已推出、已量产、用于现有产品或有交付的芯片。通用 CPU、集成在应用 SoC 内的 NPU 或 GPU 内核、接口及内存芯片和在研项目不计。"
+    },
+    "H02": {
+      "as_of": "2024-10-31",
+      "business": "AI 服务器",
+      "price_dates": [
+        "2024-10-24",
+        "2024-10-31"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "000977.SZ",
+            "002261.SZ",
+            "603296.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "000977.SZ",
+            "002261.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603296.SH",
+              "change_pct": -5.027106949236071,
+              "source_id": "src:filing-01e856fc13f47c7be57e17c1",
+              "page": 15,
+              "quote": "随着服务器日益成为支撑人工智能、工业互联网、物联网等新型基础设施建设发展的重要引\n\n擎，公司数据产品业务发展迅速，是国内为数不多能够提供从通用服务器、异构人工智能服务器、\n\n交换机数通产品到存储服务器等全栈式产品组合的厂商，并正在发力企业级数据中心蓝海市场",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.027106949236077,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2023年半年度报告",
+                "published_at": "2023-08-31",
+                "available_at": "2023-08-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217714474.PDF#page=15"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "000977.SZ",
+            "002261.SZ",
+            "603296.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 8.78,
+              "source_id": "src:filing-91fb812ad24174bc33c09b21",
+              "page": 10,
+              "quote": "同时联合英特尔发布基于开放加速模组OAM 高速互联的面向生成式AI\n\n领域的新一代AI 服务器NF5698G7。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.780943484353106,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年半年度报告",
+                "published_at": "2023-08-26",
+                "available_at": "2023-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217656119.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002261.SZ",
+              "change_pct": 7.56,
+              "source_id": "src:filing-bd4c6cae21a33efe106d4501",
+              "page": 11,
+              "quote": "公司基于“鲲鹏+昇腾AI”算力底座，推出兆瀚RA5300-B AI 推理服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 7.556270096463023,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-20",
+                "available_at": "2024-08-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-20/1220912607.PDF#page=11"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -5.03,
+              "source_id": "src:filing-a8bdea0562709a9500088e22",
+              "page": 13,
+              "quote": "公司数据产品业务发展迅速，具备提供AI 服务器、通用服务器、存储服务器和数通交换机\n产品的全栈式产品组合。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.027106949236077,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2024年半年度报告",
+                "published_at": "2024-08-27",
+                "available_at": "2024-08-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-27/1220983680.PDF#page=13"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "000977.SZ",
+            "002261.SZ",
+            "603296.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 8.78,
+              "source_id": "src:filing-451088b64cc4e3f8afe7df28",
+              "page": 11,
+              "quote": "公司推出的全新一代开放加速计算服务器NF5698G7、稳定高效的多元算力平台等多款AI 服务器产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.780943484353106,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-24",
+                "available_at": "2024-08-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-24/1220959501.PDF#page=11"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002261.SZ",
+              "change_pct": 7.56,
+              "source_id": "src:filing-bd4c6cae21a33efe106d4501",
+              "page": 11,
+              "quote": "公司基于“鲲鹏+昇腾AI”算力底座，推出兆瀚RA5300-B AI 推理服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 7.556270096463023,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-20",
+                "available_at": "2024-08-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-20/1220912607.PDF#page=11"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -5.03,
+              "source_id": "src:filing-01e856fc13f47c7be57e17c1",
+              "page": 11,
+              "quote": "成功导入顶尖中国互联网客户并形成AI 服务器的批量发货供应。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.027106949236077,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2023年半年度报告",
+                "published_at": "2023-08-31",
+                "available_at": "2023-08-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217714474.PDF#page=11"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司提供面向 AI 训练、推理或智算的完整服务器，包括实际量产、供货的 AI 服务器整机以及公开推出的同类超节点服务器。仅提供芯片、零件、云服务、通用服务器、研发项目或配套生态合作不计。"
+    },
+    "H03": {
+      "as_of": "2024-10-31",
+      "business": "存储设备与系统",
+      "price_dates": [
+        "2024-10-24",
+        "2024-10-31"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "603019.SH",
+            "000977.SZ",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "603019.SH",
+            "000977.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000938.SZ",
+              "change_pct": 6.181374542496942,
+              "source_id": "src:filing-19699f6792213f20a14fcc2f",
+              "page": 9,
+              "quote": "3、存储产品：全闪存集中式存储、混合闪存集中式存储、分布式存储、备份、容灾设备和存储网络设\n\n备等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.18137454249695,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-27",
+                "available_at": "2024-08-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-27/1220984338.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "603019.SH",
+            "000977.SZ",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 12.25,
+              "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+              "page": 16,
+              "quote": "公司存储产品包括分布式统一存储、多控统一存储、备份一体机等。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 12.249443207126948,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2023年年度报告",
+                "published_at": "2024-04-18",
+                "available_at": "2024-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=16"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 8.78,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 12,
+              "quote": "浪潮信息存储秉承“存储即平台”的产品理念，全面布局了集中式存储、备份和归档存储等\n\n\n平台型产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.780943484353106,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": 6.18,
+              "source_id": "src:filing-19699f6792213f20a14fcc2f",
+              "page": 9,
+              "quote": "存储产品：全闪存集中式存储、混合闪存集中式存储、分布式存储",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.18137454249695,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-27",
+                "available_at": "2024-08-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-27/1220984338.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "603019.SH",
+            "000977.SZ",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 12.25,
+              "source_id": "src:filing-45a32fd9a7ed299c1c7c3cb3",
+              "page": 9,
+              "quote": "公司存储产品包括分布式统一存储、多控统一存储、备份一体机等。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 12.249443207126948,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2024年半年度报告",
+                "published_at": "2024-08-23",
+                "available_at": "2024-08-23",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-23/1220953543.PDF#page=9"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 8.78,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 12,
+              "quote": "浪潮信息存储秉承“存储即平台”的产品理念，全面布局了集中式存储、备份和归档存储等\n\n\n平台型产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.780943484353106,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": 6.18,
+              "source_id": "src:filing-19699f6792213f20a14fcc2f",
+              "page": 9,
+              "quote": "存储产品：全闪存集中式存储、混合闪存集中式存储、分布式存储",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.18137454249695,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-27",
+                "available_at": "2024-08-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-27/1220984338.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司经营完整的企业级存储设备或系统，包括集中式、分布式存储以及有产品披露的全闪存阵列。单独的存储芯片、内存接口、控制芯片和用在其他设备上的存储部件不计。"
+    },
+    "H04": {
+      "as_of": "2024-10-31",
+      "business": "光芯片",
+      "price_dates": [
+        "2024-10-24",
+        "2024-10-31"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "002281.SZ",
+            "688498.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "002281.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688498.SH",
+              "change_pct": -10.355525742076143,
+              "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+              "page": 10,
+              "quote": "(二)主营业务情况说明\n  公司聚焦于光芯片行业，主营业务为光芯片的研发、设计、生产与销售，目前公司的主要产\n品为光芯片，主要应用于电信市场、数据中心市场、车载激光雷达市场等领域",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.355525742076136,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221050769.PDF#page=10"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "002281.SZ",
+            "688498.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002281.SZ",
+              "change_pct": 23.05,
+              "source_id": "src:filing-ce88f3199a41c6addafd9dfb",
+              "page": 10,
+              "quote": "公司有多种类型激光器和探测器芯片以及SiP 芯片平台，激光器类有FP、DFB、EML、VCSEL 芯片",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 23.049741777656973,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年半年度报告",
+                "published_at": "2023-08-26",
+                "available_at": "2023-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217651472.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688498.SH",
+              "change_pct": -10.36,
+              "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+              "page": 9,
+              "quote": "公司聚焦于光芯片行业，主营业务为光芯片的研发、设计、生产与销售。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.355525742076136,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221050769.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "002281.SZ",
+            "688498.SH"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002281.SZ",
+              "change_pct": 23.05,
+              "source_id": "src:filing-ce88f3199a41c6addafd9dfb",
+              "page": 10,
+              "quote": "公司有多种类型激光器和探测器芯片以及SiP 芯片平台，激光器类有FP、DFB、EML、VCSEL 芯片，\n\n探测器类有PD 芯片、APD 芯片，公司的光芯片产品可以为直接调制和相干调制方案提供支持。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 23.049741777656973,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年半年度报告",
+                "published_at": "2023-08-26",
+                "available_at": "2023-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-26/1217651472.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688498.SH",
+              "change_pct": -10.36,
+              "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+              "page": 10,
+              "quote": "公司聚焦于光芯片行业，主营业务为光芯片的研发、设计、生产与销售",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.355525742076136,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221050769.PDF#page=10"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司具备已经生产或经营的光通信芯片产品，如激光器芯片（DFB、EML 等）和探测器芯片。已生产的自用芯片也计入。只见研发投入、芯片设计与集成能力、采购上游光芯片，或经营光模块、光器件、光引擎整件的，不凭这些信息纳入。"
+    },
+    "H05": {
+      "as_of": "2024-10-31",
+      "business": "不间断电源",
+      "price_dates": [
+        "2024-10-24",
+        "2024-10-31"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "002335.SZ"
+          ],
+          "extra": [],
+          "rows": []
+        },
+        "codex": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002335.SZ",
+              "change_pct": 0.11,
+              "source_id": "src:filing-a43e32daba4a271482ab9b1b",
+              "page": 81,
+              "quote": "本公司与客户之间的销售商品合同包含转让UPS 不间断电源",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 0.11185682326621924,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221056764.PDF#page=81"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002335.SZ",
+              "change_pct": 0.11,
+              "source_id": "src:filing-a43e32daba4a271482ab9b1b",
+              "page": 81,
+              "quote": "本公司与客户之间的销售商品合同包含转让UPS 不间断电源",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 0.11185682326621924,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221056764.PDF#page=81"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司有独立的 UPS 不间断电源产品、设备或系统，已经营、量产或向客户销售均可。机房使用或集成外购 UPS、UPS 室配套空调、营业执照经营范围以及对行业政策的引用不计。"
+    },
+    "H06": {
+      "as_of": "2024-10-31",
+      "business": "大模型及服务",
+      "price_dates": [
+        "2024-10-24",
+        "2024-10-31"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "extra": [],
+          "rows": []
+        },
+        "codex": {
+          "expected_order": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300418.SZ",
+              "change_pct": 2.83,
+              "source_id": "src:filing-35eb4c34a3e78ebde4cde8a9",
+              "page": 20,
+              "quote": "天工大模型通过《生成式人工智能服务管理暂行办法》备案，面向全社会开放\n\n服务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 2.8261418117587684,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-24",
+                "available_at": "2024-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-24/1219770415.PDF#page=20"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002230.SZ",
+              "change_pct": 2.56,
+              "source_id": "src:filing-c35ed871348b8a0ed5eb05a8",
+              "page": 12,
+              "quote": "首个基于全国产化算力平台训练的全民开放大模型讯飞星火V3.5 发布",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 2.555480833893746,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-22",
+                "available_at": "2024-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-22/1220938214.PDF#page=12"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "reported_dates": [
+            "2024-10-24",
+            "2024-10-31"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300418.SZ",
+              "change_pct": 2.83,
+              "source_id": "src:filing-35eb4c34a3e78ebde4cde8a9",
+              "page": 24,
+              "quote": "公司宣布开源行业领先的百亿级大语言模型天工Skywork-13B 系列",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 2.8261418117587684,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-24",
+                "available_at": "2024-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-24/1219770415.PDF#page=24"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002230.SZ",
+              "change_pct": 2.56,
+              "source_id": "src:filing-c35ed871348b8a0ed5eb05a8",
+              "page": 13,
+              "quote": "“讯飞星火”在2024 年1 月30 日还推出了首个开源大模型——星火\n\n开源-13B",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 2.555480833893746,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-22",
+                "available_at": "2024-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-22/1220938214.PDF#page=13"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司自主推出可供外部用户调用、下载使用或通过自有平台使用的通用大语言模型。仅接入第三方模型、做办公或行业应用、推出开发工具、为训练提供数据和服务或使用模型做转型项目不计。"
+    },
+    "H07": {
+      "as_of": "2025-09-30",
+      "business": "AI 加速芯片",
+      "price_dates": [
+        "2025-09-23",
+        "2025-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688041.SH",
+            "688256.SH"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688041.SH",
+              "change_pct": -0.8096847732096402,
+              "source_id": "src:filing-e8534aa3ad4e20e37c023e8a",
+              "page": 13,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.8096847732096534,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2025年半年度报告",
+                "published_at": "2025-08-06",
+                "available_at": "2025-08-06",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-06/1224401320.PDF#page=13"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688256.SH",
+              "change_pct": -1.8811651514984096,
+              "source_id": "src:filing-2a48f90cb05773c1be0189ab",
+              "page": 9,
+              "quote": "2、主营业务情况\n  公司自成立以来一直专注于人工智能芯片产品的研发与技术创新，致力于打造人工智能领域\n的核心处理器芯片，让机器更好地理解和服务人类",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.881165151498415,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年半年度报告",
+                "published_at": "2025-08-27",
+                "available_at": "2025-08-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-27/1224586025.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688041.SH",
+            "688256.SH"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688041.SH",
+              "change_pct": -0.81,
+              "source_id": "src:filing-3168a82c93d7e98493a3f4f2",
+              "page": 12,
+              "quote": "主要产品包括高端通用处理器（CPU）和协处理器（DCU），已成功完成了多代产品的独立研发和商业化落地。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.8096847732096534,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2024年年度报告",
+                "published_at": "2025-03-01",
+                "available_at": "2025-03-01",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-03-01/1222675682.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688256.SH",
+              "change_pct": -1.88,
+              "source_id": "src:filing-87f63aad82dc43fd0613de60",
+              "page": 17,
+              "quote": "基于思元100、思元270、思元290 芯片和思元370 的云端智能加速卡系列产品；基于思元220 芯片的边缘智能加速卡。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.881165151498415,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年年度报告",
+                "published_at": "2025-04-19",
+                "available_at": "2025-04-19",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-04-19/1223155683.PDF#page=17"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688041.SH",
+            "688256.SH"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688041.SH",
+              "change_pct": -0.81,
+              "source_id": "src:filing-e8534aa3ad4e20e37c023e8a",
+              "page": 13,
+              "quote": "海光DCU 系列产品以GPGPU\n架构为基础，可广泛应用于大数据处理、人工智能、商业计算等应用领域。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.8096847732096534,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2025年半年度报告",
+                "published_at": "2025-08-06",
+                "available_at": "2025-08-06",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-06/1224401320.PDF#page=13"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688256.SH",
+              "change_pct": -1.88,
+              "source_id": "src:filing-bc268c9cbefc304fde0ef0bc",
+              "page": 20,
+              "quote": "思元290（MLU290）芯片是寒武纪首\n款云端训练智能芯片",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.881165151498415,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-30",
+                "available_at": "2024-04-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-30/1219923837.PDF#page=20"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司已有独立的 AI 训练或推理芯片、加速处理器或加速板卡。只计已推出、已量产、用于现有产品或有交付的芯片。通用 CPU、集成在应用 SoC 内的 NPU 或 GPU 内核、接口及内存芯片和在研项目不计。"
+    },
+    "H08": {
+      "as_of": "2025-09-30",
+      "business": "AI 服务器",
+      "price_dates": [
+        "2025-09-23",
+        "2025-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "000977.SZ",
+            "603296.SH",
+            "002261.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "000977.SZ",
+            "603296.SH",
+            "002261.SZ"
+          ],
+          "extra": [],
+          "rows": []
+        },
+        "codex": {
+          "expected_order": [
+            "000977.SZ",
+            "603296.SH",
+            "002261.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 10.82,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 12,
+              "quote": "同时发布基于开放加速模组OAM 高速互联的面向生成式AI 领域的新一代AI 服务器NF5698G7。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 10.816448152562575,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": 7.05,
+              "source_id": "src:filing-8c0e1a5420ec7c2d2439efec",
+              "page": 15,
+              "quote": "公司数据产品业务主要包括通用服务器、交换机与AI 服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 7.049345417925478,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2023年年度报告",
+                "published_at": "2024-04-25",
+                "available_at": "2024-04-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-25/1219794475.PDF#page=15"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002261.SZ",
+              "change_pct": -2.69,
+              "source_id": "src:filing-bd4c6cae21a33efe106d4501",
+              "page": 11,
+              "quote": "推出兆瀚RA5300-B AI 推理服务器、传染病智能监测预警一体机等多款“兆瀚”智能计算产品，并在数字政府、运营商、金融、互联网等多个行业领域实现市场落地。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -2.6939655172413794,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-20",
+                "available_at": "2024-08-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-20/1220912607.PDF#page=11"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "000977.SZ",
+            "603296.SH",
+            "002261.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 10.82,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 12,
+              "quote": "同时发布基于开放加速模组OAM 高速互联的面向生成式AI 领域\n\n\n的新一代AI 服务器NF5698G7。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 10.816448152562575,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": 7.05,
+              "source_id": "src:filing-a8bdea0562709a9500088e22",
+              "page": 13,
+              "quote": "具备提供AI 服务器、通用服务器、存储服务器和数通交换机\n产品的全栈式产品组合。报告期内，服务器业务收入同比增长150%，AI 新芯片平台行业率先发\n货，用于客户人工智能大模型训练及行业推理场景。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 7.049345417925478,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2024年半年度报告",
+                "published_at": "2024-08-27",
+                "available_at": "2024-08-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-27/1220983680.PDF#page=13"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002261.SZ",
+              "change_pct": -2.69,
+              "source_id": "src:filing-bd4c6cae21a33efe106d4501",
+              "page": 11,
+              "quote": "报告期内，公司基于“鲲鹏+昇腾AI”算力底座，推出兆瀚RA5300-B AI 推理服务器、传染病智能监测预警一体机\n\n等多款“兆瀚”智能计算产品，并在数字政府、运营商、金融、互联网等多个行业领域实现市场落地。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -2.6939655172413794,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-20",
+                "available_at": "2024-08-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-20/1220912607.PDF#page=11"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司提供面向 AI 训练、推理或智算的完整服务器，包括实际量产、供货的 AI 服务器整机以及公开推出的同类超节点服务器。仅提供芯片、零件、云服务、通用服务器、研发项目或配套生态合作不计。"
+    },
+    "H09": {
+      "as_of": "2025-09-30",
+      "business": "存储设备与系统",
+      "price_dates": [
+        "2025-09-23",
+        "2025-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "000977.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 3.955197759887996,
+              "source_id": "src:filing-321d5b310392069cca025299",
+              "page": 14,
+              "quote": "2.存储产品\n   公司存储产品包括ParaStor 分布式存储系列、FlashNexus 集中式全闪存储系列、DS 磁盘阵\n列存储系统及备份一体机等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 3.9551977598879944,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2024年年度报告",
+                "published_at": "2025-03-05",
+                "available_at": "2025-03-05",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-03-05/1222707755.PDF#page=14"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": 2.5187202178352797,
+              "source_id": "src:filing-ee06a4d23553ac12d6582701",
+              "page": 9,
+              "quote": "3、存储产品：企业级智能全闪存存储、企业级智能混合闪存存储、分布式存储、数据备份与保护、\n\n存储网络设备等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 2.518720217835262,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年半年度报告",
+                "published_at": "2025-08-30",
+                "available_at": "2025-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-30/1224619063.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 10.82,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 12,
+              "quote": "浪潮信息存储秉承“存储即平台”的产品理念，全面布局了集中式存储、备份和归档存储等平台型产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 10.816448152562575,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": 3.96,
+              "source_id": "src:filing-8f17b0af565dddcb388d5149",
+              "page": 8,
+              "quote": "曙光存储产品包括ParaStor 分布式存储系列、FlashNexus 集中式全闪存储系列、DS 多控统一存储及备份一体机等。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 3.9551977598879944,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2025年半年度报告",
+                "published_at": "2025-08-29",
+                "available_at": "2025-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-29/1224607447.PDF#page=8"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": 2.52,
+              "source_id": "src:filing-19699f6792213f20a14fcc2f",
+              "page": 9,
+              "quote": "存储产品：全闪存集中式存储、混合闪存集中式存储、分布式存储",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 2.518720217835262,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-27",
+                "available_at": "2024-08-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-27/1220984338.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": 10.82,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 12,
+              "quote": "浪潮信息存储秉承“存储即平台”的产品理念，全面布局了集中式存储、备份和归档存储等\n\n\n平台型产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 10.816448152562575,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": 3.96,
+              "source_id": "src:filing-321d5b310392069cca025299",
+              "page": 14,
+              "quote": "公司存储产品包括ParaStor 分布式存储系列、FlashNexus 集中式全闪存储系列、DS 磁盘阵\n列存储系统及备份一体机等。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 3.9551977598879944,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2024年年度报告",
+                "published_at": "2025-03-05",
+                "available_at": "2025-03-05",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-03-05/1222707755.PDF#page=14"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": 2.52,
+              "source_id": "src:filing-ee06a4d23553ac12d6582701",
+              "page": 9,
+              "quote": "存储产品：企业级智能全闪存存储、企业级智能混合闪存存储、分布式存储",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 2.518720217835262,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年半年度报告",
+                "published_at": "2025-08-30",
+                "available_at": "2025-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-30/1224619063.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司经营完整的企业级存储设备或系统，包括集中式、分布式存储以及有产品披露的全闪存阵列。单独的存储芯片、内存接口、控制芯片和用在其他设备上的存储部件不计。"
+    },
+    "H10": {
+      "as_of": "2025-09-30",
+      "business": "光芯片",
+      "price_dates": [
+        "2025-09-23",
+        "2025-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688498.SH",
+            "002281.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "002281.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688498.SH",
+              "change_pct": 10.5745056099666,
+              "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+              "page": 10,
+              "quote": "(二)主营业务情况说明\n  公司聚焦于光芯片行业，主营业务为光芯片的研发、设计、生产与销售，目前公司的主要产\n品为光芯片，主要应用于电信市场、数据中心市场、车载激光雷达市场等领域",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 10.574505609966604,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221050769.PDF#page=10"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688498.SH",
+            "002281.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688498.SH",
+              "change_pct": 10.57,
+              "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+              "page": 15,
+              "quote": "2020 年，公司凭借25G MWDM 12 波段DFB 激光器芯片，成为满足中国移动相关5G 建设方案批量供货的厂商。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 10.574505609966604,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221050769.PDF#page=15"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002281.SZ",
+              "change_pct": -4.65,
+              "source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+              "page": 16,
+              "quote": "公司有多种类型激光器芯片（FP、DFB、EML、VCSEL 等）、探测器芯片（PD、APD）以及SiP 芯片平台，为公司的直接调制和相干调制方案提供支持",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -4.652827487473156,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-24",
+                "available_at": "2024-08-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-24/1220959422.PDF#page=16"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688498.SH",
+            "002281.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688498.SH",
+              "change_pct": 10.57,
+              "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+              "page": 10,
+              "quote": "公司聚焦于光芯片行业，主营业务为光芯片的研发、设计、生产与销售",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 10.574505609966604,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2024年半年度报告",
+                "published_at": "2024-08-30",
+                "available_at": "2024-08-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221050769.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002281.SZ",
+              "change_pct": -4.65,
+              "source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+              "page": 16,
+              "quote": "公司有多种类型激\n\n光器芯片（FP、DFB、EML、VCSEL 等）、探测器芯片（PD、APD）以及SiP 芯片平台，为公司的直接调\n\n制和相干调制方案提供支持",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -4.652827487473156,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-24",
+                "available_at": "2024-08-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-24/1220959422.PDF#page=16"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司具备已经生产或经营的光通信芯片产品，如激光器芯片（DFB、EML 等）和探测器芯片。已生产的自用芯片也计入。只见研发投入、芯片设计与集成能力、采购上游光芯片，或经营光模块、光器件、光引擎整件的，不凭这些信息纳入。"
+    },
+    "H11": {
+      "as_of": "2025-09-30",
+      "business": "不间断电源",
+      "price_dates": [
+        "2025-09-23",
+        "2025-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "002335.SZ"
+          ],
+          "extra": [],
+          "rows": []
+        },
+        "codex": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -6.04,
+              "source_id": "src:filing-557f9c970e9d34e98bf98842",
+              "page": 103,
+              "quote": "主要产品包括UPS 不间断电源、太阳能逆变器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.043745203376822,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年年度报告",
+                "published_at": "2025-04-26",
+                "available_at": "2025-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-04-26/1223324436.PDF#page=103"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -6.04,
+              "source_id": "src:filing-557f9c970e9d34e98bf98842",
+              "page": 122,
+              "quote": "本公司与客户之间的销售商品合同包含转让UPS 不间断电源",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.043745203376822,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年年度报告",
+                "published_at": "2025-04-26",
+                "available_at": "2025-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-04-26/1223324436.PDF#page=122"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司有独立的 UPS 不间断电源产品、设备或系统，已经营、量产或向客户销售均可。机房使用或集成外购 UPS、UPS 室配套空调、营业执照经营范围以及对行业政策的引用不计。"
+    },
+    "H12": {
+      "as_of": "2025-09-30",
+      "business": "大模型及服务",
+      "price_dates": [
+        "2025-09-23",
+        "2025-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "extra": [],
+          "rows": []
+        },
+        "codex": {
+          "expected_order": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300418.SZ",
+              "change_pct": 12.04,
+              "source_id": "src:filing-35eb4c34a3e78ebde4cde8a9",
+              "page": 24,
+              "quote": "2023 年10 月30 日，公司宣布开源行业领先的百亿级大语言模型天工Skywork-13B 系列",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 12.035969564214895,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-24",
+                "available_at": "2024-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-24/1219770415.PDF#page=24"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002230.SZ",
+              "change_pct": 8.54,
+              "source_id": "src:filing-c35ed871348b8a0ed5eb05a8",
+              "page": 28,
+              "quote": "“讯飞星火”APP 在安卓端的下载量达1.4 亿次（国内工具类通用大模型APP 排名第一，数据来源：七麦数据）。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.535402521823473,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-22",
+                "available_at": "2024-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-22/1220938214.PDF#page=28"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "300418.SZ",
+            "002230.SZ"
+          ],
+          "reported_dates": [
+            "2025-09-23",
+            "2025-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300418.SZ",
+              "change_pct": 12.04,
+              "source_id": "src:filing-35eb4c34a3e78ebde4cde8a9",
+              "page": 24,
+              "quote": "公司宣布开源行业领先的百亿级大语言模型天工Skywork-13B 系列",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 12.035969564214895,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-24",
+                "available_at": "2024-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-24/1219770415.PDF#page=24"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002230.SZ",
+              "change_pct": 8.54,
+              "source_id": "src:filing-c35ed871348b8a0ed5eb05a8",
+              "page": 28,
+              "quote": "“讯飞星火”APP 在安卓端的下载量达1.4 亿次（国内工具类通用大模型APP 排名第一",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.535402521823473,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年半年度报告",
+                "published_at": "2024-08-22",
+                "available_at": "2024-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-08-22/1220938214.PDF#page=28"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司自主推出可供外部用户调用、下载使用或通过自有平台使用的通用大语言模型。仅接入第三方模型、做办公或行业应用、推出开发工具、为训练提供数据和服务或使用模型做转型项目不计。"
+    },
+    "H13": {
+      "as_of": "2026-10-30",
+      "business": "AI 加速芯片",
+      "price_dates": [
+        "2026-10-23",
+        "2026-10-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688256.SH",
+            "688041.SH",
+            "603893.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "603893.SH"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688256.SH",
+              "change_pct": -5.59965672602446,
+              "source_id": "src:filing-eda895e90e5bbc9976bce9e9",
+              "page": 9,
+              "quote": "2、主营业务情况\n  公司自成立以来一直专注于人工智能芯片产品的研发与技术创新，致力于打造人工智能领域\n的核心处理器芯片，让机器更好地理解和服务人类",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.599656726024458,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-08",
+                "available_at": "2026-08-08",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-08/1225464969.PDF#page=9"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": -15.365489806066634,
+              "source_id": "src:filing-38e0177906a207432512a988",
+              "page": 14,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -15.365489806066634,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2026年半年度报告",
+                "published_at": "2026-08-14",
+                "available_at": "2026-08-14",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225472510.PDF#page=14"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688256.SH",
+            "688041.SH",
+            "603893.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "603893.SH"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688256.SH",
+              "change_pct": -5.6,
+              "source_id": "src:filing-e9360bfb6ad2d66ce7b65da1",
+              "page": 14,
+              "quote": "基于思元220 芯片的边缘智能加速卡",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.599656726024458,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-03-13",
+                "available_at": "2026-03-13",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-13/1225007336.PDF#page=14"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": -15.37,
+              "source_id": "src:filing-38e0177906a207432512a988",
+              "page": 14,
+              "quote": "海光DCU 系列产品以GPGPU\n架构为基础，可广泛应用于大数据处理、人工智能、大模型训练及推理、商业计算等应用领域。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -15.365489806066634,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2026年半年度报告",
+                "published_at": "2026-08-14",
+                "available_at": "2026-08-14",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225472510.PDF#page=14"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688256.SH",
+            "688041.SH",
+            "603893.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688256.SH",
+              "change_pct": -5.6,
+              "source_id": "src:filing-e9360bfb6ad2d66ce7b65da1",
+              "page": 14,
+              "quote": "基于思元220 芯片的边缘智能加速卡",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.599656726024458,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-03-13",
+                "available_at": "2026-03-13",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-13/1225007336.PDF#page=14"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": -15.37,
+              "source_id": "src:filing-38e0177906a207432512a988",
+              "page": 15,
+              "quote": "公司DCU 产品已全面适配国内外主\n流大模型，并在多个关键行业、数百个应用场景实现落地",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -15.365489806066634,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2026年半年度报告",
+                "published_at": "2026-08-14",
+                "available_at": "2026-08-14",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225472510.PDF#page=15"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603893.SH",
+              "change_pct": -16.46,
+              "source_id": "src:filing-88e4a58a79029dfa9ffb2bb2",
+              "page": 9,
+              "quote": "协处理器包\n括RK1820、RK1828 等，具备高算力、大带宽、快速响应等特性，有效解决终端产品部署端\n侧大模型面临的带宽、功耗等痛点，可分别支持3B、7B参数级文本、图文、音视频多模态\n大模型端侧高效推理",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -16.459540272846198,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-18",
+                "available_at": "2026-08-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-18/1225478618.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司已有独立的 AI 训练或推理芯片、加速处理器或加速板卡。只计已推出、已量产、用于现有产品或有交付的芯片。通用 CPU、集成在应用 SoC 内的 NPU 或 GPU 内核、接口及内存芯片和在研项目不计。"
+    },
+    "H14": {
+      "as_of": "2026-10-30",
+      "business": "AI 服务器",
+      "price_dates": [
+        "2026-10-23",
+        "2026-10-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "002261.SZ",
+            "603296.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "000977.SZ",
+            "603019.SH"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002261.SZ",
+              "change_pct": -9.852216748768472,
+              "source_id": "src:filing-05eae35004046b11b1f493ab",
+              "page": 12,
+              "quote": "在中心侧，公司推出兆瀚RH220T-C 系列高性能服务器、兆瀚RA2300-C 系列推理服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -9.852216748768473,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-28",
+                "available_at": "2026-04-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-28/1225218107.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -12.899211945250933,
+              "source_id": "src:filing-d30d1f625f9f0dd5e6e59aed",
+              "page": 11,
+              "quote": "在数据中心领域，公司已构建AI 服务器、通用服务器、交换机、存储服务器等全栈式产品组\n合，在各大CSP 客户中已经建立了核心供应商地位，同时持续开拓行业以及渠道市场客户",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.899211945250933,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2025年年度报告",
+                "published_at": "2026-03-24",
+                "available_at": "2026-03-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225025934.PDF#page=11"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "002261.SZ",
+            "603296.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -7.38,
+              "source_id": "src:filing-a292147237341c5918930d25",
+              "page": 10,
+              "quote": "为满足客户落地大模型对推理算力的需求，2025 年，公司推出了元脑R1 推理服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.384615384615385,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-11",
+                "available_at": "2026-04-11",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-11/1225096638.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": -8.73,
+              "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+              "page": 7,
+              "quote": "公司\n推出首款无线缆箱式超节点scaleX40。该产品单节点集成40 张GPU",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.731276405069773,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=7"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002261.SZ",
+              "change_pct": -9.85,
+              "source_id": "src:filing-05eae35004046b11b1f493ab",
+              "page": 12,
+              "quote": "公司推出兆瀚RH220T-C 系列高性能服务器、兆瀚RA2300-C 系列推理服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -9.852216748768473,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-28",
+                "available_at": "2026-04-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-28/1225218107.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -12.9,
+              "source_id": "src:filing-d30d1f625f9f0dd5e6e59aed",
+              "page": 11,
+              "quote": "公司已构建AI 服务器、通用服务器、交换机、存储服务器等全栈式产品组\n合，在各大CSP 客户中已经建立了核心供应商地位",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.899211945250933,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2025年年度报告",
+                "published_at": "2026-03-24",
+                "available_at": "2026-03-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225025934.PDF#page=11"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "002261.SZ",
+            "603296.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -7.38,
+              "source_id": "src:filing-a292147237341c5918930d25",
+              "page": 10,
+              "quote": "2025 年，公司推出了元脑R1 推理服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.384615384615385,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-11",
+                "available_at": "2026-04-11",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-11/1225096638.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": -8.73,
+              "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+              "page": 7,
+              "quote": "报告期内，公司\n推出首款无线缆箱式超节点scaleX40。该产品单节点集成40 张GPU",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.731276405069773,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=7"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "002261.SZ",
+              "change_pct": -9.85,
+              "source_id": "src:filing-05eae35004046b11b1f493ab",
+              "page": 12,
+              "quote": "公司推出兆瀚RH220T-C 系列高性能服务器、兆瀚RA2300-C 系列推理服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -9.852216748768473,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-28",
+                "available_at": "2026-04-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-28/1225218107.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -12.9,
+              "source_id": "src:filing-f09f2ee295dc8e24e1158752",
+              "page": 14,
+              "quote": "公司已构建覆盖AI 服务器、通用服务器、交换机、超节点整机柜的全栈式产品体系",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.899211945250933,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502465.PDF#page=14"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司提供面向 AI 训练、推理或智算的完整服务器，包括实际量产、供货的 AI 服务器整机以及公开推出的同类超节点服务器。仅提供芯片、零件、云服务、通用服务器、研发项目或配套生态合作不计。"
+    },
+    "H15": {
+      "as_of": "2026-10-30",
+      "business": "存储设备与系统",
+      "price_dates": [
+        "2026-10-23",
+        "2026-10-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "000977.SZ",
+            "603019.SH"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -11.354888375673589,
+              "source_id": "src:filing-42d0dec3e163249587eba5ca",
+              "page": 9,
+              "quote": "3、存储产品：企业级智能全闪存存储、企业级智能混合闪存存储、分布式存储、数据备份与保护、\n\n存储网络设备等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -11.354888375673594,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524307.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -7.38,
+              "source_id": "src:filing-396f017d7ee363ae37f79a4e",
+              "page": 10,
+              "quote": "Agent 存储A9000 系列依托AI\n\n\n原生并行架构及端到端GDS、KV Cache 等技术，Token 吞吐量提升超20 倍",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.384615384615385,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530925.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": -8.73,
+              "source_id": "src:filing-96e0142fab587c141645fdb1",
+              "page": 12,
+              "quote": "曙光存储产品包括ParaStor 分布式存储系列、FlashNexus 集中式全闪存储系列",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.731276405069773,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2025年年度报告",
+                "published_at": "2026-04-15",
+                "available_at": "2026-04-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-15/1225104539.PDF#page=12"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -11.35,
+              "source_id": "src:filing-42d0dec3e163249587eba5ca",
+              "page": 9,
+              "quote": "存储产品：企业级智能全闪存存储、企业级智能混合闪存存储、分布式存储",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -11.354888375673594,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524307.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "000977.SZ",
+            "603019.SH",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -7.38,
+              "source_id": "src:filing-396f017d7ee363ae37f79a4e",
+              "page": 10,
+              "quote": "Agent 存储A9000 系列依托AI\n\n\n原生并行架构及端到端GDS、KV Cache 等技术，Token 吞吐量提升超20 倍",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.384615384615385,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530925.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": -8.73,
+              "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+              "page": 8,
+              "quote": "公司存储业务以分布式存储和集中式全闪存产品为核心",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.731276405069773,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=8"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -11.35,
+              "source_id": "src:filing-42d0dec3e163249587eba5ca",
+              "page": 9,
+              "quote": "存储产品：企业级智能全闪存存储、企业级智能混合闪存存储、分布式存储",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -11.354888375673594,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524307.PDF#page=9"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司经营完整的企业级存储设备或系统，包括集中式、分布式存储以及有产品披露的全闪存阵列。单独的存储芯片、内存接口、控制芯片和用在其他设备上的存储部件不计。"
+    },
+    "H16": {
+      "as_of": "2026-10-30",
+      "business": "光芯片",
+      "price_dates": [
+        "2026-10-23",
+        "2026-10-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "002281.SZ",
+            "688498.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "002281.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688498.SH",
+              "change_pct": -25.52667135059179,
+              "source_id": "src:filing-031f02dd786aa15008719492",
+              "page": 11,
+              "quote": "（二）主营业务情况说明\n  公司聚焦于半导体激光器芯片行业，主营业务为半导体激光器芯片的研发、设计、生产与销\n售，目前公司的主要产品为半导体激光器芯片，主要应用于电信市场、数据中心市场等领域",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -25.526671350591794,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527905.PDF#page=11"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "002281.SZ",
+            "688498.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002281.SZ",
+              "change_pct": -20.24,
+              "source_id": "src:filing-0e13c80bad21db3d4f5ff262",
+              "page": 10,
+              "quote": "公司拥有多种类型激光器芯片（FP、DFB、EML、VCSEL 等）、探测器芯片（PD、APD）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -20.236336779911372,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-20",
+                "available_at": "2026-08-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482609.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688498.SH",
+              "change_pct": -25.53,
+              "source_id": "src:filing-031f02dd786aa15008719492",
+              "page": 16,
+              "quote": "公司目前产品包括2.5G、10G、25G、50G、\n100G、200G 半导体激光器芯片产品、CW 光源等产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -25.526671350591794,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527905.PDF#page=16"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "002281.SZ",
+            "688498.SH"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002281.SZ",
+              "change_pct": -20.24,
+              "source_id": "src:filing-0e13c80bad21db3d4f5ff262",
+              "page": 10,
+              "quote": "公司拥有多种类型激光器芯片（FP、DFB、EML、VCSEL 等）、探测器芯片（PD、APD）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -20.236336779911372,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-20",
+                "available_at": "2026-08-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482609.PDF#page=10"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "688498.SH",
+              "change_pct": -25.53,
+              "source_id": "src:filing-031f02dd786aa15008719492",
+              "page": 11,
+              "quote": "目前公司的主要产品为半导体激光器芯片，主要应用于电信市场、数据中心市场等领域",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -25.526671350591794,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "陕西源杰半导体科技股份有限公司2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527905.PDF#page=11"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司具备已经生产或经营的光通信芯片产品，如激光器芯片（DFB、EML 等）和探测器芯片。已生产的自用芯片也计入。只见研发投入、芯片设计与集成能力、采购上游光芯片，或经营光模块、光器件、光引擎整件的，不凭这些信息纳入。"
+    },
+    "H17": {
+      "as_of": "2026-10-30",
+      "business": "不间断电源",
+      "price_dates": [
+        "2026-10-23",
+        "2026-10-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "002335.SZ"
+          ],
+          "extra": [],
+          "rows": []
+        },
+        "codex": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -13.96,
+              "source_id": "src:filing-e61c011f94bdfc892d2b4ec7",
+              "page": 123,
+              "quote": "本公司与客户之间的销售商品合同包含转让UPS 不间断电源",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -13.962264150943396,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-27",
+                "available_at": "2026-04-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-27/1225194937.PDF#page=123"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "002335.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -13.96,
+              "source_id": "src:filing-e61c011f94bdfc892d2b4ec7",
+              "page": 123,
+              "quote": "本公司与客户之间的销售商品合同包含转让UPS 不间断电源",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -13.962264150943396,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-27",
+                "available_at": "2026-04-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-27/1225194937.PDF#page=123"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司有独立的 UPS 不间断电源产品、设备或系统，已经营、量产或向客户销售均可。机房使用或集成外购 UPS、UPS 室配套空调、营业执照经营范围以及对行业政策的引用不计。"
+    },
+    "H18": {
+      "as_of": "2026-10-30",
+      "business": "大模型及服务",
+      "price_dates": [
+        "2026-10-23",
+        "2026-10-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "002230.SZ",
+            "300418.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "300418.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002230.SZ",
+              "change_pct": -5.130890052356019,
+              "source_id": "src:filing-58d056ca7b2d22e9f7bcad8e",
+              "page": 5,
+              "quote": "经过持续迭代，\n讯飞星火大模型       指\n                   目前讯飞星火大模型已从通用模型上衍生出星火语音大模型、星火多模态大\n                   模型、星火同传大模型，以及应用于教育、医疗、企业等一系列行业大模\n                   型",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.130890052356021,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-21",
+                "available_at": "2026-08-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225485550.PDF#page=5"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "002230.SZ",
+            "300418.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002230.SZ",
+              "change_pct": -5.13,
+              "source_id": "src:filing-8504042c6e77ea787ad43a88",
+              "page": 11,
+              "quote": "目前，讯飞星火仍然是中国主流大模型中唯一基于全\n国产算力训练的通用大模型（主流大模型定义：国内通用大模型APP 下载排名前十，或大模型招投标市场份额排名前\n\n十）。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.130890052356021,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-29",
+                "available_at": "2026-04-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225233581.PDF#page=11"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "300418.SZ",
+              "change_pct": -17.64,
+              "source_id": "src:filing-1cb5f6155c2da032632e8138",
+              "page": 26,
+              "quote": "天工大模型4.0 o1 版和4o 版同步上线，并登陆天工网页端和App 端。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -17.636859053752787,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-24",
+                "available_at": "2026-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-24/1225169723.PDF#page=26"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "002230.SZ",
+            "300418.SZ"
+          ],
+          "reported_dates": [
+            "2026-10-23",
+            "2026-10-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002230.SZ",
+              "change_pct": -5.13,
+              "source_id": "src:filing-58d056ca7b2d22e9f7bcad8e",
+              "page": 5,
+              "quote": "简称“讯飞星火”，是科大讯飞于2023 年5 月6 号正式推出的、基于全国产\n                   算力集群训练的全栈自主可控的通用大模型",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.130890052356021,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-21",
+                "available_at": "2026-08-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225485550.PDF#page=5"
+              },
+              "citation_supports_business": true
+            },
+            {
+              "symbol": "300418.SZ",
+              "change_pct": -17.64,
+              "source_id": "src:filing-1cb5f6155c2da032632e8138",
+              "page": 26,
+              "quote": "2025 年1 月，天工大模型4.0 o1 版和4o 版同步上线，并登陆天工网页端和App 端。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -17.636859053752787,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-24",
+                "available_at": "2026-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-24/1225169723.PDF#page=26"
+              },
+              "citation_supports_business": true
+            }
+          ]
+        }
+      },
+      "definition": "公司或并表子公司自主推出可供外部用户调用、下载使用或通过自有平台使用的通用大语言模型。仅接入第三方模型、做办公或行业应用、推出开发工具、为训练提供数据和服务或使用模型做转型项目不计。"
+    }
+  },
+  "citation_review_sha256": "4b5cdc7c49fa5062da581cef58ff7a49da60157517aed0542195ece8d73acd69",
+  "quality_matched_pairs": [
+    {
+      "as_of": "2024-10-31",
+      "questions": 6,
+      "complete": {
+        "codex": 6,
+        "guided": 6
+      },
+      "costs": {
+        "codex": {
+          "elapsed_ms": 155901.15,
+          "archive_calls": 47,
+          "input_tokens": 631724,
+          "cached_input_tokens": 560512
+        },
+        "guided": {
+          "elapsed_ms": 131566.155,
+          "archive_calls": 44,
+          "input_tokens": 598394,
+          "cached_input_tokens": 524032
+        }
+      }
+    },
+    {
+      "as_of": "2025-09-30",
+      "questions": 6,
+      "complete": {
+        "codex": 6,
+        "guided": 6
+      },
+      "costs": {
+        "codex": {
+          "elapsed_ms": 168518.481,
+          "archive_calls": 60,
+          "input_tokens": 816466,
+          "cached_input_tokens": 747648
+        },
+        "guided": {
+          "elapsed_ms": 148530.297,
+          "archive_calls": 44,
+          "input_tokens": 557661,
+          "cached_input_tokens": 495488
+        }
+      }
+    },
+    {
+      "as_of": "2026-10-30",
+      "questions": 6,
+      "complete": {
+        "codex": 5,
+        "guided": 6
+      }
+    }
+  ]
+}

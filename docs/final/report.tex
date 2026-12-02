@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-人工智能产业股票研究需要把行情与公司披露的业务对应，并保留当时能够查阅的资料。本文构建 FinGragh Agent，用于历史回放和 AI 股票五日强弱预测。系统从 299 份原版财报中抽取了 336 条带日期和原文的业务观察，覆盖 38 家 A 股公司。在 19 条人工定向标注中，规则找回 13 条正例中的 11 条，六条负例均被排除。研究日可见的关系为 Qlib 和 LightGBM 提供同行行情特征。图谱模型的样本外五日排序相关性为 $-0.0033$，量价模型为 $0.0047$。在同一历史模拟中，二者扣费收益分别为 $17.91\%$ 和 $6.73\%$，图谱组的回撤更深，收益对末日敏感。另设 12 道历史同业研究题，要求找公司、算涨跌并给出处。图谱与行情工具、BM25 RAG 和自行查阅财报的 Codex 分别完整答对 8、10 和 12 道。补查原始财报后，同模型的两组复测均答对 12 道。图谱辅助的模型累计输入较少，总用时较长。
+本文构建 FinGragh Agent，用于 AI 产业股票的五日强弱预测与历史回放。从 299 份原始财报提取了 336 条带披露日期、原文和页码的业务记录，覆盖 38 家 A 股公司。在 18 道跨期同业研究新题中，只查图谱答对 2 道，Codex 自行查档答对 17 道，同一模型先读图谱线索再查档答对 18 道。两组均答全的两批中，全文调用由 107 次减至 88 次。预测实验使用 Qlib 和 LightGBM，加入图谱同行行情后，样本外五日排序相关性从 $0.0047$ 降至 $-0.0033$。模拟组合扣费后的收益从 $6.73\%$ 增至 $17.91\%$，回撤加深，收益对最后一个交易日敏感。
 
 \medskip\noindent\textbf{关键词}\quad 金融知识图谱；历史回放；股票排序；证据溯源；工具调用
 \end{abstract}
@@ -28,7 +28,7 @@
 
 课程选题关注多源金融信息、知识表示及其面向投资研究的应用\cite{course}。本项目选择芯片、服务器、光互联、数据中心等业务作为案例，以行情、公开财报及其来源记录构成可重复的研究资料。期中原型主要展示事件与股票的关联。期末进一步将业务事实用于限定同行、生成模型输入和解释结果。这样，一条关系的价值可以由其改变了哪些输入来核查，而后续模拟中的表现可以进一步通过对照检验。
 
-本文的贡献包括三个部分。第一，构造带披露日和报告页证据的公司业务图谱，并保留典型漏检样本供复核。第二，将时点约束下的同业量价特征用于五日预测，统一模型、评测时期、成交规则和基准。第三，实现终端与浏览器之间能够带着同一日期、标的和资料继续操作的研究流程，并将系统任务完成情况、预测质量和交易模拟表现分开测量。在展示时，评价来自三条独立证据链，避免把其中一条曲线用来替代另一项实验。
+我们构建了带披露日和报告页证据的业务图谱，用当时可见的同行关系计算量价特征，并在终端与网页上实现同一日期的预测回放。实验分别检查关系能否查回原文、模型能否排对随后五日的强弱，以及历史模拟在交易费用下的结果。
 
 \section{数据与知识图谱}
 
@@ -155,11 +155,9 @@ y^{(h)}_{i,t}=\frac{P_{i,t+h}}{P_{i,t}}-1,\qquad h=1,2,3,4,5.
 
 \subsection{文本检索与完整研究流程的对照}
 
-先从财报核对业务并冻结题目。早期对照只检查同业名单，图谱和 BM25 加规则各答对 8 道。随后加入行情计算、排序和引文核验，并运行两个生成模型基线。
+同业筛选题给定研究日、细分业务和五只候选股票。系统需判断哪些公司当时已披露经营该业务，给出每家的财报页和原文，并按截至当日的五日涨跌排序。只有名单、顺序、起止交易日、涨跌和出处均正确，才算答对整题。这个任务检验历史取证和计算，五日预测另用样本外行情检验。
 
-\IfFileExists{results.tex}{\input{results.tex}\RetrievalReport}{%
-  \paragraph{实验记录待汇总。}本节正式题数、计分表、失败例子及执行条件由冻结的下游实验结果补录。正式提交时附原始预测与评分记录，以支持逐题复核。%
-}
+\input{results.tex}\RetrievalReport
 
 \section{原型系统与演示}
 
@@ -181,7 +179,7 @@ y^{(h)}_{i,t}=\frac{P_{i,t+h}}{P_{i,t}}-1,\qquad h=1,2,3,4,5.
 
 \section{结论与局限}
 
-FinGragh Agent 将原始披露、业务分类、历史行情和本地量化计算组织在同一个可交互的研究任务中。图谱能够按日期解释某家公司为什么被纳入同行集合，金融工具在明确的交易日历上计算预测和成交，网页保留原文与事后实际路径。与定向标注相比，当前规则能够排除典型假关系，同时在表格或出货量类表达上漏检。本轮策略模拟的收益差可以复算，但更深的回撤、较弱的排序与终点敏感性要求进一步检验。后续工作优先改善报告版本和时间覆盖，建立独立标注，增加不同市场时期的鲁棒性评测，并对数据质量和可交易性设立明确的测试条件。
+FinGragh Agent 将财报、历史行情和五日预测放到同一个可回放的研究界面。业务图谱能提供当时已披露的依据，遇到遗漏仍需补查财报。给同一个模型加这些线索，本次新题多答对一题，在两组都答全的批次少查了 19 次全文。预测表现未改善，模拟收益对最后一个交易日敏感。后续应优先补齐历史报告、由独立人员复核关系，并用真实历史成分股和可成交约束开展新一轮检验。
 
 \section{人员安排与组内互评}
 
@@ -207,10 +205,10 @@ Agent、终端和网页演示 & \rule{1.3cm}{0.4pt} & \rule{2.2cm}{0.4pt} & \rul
 \setlength{\parsep}{0pt}
 \raggedright
 \bibitem{course} 知识图谱课程组.《课程选题》. 选题 5 股票量化情报：多源市场信息融合与投资研究系统.
-\bibitem{cninfo} 巨潮资讯网. 上市公司公告与定期报告. \url{https://www.cninfo.com.cn/}.
-\bibitem{qlib} Microsoft. Qlib 文档. 投资组合策略与模拟成交、时点数据. \url{https://qlib.readthedocs.io/en/stable/}.
-\bibitem{lightgbm} Microsoft. LightGBM 项目文档. \url{https://lightgbm.readthedocs.io/}.
-\bibitem{hist} Xu W, Liu W, Wang L, et al. HIST: A Graph-based Framework for Stock Trend Forecasting via Mining Concept-Oriented Shared Information. 2021. \url{https://arxiv.org/abs/2110.13716}.
-\bibitem{mcp} Model Context Protocol. MCP 文档. \url{https://modelcontextprotocol.io/docs/getting-started/intro}.
+\bibitem{cninfo} 巨潮资讯网. \href{https://www.cninfo.com.cn/}{上市公司公告与定期报告}.
+\bibitem{qlib} Microsoft. \href{https://qlib.readthedocs.io/en/stable/}{Qlib 文档}.
+\bibitem{lightgbm} Microsoft. \href{https://lightgbm.readthedocs.io/}{LightGBM 文档}.
+\bibitem{hist} Xu W, Liu W, Wang L, et al. HIST: A Graph-based Framework for Stock Trend Forecasting via Mining Concept-Oriented Shared Information. \href{https://arxiv.org/abs/2110.13716}{arXiv:2110.13716}, 2021.
+\bibitem{mcp} Model Context Protocol. \href{https://modelcontextprotocol.io/docs/getting-started/intro}{MCP 文档}.
 \end{thebibliography}
 \end{document}

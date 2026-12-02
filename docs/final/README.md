@@ -11,7 +11,7 @@
 
 在项目根目录运行 `.\fingraph.cmd -Setup -Demo`。下次用 `.\fingraph.cmd -Demo` 即可同时打开终端和网页，回放 2026 年 1 月 6 日的预测。演示使用包内数据，无需模型密钥。
 
-课程提交用的 `FinGragh-期末复现包.zip` 包含源码、演示、77 份行情序列、299 份财报的逐页文本，以及两轮实验的 16 批原始模型回答。解压后，在根目录用已安装的 Windows Python 3.11 运行以下命令。使用 Conda 时先进入 Python 3.11 环境。
+课程提交用的 `FinGragh-期末复现包.zip` 包含源码、演示、77 份行情序列、299 份财报的逐页文本，以及三轮实验的 22 批原始模型回答。解压后，在根目录用已安装的 Windows Python 3.11 运行以下命令。使用 Conda 时先进入 Python 3.11 环境。
 
 ```powershell
 python -m venv .fingraph/quant-env
@@ -19,7 +19,7 @@ python -m venv .fingraph/quant-env
 .\.fingraph\quant-env\Scripts\python.exe code/course_release.py verify
 ```
 
-依赖装好后，验证全程可离线。它会重建业务图谱，核查财报摘录和手工标注，重新准备同一批对照题并给保存的原始回答计分。最后从原行情重训五日预测、跑交易模拟，并逐一校验三份发布文件的 SHA-256。检查日志和新结果写入 `.fingraph/reproduction-check/`。
+依赖装好后，验证全程可离线。它会重建业务图谱，核查财报摘录和手工标注，重新准备三轮对照题并给保存的原始回答计分。最后从原行情重训五日预测、跑交易模拟，并逐一校验三份发布文件的 SHA-256。检查日志和新结果写入 `.fingraph/reproduction-check/`。
 
 解压目录层级较深时，可以将量化环境建在较短的路径下，用该环境的 `python.exe` 运行验证。
 

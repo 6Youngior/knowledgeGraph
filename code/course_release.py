@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from final_benchmark import archive, load_json, sha256
 from final_graph_extract import ROOT, checked_pages, cleaned_path
-from workflow_benchmark import MODES, answers_by_case, dump, hashlib_manifest
+from workflow_benchmark import HOLDOUT, MODES, answers_by_case, dump, hashlib_manifest
 
 
 MARKET = Path(".fingraph/market/ai-a-share")
@@ -26,7 +26,9 @@ FORECAST = Path("data/final_forecast")
 STUDIES = {
     "workflow": Path("data/final_benchmark/workflow_results.json"),
     "workflow-paired": Path("data/final_benchmark/matched_results.json"),
+    "workflow-holdout": Path("data/final_benchmark/holdout_results.json"),
 }
+HOLDOUT_CITATIONS = Path("data/final_benchmark/holdout_citations.json")
 FORECAST_FILES = ("forecast.json", "history.json", "outcomes.json")
 SCHEMA = "fingraph-course-release-v1"
 
@@ -87,7 +89,12 @@ def pack(revision, destination):
                 raise ValueError("请选择包含复现入口、排除本地配置和缓存的 Git 版本。")
             graph = json.loads(bundle.read(GRAPH.as_posix()))
             forecast = json.loads(bundle.read((FORECAST / "forecast.json").as_posix()))
-            studies = {name: json.loads(bundle.read(path.as_posix())) for name, path in STUDIES.items()}
+            studies = {name: json.loads(bundle.read(path.as_posix())) for name, path in STUDIES.items()
+                       if name != "workflow-holdout" or path.as_posix() in names}
+            if "workflow-holdout" in studies:
+                reviewed = digest(bundle.read(HOLDOUT_CITATIONS.as_posix())).hexdigest()
+                if reviewed != studies["workflow-holdout"]["citation_review_sha256"]:
+                    raise ValueError("新题引文复核记录与发布结果不一致。")
 
             files = market_files(forecast["source_manifest_sha256"])
             for file in files:
@@ -149,13 +156,20 @@ def verify_study(work, name, reference):
     local = work / name
     local.mkdir()
     bench = local / "inputs"
-    options = ("--include-guided",) if "guided_protocol_sha256" in workflow else ()
+    prepare_options = ()
+    score_options = ()
+    if workflow.get("study") == HOLDOUT:
+        prepare_options = ("--study", HOLDOUT)
+        score_options = ("--citation-review", ROOT / HOLDOUT_CITATIONS)
+    elif "guided_protocol_sha256" in workflow:
+        prepare_options = ("--include-guided",)
     run_local(local, "重建对照题的输入", "workflow_benchmark.py", "prepare", "--corpus", ROOT / CORPUS,
-              "--work", bench, *options)
+              "--work", bench, *prepare_options)
     for file in response_files(ROOT / REPRO / name, workflow):
         shutil.copyfile(file, bench / file.name)
     scored = local / reference.name
-    run_local(local, "按原题重算得分", "workflow_benchmark.py", "score", "--work", bench, "--output", scored)
+    run_local(local, "按原题重算得分", "workflow_benchmark.py", "score", "--work", bench, "--output", scored,
+              *score_options)
     if without_local_times(load_json(scored)) != without_local_times(workflow):
         raise ValueError(f"重新计分或输入指纹与发布版不一致：{scored}")
     return workflow["summary"]

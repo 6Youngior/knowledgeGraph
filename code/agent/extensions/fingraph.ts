@@ -160,7 +160,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
   });
 
   pi.registerCommand("peers", {
-    description: "查询往日同业、财报证据和截至当日的五日涨跌",
+    description: "查看图谱已记录的历史同业、财报和五日涨跌",
     async handler(args, ctx) {
       const [asOf, ...parts] = args.trim().split(/\s+/);
       const last = parts.at(-1) ?? "";
@@ -183,7 +183,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
           return;
         }
         const lines = [
-          `${result.as_of} · ${result.business} · 回查 ${result.candidate_count} 家`,
+          `${result.as_of} · ${result.business} · 图谱有证据 ${result.ranked.length}/${result.candidate_count} 家`,
           `过去五日 ${result.start_date} 至 ${result.end_date}`,
           "", "| 公司 | 五日涨跌 | 财报依据 |", "| --- | ---: | --- |",
         ];

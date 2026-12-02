@@ -8,7 +8,7 @@
 
 `fingraph.cmd -RegisterCommand` 在当前用户的 `%LOCALAPPDATA%\FinGragh\bin` 写入启动脚本，并将该目录加入用户 PATH。快捷命令转发到本仓库的入口；移动项目后重新注册即可更新路径，不会安装全局 Pi。启动时关闭 Pi 默认标题，由项目扩展显示带单词间距的 `FinGragh Agent` 像素标识。
 
-当前终端使用 Pi 原生的 OpenCode Go provider。`.env` 中的 `LLM_API_KEY` 在子进程内映射为 `OPENCODE_API_KEY`；`LLM_BASE_URL` 用于 Web 的兼容 API 抽取接口。接入说明见 [OpenCode Go 的 Pi 文档](https://opencode.ai/docs/console/harnesses/pi/)。
+终端对话通过模型 API 运行，支持 Pi 的 OpenCode Go provider 和支持工具调用的 OpenAI 兼容服务。使用 OpenCode Go 时，启动器在 Pi 子进程中将 `LLM_API_KEY` 映射为 `OPENCODE_API_KEY`。兼容服务通过 `LLM_BASE_URL` 设置接口地址，Pi 配置中引用 `LLM_API_KEY` 环境变量。Web 的抽取功能也读取 `LLM_BASE_URL`。密钥填在本机被 Git 忽略的 `.env` 中。[OpenCode Go 的 Pi 文档](https://opencode.ai/docs/console/harnesses/pi/)
 
 ```powershell
 .\fingraph.cmd -Check

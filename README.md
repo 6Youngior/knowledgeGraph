@@ -6,28 +6,16 @@ FinGragh Agent 在终端回答 AI 产业的股票研究问题。它把财报里�
 
 ## 在终端做研究
 
-Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\fingraph.cmd -Setup -Check -Offline`。使用自己的模型服务时，复制 `.env.example` 为 `.env`，填入模型和密钥。支持工具调用的 OpenAI 兼容接口使用 `LLM_PROVIDER=openai-compatible`，并填写 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。
+Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\fingraph.cmd -Setup -Check -Offline`。终端对话使用模型 API。首次配置时，把 `.env.example` 复制为 `.env`，在 `.env` 填写密钥和模型。使用支持工具调用的 OpenAI 兼容服务时，设置 `LLM_PROVIDER=openai-compatible`，并填写对应的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。`.env` 由 Git 忽略。
 
 ```powershell
+.\fingraph.cmd -Check
 .\fingraph.cmd -AsOf 2026-08-24
 ```
 
 进入终端后，可以问「天孚通信和新易盛接下来五个交易日谁更强？先看看近期行情，有没有对应的光模块业务依据？」接着输入 `/web` 看这两只股票的曲线和财报。`-AsOf` 为当前终端会话设定资料截止日。看完预测，可以在网页主动揭晓随后发生的行情。
 
 运行 `.\fingraph.cmd -RegisterCommand` 后，重新打开终端即可用 `FinGragh` 启动。Pi 的包、配置和会话保存在项目内。
-
-### 本地模型
-
-也可以在带 Vulkan 显卡的 Windows 电脑上运行 Qwen3，无需模型 API 密钥。
-
-1. 将 llama.cpp 的 Windows x64 Vulkan 版解压到 `.fingraph/local-model/runtime/`，使 `llama-server.exe` 位于这个目录。 [llama.cpp 发布包](https://github.com/ggml-org/llama.cpp/releases/tag/b12927)
-2. 将 `Qwen3-8B-Q4_K_M.gguf` 放进 `.fingraph/local-model/`，文件约 5 GB。显存较少时，也可以在这个目录只放约 2.5 GB 的 `Qwen3-4B-Q4_K_M.gguf`。 [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/main/Qwen3-8B-Q4_K_M.gguf) · [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/Qwen3-4B-Q4_K_M.gguf)
-
-```powershell
-.\fingraph.cmd -Local -AsOf 2026-08-24
-```
-
-启动命令会同时运行本地模型和网页服务，退出终端时关闭两者。省略 `-AsOf` 可用最近归档的行情做研究。
 
 ## 离线回放
 
@@ -37,7 +25,7 @@ Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\
 .\fingraph.cmd -Setup -Demo
 ```
 
-装好依赖后，运行 `.\fingraph.cmd -Demo`。终端和浏览器会一起打开 2026 年 1 月 6 日的回放。先看排序和财报，点击「揭晓实际走势」对照结果。演示使用本地数据，无需模型密钥。
+装好依赖后，运行 `.\fingraph.cmd -Demo`。终端和浏览器会一起打开 2026 年 1 月 6 日的回放。先看排序和财报，点击「揭晓实际走势」对照结果。回放读取已归档的分析结果，无需模型 API。
 
 想自己选日期时，运行 `.\fingraph.cmd -Offline`，再在终端输入下面两行。
 

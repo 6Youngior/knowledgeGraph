@@ -19,13 +19,13 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 19)) {
 }
 
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('FinGragh Agent\n\n本地模型：.\\fingraph.cmd -Local\n历史对话：.\\fingraph.cmd -AsOf 2026-08-24\n离线演示：.\\fingraph.cmd -Demo\n首次安装并演示：.\\fingraph.cmd -Setup -Demo\n检查配置：.\\fingraph.cmd -Check -Offline\n\n/forecast 五日预测 · /peers 历史同业 · /financials 合并报表\n/peer-financials 同业财务比较 · /web 打开研究页');
+  console.log('FinGragh Agent\n\n配置模型 API：复制 .env.example 为 .env，填写服务商、模型和密钥。\n检查 API 配置：.\\fingraph.cmd -Check\n历史对话：.\\fingraph.cmd -AsOf 2026-08-24\n离线演示：.\\fingraph.cmd -Demo\n首次安装并演示：.\\fingraph.cmd -Setup -Demo\n\n/forecast 五日预测 · /peers 历史同业 · /financials 合并报表\n/peer-financials 同业财务比较 · /web 打开研究页');
   process.exit(0);
 }
 if (!offline && existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'));
 const provider = process.env.LLM_PROVIDER || 'opencode-go';
 const model = process.env.LLM_MODEL || (provider === 'opencode-go' ? 'deepseek-v4.1-flash' : '');
-const apiKey = process.env.LLM_API_KEY;
+const apiKey = process.env.LLM_API_KEY?.trim();
 const python = process.env.FINGRAPH_PYTHON || join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const piCli = join(packageRoot, 'node_modules', '@earendil-works', 'pi-coding-agent', 'dist', 'bundle', 'cli.js');
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
@@ -47,8 +47,12 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !Number.isFinite(parsedDate)
 
 let modelProvider;
 if (!offline) {
-  if (!apiKey || !model || !['opencode-go', 'openai-compatible'].includes(provider)) {
-    console.error('请核对 .env 的 LLM_PROVIDER、LLM_MODEL 和 LLM_API_KEY。');
+  if (!apiKey) {
+    console.error('对话需要模型 API。请复制 .env.example 为 .env，并填写 LLM_API_KEY。');
+    process.exit(2);
+  }
+  if (!model || !['opencode-go', 'openai-compatible'].includes(provider)) {
+    console.error('请核对 .env 的 LLM_PROVIDER 和 LLM_MODEL。');
     process.exit(2);
   }
   const contextWindow = Number(process.env.LLM_CONTEXT_WINDOW || 32768);
@@ -99,6 +103,7 @@ if (args.includes('--check')) {
 
 const env = {
   ...process.env,
+  ...(!offline ? { LLM_API_KEY: apiKey } : {}),
   ...(!offline && provider === 'opencode-go' ? { OPENCODE_API_KEY: apiKey } : {}),
   PI_CODING_AGENT_DIR: profile,
   PI_CODING_AGENT_SESSION_DIR: join(profile, 'sessions'),

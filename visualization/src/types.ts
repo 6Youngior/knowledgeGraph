@@ -5,6 +5,15 @@ export interface PeerCompany {
   name: string;
 }
 
+export interface FilingFinancials {
+  reports: {
+    period_end: string;
+    period_type: 'annual' | 'half_year';
+    available_at: string;
+    values: { metric: string; label: string; amount_cny: string; page: number; url: string }[];
+  }[];
+}
+
 export interface PeerOptions {
   dates: string[];
   categories: { id: string; label: string; group_label: string }[];

@@ -12,6 +12,7 @@ from pydantic import BaseModel, StrictFloat
 
 from final_graph import GraphHistory
 from filing_archive import FilingArchive, archive_directory, filing_snapshot
+from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from forecast_replay import ForecastReplay
 from historical_research import historical_peer_review as review_historical_peers
@@ -155,6 +156,16 @@ def price_history(symbol: str, days: int = 30) -> dict:
 def company_financials(symbol: str, periods: int = 4) -> dict:
     """查询上市公司财务指标、报告期、单位、来源和证券代码。"""
     return financial.company_financials(symbol, periods)
+
+
+@mcp.tool()
+def historical_filing_financials(as_of: str, symbol: str, periods: int = 4) -> dict:
+    """Read annual and half-year consolidated results as of a date, with original PDF rows and page numbers.
+
+    Amounts are CNY yuan and retain their original reporting units as evidence. For flows the comparator
+    is the prior year period. For balance sheet amounts it is the comparison balance in the filing.
+    """
+    return filing_financials(DATA_DIR, symbol, as_of, periods, latest=service.as_of)
 
 
 @mcp.tool()

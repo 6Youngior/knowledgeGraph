@@ -15,9 +15,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from audit_filing_financials import audit as audit_filing_financials
 from final_benchmark import archive, load_json, sha256
 from final_graph_extract import ROOT, checked_pages, cleaned_path
 from filing_archive import normalized
+from filing_financials import FILE as FILING_FINANCIALS_FILE
 from workflow_benchmark import HOLDOUT, MODES, answers_by_case, dump, hashlib_manifest
 
 
@@ -28,6 +30,7 @@ GRAPH = Path("data/final_graph/graph.json")
 AUDIT = GRAPH.with_name("audit_results.json")
 RESEARCH_GRAPH = GRAPH.with_name("research_graph.json")
 SUPPLEMENT = GRAPH.with_name("reviewed_supplement.json")
+FILING_FINANCIALS = Path("data") / FILING_FINANCIALS_FILE
 FORECAST = Path("data/final_forecast")
 STUDIES = {
     "workflow": Path("data/final_benchmark/workflow_results.json"),
@@ -229,12 +232,22 @@ def verify():
               "--graph", rebuilt_graph, "--output", audit)
     match_file(audit, ROOT / AUDIT)
     research_hash = {}
+    financials_graph = rebuilt_graph
     if (ROOT / RESEARCH_GRAPH).is_file():
         expanded = work / RESEARCH_GRAPH.name
         run_local(work, "重建补齐财报证据的研究图谱", "expand_business_graph.py", "--base", rebuilt_graph,
                   "--corpus", ROOT / CORPUS, "--output", expanded)
         match_file(expanded, ROOT / RESEARCH_GRAPH)
         research_hash["research_graph_sha256"] = sha256(expanded)
+        financials_graph = expanded
+    if (ROOT / FILING_FINANCIALS).is_file():
+        financials_output = work / FILING_FINANCIALS.name
+        run_local(work, "从原始合并报表重建财务观察", "extract_filing_financials.py", "--corpus", ROOT / CORPUS,
+                  "--graph", financials_graph, "--output", financials_output)
+        match_file(financials_output, ROOT / FILING_FINANCIALS)
+        research_hash["filing_financials_sha256"] = sha256(financials_output)
+        print("核对合并报表原文、摘要金额与披露日期", flush=True)
+        research_hash["filing_financials_audit"] = audit_filing_financials(ROOT / CORPUS, financials_graph, ROOT / "data")
 
     studies = {name: verify_study(work, name, file) for name, file in STUDIES.items()}
 

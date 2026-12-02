@@ -106,7 +106,7 @@ test("brand header and command surface", async () => {
   assert.match(header, /\/model/);
   assert.match(header, /\/usage/);
   assert.doesNotMatch(header, /1\.5\.2/);
-  assert.deepEqual(Object.keys(state.commands), ["forecast", "peers", "web"]);
+  assert.deepEqual(Object.keys(state.commands), ["forecast", "peers", "financials", "web"]);
   assert.ok(!state.commands.help);
   assert.ok(!state.commands.usage);
   assert.ok(!state.commands.time);

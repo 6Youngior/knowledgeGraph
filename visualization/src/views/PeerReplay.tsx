@@ -69,10 +69,40 @@ function CandidatePicker({ companies, symbols, onApply }: {
   );
 }
 
-function PeerResults({ snapshot, companies, selectedSymbol, onSelect }: {
+const formatStatementAmount = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function PeerFinancials({ date, symbol }: { date: string; symbol: string }) {
+  const query = useQuery({
+    queryKey: ['filing-financials', date, symbol], queryFn: () => api.filingFinancials(date, symbol), staleTime: 60_000, retry: 1,
+  });
+  if (query.isError) return <p className="peer-source-empty" role="alert">{errorMessage(query.error)}</p>;
+  if (!query.data) return <p className="peer-source-empty" role="status">正在读取合并报表…</p>;
+  const report = query.data.reports[0];
+  if (!report) return <p className="peer-source-empty">截至 {date} 暂无已归档的合并报表。</p>;
+  const title = `${report.period_end.slice(0, 4)} ${report.period_type === 'half_year' ? '年中报' : '年报'}`;
+  return (
+    <div className="peer-financials">
+      <p className="peer-source-date">{title} · 披露于 <time dateTime={report.available_at}>{report.available_at}</time></p>
+      <table aria-label={`${title}合并报表`}>
+        <thead><tr><th scope="col">指标</th><th scope="col">亿元</th><th scope="col">原表</th></tr></thead>
+        <tbody>{report.values.map((metric) => (
+          <tr key={metric.metric}>
+            <th scope="row">{metric.label}</th>
+            <td>{formatStatementAmount.format(Number(metric.amount_cny) / 1e8)}</td>
+            <td><a href={metric.url} target="_blank" rel="noreferrer" aria-label={`${metric.label}第 ${metric.page} 页`}>{metric.page} 页</a></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function PeerResults({ snapshot, companies, selectedSymbol, financials, onEvidenceView, onSelect }: {
   snapshot: PeerSnapshot;
   companies: Map<string, PeerCompany>;
   selectedSymbol: string;
+  financials: boolean;
+  onEvidenceView: (financials: boolean) => void;
   onSelect: (symbol: string) => void;
 }) {
   const { ranked, without_evidence: missing } = snapshot;
@@ -119,9 +149,15 @@ function PeerResults({ snapshot, companies, selectedSymbol, onSelect }: {
         </div> : null}
       </section>
       <aside className="peer-source" aria-labelledby="peer-source-title" aria-live="polite">
-        <header><FileText size={17} aria-hidden="true" /><h2 id="peer-source-title">财报证据</h2></header>
+        <header>
+          <FileText size={17} aria-hidden="true" /><h2 id="peer-source-title">财报证据</h2>
+          <div className="peer-evidence-switch" role="group" aria-label="财报视图">
+            <button type="button" aria-pressed={!financials} onClick={() => onEvidenceView(false)}>业务</button>
+            <button type="button" aria-pressed={financials} onClick={() => onEvidenceView(true)}>财务</button>
+          </div>
+        </header>
         {selectedCompany ? <div className="peer-source-company"><h3>{selectedCompany.name}</h3><span>{selectedCompany.symbol}</span></div> : null}
-        {focus ? (
+        {financials && selectedCompany ? <PeerFinancials date={snapshot.as_of} symbol={selectedCompany.symbol} /> : focus ? (
           <>
             <p className="peer-source-date">披露于 <time dateTime={focus.evidence.available_at}>{focus.evidence.available_at}</time></p>
             <blockquote>{focus.evidence.quote.replace(/\s+/g, ' ')}</blockquote>
@@ -139,6 +175,7 @@ function PeerResults({ snapshot, companies, selectedSymbol, onSelect }: {
 function PeerWorkspace({ options }: { options: PeerOptions }) {
   const [selection, setSelection] = useState(() => tradingRequest(options));
   const [selectedSymbol, setSelectedSymbol] = useState(() => new URLSearchParams(window.location.search).get('symbol') ?? EXAMPLE_FOCUS);
+  const [financials, setFinancials] = useState(false);
   const { date, category, symbols } = selection;
   const companies = useMemo(() => new Map(options.companies.map((company) => [company.symbol, company])), [options.companies]);
   const dates = useMemo(() => options.dates.includes(date) ? options.dates : [...options.dates, date].sort(), [options.dates, date]);
@@ -182,7 +219,7 @@ function PeerWorkspace({ options }: { options: PeerOptions }) {
       {selection.notice ? <p className="forecast-date-notice" role="status">{selection.notice}</p> : null}
       <ReplayTimeline dates={dates} selected={date} latest={latest} onSelect={selectDate} exampleDay={null} />
       {snapshot.data ? <PeerResults snapshot={snapshot.data} companies={companies} selectedSymbol={selectedSymbol}
-        onSelect={setSelectedSymbol} /> : <div className="peer-message" role={snapshot.isError ? 'alert' : 'status'}>
+        financials={financials} onEvidenceView={setFinancials} onSelect={setSelectedSymbol} /> : <div className="peer-message" role={snapshot.isError ? 'alert' : 'status'}>
         {snapshot.isError ? <>{errorMessage(snapshot.error)} <button type="button" className="forecast-secondary"
           onClick={() => snapshot.refetch()}>重试</button></> : '正在读取该日期的财报和行情…'}
       </div>}

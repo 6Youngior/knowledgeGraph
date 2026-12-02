@@ -4,6 +4,7 @@ import type {
   ExtractRequest,
   ExtractionResult,
   ExtractionSample,
+  FilingFinancials,
   ForecastCalendar,
   ForecastEvaluation,
   ForecastOutcome,
@@ -162,6 +163,9 @@ export const api = {
   ),
   forecastOutcome: (asOf: string) => request<ForecastOutcome>(`/forecast/${encodeURIComponent(asOf)}/outcome`),
   peerOptions: () => request<PeerOptions>('/stocks/peers/options'),
+  filingFinancials: (asOf: string, symbol: string) => request<FilingFinancials>(
+    withQuery(`/finance/filings/${encodeURIComponent(symbol)}`, { as_of: asOf, periods: 1 }),
+  ),
   historicalPeers: (asOf: string, business: string, symbols: string[] | null) => request<PeerSnapshot>(
     withQuery('/stocks/peers', { as_of: asOf, business, symbols: symbols?.join(',') }),
   ),

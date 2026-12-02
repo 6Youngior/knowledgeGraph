@@ -19,6 +19,14 @@
 
 `graph.json` 的 `observations` 保存报告 ID、证券代码、细分业务、可用日、页码、原文和链接。每份报告保留 PDF 与解析正文的 SHA-256。`GraphHistory.categories_at` 返回研究日可见的细分业务；`load_business_graph` 生成带来源的页面数据。仅保留距离研究日 550 天以内的正向披露证据，这是覆盖估算。证据过期表示缺少近期确认。固定证券池与词表使用的是事后整理的研究范围，策略实验需要单独说明这一限制。
 
+## 原始合并报表
+
+[财务观察](filing_financials.json)沿用相同的公司代码和财报 ID。从 295 份年报和中报取得 2,280 条本期数值，涵盖营业收入、营业成本、研发费用、营业利润、归母净利润、总资产、总负债及经营活动现金流量净额。按「公司—报告—指标」保存数值及原表行，和业务关系分别统计。只有一列金额、单位不明或数字列无法对齐的项目跳过。
+
+金额统一换算为人民币元，保留原单位、原表的正负号、表头与证据页。原表的比较列也保留。对流量指标它是上年同期或上年金额，对资产负债指标它是原表所列的对比余额。查询按披露日回放，同一报告期取截至当时最新发布的归档版本。财务数值用于研究查询，当前五日模型仍用量价和同行行情。
+
+逐条核对原表行、表头和单位可在对应页找到。另将能读取的 777 个营收、归母净利润、经营现金流与总资产数值和同份财报的主要会计数据比较，按摘要列示精度核对，均一致。[财务抽取](../../code/extract_filing_financials.py) · [交叉核查](../../code/audit_filing_financials.py)
+
 ## 核验
 
 逐条回查 336 条观察的原章原句。源元数据须与本地原始财报记录一致，解析正文须与逐页内容及哈希一致。
@@ -31,6 +39,8 @@
 .\.venv\Scripts\python.exe -X utf8 code/final_graph_extract.py
 .\.venv\Scripts\python.exe -X utf8 code/final_graph_audit.py
 .\.venv\Scripts\python.exe -X utf8 code/expand_business_graph.py
+.\.venv\Scripts\python.exe -X utf8 code/extract_filing_financials.py
+.\.venv\Scripts\python.exe -X utf8 code/audit_filing_financials.py
 ```
 
 如果只有仓库里的财报目录，可以从发布链接恢复对应的原版 PDF，再用固定版本的解析器生成逐页文本。已有 PDF 缓存时，指定其目录即可复用。

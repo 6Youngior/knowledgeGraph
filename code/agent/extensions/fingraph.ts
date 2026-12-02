@@ -118,7 +118,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     if (ctx.mode !== "tui") return;
     ctx.ui.setHeader((_tui, theme) => buildHeader(theme, ctx));
     ctx.ui.setTitle(`${PRODUCT_NAME} · ${PRODUCT_DESCRIPTION}`);
-    ctx.ui.setStatus("fingraph", offline ? "/forecast · /peers · /web" : "/forecast · /peers · /web · /model · /usage");
+    ctx.ui.setStatus("fingraph", offline ? "/forecast · /peers · /financials · /web" : "/forecast · /peers · /financials · /web · /model · /usage");
     if (offline && demoDate && event.reason === "startup") {
       await showForecast(demoDate, ctx);
       if (forecastDate === demoDate) await showResearchPage("", ctx);
@@ -200,6 +200,42 @@ export default function fingraphExtension(pi: ExtensionAPI) {
         }
         lines.push("", "输入 `/web` 在网页回放同一组公司的财报证据。");
         pi.sendMessage({ customType: "fingraph-peers", content: lines.join("\n"), display: true }, { triggerTurn: false });
+      } catch (error) {
+        ctx.ui.notify(error instanceof Error ? error.message : "研究服务不可用。", "warning");
+      }
+    },
+  });
+
+  pi.registerCommand("financials", {
+    description: "查看指定日期已披露的合并财务报表和原表页码",
+    async handler(args, ctx) {
+      const [asOf, stock, extra] = args.trim().split(/\s+/);
+      if (extra || !/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !/^\d{6}\.(?:SH|SZ)$/i.test(stock ?? "")) {
+        ctx.ui.notify("用法 /financials 2026-10-30 603893.SH", "warning");
+        return;
+      }
+      const symbol = stock.toUpperCase();
+      try {
+        const query = new URLSearchParams({ as_of: asOf, periods: "1" });
+        const response = await fetch(`${getWebUrl()}/api/finance/filings/${symbol}?${query}`, {
+          signal: AbortSignal.timeout(8000),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "无法读取合并报表。");
+        const filing = result.reports[0];
+        if (!filing) {
+          ctx.ui.notify(`截至 ${asOf}，${symbol} 暂无可用的合并报表。`, "info");
+          return;
+        }
+        const lines = [
+          `### ${symbol} · ${filing.title}`,
+          `报告期末 ${filing.period_end} · 披露于 ${filing.available_at}`,
+          "", "| 指标 | 金额（亿元） | 原表页码 |", "| --- | ---: | --- |",
+        ];
+        for (const row of filing.values) {
+          lines.push(`| ${row.label} | ${(Number(row.amount_cny) / 1e8).toFixed(2)} | [第 ${row.page} 页](${row.url}) |`);
+        }
+        pi.sendMessage({ customType: "fingraph-financials", content: lines.join("\n"), display: true }, { triggerTurn: false });
       } catch (error) {
         ctx.ui.notify(error instanceof Error ? error.message : "研究服务不可用。", "warning");
       }

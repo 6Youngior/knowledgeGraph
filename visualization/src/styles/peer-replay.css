@@ -142,6 +142,10 @@
 .peer-source { padding: 18px 19px; background: var(--forecast-sheet); }
 .peer-source > header { display: flex; align-items: center; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid var(--forecast-line); color: var(--forecast-leaf); }
 .peer-source > header h2 { font-size: 15px; font-weight: 650; }
+.peer-evidence-switch { display: flex; margin-left: auto; padding: 2px; border: 1px solid var(--forecast-line); border-radius: 5px; }
+.peer-evidence-switch button { padding: 3px 8px; border: 0; border-radius: 3px; background: transparent; color: var(--forecast-muted); font-size: 13px; }
+.peer-evidence-switch button[aria-pressed="true"] { background: var(--forecast-leaf-soft); color: var(--forecast-leaf); font-weight: 650; }
+.peer-evidence-switch button:focus-visible { outline: 2px solid var(--forecast-leaf); outline-offset: 1px; }
 .peer-source-company { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; margin-top: 17px; }
 .peer-source-company h3 { font: 600 24px/1.22 var(--forecast-heading); }
 .peer-source-company span { color: var(--forecast-muted); font-size: 13px; }
@@ -172,6 +176,12 @@
 .peer-source-file small { display: block; margin-top: 3px; font-size: 12px; color: var(--forecast-muted); }
 .peer-source-file svg { flex-shrink: 0; }
 .peer-source-empty { margin-top: 11px; color: var(--forecast-muted); line-height: 1.65; }
+.peer-financials table { width: 100%; margin-top: 13px; border-collapse: collapse; color: #253729; font-size: 13px; font-variant-numeric: tabular-nums; }
+.peer-financials th, .peer-financials td { padding: 7px 0; text-align: left; border-bottom: 1px solid var(--forecast-line); }
+.peer-financials tbody th { font-weight: 500; }
+.peer-financials thead { color: var(--forecast-muted); }
+.peer-financials :is(th, td):not(:first-child) { padding-left: 8px; text-align: right; white-space: nowrap; }
+.peer-financials a { color: var(--forecast-leaf); text-underline-offset: 2px; }
 .peer-message { padding: 19px; background: var(--forecast-sheet); color: var(--forecast-muted); }
 .peer-message button { margin-left: 8px; }
 

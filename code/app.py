@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
@@ -17,10 +18,12 @@ from graph_store import GraphStore
 from extraction import ExtractionService
 from market import MarketData
 from research import ResearchService
+from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
 from forecast_replay import ForecastReplay
 from historical_research import historical_peer_review
+from research_tools import CHINA
 from quant_tools import QuantResearch
 from stock_research import StockResearch
 
@@ -90,6 +93,11 @@ def create_app(data_dir: Path | None = None, persist=True):
     @application.get("/api/finance")
     def finance_overview(as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
         return FinancialResearch(store.data_dir / "finance", as_of).overview()
+
+    @application.get("/api/finance/filings/{symbol}")
+    def historical_filing_financials(symbol: str, as_of: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                                     periods: int = Query(default=4, ge=1, le=8)):
+        return filing_financials(store.data_dir, symbol, as_of, periods, latest=datetime.now(CHINA).date().isoformat())
 
     @application.get("/api/quant")
     def quant_results(view: Literal["overview", "ranking", "backtest"] = "ranking",

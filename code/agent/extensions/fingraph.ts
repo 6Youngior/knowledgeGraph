@@ -106,7 +106,8 @@ export default function fingraphExtension(pi: ExtensionAPI) {
   let portfolioSymbols: string[] | undefined;
   let forecastDate: string | undefined;
   const offline = process.env.FINGRAPH_OFFLINE === "1";
-  pi.on("session_start", async (_event: unknown, ctx: ExtensionContext) => {
+  const demoDate = process.env.FINGRAPH_DEMO_DATE;
+  pi.on("session_start", async (event, ctx) => {
     currentEvent = undefined;
     researchView = undefined;
     businessQuery = undefined;
@@ -116,6 +117,10 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     ctx.ui.setHeader((_tui, theme) => buildHeader(theme, ctx));
     ctx.ui.setTitle(`${PRODUCT_NAME} · ${PRODUCT_DESCRIPTION}`);
     ctx.ui.setStatus("fingraph", offline ? "/forecast · /peers · /web" : "/forecast · /peers · /web · /model · /usage");
+    if (offline && demoDate && event.reason === "startup") {
+      await showForecast(demoDate, ctx);
+      if (forecastDate === demoDate) await showResearchPage("", ctx);
+    }
   });
 
   async function showForecast(date: string, ctx: ExtensionContext) {
@@ -243,70 +248,72 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     }
   });
 
+  async function showResearchPage(rawArgs: string, ctx: ExtensionContext) {
+    const arg = rawArgs.trim();
+    if (arg && arg !== "--no-open") {
+      ctx.ui.notify("仅支持 --no-open；网页地址由 FINGRAPH_WEB_URL 配置", "error");
+      return;
+    }
+
+    let base: string;
+    try {
+      base = getWebUrl();
+    } catch (error) {
+      ctx.ui.notify(String(error instanceof Error ? error.message : error), "error");
+      return;
+    }
+
+    try {
+      const response = await fetch(`${base}/api/health`, {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(3000),
+      });
+      if (!response.ok) {
+        ctx.ui.notify(`研究服务返回 HTTP ${response.status}：${base}`, "warning");
+        return;
+      }
+
+      try {
+        const payload = (await response.json()) as { status?: string };
+        if (payload.status !== "ok") throw new Error("研究服务尚未就绪");
+      } catch {
+        ctx.ui.notify(`研究服务未返回有效的健康状态：${base}`, "warning");
+        return;
+      }
+
+      const target = new URL(base);
+      if (currentEvent) target.searchParams.set("event", currentEvent);
+      if (researchView) target.searchParams.set("view", researchView);
+      if (researchView === "forecast" && forecastDate) target.searchParams.set("date", forecastDate);
+      if (researchView === "desk" && businessQuery) target.searchParams.set("query", businessQuery);
+      if (researchView === "desk" && portfolioSymbols) target.searchParams.set("symbols", portfolioSymbols.join(","));
+      const targetUrl = currentEvent || researchView ? target.toString() : base;
+
+      if (arg === "--no-open") {
+        ctx.ui.notify(`研究服务正常：${targetUrl}（未打开网页）`, "info");
+        return;
+      }
+
+      try {
+        await open(targetUrl, { wait: false });
+      } catch (error) {
+        ctx.ui.notify(
+          `无法打开网页：${String(error instanceof Error ? error.message : error)}`,
+          "error",
+        );
+        return;
+      }
+      ctx.ui.notify(`已打开研究网页：${targetUrl}`, "info");
+    } catch {
+      ctx.ui.notify(
+        `研究服务不可达：${base}\n请重新运行项目启动命令。`,
+        "warning",
+      );
+    }
+  }
+
   pi.registerCommand("web", {
     description: "检查研究服务并打开研究网页；--no-open 只检查",
-    handler: async (rawArgs: string, ctx: ExtensionContext) => {
-      const arg = rawArgs.trim();
-      if (arg && arg !== "--no-open") {
-        ctx.ui.notify("仅支持 --no-open；网页地址由 FINGRAPH_WEB_URL 配置", "error");
-        return;
-      }
-
-      let base: string;
-      try {
-        base = getWebUrl();
-      } catch (error) {
-        ctx.ui.notify(String(error instanceof Error ? error.message : error), "error");
-        return;
-      }
-
-      try {
-        const response = await fetch(`${base}/api/health`, {
-          headers: { accept: "application/json" },
-          signal: AbortSignal.timeout(3000),
-        });
-        if (!response.ok) {
-          ctx.ui.notify(`研究服务返回 HTTP ${response.status}：${base}`, "warning");
-          return;
-        }
-
-        try {
-          const payload = (await response.json()) as { status?: string };
-          if (payload.status !== "ok") throw new Error("研究服务尚未就绪");
-        } catch {
-          ctx.ui.notify(`研究服务未返回有效的健康状态：${base}`, "warning");
-          return;
-        }
-
-        const target = new URL(base);
-        if (currentEvent) target.searchParams.set("event", currentEvent);
-        if (researchView) target.searchParams.set("view", researchView);
-        if (researchView === "forecast" && forecastDate) target.searchParams.set("date", forecastDate);
-        if (researchView === "desk" && businessQuery) target.searchParams.set("query", businessQuery);
-        if (researchView === "desk" && portfolioSymbols) target.searchParams.set("symbols", portfolioSymbols.join(","));
-        const targetUrl = currentEvent || researchView ? target.toString() : base;
-
-        if (arg === "--no-open") {
-          ctx.ui.notify(`研究服务正常：${targetUrl}（未打开网页）`, "info");
-          return;
-        }
-
-        try {
-          await open(targetUrl, { wait: false });
-        } catch (error) {
-          ctx.ui.notify(
-            `无法打开网页：${String(error instanceof Error ? error.message : error)}`,
-            "error",
-          );
-          return;
-        }
-        ctx.ui.notify(`已打开研究网页：${targetUrl}`, "info");
-      } catch {
-        ctx.ui.notify(
-          `研究服务不可达：${base}\n请重新运行项目启动命令。`,
-          "warning",
-        );
-      }
-    },
+    handler: showResearchPage,
   });
 }

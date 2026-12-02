@@ -2,18 +2,19 @@
 
 在一个历史交易日收盘后，哪些 AI 产业股票可能在接下来的五个交易日里表现更强？FinGragh Agent 把股票排序、历史行情和同业财报放在同一张研究台里。切换日期会重算可见资料，点击「揭晓实际走势」可以对照随后五个交易日的收盘行情。
 
-![FinGragh Agent 历史回放](docs/final/assets/replay.png)
+[![点击播放 FinGragh Agent 的 23 秒历史回放](docs/final/assets/replay.png)](docs/final/assets/replay-demo.mp4)
 
 ## 开始回放
 
-Windows 需要 Python 3.11+ 和 Node.js 22.19+。在项目根目录运行：
+Windows 需要 Python 3.11+ 和 Node.js 22.19+。第一次运行时，在项目根目录安装并启动演示。
 
 ```powershell
-.\fingraph.cmd -Setup
-.\fingraph.cmd -Offline
+.\fingraph.cmd -Setup -Demo
 ```
 
-进入终端后输入：
+装好依赖后，运行 `.\fingraph.cmd -Demo`。终端和浏览器会一起打开 2026 年 1 月 6 日的回放。先看排序和财报，点击「揭晓实际走势」对照结果。演示使用本地数据，无需模型密钥。
+
+想自己选日期时，运行 `.\fingraph.cmd -Offline`，再在终端输入下面两行。
 
 ```text
 /forecast 2026-01-06
@@ -24,7 +25,7 @@ Windows 需要 Python 3.11+ 和 Node.js 22.19+。在项目根目录运行：
 
 历史同业也可以直接在终端查。例如 `/peers 2023-06-30 光模块` 会显示当时的同业、过去五日涨跌和对应财报页码。
 
-离线回放无需模型密钥。要使用基于 Pi 的对话和 MCP 工具，复制 `.env.example` 为 `.env`，填入自己的模型配置，然后运行 `.\fingraph.cmd`。也可以运行 `.\fingraph.cmd -RegisterCommand`，重新打开终端后用 `FinGragh` 启动。Pi 的包、配置和会话数据保存在项目内。
+要使用基于 Pi 的对话和 MCP 工具，复制 `.env.example` 为 `.env`，填入自己的模型配置，然后运行 `.\fingraph.cmd`。也可以运行 `.\fingraph.cmd -RegisterCommand`，重新打开终端后用 `FinGragh` 启动。Pi 的包、配置和会话数据保存在项目内。
 
 ## 数据与实验
 

@@ -17,6 +17,14 @@ const openModule = await jiti.import(stubPath);
 
 const health = { mode: "ok" };
 const server = http.createServer((req, res) => {
+  if (req.url === "/api/forecast/2026-01-06") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({
+      as_of: "2026-01-06", market_as_of: "2026-11-12", model: "测试模型",
+      predictions: [{ rank: 1, name: "华天科技", symbol: "002185.SZ", forecast_pct: [3.54] }],
+    }));
+    return;
+  }
   if (req.url.startsWith("/api/stocks/peers?")) {
     const query = new URL(req.url, "http://localhost").searchParams;
     res.writeHead(200, { "content-type": "application/json" });
@@ -75,9 +83,9 @@ function makeContext() {
   return pi;
 }
 
-async function startSession() {
+async function startSession(reason = "startup") {
   assert.ok(state.events.session_start?.[0], "session_start handler missing");
-  await state.events.session_start[0]({}, ctx);
+  await state.events.session_start[0]({ reason }, ctx);
 }
 
 test.after(() => {
@@ -112,6 +120,30 @@ test("/peers renders historical evidence and does not start a model turn", async
   assert.equal(state.messages[0].options.triggerTurn, false);
   assert.match(state.messages[0].message.content, /2023-06-21 至 2023-06-30/);
   assert.match(state.messages[0].message.content, /太辰光 \(300570\.SZ\).*第 9 页/);
+});
+
+test("offline demo opens the same forecast shown in the terminal only at startup", async () => {
+  process.env.FINGRAPH_OFFLINE = "1";
+  process.env.FINGRAPH_DEMO_DATE = "2026-01-06";
+  process.env.FINGRAPH_WEB_URL = base;
+  openModule.calls.length = 0;
+  try {
+    makeContext();
+    await startSession();
+    assert.equal(state.messages[0].options.triggerTurn, false);
+    assert.match(state.messages[0].message.content, /2026-01-06.+五日预测/);
+    assert.match(state.messages[0].message.content, /华天科技.+\+3\.54%/);
+    const [launch] = openModule.calls;
+    const url = new URL(launch.url);
+    assert.equal(url.searchParams.get("view"), "forecast");
+    assert.equal(url.searchParams.get("date"), "2026-01-06");
+    await startSession("reload");
+    assert.equal(openModule.calls.length, 1);
+    assert.equal(state.messages.length, 1);
+  } finally {
+    delete process.env.FINGRAPH_OFFLINE;
+    delete process.env.FINGRAPH_DEMO_DATE;
+  }
 });
 
 test("pixel header survives terminal resizing and long model names", () => {

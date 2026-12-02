@@ -8,8 +8,10 @@ import { prepareBrandPackage } from '../src/brand-package.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = resolve(packageRoot, '../..');
-const offline = process.argv.includes('--offline');
-const args = process.argv.slice(2).filter(arg => arg !== '--offline');
+const demo = process.argv.includes('--demo');
+const offline = demo || process.argv.includes('--offline');
+const args = process.argv.slice(2).filter(arg => arg !== '--offline' && arg !== '--demo');
+const demoDate = demo ? '2026-01-06' : undefined;
 const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
 if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 19)) {
   console.error(`${PRODUCT_NAME} 需要 Node.js 22.19 或更新版本。`);
@@ -17,7 +19,7 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 19)) {
 }
 
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('FinGragh Agent\n\n项目内启动：.\\fingraph.ps1\n首次安装：.\\fingraph.ps1 -Setup\n检查配置：.\\fingraph.ps1 -Check\n\n终端命令：/web 打开研究页，/usage 查看测试用量，/model 查看模型。');
+  console.log('FinGragh Agent\n\n离线演示：.\\fingraph.cmd -Demo\n首次安装并演示：.\\fingraph.cmd -Setup -Demo\n检查配置：.\\fingraph.cmd -Check -Offline\n\n终端命令：/forecast 查五日预测，/peers 查历史同业，/web 打开研究页。');
   process.exit(0);
 }
 if (!offline && existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'));
@@ -25,8 +27,8 @@ const model = process.env.LLM_MODEL || 'deepseek-v4.1-flash';
 const apiKey = process.env.LLM_API_KEY;
 const python = process.env.FINGRAPH_PYTHON || join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const piCli = join(packageRoot, 'node_modules', '@earendil-works', 'pi-coding-agent', 'dist', 'bundle', 'cli.js');
-const profile = join(root, '.fingraph', offline ? 'agent-offline' : 'agent');
-const asOf = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
+const profile = join(root, '.fingraph', demo ? 'agent-demo' : offline ? 'agent-offline' : 'agent');
+const asOf = demoDate ?? new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
 const port = Number(process.env.FINGRAPH_PORT || 8017);
 const maxTokens = Math.max(128, Math.min(Number(process.env.LLM_MAX_OUTPUT_TOKENS || 1024), 4096));
 
@@ -62,7 +64,7 @@ if (args.includes('--check')) {
   console.log(JSON.stringify({
     project: PRODUCT_NAME, model: offline ? '本地研究工具' : model, modelConfigured: !offline && Boolean(apiKey),
     profile, dependency: piCli, python,
-    web: `http://127.0.0.1:${port}`, asOf,
+    web: demo ? '启动时分配本地端口' : `http://127.0.0.1:${port}`, asOf, demoDate,
     note: '配置检查不产生模型调用。',
   }, null, 2));
   process.exit(0);
@@ -79,6 +81,7 @@ const env = {
   // FinGraph doesn't use coding tools or fd; skip optional catalog/tool downloads.
   PI_OFFLINE: '1',
   FINGRAPH_AS_OF: asOf,
+  FINGRAPH_DEMO_DATE: demoDate ?? '',
   FINGRAPH_WEB_URL: `http://127.0.0.1:${port}`,
   FINGRAPH_PYTHON: python,
 };
@@ -95,6 +98,7 @@ const child = spawn(process.execPath, [
   '--tools', 'mcp__fingraph__*',
   ...(!offline ? ['-e', join(packageRoot, 'extensions', 'usage.mjs'), '--model', `opencode-go/${model}`, '--thinking', 'off'] : []),
   '--system-prompt', join(packageRoot, 'config', 'research.md'),
+  ...(demo ? ['--no-session'] : []),
   ...args,
 ], { cwd: root, env, stdio: 'inherit' });
 child.on('error', error => { console.error(`${PRODUCT_NAME} 启动失败：${error.message}`); process.exit(1); });

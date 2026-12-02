@@ -33,6 +33,12 @@ class HistoricalClosingPriceTests(unittest.TestCase):
             })
             with self.assertRaises(ValueError):
                 market.closing_prices("2024-06-28", ["A"], sessions=2)
+            context = market.market_context("latest", ["A", "B"])
+            self.assertEqual(context["dates"], ["2024-06-24", "2024-06-25", "2024-06-26", "2024-06-27"])
+            self.assertEqual(context["stocks"][1]["close"], [3, None, None, 4])
+            self.assertIsNone(context["stocks"][1]["return_5d_pct"])
+            with self.assertRaises(ValueError):
+                market.market_context("2024-06-28", ["A"])
 
 
 @unittest.skipUnless((ROOT / "data/final_forecast/forecast.json").is_file(), "requires the published research snapshot")

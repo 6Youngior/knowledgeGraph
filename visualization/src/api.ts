@@ -7,6 +7,7 @@ import type {
   FilingFinancials,
   ForecastCalendar,
   ForecastEvaluation,
+  ForecastGraph,
   ForecastOutcome,
   ForecastSnapshot,
   GraphPayload,
@@ -162,6 +163,9 @@ export const api = {
     withQuery(`/forecast/${encodeURIComponent(asOf)}`, { graph_symbol: graphSymbol }),
   ),
   forecastOutcome: (asOf: string) => request<ForecastOutcome>(`/forecast/${encodeURIComponent(asOf)}/outcome`),
+  stockBusinessContext: (asOf: string, symbols: string[]) => request<ForecastGraph>(
+    withQuery('/stocks/business-context', { as_of: asOf, symbols: symbols.join(',') }),
+  ),
   peerOptions: () => request<PeerOptions>('/stocks/peers/options'),
   filingFinancials: (asOf: string, symbol: string) => request<FilingFinancials>(
     withQuery(`/finance/filings/${encodeURIComponent(symbol)}`, { as_of: asOf, periods: 1 }),

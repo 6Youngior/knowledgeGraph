@@ -75,6 +75,20 @@ class GraphHistory:
     def for_peer_research(cls, data_dir: Path) -> GraphHistory:
         return cls(peer_graph_payload(data_dir))
 
+    def resolve_symbols(self, stocks: list[str]) -> list[str]:
+        """Resolve exact company names and full or exchange-free security codes."""
+        if not 1 <= len(stocks) <= 12:
+            raise ValueError("一次查询支持 1 至 12 只股票")
+        aliases = {alias: symbol for symbol, company in self.companies.items()
+                   for alias in (symbol, symbol.split(".")[0], company["name"].upper())}
+        symbols = []
+        for stock in stocks:
+            symbol = aliases.get(stock.strip().upper())
+            if symbol is None:
+                raise ValueError(f"{stock[:40]} 不在 AI 股票研究池内，请核对简称或代码")
+            symbols.append(symbol)
+        return list(dict.fromkeys(symbols))
+
     def _visible(self, as_of: date | str, symbols: Iterable[str] | None = None):
         end = _day(as_of)
         start = (date.fromisoformat(end) - timedelta(days=EVIDENCE_DAYS)).isoformat()

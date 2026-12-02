@@ -51,6 +51,10 @@ def _series(values, length: int) -> list | None:
     return values
 
 
+def _positive_close(value) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
 class ForecastReplay:
     """The forecast response contains only data visible on the requested day.
 
@@ -108,9 +112,35 @@ class ForecastReplay:
         for symbol in symbols:
             by_date = dict(history.get("series", {}).get(symbol, []))
             prices = [by_date.get(day) for day in (first, last)]
-            closes[symbol] = prices if all(type(value) in (int, float) and math.isfinite(value) and value > 0
-                                           for value in prices) else None
+            closes[symbol] = prices if all(map(_positive_close, prices)) else None
         return {"start_date": first, "end_date": last, "sessions": sessions, "closes": closes}
+
+    def market_context(self, as_of: str, symbols: list[str], lookback: int = 20) -> dict:
+        """Return recent closes on one calendar, retaining missing sessions as gaps."""
+        if type(lookback) is not int or not 5 <= lookback <= 60:
+            raise ValueError("回看交易日数须在 5 至 60 之间")
+        history = self._companion("history.json", FORECAST_SCHEMA)
+        calendar = history.get("calendar", [])
+        cutoff = min(self.ceiling, self.forecast.get("market_as_of") or self.ceiling) if as_of == "latest" else _day(as_of)
+        if cutoff > self.ceiling:
+            raise ValueError("研究日期超过当前可用的查询时点")
+        end = bisect_right(calendar, cutoff)
+        if end == 0:
+            raise KeyError("研究日及之前没有归档行情")
+        dates = calendar[max(0, end - lookback - 1):end]
+        stocks = []
+        for symbol in symbols:
+            prices = dict(history.get("series", {}).get(symbol, []))
+            closes = [prices.get(day) for day in dates]
+            closes = [close if _positive_close(close) else None for close in closes]
+            row = {"symbol": symbol, "close": closes}
+            for span in (5, 20):
+                first = closes[-1 - span] if len(closes) > span else None
+                last = closes[-1]
+                row[f"return_{span}d_pct"] = round((last / first - 1) * 100, 6) if first and last else None
+            stocks.append(row)
+        return {"as_of": cutoff, "price_as_of": dates[-1], "dates": dates,
+                "adjustment": history.get("adjustment"), "stocks": stocks}
 
     def _snapshot(self, as_of: str) -> tuple[str, dict]:
         if as_of == "latest":
@@ -123,11 +153,14 @@ class ForecastReplay:
             raise KeyError(f"{as_of} 没有可用的预测记录")
         return as_of, item
 
-    def predict(self, as_of: str = "latest", *, limit: int = 38, graph_symbol: str | None = None) -> dict:
+    def predict(self, as_of: str = "latest", *, limit: int = 38, graph_symbol: str | None = None,
+                symbols: list[str] | None = None, include_context: bool = True) -> dict:
         as_of, snapshot = self._snapshot(as_of)
         horizon = self.forecast["horizon"]
+        universe = snapshot["predictions"]
+        candidates = universe if symbols is None else [item for item in universe if item["symbol"] in symbols]
         rows = []
-        for item in snapshot["predictions"][:limit]:
+        for item in candidates[:limit]:
             row = {key: item[key] for key in ("symbol", "name", "score", "rank") if key in item}
             curve = _series(item.get("forecast_pct"), horizon)
             if curve is not None:
@@ -143,7 +176,13 @@ class ForecastReplay:
                   "horizon": horizon, "model": self.forecast["model"],
                   "basis": "as_of_close", "score_type": self.forecast.get("score_type"),
                   "model_kind": "reconstructed", "outcome_available": bool(snapshot.get("settled")),
-                  "predictions": rows}
+                  "universe_size": len(universe), "predictions": rows}
+        if symbols is not None:
+            covered = {item["symbol"] for item in candidates}
+            result["requested_symbols"] = symbols
+            result["without_forecast"] = [symbol for symbol in symbols if symbol not in covered]
+        if not include_context:
+            return result
         history = self._companion("history.json", FORECAST_SCHEMA).get("series", {})
         result["history"] = []
         for row in rows:
@@ -153,8 +192,8 @@ class ForecastReplay:
         if graph_symbol and not any(row["symbol"] == graph_symbol for row in rows):
             raise KeyError("该证券不在本次预测名单中")
         selected = [row for row in rows if row["symbol"] == graph_symbol] if graph_symbol else rows[:3]
-        symbols = list(dict.fromkeys(s for row in selected for s in [row["symbol"], *row.get("peer_examples", [])]))[:12]
-        result["graph"] = self._graph(as_of, symbols)
+        evidence_symbols = list(dict.fromkeys(s for row in selected for s in [row["symbol"], *row.get("peer_examples", [])]))[:12]
+        result["graph"] = self._graph(as_of, evidence_symbols)
         return result
 
     def _graph(self, as_of: str, symbols: list[str]) -> dict:

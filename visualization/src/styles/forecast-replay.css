@@ -105,6 +105,16 @@
 .forecast-caption p { color: var(--forecast-muted); font-size: 13px; }
 .forecast-caption time { margin-left: 4px; color: var(--forecast-ink); font-variant-numeric: tabular-nums; }
 .forecast-date-notice { margin-bottom: -10px; color: #775f2d; font-size: 13px; }
+.forecast-selection {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  color: var(--forecast-muted);
+  font-size: 13px;
+}
+.forecast-selection .forecast-link { color: var(--forecast-leaf); }
 
 .forecast-replay-bar {
   display: grid;

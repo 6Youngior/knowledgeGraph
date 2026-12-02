@@ -17,6 +17,11 @@ const openModule = await jiti.import(stubPath);
 
 const health = { mode: "ok" };
 const server = http.createServer((req, res) => {
+  if (req.url === "/api/forecast/dates") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ dates: ["2026-01-06", "2026-11-12"] }));
+    return;
+  }
   if (req.url === "/api/forecast/2026-01-06") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({
@@ -91,6 +96,7 @@ function makeContext() {
       setHeader(factory) { state.ui.headerFactory = factory; },
       setTitle(title) { state.ui.title = title; },
       setStatus(key, text) { state.ui.status = { key, text }; },
+      setWidget(key, widget) { state.ui[key] = widget; },
     },
   };
   return pi;
@@ -196,6 +202,24 @@ test("pixel header survives terminal resizing and long model names", () => {
   assert.ok(pixels.every(line => line.slice(47, 51) === WORDMARK_GAP));
 });
 
+test("a dated terminal session keeps slash-command queries within its cutoff", async () => {
+  process.env.FINGRAPH_PINNED_AS_OF = "1";
+  process.env.FINGRAPH_WEB_URL = base;
+  try {
+    makeContext();
+    await state.commands.forecast.handler("2026-11-12", ctx);
+    assert.match(notices.at(-1).message, /只查截至 2026-11-11/);
+    assert.equal(state.messages.length, 0);
+    await state.commands.forecast.handler("", ctx);
+    assert.match(state.messages[0].message.content, /2026-01-06/);
+    await state.commands.peers.handler("2026-11-12 光模块", ctx);
+    assert.match(notices.at(-1).message, /只查截至 2026-11-11/);
+    assert.equal(state.messages.length, 1);
+  } finally {
+    delete process.env.FINGRAPH_PINNED_AS_OF;
+  }
+});
+
 test("/web --no-open checks health without opening", async () => {
   makeContext();
   process.env.FINGRAPH_WEB_URL = base;
@@ -264,6 +288,28 @@ test("/web follows the last business search and portfolio selection", async () =
   url = new URL(openModule.calls.at(-1).url);
   assert.equal(url.searchParams.get('view'), 'quant');
   assert.equal(url.searchParams.has('symbols'), false);
+});
+
+test("/web opens the date and stocks from the agent's forecast tool", async () => {
+  makeContext();
+  process.env.FINGRAPH_WEB_URL = base;
+  openModule.calls.length = 0;
+  const deliver = (value) => state.events.tool_execution_end[0]({
+    toolName: "mcp__fingraph__five_day_forecast", isError: false,
+    result: { content: [{ type: "text", text: JSON.stringify(value) }] },
+  }, ctx);
+  await deliver({ as_of: "2026-08-24", predictions: [{}, {}], requested_symbols: ["300394.SZ", "300502.SZ"],
+    comparison: "公司 | 图谱同行和量价 | 仅量价\n天孚通信 | +2.26% | +3.05%\n新易盛 | +0.58% | +0.40%" });
+  const widget = state.ui["fingraph-estimates"]({}, { fg: (_color, text) => text });
+  assert.match(widget.render(85).join("\n"), /天孚通信.*\+2\.26%.*\+3\.05%/);
+  await state.commands.web.handler("", ctx);
+  const params = new URL(openModule.calls.at(-1).url).searchParams;
+  assert.equal(params.get("view"), "forecast");
+  assert.equal(params.get("date"), "2026-08-24");
+  assert.equal(params.get("symbols"), "300394.SZ,300502.SZ");
+  await deliver({ as_of: "2026-08-25", predictions: [] });
+  await state.commands.web.handler("", ctx);
+  assert.equal(new URL(openModule.calls.at(-1).url).searchParams.has("symbols"), false);
 });
 
 test("URL and argument validation", async () => {

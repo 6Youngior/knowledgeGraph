@@ -135,6 +135,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",
                 "search_historical_filings", "read_historical_filing", "historical_filing_financials",
                 "historical_peer_financial_review",
+                "historical_market_context", "historical_business_context", "stock_outlook",
             })
             overview = tool_value(await session.call_tool("overview", {}))
             self.assertIn("knowledge", overview)
@@ -155,6 +156,43 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(relations["found"])
             self.assertTrue(relations["relations"])
         await self.exercise("2026-11-11", check)
+
+    async def test_scoped_prediction_uses_the_same_date_as_market_and_business_tools(self):
+        day = "2026-08-24"
+        symbols = ["天孚通信", "300502"]
+        arguments = {"symbols": symbols, "as_of": day}
+
+        async def check(session):
+            prediction = tool_value(await session.call_tool("five_day_forecast", arguments))
+            self.assertEqual(prediction["requested_symbols"], ["300394.SZ", "300502.SZ"])
+            self.assertEqual({row["symbol"] for row in prediction["predictions"]}, set(prediction["requested_symbols"]))
+            self.assertTrue(all(len(row["forecast_pct"]) == 5 for row in prediction["predictions"]))
+            for row in prediction["predictions"]:
+                self.assertEqual(row["with_graph_5d_pct"], row["forecast_pct"][-1])
+                self.assertEqual(row["price_only_5d_pct"], row["price_volume_forecast_pct"][-1])
+            self.assertGreater(prediction["universe_size"], 2)
+            self.assertNotIn("outcome_available", prediction)
+
+            market = tool_value(await session.call_tool("historical_market_context", arguments))
+            self.assertEqual(market["price_as_of"], day)
+            self.assertEqual(len(market["dates"]), 21)
+            for row in market["stocks"]:
+                self.assertAlmostEqual(row["return_5d_pct"], (row["close"][-1] / row["close"][-6] - 1) * 100, places=5)
+            graph = tool_value(await session.call_tool("historical_business_context", arguments))
+            self.assertTrue(graph["relationships"])
+            self.assertTrue(all(row["evidence"]["available_at"] <= day for row in graph["relationships"]))
+            self.assertEqual([prediction["as_of"], market["as_of"], graph["as_of"]], [day] * 3)
+            outlook = tool_value(await session.call_tool("stock_outlook", arguments))
+            self.assertEqual(outlook["past_five_start"], market["dates"][-6])
+            self.assertEqual(outlook["business_evidence"], graph["relationships"])
+            self.assertEqual(outlook["price_only_order"], prediction["price_only_order"])
+            self.assertIn("过去五日 | 图谱同行和量价 | 仅量价", outlook["comparison"])
+            self.assertIn("图谱同行和量价模型排首位的是天孚通信", outlook["assessment"])
+            for tool in ("five_day_forecast", "historical_market_context", "historical_business_context", "stock_outlook"):
+                later = await session.call_tool(tool, {**arguments, "as_of": "2026-08-25"})
+                self.assertTrue(later.isError)
+
+        await self.exercise(day, check)
 
     async def test_historical_peer_workflow_restates_dates_and_evidence(self):
         async def check(session):

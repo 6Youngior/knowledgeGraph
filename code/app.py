@@ -22,7 +22,7 @@ from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
 from forecast_replay import ForecastReplay
-from historical_research import historical_peer_financial_review, historical_peer_review
+from historical_research import historical_business_snapshot, historical_peer_financial_review, historical_peer_review
 from research_tools import CHINA
 from quant_tools import QuantResearch
 from stock_research import StockResearch
@@ -117,6 +117,12 @@ def create_app(data_dir: Path | None = None, persist=True):
         graph = GraphHistory.for_peer_research(store.data_dir)
         dates = ForecastReplay(store.data_dir).comparison_dates()
         return {"dates": dates, "categories": list(graph.categories.values()), "companies": list(graph.companies.values())}
+
+    @application.get("/api/stocks/business-context")
+    def stock_business_context(as_of: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                               symbols: str = Query(min_length=1, max_length=140)):
+        today = datetime.now(CHINA).date().isoformat()
+        return historical_business_snapshot(store.data_dir, today, as_of, symbols.split(","))
 
     @application.get("/api/stocks/peers")
     def historical_peers(as_of: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),

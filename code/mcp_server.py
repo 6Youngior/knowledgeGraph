@@ -15,6 +15,7 @@ from filing_archive import FilingArchive, archive_directory, filing_snapshot
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from forecast_replay import ForecastReplay
+from historical_research import historical_business_snapshot
 from historical_research import historical_peer_financial_review as compare_peer_financials
 from historical_research import historical_peer_review as review_historical_peers
 from research_tools import ResearchTools
@@ -176,11 +177,129 @@ def quant_research(view: str = "ranking", limit: int = 10) -> dict:
 
 
 @mcp.tool()
-def five_day_forecast(as_of: str = "latest", limit: int = 5) -> dict:
-    """查询最近可用或指定交易日的 AI 股票五日强弱预测。百分比曲线以研究日收盘为起点，工具只提供预测与研究日前的证据，历史结果可在网页单独揭晓。"""
+def five_day_forecast(as_of: str = "latest", limit: int | None = None, symbols: list[str] | None = None,
+                      include_context: bool = True) -> dict:
+    """查指定交易日或最近一日的五日预测。
+
+    symbols 省略时查全股票池前五，填公司简称或证券代码时只比较这些公司，保留各自的全池排名。
+    每行的 with_graph_5d_pct 和 price_only_5d_pct 是两个模型的五日涨跌估计，单位为百分比。
+    price_only_order 给出当前返回这些股票按量价基线的排名，不能用于解释全池排名。
+    只问方向或模型对比时可设 include_context=false，结果仍含预测曲线和同行变量。
+    曲线从研究日收盘开始，不能当上涨概率。工具不提供未来的真实涨跌。
+    """
+    if symbols is not None:
+        symbols = GraphHistory.for_peer_research(DATA_DIR).resolve_symbols(symbols)
+    if limit is None:
+        limit = len(symbols) if symbols is not None else 5
     if not 1 <= limit <= 12:
         raise ValueError("数量需在 1 至 12 之间")
-    return ForecastReplay(DATA_DIR, service.as_of).predict(as_of, limit=limit)
+    result = ForecastReplay(DATA_DIR, service.as_of).predict(as_of, limit=limit, symbols=symbols,
+                                                           include_context=include_context)
+    result.pop("outcome_available", None)
+    result["market_as_of"] = result["as_of"]
+    for row in result["predictions"]:
+        row["with_graph_5d_pct"] = (row.get("forecast_pct") or [None])[-1]
+        row["price_only_5d_pct"] = (row.get("price_volume_forecast_pct") or [None])[-1]
+    priced = [row for row in result["predictions"] if row["price_only_5d_pct"] is not None]
+    priced.sort(key=lambda row: (-row["price_only_5d_pct"], row["symbol"]))
+    result["price_only_order"] = [row["symbol"] for row in priced]
+    return {"comparison": _forecast_table(result), **result}
+
+
+def _format_pct(value):
+    return f"{value:+.2f}%" if value is not None else "暂无"
+
+
+def _forecast_table(result, *, recent=False):
+    columns = [("图谱同行和量价", "with_graph_5d_pct"), ("仅量价", "price_only_5d_pct")]
+    if recent:
+        columns.insert(0, ("过去五日", "past_5d_pct"))
+    table = [" | ".join(["公司", *(label for label, _ in columns)])]
+    for row in result["predictions"]:
+        table.append(" | ".join([row["name"], *(_format_pct(row.get(key)) for _, key in columns)]))
+    if result["price_only_order"]:
+        names = {row["symbol"]: row["name"] for row in result["predictions"]}
+        table.append("仅量价的顺序 " + "、".join(names[symbol] for symbol in result["price_only_order"]))
+    return "\n".join(table)
+
+
+def _outlook_readout(rows):
+    leaders, directions = [], []
+    for model, key in (("图谱同行和量价", "with_graph_5d_pct"), ("仅量价", "price_only_5d_pct")):
+        best = max((row[key] for row in rows if row[key] is not None), default=None)
+        if best is not None:
+            companies = tuple(row["name"] for row in rows if row[key] == best)
+            leaders.append(companies)
+            directions.append(f"{model}模型排首位的是{'、'.join(companies)}，五日估计为{_format_pct(best)}。")
+    if len(leaders) == 2 and set(leaders[0]) != set(leaders[1]):
+        directions.insert(0, "两种模型在这组股票中给出不同的首位。")
+    return "".join(directions)
+
+
+@mcp.tool()
+def historical_market_context(as_of: str, symbols: list[str], lookback: int = 20) -> dict:
+    """读一组股票截至同一日期的日线和过去 5 / 20 个交易日的涨跌。
+
+    symbols 支持公司简称或证券代码。日期使用 YYYY-MM-DD，latest 取最近可用行情。
+    lookback 取 5 至 60。涨跌按共同交易日历计算，缺报价保留空值，price_as_of 是最后一个可用交易日。
+    """
+    graph = GraphHistory.for_peer_research(DATA_DIR)
+    result = ForecastReplay(DATA_DIR, service.as_of).market_context(as_of, graph.resolve_symbols(symbols), lookback)
+    for row in result["stocks"]:
+        row["name"] = graph.companies[row["symbol"]]["name"]
+    return result
+
+
+@mcp.tool()
+def historical_business_context(as_of: str, symbols: list[str]) -> dict:
+    """按指定日期核对一组公司的实际经营业务、同业关系和财报来源。
+
+    symbols 支持公司简称或证券代码。as_of 使用 YYYY-MM-DD，结果仅包含当日已公开且在证据窗口内的披露。
+    共同经营某项业务可以用来比较同行，不能据此认定公司间有供应或合作关系。
+    """
+    snapshot = historical_business_snapshot(DATA_DIR, service.as_of, as_of, symbols)
+    nodes = {node["id"]: node for node in snapshot["nodes"]}
+    sources = {source["id"]: source for source in snapshot["sources"]}
+    relationships = []
+    for edge in sorted(snapshot["edges"], key=lambda row: row["available_at"], reverse=True):
+        company = nodes[edge["source"]]
+        source = sources[edge["source_ids"][0]]
+        citation = f"[{company['label']}{source['title']}第 {source['page']} 页]({source['url']})"
+        relationships.append({
+            "symbol": company["properties"]["symbol"], "company": company["label"], "business": nodes[edge["target"]]["label"],
+            "evidence": {key: source[key] for key in ("title", "page", "url", "available_at")},
+            "quote": edge["evidence"], "citation": citation,
+        })
+    return {"as_of": as_of, "relationships": relationships, "without_evidence": snapshot["unmapped_symbols"]}
+
+
+@mcp.tool()
+def stock_outlook(as_of: str = "latest", symbols: list[str] | None = None, limit: int | None = None) -> dict:
+    """研究股票未来五日的强弱，同时返回近期涨跌、两组预测和财报业务依据。
+
+    用户想结合行情和经营业务解释涨跌判断时使用。symbols 接受简称或代码，缺省查 AI 股票池前五。
+    所有信息使用同一个研究日。comparison 直接列出过去五日、图谱同行与量价模型、仅量价模型。
+    business_evidence 提供财报链接、页码与原文，说明业务关系。财报本身不证明预测涨跌。
+    """
+    result = five_day_forecast(as_of, limit, symbols, include_context=False)
+    selected = [row["symbol"] for row in result["predictions"]]
+    if not selected:
+        return result
+    day = result["as_of"]
+    market = ForecastReplay(DATA_DIR, service.as_of).market_context(day, selected)
+    by_symbol = {row["symbol"]: row for row in market["stocks"]}
+    for row in result["predictions"]:
+        row["past_5d_pct"] = by_symbol[row["symbol"]]["return_5d_pct"]
+        row["past_20d_pct"] = by_symbol[row["symbol"]]["return_20d_pct"]
+    fields = ("symbol", "name", "with_graph_5d_pct", "price_only_5d_pct", "past_5d_pct", "past_20d_pct")
+    rows = [{key: row[key] for key in fields} for row in result["predictions"]]
+    return {
+        "assessment": _outlook_readout(rows), "as_of": day, "comparison": _forecast_table(result, recent=True),
+        "past_five_start": market["dates"][-6] if len(market["dates"]) > 5 else None,
+        "predictions": rows, "price_only_order": result["price_only_order"],
+        "requested_symbols": result.get("requested_symbols"), "without_forecast": result.get("without_forecast", []),
+        "business_evidence": historical_business_context(day, selected)["relationships"],
+    }
 
 
 @mcp.tool()

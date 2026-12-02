@@ -105,6 +105,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
   let businessQuery: string | undefined;
   let portfolioSymbols: string[] | undefined;
   let forecastDate: string | undefined;
+  let forecastSymbols: string[] | undefined;
   let peerSelection: { date: string; business: string; symbols?: string } | undefined;
   const offline = process.env.FINGRAPH_OFFLINE === "1";
   const demoDate = process.env.FINGRAPH_DEMO_DATE;
@@ -114,33 +115,58 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     businessQuery = undefined;
     portfolioSymbols = undefined;
     forecastDate = undefined;
+    forecastSymbols = undefined;
     peerSelection = undefined;
     if (ctx.mode !== "tui") return;
     ctx.ui.setHeader((_tui, theme) => buildHeader(theme, ctx));
     ctx.ui.setTitle(`${PRODUCT_NAME} · ${PRODUCT_DESCRIPTION}`);
     ctx.ui.setStatus("fingraph", offline ? "/forecast · /peers · /financials · /web" : "/forecast · /peers · /financials · /web · /model · /usage");
+    ctx.ui.setWidget("fingraph-estimates", undefined);
     if (offline && demoDate && event.reason === "startup") {
       await showForecast(demoDate, ctx);
       if (forecastDate === demoDate) await showResearchPage("", ctx);
     }
   });
 
+  function selectForecast(result: { as_of: string; requested_symbols?: unknown }) {
+    currentEvent = undefined;
+    researchView = "forecast";
+    forecastDate = result.as_of;
+    forecastSymbols = Array.isArray(result.requested_symbols)
+      ? result.requested_symbols.filter((symbol): symbol is string => typeof symbol === "string" && /^\d{6}\.(SH|SZ)$/.test(symbol))
+      : undefined;
+  }
+
+  function allowResearchDate(date: string, ctx: ExtensionContext) {
+    const ceiling = getResearchDate();
+    if (date === "latest" || !/^\d{4}-\d{2}-\d{2}$/.test(ceiling) || date <= ceiling) return true;
+    ctx.ui.notify(`当前会话只查截至 ${ceiling} 的资料。`, "warning");
+    return false;
+  }
+
   async function showForecast(date: string, ctx: ExtensionContext) {
     if (date !== "latest" && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       ctx.ui.notify("用法 /forecast [YYYY-MM-DD]，省略日期则查询最近预测。", "warning");
       return;
     }
+    if (!allowResearchDate(date, ctx)) return;
     try {
+      if (date === "latest" && process.env.FINGRAPH_PINNED_AS_OF === "1") {
+        const calendar = await fetch(`${getWebUrl()}/api/forecast/dates`, { signal: AbortSignal.timeout(8000) });
+        if (!calendar.ok) throw new Error("无法读取可用的预测日期。");
+        const payload = await calendar.json();
+        const closest = payload.dates?.findLast((day: string) => day <= getResearchDate());
+        if (!closest) throw new Error("该研究日及之前暂无预测。");
+        date = closest;
+      }
       const response = await fetch(`${getWebUrl()}/api/forecast/${date}`, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error(response.status === 404 ? "这一天没有可用的预测。" : `研究服务返回 HTTP ${response.status}`);
       const result = await response.json();
       if (!Array.isArray(result.predictions) || !result.predictions.length) throw new Error("暂无可用排序。");
-      currentEvent = undefined;
-      researchView = "forecast";
-      forecastDate = result.as_of;
+      selectForecast(result);
       const lines = [
         `### ${result.as_of} · AI 股票五日预测`,
-        `行情覆盖至 ${result.market_as_of} · ${result.predictions.length} 只股票参与排序`,
+        `行情截至 ${result.as_of} · ${result.predictions.length} 只股票参与排序`,
         "", "| 排名 | 公司 | 预计五日变化 |", "| --- | --- | --- |",
       ];
       for (const row of result.predictions.slice(0, 3)) {
@@ -176,6 +202,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
         ctx.ui.notify("用法 /peers 2023-06-30 光模块 [逗号分隔的候选证券代码]", "warning");
         return;
       }
+      if (!allowResearchDate(asOf, ctx)) return;
       try {
         const query = new URLSearchParams({ as_of: asOf, business });
         if (symbols) query.set("symbols", symbols);
@@ -219,6 +246,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
         ctx.ui.notify("用法 /peer-financials 2026-09-02 2026-06-30 光模块 [逗号分隔的候选证券代码]", "warning");
         return;
       }
+      if (!allowResearchDate(asOf, ctx)) return;
       try {
         const query = new URLSearchParams({ as_of: asOf, period_end: period, business });
         if (symbols) query.set("symbols", symbols);
@@ -256,6 +284,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
         ctx.ui.notify("用法 /financials 2026-10-30 603893.SH", "warning");
         return;
       }
+      if (!allowResearchDate(asOf, ctx)) return;
       const symbol = stock.toUpperCase();
       try {
         const query = new URLSearchParams({ as_of: asOf, periods: "1" });
@@ -294,21 +323,36 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     return { action: "handled" };
   });
 
-  pi.on("tool_execution_end", async event => {
+  pi.on("tool_execution_end", async (event, ctx) => {
     if (event.isError) return;
+    const forecastTool = ["mcp__fingraph__five_day_forecast", "mcp__fingraph__stock_outlook"].includes(event.toolName);
     if (!["mcp__fingraph__related_stocks", "mcp__fingraph__screen_stocks",
-      "mcp__fingraph__analyze_portfolio", "mcp__fingraph__quant_research", "mcp__fingraph__five_day_forecast"].includes(event.toolName)) return;
+      "mcp__fingraph__analyze_portfolio", "mcp__fingraph__quant_research"].includes(event.toolName) && !forecastTool) return;
     for (const item of event.result?.content ?? []) {
       if (item.type !== "text") continue;
       try {
         const result = JSON.parse(item.text);
-        if (event.toolName === "mcp__fingraph__five_day_forecast" && Array.isArray(result.predictions) && result.as_of) {
-          currentEvent = undefined;
-          researchView = "forecast";
-          forecastDate = result.as_of;
+        if (forecastTool && Array.isArray(result.predictions) && result.as_of) {
+          selectForecast(result);
+          if (ctx.mode === "tui" && typeof result.comparison === "string") {
+            const input = result.comparison.split("\n");
+            const rows = input.slice(0, Math.min(result.predictions.length, 5) + 1);
+            const columns = [16, 14, 18];
+            const aligned = rows.map((row: string) => row.split(" | ").map((cell, index, cells) => (
+              index < cells.length - 1 ? cell + " ".repeat(Math.max(2, columns[index] - visibleWidth(cell))) : cell
+            )).join(""));
+            ctx.ui.setWidget("fingraph-estimates", (_tui, theme) => ({
+              invalidate() {},
+              render(width) {
+                return [theme.fg("accent", `${result.as_of} 五日模型估计`), ...aligned]
+                  .map((line) => truncateToWidth(line, width));
+              },
+            }));
+          }
           continue;
         }
         if (!result.found) continue;
+        if (ctx.mode === "tui") ctx.ui.setWidget("fingraph-estimates", undefined);
         if (event.toolName === "mcp__fingraph__related_stocks" && typeof result.event?.id === "string") {
           currentEvent = result.event.id;
           researchView = undefined;
@@ -368,7 +412,10 @@ export default function fingraphExtension(pi: ExtensionAPI) {
       const target = new URL(base);
       if (currentEvent) target.searchParams.set("event", currentEvent);
       if (researchView) target.searchParams.set("view", researchView);
-      if (researchView === "forecast" && forecastDate) target.searchParams.set("date", forecastDate);
+      if (researchView === "forecast" && forecastDate) {
+        target.searchParams.set("date", forecastDate);
+        if (forecastSymbols?.length) target.searchParams.set("symbols", forecastSymbols.join(","));
+      }
       if (researchView === "peers" && peerSelection) {
         target.searchParams.set("date", peerSelection.date);
         target.searchParams.set("business", peerSelection.business);

@@ -1,6 +1,7 @@
 """Screen a historical peer group and compare closes from the same sessions."""
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
@@ -10,6 +11,14 @@ from forecast_replay import ForecastReplay
 
 
 FINANCIAL_METRICS = ("revenue", "parent_net_profit")
+
+
+def historical_business_snapshot(data_dir: Path, ceiling: str, as_of: str, symbols: list[str]) -> dict:
+    cutoff = date.fromisoformat(as_of).isoformat()
+    if cutoff != as_of or cutoff > ceiling:
+        raise ValueError("请提供当前研究时点或之前的日期，格式为 YYYY-MM-DD。")
+    graph = GraphHistory.for_peer_research(data_dir)
+    return graph.snapshot(cutoff, graph.resolve_symbols(symbols))
 
 
 def historical_peer_review(graph: GraphHistory, market: ForecastReplay, category: str,

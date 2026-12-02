@@ -1,9 +1,15 @@
 import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
 import { TokenBudget } from '../src/budget.mjs';
 
 export function createUsageExtension(options = {}) {
  return function usageExtension(pi) {
-  const budget = options.budget ?? new TokenBudget(options.budgetOptions);
+  const provider = options.provider ?? (process.env.LLM_PROVIDER || 'opencode-go');
+  const profile = process.env.PI_CODING_AGENT_DIR;
+  const budget = options.budget ?? new TokenBudget({
+    ...(provider === 'openai-compatible' && profile ? { path: join(profile, 'usage.sqlite') } : {}),
+    ...options.budgetOptions,
+  });
   const outputLimit = Math.max(128, Math.min(Number(options.maxOutputTokens ?? process.env.LLM_MAX_OUTPUT_TOKENS ?? 1024), 4096));
   const modelId = options.modelId ?? process.env.LLM_MODEL ?? 'deepseek-v4.1-flash';
   let requestId;
@@ -21,13 +27,13 @@ export function createUsageExtension(options = {}) {
   pi.on('before_agent_start', async () => { runId = randomUUID(); calls = 0; });
   pi.on('before_provider_request', async (event, ctx) => {
    try {
-    if (ctx.model?.provider !== 'opencode-go' || ctx.model?.id !== modelId) {
-      throw new Error('当前环境仅配置了指定的 OpenCode Go 模型，请检查 .env 中的 LLM_MODEL。');
+    if (ctx.model?.provider !== provider || ctx.model?.id !== modelId) {
+      throw new Error('当前会话仅配置了指定模型，请检查 .env 中的 LLM_PROVIDER 和 LLM_MODEL。');
     }
     if (++calls > 6) throw new Error('本次研究已达到六次模型调用上限，请缩小问题或继续提问。');
     if (requestId) budget.uncertain(requestId);
     const payload = event.payload;
-    if (payload && typeof payload === 'object') {
+    if (provider === 'opencode-go' && payload && typeof payload === 'object') {
       payload.max_tokens = Math.min(Number(payload.max_tokens ?? outputLimit), outputLimit);
       delete payload.max_completion_tokens;
       payload.thinking = { type: 'disabled' };

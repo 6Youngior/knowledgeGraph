@@ -1,12 +1,37 @@
 # FinGragh Agent
 
-在一个历史交易日收盘后，哪些 AI 产业股票可能在接下来的五个交易日里表现更强？FinGragh Agent 把股票排序、历史行情和同业财报放在同一张研究台里。切换日期会重算可见资料，点击「揭晓实际走势」可以对照随后五个交易日的收盘行情。
+FinGragh Agent 在终端回答 AI 产业的股票研究问题。它把财报里的业务关系、近期行情和五日预测接入 Pi，按问题选用工具。用 `/web` 打开同一次研究，可以查看价格曲线、业务图谱和原始财报。
 
 [![观看 FinGragh Agent 的历史回放](docs/final/assets/replay.png)](docs/final/assets/replay-demo.mp4)
 
-## 开始回放
+## 在终端做研究
 
-Windows 需要 Python 3.11+ 和 Node.js 22.19+。第一次运行时，在项目根目录安装并启动演示。
+Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\fingraph.cmd -Setup -Check -Offline`。使用自己的模型服务时，复制 `.env.example` 为 `.env`，填入模型和密钥。支持工具调用的 OpenAI 兼容接口使用 `LLM_PROVIDER=openai-compatible`，并填写 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。
+
+```powershell
+.\fingraph.cmd -AsOf 2026-08-24
+```
+
+进入终端后，可以问「天孚通信和新易盛接下来五个交易日谁更强？先看看近期行情，有没有对应的光模块业务依据？」接着输入 `/web` 看这两只股票的曲线和财报。`-AsOf` 为当前终端会话设定资料截止日。看完预测，可以在网页主动揭晓随后发生的行情。
+
+运行 `.\fingraph.cmd -RegisterCommand` 后，重新打开终端即可用 `FinGragh` 启动。Pi 的包、配置和会话保存在项目内。
+
+### 本地模型
+
+也可以在带 Vulkan 显卡的 Windows 电脑上运行 Qwen3，无需模型 API 密钥。
+
+1. 将 llama.cpp 的 Windows x64 Vulkan 版解压到 `.fingraph/local-model/runtime/`，使 `llama-server.exe` 位于这个目录。 [llama.cpp 发布包](https://github.com/ggml-org/llama.cpp/releases/tag/b12927)
+2. 将 `Qwen3-8B-Q4_K_M.gguf` 放进 `.fingraph/local-model/`，文件约 5 GB。显存较少时，也可以在这个目录只放约 2.5 GB 的 `Qwen3-4B-Q4_K_M.gguf`。 [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/main/Qwen3-8B-Q4_K_M.gguf) · [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/Qwen3-4B-Q4_K_M.gguf)
+
+```powershell
+.\fingraph.cmd -Local -AsOf 2026-08-24
+```
+
+启动命令会同时运行本地模型和网页服务，退出终端时关闭两者。省略 `-AsOf` 可用最近归档的行情做研究。
+
+## 离线回放
+
+在项目根目录安装并启动演示。
 
 ```powershell
 .\fingraph.cmd -Setup -Demo
@@ -29,7 +54,7 @@ Windows 需要 Python 3.11+ 和 Node.js 22.19+。第一次运行时，在项目�
 
 输入 `/peer-financials 2026-08-24 2026-06-30 光模块` 可以比较截至该日已披露中报的同业。终端按归母净利率排序，同时列出过去五日涨跌及出处。
 
-要使用基于 Pi 的对话和 MCP 工具，复制 `.env.example` 为 `.env`，填入自己的模型配置，然后运行 `.\fingraph.cmd`。也可以运行 `.\fingraph.cmd -RegisterCommand`，重新打开终端后用 `FinGragh` 启动。Pi 的包、配置和会话数据保存在项目内。从课程复现包启动时，还能回查同一历史时点的财报全文。
+从课程复现包启动时，还能回查同一历史时点的财报全文。
 
 ## 数据与实验
 

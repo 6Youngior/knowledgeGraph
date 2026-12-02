@@ -202,6 +202,10 @@ function Comparison() {
 
 function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHorizon: number }) {
   const [symbol, setSymbol] = useState(() => new URLSearchParams(window.location.search).get('symbol') ?? '');
+  const [scope, setScope] = useState(() => {
+    const symbols = new URLSearchParams(window.location.search).get('symbols') ?? '';
+    return [...new Set(symbols.split(',').filter((ticker) => /^\d{6}\.(SH|SZ)$/.test(ticker)))].slice(0, 12);
+  });
   const [revealed, setRevealed] = useState(false);
   const [showBaseline, setShowBaseline] = useState(false);
   const forecastQuery = useQuery({
@@ -220,29 +224,51 @@ function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHori
     staleTime: 60000,
   });
   const predictions = useMemo(() => {
-    const rows = snapshot?.predictions ?? [];
+    const all = snapshot?.predictions ?? [];
+    const rows = scope.length ? all.filter((row) => scope.includes(row.symbol)) : all;
     return rows.every((row) => typeof row.rank === 'number')
       ? [...rows].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
       : rows;
-  }, [snapshot]);
+  }, [snapshot, scope]);
   const prediction = predictions.find((item) => item.symbol === symbol) ?? predictions[0];
-  const focusedSymbol = prediction && !predictions.slice(0, 3).includes(prediction) ? prediction.symbol : '';
+  const researchGroup = scope.length ? predictions.map((row) => row.symbol) : [];
+  const focusedSymbol = !scope.length && prediction && !snapshot?.predictions.slice(0, 3).includes(prediction)
+    ? prediction.symbol : '';
+  const ownGraph = !!focusedSymbol || researchGroup.length > 0;
   const graphQuery = useQuery({
-    queryKey: ['forecast', asOf, 'graph', focusedSymbol],
-    queryFn: async () => (await api.forecast(asOf, focusedSymbol)).graph ?? null,
-    enabled: !!focusedSymbol,
+    queryKey: ['forecast', asOf, 'graph', focusedSymbol, researchGroup],
+    queryFn: async () => researchGroup.length
+      ? api.stockBusinessContext(asOf, researchGroup)
+      : (await api.forecast(asOf, focusedSymbol)).graph ?? null,
+    enabled: ownGraph,
     staleTime: 60000,
   });
 
   if (forecastQuery.isLoading) return <LoadingState />;
   if (forecastQuery.isError) return <ErrorState title="无法读取预测" error={forecastQuery.error} onRetry={forecastQuery.refetch} />;
+  const missing = scope.filter((ticker) => !predictions.some((row) => row.symbol === ticker));
+  const clearScope = () => {
+    setScope([]);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('symbols');
+    window.history.replaceState({}, '', url);
+  };
+  const selection = scope.length ? (
+    <div className="forecast-selection" role="status">
+      <span>本次研究 {scope.length} 只股票{missing.length ? ` · 暂无预测 ${missing.join('、')}` : ' · 沿用全池排名'}</span>
+      <button className="forecast-link" type="button" onClick={clearScope}>查看全股票池</button>
+    </div>
+  ) : null;
   if (!snapshot || !prediction) {
     return (
-      <div className="forecast-panel forecast-empty">
-        <TrendingUp size={23} aria-hidden="true" />
-        <strong>这个交易日没有可展示的预测。</strong>
-        <p>在时间轴上选择其他交易日。</p>
-      </div>
+      <>
+        {selection}
+        <div className="forecast-panel forecast-empty">
+          <TrendingUp size={23} aria-hidden="true" />
+          <strong>{scope.length ? '所选股票在这一天暂无预测。' : '这个交易日没有可展示的预测。'}</strong>
+          <p>在时间轴上选择其他交易日。</p>
+        </div>
+      </>
     );
   }
 
@@ -267,6 +293,7 @@ function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHori
 
   return (
     <>
+      {selection}
       <div className="forecast-workspace">
           <section className="forecast-panel forecast-market" aria-labelledby="forecast-chart-title">
             <div className="forecast-panel-head">
@@ -325,11 +352,12 @@ function ForecastSession({ asOf, fallbackHorizon }: { asOf: string; fallbackHori
           </section>
         <Ranking predictions={predictions} selected={prediction.symbol} horizon={horizon} comparable={sameBasis} actuals={actuals} onSelect={onSelect} />
       </div>
-      {focusedSymbol && graphQuery.isError
+      {ownGraph && graphQuery.isError
         ? <ErrorState title="无法读取公司业务关系" error={graphQuery.error} onRetry={graphQuery.refetch} />
-        : focusedSymbol && graphQuery.isLoading
+        : ownGraph && graphQuery.isLoading
           ? <div className="forecast-panel forecast-empty" role="status"><Loader2 size={20} className="spin" aria-hidden="true" />正在读取业务图谱…</div>
-          : <ForecastEvidence key={prediction.symbol} graph={focusedSymbol ? graphQuery.data ?? undefined : snapshot.graph} prediction={prediction} asOf={asOf} />}
+          : <ForecastEvidence key={prediction.symbol} graph={ownGraph ? graphQuery.data ?? undefined : snapshot.graph}
+              prediction={prediction} asOf={asOf} scoped={researchGroup.length > 0} />}
     </>
   );
 }

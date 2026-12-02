@@ -139,10 +139,11 @@ function SourceLink({ source }: { source: ForecastSource }) {
   );
 }
 
-export function ForecastEvidence({ graph, prediction, asOf }: {
+export function ForecastEvidence({ graph, prediction, asOf, scoped = false }: {
   graph?: ForecastGraph;
   prediction: ForecastPrediction;
   asOf: string;
+  scoped?: boolean;
 }) {
   const [edgeId, setEdgeId] = useState('');
   const [vertical, setVertical] = useState(false);
@@ -199,12 +200,12 @@ export function ForecastEvidence({ graph, prediction, asOf }: {
       <div className="forecast-panel-head">
         <div>
           <h2 id="forecast-graph-title" tabIndex={-1}>业务图谱</h2>
-          <p>{prediction.name}及其同行 · 截至 <time dateTime={asOf}>{asOf}</time></p>
+          <p>{prediction.name}{scoped ? '的业务披露' : '及其同行'} · 截至 <time dateTime={asOf}>{asOf}</time></p>
         </div>
         {typeof prediction.peer_count === 'number' && prediction.peer_count > 0 ? (
         <div className="forecast-peer-stats">
           <div>
-            <span>业务同行</span>
+            <span>{scoped ? '模型纳入同行' : '业务同行'}</span>
             <strong title={peerNames?.join('、')}>{prediction.peer_count}<small> 家</small></strong>
           </div>
           <div>

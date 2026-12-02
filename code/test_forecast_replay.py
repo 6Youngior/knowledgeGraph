@@ -74,6 +74,10 @@ class ForecastReplayTests(unittest.TestCase):
         from app import create_app
 
         with TestClient(create_app(ROOT / "data", persist=False)) as client:
+            options = client.get("/api/stocks/peers/options").json()
+            self.assertIn("2025-09-30", options["dates"])
+            self.assertTrue(any(company["symbol"] == "603893.SH" for company in options["companies"]))
+            self.assertEqual(options["dates"][-1], ForecastReplay(ROOT / "data").dates()["market_as_of"])
             certain = client.get("/api/stocks/peers", params={
                 "as_of": "2023-06-30", "business": "光模块",
                 "symbols": "300308.SZ,300502.SZ,300570.SZ,300394.SZ,688498.SH",

@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 CHINA = ZoneInfo("Asia/Shanghai")
 FORECAST_SCHEMA = "fingraph-forecast-v1"
 OUTCOME_SCHEMA = "fingraph-forecast-outcomes-v1"
+CLOSE_COMPARISON_SESSIONS = 5
 
 
 def _day(value: str) -> str:
@@ -81,7 +82,14 @@ class ForecastReplay:
         return {"dates": dates, "latest": dates[-1] if dates else None,
                 "market_as_of": self.forecast.get("market_as_of"), "horizon": self.forecast.get("horizon", 5)}
 
-    def closing_prices(self, as_of: str, symbols: list[str], sessions: int = 5) -> dict:
+    def comparison_dates(self) -> list[str]:
+        """Trading dates with both endpoints in the archived five-session window."""
+        history = self._companion("history.json", FORECAST_SCHEMA)
+        calendar = history.get("calendar", [])
+        ceiling = min(self.ceiling, self.forecast.get("market_as_of") or "")
+        return calendar[CLOSE_COMPARISON_SESSIONS:bisect_right(calendar, ceiling)]
+
+    def closing_prices(self, as_of: str, symbols: list[str], sessions: int = CLOSE_COMPARISON_SESSIONS) -> dict:
         """Find both endpoints in the shared exchange calendar without shifting missing closes."""
         cutoff = _day(as_of)
         if cutoff > self.ceiling:

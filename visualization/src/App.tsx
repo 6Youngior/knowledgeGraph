@@ -14,8 +14,10 @@ import { KnowledgeUpdateView } from './views/KnowledgeUpdateView';
 import { SourcesMethodsView } from './views/SourcesMethodsView';
 
 const ForecastReplay = lazy(() => import('./views/ForecastReplay'));
+const PeerReplay = lazy(() => import('./views/PeerReplay'));
 const VIEW_TITLES: Record<ViewKey, string> = {
   forecast: 'AI 股票五日预测',
+  peers: '历史同业',
   desk: '股票研究',
   quant: '量化研究',
   research: '事件研究',
@@ -46,6 +48,7 @@ export function App() {
   const overview = overviewQuery.data;
   const event = events.find((item) => item.id === eventId) ?? events[0];
   const refreshing = useIsFetching() > 0;
+  const replay = view === 'forecast' || view === 'peers';
 
   useEffect(() => {
     if (events.length === 0) return;
@@ -88,7 +91,7 @@ export function App() {
   const offline = healthQuery.isError || (overviewQuery.isError && !overview);
 
   return (
-    <div className={`app-shell ${demoStep !== null ? 'demo-active' : 'research-shell'} ${view === 'forecast' ? 'forecast-shell' : ''}`}>
+    <div className={`app-shell ${demoStep !== null ? 'demo-active' : 'research-shell'} ${replay ? 'forecast-shell' : ''}`}>
       <Sidebar
         view={view}
         onNavigate={setView}
@@ -99,7 +102,7 @@ export function App() {
       />
 
       <main className="main">
-        {view !== 'forecast' ? <Topbar
+        {!replay ? <Topbar
           view={view}
           health={healthQuery.data}
           overview={overview}
@@ -125,6 +128,11 @@ export function App() {
           {view === 'forecast' ? (
             <Suspense fallback={<p role="status" className="forecast-route-loading">正在打开预测工作台…</p>}>
               <ForecastReplay />
+            </Suspense>
+          ) : null}
+          {view === 'peers' ? (
+            <Suspense fallback={<p role="status" className="forecast-route-loading">正在打开历史同业…</p>}>
+              <PeerReplay />
             </Suspense>
           ) : null}
           {view === 'desk' ? <ResearchDesk

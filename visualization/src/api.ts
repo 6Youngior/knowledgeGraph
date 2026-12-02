@@ -14,6 +14,8 @@ import type {
   IngestResult,
   MarketData,
   Overview,
+  PeerOptions,
+  PeerSnapshot,
   QuantResponse,
   ResearchBrief,
   ResearchDetail,
@@ -159,6 +161,10 @@ export const api = {
     withQuery(`/forecast/${encodeURIComponent(asOf)}`, { graph_symbol: graphSymbol }),
   ),
   forecastOutcome: (asOf: string) => request<ForecastOutcome>(`/forecast/${encodeURIComponent(asOf)}/outcome`),
+  peerOptions: () => request<PeerOptions>('/stocks/peers/options'),
+  historicalPeers: (asOf: string, business: string, symbols: string[] | null) => request<PeerSnapshot>(
+    withQuery('/stocks/peers', { as_of: asOf, business, symbols: symbols?.join(',') }),
+  ),
   research: () => request<ResearchOverview>('/research', undefined, 12000),
   researchDetail: (eventId: string, asOf?: string) =>
     request<ResearchDetail>(

@@ -9,6 +9,7 @@ import { formatDate } from '../lib/format';
 
 const VIEW_LABEL: Record<ViewKey, string> = {
   forecast: '五日预测',
+  peers: '历史同业',
   desk: '股票研究',
   quant: '量化研究',
   research: '事件研究',

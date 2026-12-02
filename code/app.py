@@ -104,6 +104,12 @@ def create_app(data_dir: Path | None = None, persist=True):
                       as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
         return StockResearch(store.data_dir, as_of).screen(query, sort_by, limit)
 
+    @application.get("/api/stocks/peers/options")
+    def historical_peer_options():
+        graph = GraphHistory.for_peer_research(store.data_dir)
+        dates = ForecastReplay(store.data_dir).comparison_dates()
+        return {"dates": dates, "categories": list(graph.categories.values()), "companies": list(graph.companies.values())}
+
     @application.get("/api/stocks/peers")
     def historical_peers(as_of: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
                          business: str = Query(min_length=1, max_length=80),

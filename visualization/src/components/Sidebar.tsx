@@ -1,9 +1,10 @@
-import { BookOpen, FolderSearch, GitBranch, LineChart, Radar, Table2, TrendingUp } from 'lucide-react';
+import { BookOpen, FolderSearch, GitBranch, History, LineChart, Radar, Table2, TrendingUp } from 'lucide-react';
 import type { EventItem, Health, Overview, ViewKey } from '../types';
 import { LogoMark } from './Logo';
 import { StatusDot } from './Ui';
 const NAV = [
   { key: 'forecast' as const, label: '五日预测', icon: TrendingUp },
+  { key: 'peers' as const, label: '历史同业', icon: History },
   { key: 'desk' as const, label: '股票研究', icon: Table2 },
   { key: 'quant' as const, label: '量化研究', icon: LineChart },
   { key: 'research' as const, label: '事件研究', icon: Radar },

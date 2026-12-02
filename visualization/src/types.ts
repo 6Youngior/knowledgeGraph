@@ -1,4 +1,29 @@
-export type ViewKey = 'forecast' | 'desk' | 'quant' | 'research' | 'cases' | 'update' | 'sources';
+export type ViewKey = 'forecast' | 'peers' | 'desk' | 'quant' | 'research' | 'cases' | 'update' | 'sources';
+
+export interface PeerCompany {
+  symbol: string;
+  name: string;
+}
+
+export interface PeerOptions {
+  dates: string[];
+  categories: { id: string; label: string; group_label: string }[];
+  companies: PeerCompany[];
+}
+
+export interface PeerSnapshot {
+  as_of: string;
+  business: string;
+  candidate_count: number;
+  evidence_days: number;
+  start_date: string;
+  end_date: string;
+  ranked: (PeerCompany & {
+    five_day_change_pct: number | null;
+    evidence: { source_id: string; title: string; url: string; available_at: string; page: number; quote: string };
+  })[];
+  without_evidence: string[];
+}
 
 export interface ForecastCalendar {
   dates: string[];

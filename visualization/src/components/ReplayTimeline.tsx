@@ -9,23 +9,33 @@ function shortDay(date: string) {
 
 function dateTicks(dates: string[]) {
   const last = dates.length - 1;
-  const quarters = dates.flatMap((date, index) => {
+  const firstYear = Number(dates[0].slice(0, 4));
+  const lastYear = Number(dates[last].slice(0, 4));
+  const longRange = lastYear - firstYear > 1;
+  const mids = dates.flatMap((date, index) => {
     const month = Number(date.slice(5, 7));
     const position = 100 * index / last;
-    return index > 0 && index < last && position > 12 && position < 88 && month % 3 === 1
-      && date.slice(0, 7) !== dates[index - 1].slice(0, 7)
+    if (index === 0 || position <= 12 || position >= 88) return [];
+    if (longRange) {
+      const year = Number(date.slice(0, 4));
+      return year !== lastYear && date.slice(0, 4) !== dates[index - 1].slice(0, 4)
+        ? [{ label: String(year), position }] : [];
+    }
+    return month % 3 === 1 && date.slice(0, 7) !== dates[index - 1].slice(0, 7)
       ? [{ label: `${month} 月`, position }] : [];
   });
   return last > 0
-    ? [{ label: shortDay(dates[0]), position: 0 }, ...quarters, { label: shortDay(dates[last]), position: 100 }]
+    ? [{ label: longRange ? String(firstYear) : shortDay(dates[0]), position: 0 }, ...mids,
+      { label: longRange ? String(lastYear) : shortDay(dates[last]), position: 100 }]
     : [{ label: shortDay(dates[0]), position: 0 }];
 }
 
-export function ReplayTimeline({ dates, selected, latest, onSelect }: {
+export function ReplayTimeline({ dates, selected, latest, onSelect, exampleDay = EXAMPLE_DAY }: {
   dates: string[];
   selected: string;
   latest: string;
   onSelect: (date: string) => void;
+  exampleDay?: string | null;
 }) {
   const index = dates.indexOf(selected);
   const [open, setOpen] = useState(false);
@@ -57,7 +67,7 @@ export function ReplayTimeline({ dates, selected, latest, onSelect }: {
     trigger.current?.focus();
   }
 
-  const canReplay = datesWithForecasts.has(EXAMPLE_DAY);
+  const replayDay = exampleDay && datesWithForecasts.has(exampleDay) ? exampleDay : null;
 
   return (
     <section className="forecast-replay-bar" aria-label="历史回放">
@@ -117,8 +127,8 @@ export function ReplayTimeline({ dates, selected, latest, onSelect }: {
             key={position} style={{ left: `${position}%` }}>{label}</span>)}
         </div>
       </div>
-      {selected !== latest || canReplay ? (
-        <button className="forecast-latest" type="button" onClick={() => onSelect(selected === latest ? EXAMPLE_DAY : latest)}>
+      {selected !== latest || replayDay ? (
+        <button className="forecast-latest" type="button" onClick={() => onSelect(selected === latest && replayDay ? replayDay : latest)}>
           {selected === latest ? '试一次回放' : '回到最新'}<ArrowRight size={14} aria-hidden="true" />
         </button>
       ) : null}

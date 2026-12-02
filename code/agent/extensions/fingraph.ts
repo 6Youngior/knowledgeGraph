@@ -101,10 +101,11 @@ export function buildHeader(theme: ThemeLike, ctx: HeaderContext): {
 
 export default function fingraphExtension(pi: ExtensionAPI) {
   let currentEvent: string | undefined;
-  let researchView: "desk" | "quant" | "forecast" | undefined;
+  let researchView: "desk" | "quant" | "forecast" | "peers" | undefined;
   let businessQuery: string | undefined;
   let portfolioSymbols: string[] | undefined;
   let forecastDate: string | undefined;
+  let peerSelection: { date: string; business: string; symbols?: string } | undefined;
   const offline = process.env.FINGRAPH_OFFLINE === "1";
   const demoDate = process.env.FINGRAPH_DEMO_DATE;
   pi.on("session_start", async (event, ctx) => {
@@ -113,6 +114,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     businessQuery = undefined;
     portfolioSymbols = undefined;
     forecastDate = undefined;
+    peerSelection = undefined;
     if (ctx.mode !== "tui") return;
     ctx.ui.setHeader((_tui, theme) => buildHeader(theme, ctx));
     ctx.ui.setTitle(`${PRODUCT_NAME} · ${PRODUCT_DESCRIPTION}`);
@@ -178,8 +180,11 @@ export default function fingraphExtension(pi: ExtensionAPI) {
         });
         const result = await response.json();
         if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "无法查询该日期的同行。");
+        currentEvent = undefined;
+        researchView = "peers";
+        peerSelection = { date: result.as_of, business: result.business, symbols };
         if (!result.ranked.length) {
-          ctx.ui.notify("所选公司在这个日期没有已入图的业务证据。", "info");
+          ctx.ui.notify("所选公司在这个日期没有已入图的业务证据。输入 /web 可切换日期。", "info");
           return;
         }
         const lines = [
@@ -193,6 +198,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
           const source = row.evidence;
           lines.push(`| ${row.name} (${row.symbol}) | ${change} | [${source.title} · 第 ${source.page} 页](${source.url}) |`);
         }
+        lines.push("", "输入 `/web` 在网页回放同一组公司的财报证据。");
         pi.sendMessage({ customType: "fingraph-peers", content: lines.join("\n"), display: true }, { triggerTurn: false });
       } catch (error) {
         ctx.ui.notify(error instanceof Error ? error.message : "研究服务不可用。", "warning");
@@ -285,6 +291,11 @@ export default function fingraphExtension(pi: ExtensionAPI) {
       if (currentEvent) target.searchParams.set("event", currentEvent);
       if (researchView) target.searchParams.set("view", researchView);
       if (researchView === "forecast" && forecastDate) target.searchParams.set("date", forecastDate);
+      if (researchView === "peers" && peerSelection) {
+        target.searchParams.set("date", peerSelection.date);
+        target.searchParams.set("business", peerSelection.business);
+        if (peerSelection.symbols) target.searchParams.set("symbols", peerSelection.symbols);
+      }
       if (researchView === "desk" && businessQuery) target.searchParams.set("query", businessQuery);
       if (researchView === "desk" && portfolioSymbols) target.searchParams.set("symbols", portfolioSymbols.join(","));
       const targetUrl = currentEvent || researchView ? target.toString() : base;

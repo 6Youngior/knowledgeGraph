@@ -114,14 +114,21 @@ test("brand header and command surface", async () => {
   assert.equal(state.ui.title, "FinGragh Agent · 金融知识图谱智能体");
 });
 
-test("/peers renders historical evidence and does not start a model turn", async () => {
+test("/peers renders evidence and opens the same cohort and date without a model turn", async () => {
   makeContext();
   process.env.FINGRAPH_WEB_URL = base;
+  openModule.calls.length = 0;
   await state.commands.peers.handler("2023-06-30 光模块 300570.SZ,300308.SZ", ctx);
   assert.equal(state.messages[0].options.triggerTurn, false);
   assert.match(state.messages[0].message.content, /图谱有证据 1\/2 家/);
   assert.match(state.messages[0].message.content, /2023-06-21 至 2023-06-30/);
   assert.match(state.messages[0].message.content, /太辰光 \(300570\.SZ\).*第 9 页/);
+  await state.commands.web.handler("", ctx);
+  const handoff = new URL(openModule.calls[0].url).searchParams;
+  assert.equal(handoff.get("view"), "peers");
+  assert.equal(handoff.get("date"), "2023-06-30");
+  assert.equal(handoff.get("business"), "光模块");
+  assert.equal(handoff.get("symbols"), "300570.SZ,300308.SZ");
 });
 
 test("offline demo opens the same forecast shown in the terminal only at startup", async () => {

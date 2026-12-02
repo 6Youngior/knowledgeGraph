@@ -110,14 +110,18 @@ def fit_predict(panel, labels, segments, inference, save_path):
     return pd.concat(result, axis=1, keys=range(1, len(labels) + 1)), iterations
 
 
-def summarize_forecast(predictions, labels, segments):
+def daily_rank_ic(scores, returns):
     from qlib.contrib.eva.alpha import calc_ic
 
+    return calc_ic(scores, returns, dropna=True)[1]
+
+
+def summarize_forecast(predictions, labels, segments):
     test = predictions.loc[day_mask(predictions.index, *segments["test"])]
     closes = [long_series(label).reindex(test.index) for label in labels]
     score = test.iloc[:, -1]
     gain = closes[-1]
-    _ic, rank_ic = calc_ic(score, gain, dropna=True)
+    rank_ic = daily_rank_ic(score, gain)
     positives, visits, total_move = 0, 0, 0.0
     for _, day in score.groupby(level="datetime", sort=True):
         # Rank first, then count observed outcomes, preserving missingness.
@@ -205,15 +209,17 @@ def simulate(predictions, close, segments, horizon):
     }
 
 
-def graph_panel(panel, close, graph_path, segments):
+def graph_panel(panel, close, graph_path, segments, *, transform=None):
     from final_graph import GraphHistory
 
     graph = GraphHistory.from_file(graph_path)
+    def membership(as_of, symbols):
+        groups = graph.categories_at(as_of, symbols)
+        return transform(groups) if transform is not None else groups
+
     examples = {}
     extras = pd.DataFrame({name: long_series(frame).reindex(panel.index)
-                           for name, frame in peer_features(
-                               close, lambda date, symbols: graph.categories_at(date, symbols=symbols), examples,
-                           ).items()})
+                           for name, frame in peer_features(close, membership, examples).items()})
     valid = extras.loc[day_mask(extras.index, *segments["valid"])]
     counts = valid.GRAPH_PEERS.gt(0).groupby(level="datetime").sum()
     coverage = float(counts.ge(MIN_VALID_PEER_ROWS).mean())
@@ -225,14 +231,11 @@ def graph_panel(panel, close, graph_path, segments):
     return panel.join(extras) if coverage >= 0.50 else None, extras, examples, status
 
 
-def run(source, output, work, graph_path=None):
-    from quant.final_forecast import HORIZON, TRAIN_END, VALID_END, market_close, publish
+def model_inputs(source, work):
+    from quant.final_forecast import HORIZON, TRAIN_END, VALID_END, market_close
 
-    work = Path(work).resolve()
-    work.mkdir(parents=True, exist_ok=True)
     close, names, manifest_hash = market_close(source)
     calendar = close.index
-    close_names = {qlib_symbol(symbol): symbol for symbol in names}
     boundaries = {
         "train": (calendar[80].date().isoformat(), TRAIN_END),
         "valid": ("2025-01-01", VALID_END),
@@ -242,6 +245,16 @@ def run(source, output, work, graph_path=None):
     panel = features(source, work, close)
     labels = forward_labels(close, HORIZON)
     inference = day_mask(panel.index, boundaries["test"][0], calendar[-1].date().isoformat())
+    return close, names, manifest_hash, segments, panel, labels, inference
+
+
+def run(source, output, work, graph_path=None):
+    from quant.final_forecast import HORIZON, publish
+
+    work = Path(work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    close, names, manifest_hash, segments, panel, labels, inference = model_inputs(source, work)
+    close_names = {qlib_symbol(symbol): symbol for symbol in names}
     variants = {"price_volume": panel}
     extras = None
     examples = {}

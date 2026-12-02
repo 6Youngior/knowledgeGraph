@@ -37,6 +37,7 @@ STUDIES = {
 HOLDOUT_CITATIONS = Path("data/final_benchmark/holdout_citations.json")
 FORECAST_FILES = ("forecast.json", "history.json", "outcomes.json")
 RESEARCH_FORECAST = FORECAST / "research_graph_experiment.json"
+PEER_CONTROLS = FORECAST / "peer_controls.json"
 SCHEMA = "fingraph-course-release-v1"
 
 
@@ -250,11 +251,18 @@ def verify():
         if repeated != load_json(ROOT / RESEARCH_FORECAST):
             raise ValueError("扩充研究图谱后的预测或交易模拟与发布记录不一致。")
         research_hash["research_forecast_sha256"] = repeated["files"]
+    if (ROOT / PEER_CONTROLS).is_file():
+        controls = work / PEER_CONTROLS.name
+        run_local(work, "复算宽行业与置换同行对照", "run_peer_controls.py", "--source", ROOT / MARKET,
+                  "--graph", work / RESEARCH_GRAPH.name, "--reference", ROOT / RESEARCH_FORECAST,
+                  "--work", work / "peer-control-models", "--output", controls)
+        match_file(controls, ROOT / PEER_CONTROLS)
+        research_hash["peer_controls_sha256"] = sha256(controls)
     dump(work / "verified.json", {
         **release, **research_hash, "graph_sha256": sha256(rebuilt_graph), "audit_sha256": sha256(audit),
         "studies": studies, "forecast_sha256": {name: sha256(outputs / name) for name in FORECAST_FILES},
     })
-    print(f"图谱、抽取核验、对照题输入及得分、三份预测发布文件均已核对。\n验证记录已写入 {work}", flush=True)
+    print(f"图谱、抽取核验、对照题输入及得分、预测实验均已核对。\n验证记录已写入 {work}", flush=True)
 
 
 async def verify_tools():

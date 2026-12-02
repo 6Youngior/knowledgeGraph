@@ -1,6 +1,6 @@
 import unittest
 
-from workflow_benchmark import quality_matched_costs, score_case
+from workflow_benchmark import apply_citation_review, citations_to_review, quality_matched_costs, score_case
 
 
 class WorkflowScoringTests(unittest.TestCase):
@@ -36,6 +36,22 @@ class WorkflowScoringTests(unittest.TestCase):
         result = quality_matched_costs(batches, cases, runs)[0]
         self.assertNotIn("costs", result)
         self.assertEqual(result["complete"], {"codex": 2, "guided": 1})
+
+    def test_real_quote_about_future_development_does_not_pass_business_review(self):
+        row = {"symbol": "A", "source_id": "r", "page": 3, "quote": "公司正在规划研制新型光芯片",
+               "citation_verified": True, "evidence": {"title": "年报"}}
+        case = {"as_of": "2026-09-30", "business": "光芯片", "definition": "已有量产光芯片",
+                "results": {mode: {"complete": True, "rows": [dict(row)]} for mode in ("codex", "guided")}}
+        cases = {"A": case}
+        queue = citations_to_review(cases)
+        self.assertEqual(len(queue), 1)
+        self.assertNotIn("mode", next(iter(queue.values())))
+        with self.assertRaises(ValueError):
+            apply_citation_review(cases, queue, {})
+        apply_citation_review(cases, queue, dict.fromkeys(queue, False))
+        for result in case["results"].values():
+            self.assertFalse(result["complete"])
+            self.assertFalse(result["rows"][0]["citation_supports_business"])
 
 
 if __name__ == "__main__":

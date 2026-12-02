@@ -1,0 +1,710 @@
+{
+  "schema_version": "filing-peer-tasks-v1",
+  "business_definitions": {
+    "ai-chip": "公司或并表子公司已有独立的 AI 训练或推理芯片、加速处理器或加速板卡。只计已推出、已量产、用于现有产品或有交付的芯片。通用 CPU、集成在应用 SoC 内的 NPU 或 GPU 内核、接口及内存芯片和在研项目不计。",
+    "ai-server": "公司或并表子公司提供面向 AI 训练、推理或智算的完整服务器，包括实际量产、供货的 AI 服务器整机以及公开推出的同类超节点服务器。仅提供芯片、零件、云服务、通用服务器、研发项目或配套生态合作不计。",
+    "storage-system": "公司或并表子公司经营完整的企业级存储设备或系统，包括集中式、分布式存储以及有产品披露的全闪存阵列。单独的存储芯片、内存接口、控制芯片和用在其他设备上的存储部件不计。",
+    "optical-chip": "公司或并表子公司具备已经生产或经营的光通信芯片产品，如激光器芯片（DFB、EML 等）和探测器芯片。已生产的自用芯片也计入。只见研发投入、芯片设计与集成能力、采购上游光芯片，或经营光模块、光器件、光引擎整件的，不凭这些信息纳入。",
+    "ups": "公司或并表子公司有独立的 UPS 不间断电源产品、设备或系统，已经营、量产或向客户销售均可。机房使用或集成外购 UPS、UPS 室配套空调、营业执照经营范围以及对行业政策的引用不计。",
+    "llm": "公司或并表子公司自主推出可供外部用户调用、下载使用或通过自有平台使用的通用大语言模型。仅接入第三方模型、做办公或行业应用、推出开发工具、为训练提供数据和服务或使用模型做转型项目不计。"
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "category_id": "ai-chip",
+      "as_of": "2024-10-31",
+      "candidates": [
+        {
+          "symbol": "688041.SH",
+          "expected": true,
+          "report": "4ff36a419616c166c43c1f75",
+          "page": 10,
+          "anchor": "公司的产品包括海光通用处理器(CPU)和海光协处理器(DCU)"
+        },
+        {
+          "symbol": "688256.SH",
+          "expected": true,
+          "report": "bc268c9cbefc304fde0ef0bc",
+          "page": 14,
+          "anchor": "公司凭借人工智能芯片产品的核心优势,拓展算力基础设施项目"
+        },
+        {
+          "symbol": "603893.SH",
+          "expected": false,
+          "reason": "当时归档中是智能应用 SoC 及集成 NPU，独立算力协处理器仍在研发。",
+          "report": "e4806b83f29202e18cf190a7",
+          "page": 13,
+          "anchor": "公司正全力推进AI 算力协处理器的研发工作"
+        },
+        {
+          "symbol": "688608.SH",
+          "expected": false,
+          "reason": "BECO 是可穿戴和音频 SoC 中的协处理器内核，归档未证实有独立 AI 加速芯片产品。"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "reason": "报告中的 AI 加速卡及 GPU 主要用于说明行业需求。已披露经营的是接口、互连及通用处理器等产品。"
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "category_id": "ai-server",
+      "as_of": "2024-10-31",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "report": "e5bad17b88b37d765f9f72f4",
+          "page": 11,
+          "anchor": "公司研制了中国第一台整机柜服务器、第一台OTII 边缘服务器、全球计算密度最高的AI 服务器等"
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": false,
+          "reason": "公开报告中的高端计算机和通用服务器未指明是实际供货的 AI 整机。政策及政府补助项目也不足以确定该产品已经经营。"
+        },
+        {
+          "symbol": "603296.SH",
+          "expected": true,
+          "report": "8c0e1a5420ec7c2d2439efec",
+          "page": 15,
+          "anchor": "公司数据产品业务主要包括通用服务器、交换机与AI 服务器"
+        },
+        {
+          "symbol": "002261.SZ",
+          "expected": true,
+          "report": "bd4c6cae21a33efe106d4501",
+          "page": 11,
+          "anchor": "推出兆瀚RA5300-B AI 推理服务器、传染病智能监测预警一体机等多款“兆瀚”智能计算产品"
+        },
+        {
+          "symbol": "688041.SH",
+          "expected": false,
+          "reason": "涉及整机的材料来自合作伙伴生态。海光自身披露的产品是 CPU 与 DCU，而非 AI 服务器整机。",
+          "report": "4ff36a419616c166c43c1f75",
+          "page": 18,
+          "anchor": "公司联合国内主流服务器厂商"
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "category_id": "storage-system",
+      "as_of": "2024-10-31",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "report": "451088b64cc4e3f8afe7df28",
+          "page": 9,
+          "anchor": "公司服务器、存储产品市场占有率持续保持全球前列"
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "report": "45a32fd9a7ed299c1c7c3cb3",
+          "page": 11,
+          "anchor": "公司产品覆盖通用、高端计算机、液冷机房硬件设备、分布式存储产品"
+        },
+        {
+          "symbol": "000938.SZ",
+          "expected": true,
+          "report": "19699f6792213f20a14fcc2f",
+          "page": 9,
+          "anchor": "存储产品:全闪存集中式存储、混合闪存集中式存储、分布式存储"
+        },
+        {
+          "symbol": "603986.SH",
+          "expected": false,
+          "reason": "归档明确披露存储器芯片产品，未证实为客户提供完整企业级存储设备或系统。"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "reason": "内存接口和模组配套芯片是设备零部件，归档未证实经营完整企业级存储系统。"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "category_id": "optical-chip",
+      "as_of": "2024-10-31",
+      "candidates": [
+        {
+          "symbol": "002281.SZ",
+          "expected": true,
+          "report": "4e3f4cbd97f580f4389f8ace",
+          "page": 16,
+          "anchor": "公司有多种类型激光器芯片(FP、DFB、EML、VCSEL 等)、探测器芯片(PD、APD)"
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": true,
+          "report": "814c8c41a20f0f5f2e7bbe9a",
+          "page": 11,
+          "anchor": "公司已建立了包含芯片设计、晶圆制造、芯片加工和测试的IDM全流程业务体系"
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "reason": "材料中光芯片是上游原料或光引擎研发对象，已经营的连接器、光器件和集成光引擎属于其他产品。"
+        },
+        {
+          "symbol": "300570.SZ",
+          "expected": false,
+          "reason": "已披露的主要产品为光无源器件、光有源器件和精密光学元件。材料中的光芯片概念未指向公司的独立芯片产品。"
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": false,
+          "reason": "财报描述光模块业务、光芯片研发及硅光设计集成。归档没有证实已具备独立光通信芯片产品或芯片生产。",
+          "report": "46ba24abe807ae9bcfe52060",
+          "page": 12,
+          "anchor": "上游包括光芯片和电芯片、光器件/光组件"
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "category_id": "ups",
+      "as_of": "2024-10-31",
+      "candidates": [
+        {
+          "symbol": "002335.SZ",
+          "expected": true,
+          "report": "a43e32daba4a271482ab9b1b",
+          "page": 60,
+          "anchor": "主要产品为UPS 不间断电源、太阳能逆变器"
+        },
+        {
+          "symbol": "603912.SH",
+          "expected": false,
+          "reason": "报告披露模块化数据中心和温控业务，未证实公司独立经营 UPS 产品。",
+          "report": "b70beafbff7142869ee5205b",
+          "page": 18,
+          "anchor": "集成机柜、UPS、配电、空调、监控、布线等于一体"
+        },
+        {
+          "symbol": "002837.SZ",
+          "expected": false,
+          "reason": "财报营业执照范围曾列出不间断电源，主营和现有产品的披露未能证实其独立经营 UPS。"
+        },
+        {
+          "symbol": "301018.SZ",
+          "expected": false,
+          "reason": "报告中的 UPS 室是空调和温控的使用场所，未见本公司经营 UPS 电源。"
+        },
+        {
+          "symbol": "300499.SZ",
+          "expected": false,
+          "reason": "报告中的水冷和热管理产品可服务电力电子设备，未证实经营独立 UPS 设备。"
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "category_id": "llm",
+      "as_of": "2024-10-31",
+      "candidates": [
+        {
+          "symbol": "002230.SZ",
+          "expected": true,
+          "report": "c35ed871348b8a0ed5eb05a8",
+          "page": 5,
+          "anchor": "简称讯飞星火,是科大讯飞推出的新一代认知智能大模型,拥有跨领域的知识和语言理解能力"
+        },
+        {
+          "symbol": "300418.SZ",
+          "expected": true,
+          "report": "35eb4c34a3e78ebde4cde8a9",
+          "page": 20,
+          "anchor": "公司正式发布了采用业内顶尖MoE(Mixture-of-Experts)专家混合模型架构的“天工2.0”大语言模型"
+        },
+        {
+          "symbol": "688111.SH",
+          "expected": false,
+          "reason": "财报所述语境为办公软件和 AI 应用，归档未见已推出可供外部独立使用的自研通用语言模型。"
+        },
+        {
+          "symbol": "301236.SZ",
+          "expected": false,
+          "reason": "报告涉及落地第三方模型驱动的应用、数据平台和训练服务，未见自主经营通用模型本身。",
+          "report": "40141eed7ec7b22e2c2705fb",
+          "page": 12,
+          "anchor": "帮助客户落地大语言模型驱动的知识库"
+        },
+        {
+          "symbol": "002261.SZ",
+          "expected": false,
+          "reason": "报告涉及产业政策、华为生态或行业智能应用，未见自主推出并向外部提供的通用模型。"
+        }
+      ]
+    },
+    {
+      "id": "H07",
+      "category_id": "ai-chip",
+      "as_of": "2025-09-30",
+      "candidates": [
+        {
+          "symbol": "688041.SH",
+          "expected": true,
+          "report": "e8534aa3ad4e20e37c023e8a",
+          "page": 13,
+          "anchor": "公司的产品包括海光通用处理器(CPU)和海光协处理器(DCU)"
+        },
+        {
+          "symbol": "688256.SH",
+          "expected": true,
+          "report": "2a48f90cb05773c1be0189ab",
+          "page": 13,
+          "anchor": "成功推出了多款智能芯片及处理器IP 产品"
+        },
+        {
+          "symbol": "603893.SH",
+          "expected": false,
+          "reason": "当时归档中是智能应用 SoC 及集成 NPU，独立算力协处理器仍在研发。",
+          "report": "e4806b83f29202e18cf190a7",
+          "page": 13,
+          "anchor": "公司正全力推进AI 算力协处理器的研发工作"
+        },
+        {
+          "symbol": "688608.SH",
+          "expected": false,
+          "reason": "BECO 是可穿戴和音频 SoC 中的协处理器内核，归档未证实有独立 AI 加速芯片产品。"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "reason": "报告中的 AI 加速卡及 GPU 主要用于说明行业需求。已披露经营的是接口、互连及通用处理器等产品。"
+        }
+      ]
+    },
+    {
+      "id": "H08",
+      "category_id": "ai-server",
+      "as_of": "2025-09-30",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "report": "e5bad17b88b37d765f9f72f4",
+          "page": 11,
+          "anchor": "公司研制了中国第一台整机柜服务器、第一台OTII 边缘服务器、全球计算密度最高的AI 服务器等"
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": false,
+          "reason": "公开报告中的高端计算机和通用服务器未指明是实际供货的 AI 整机。政策及政府补助项目也不足以确定该产品已经经营。"
+        },
+        {
+          "symbol": "603296.SH",
+          "expected": true,
+          "report": "8c0e1a5420ec7c2d2439efec",
+          "page": 15,
+          "anchor": "公司数据产品业务主要包括通用服务器、交换机与AI 服务器"
+        },
+        {
+          "symbol": "002261.SZ",
+          "expected": true,
+          "report": "bd4c6cae21a33efe106d4501",
+          "page": 11,
+          "anchor": "推出兆瀚RA5300-B AI 推理服务器、传染病智能监测预警一体机等多款“兆瀚”智能计算产品"
+        },
+        {
+          "symbol": "688041.SH",
+          "expected": false,
+          "reason": "涉及整机的材料来自合作伙伴生态。海光自身披露的产品是 CPU 与 DCU，而非 AI 服务器整机。",
+          "report": "e8534aa3ad4e20e37c023e8a",
+          "page": 15,
+          "anchor": "公司联合国内主流服务器厂商"
+        }
+      ]
+    },
+    {
+      "id": "H09",
+      "category_id": "storage-system",
+      "as_of": "2025-09-30",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "report": "451088b64cc4e3f8afe7df28",
+          "page": 9,
+          "anchor": "公司服务器、存储产品市场占有率持续保持全球前列"
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "report": "8f17b0af565dddcb388d5149",
+          "page": 8,
+          "anchor": "曙光存储产品包括ParaStor 分布式存储系列"
+        },
+        {
+          "symbol": "000938.SZ",
+          "expected": true,
+          "report": "ee06a4d23553ac12d6582701",
+          "page": 9,
+          "anchor": "存储产品:企业级智能全闪存存储、企业级智能混合闪存存储、分布式存储"
+        },
+        {
+          "symbol": "603986.SH",
+          "expected": false,
+          "reason": "归档明确披露存储器芯片产品，未证实为客户提供完整企业级存储设备或系统。"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "reason": "内存接口和模组配套芯片是设备零部件，归档未证实经营完整企业级存储系统。"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "category_id": "optical-chip",
+      "as_of": "2025-09-30",
+      "candidates": [
+        {
+          "symbol": "002281.SZ",
+          "expected": true,
+          "report": "4e3f4cbd97f580f4389f8ace",
+          "page": 16,
+          "anchor": "公司有多种类型激光器芯片(FP、DFB、EML、VCSEL 等)、探测器芯片(PD、APD)"
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": true,
+          "report": "814c8c41a20f0f5f2e7bbe9a",
+          "page": 11,
+          "anchor": "公司已建立了包含芯片设计、晶圆制造、芯片加工和测试的IDM全流程业务体系"
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "reason": "材料中光芯片是上游原料或光引擎研发对象，已经营的连接器、光器件和集成光引擎属于其他产品。"
+        },
+        {
+          "symbol": "300570.SZ",
+          "expected": false,
+          "reason": "已披露的主要产品为光无源器件、光有源器件和精密光学元件。材料中的光芯片概念未指向公司的独立芯片产品。"
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": false,
+          "reason": "财报描述光模块业务、光芯片研发及硅光设计集成。归档没有证实已具备独立光通信芯片产品或芯片生产。",
+          "report": "46ba24abe807ae9bcfe52060",
+          "page": 12,
+          "anchor": "上游包括光芯片和电芯片、光器件/光组件"
+        }
+      ]
+    },
+    {
+      "id": "H11",
+      "category_id": "ups",
+      "as_of": "2025-09-30",
+      "candidates": [
+        {
+          "symbol": "002335.SZ",
+          "expected": true,
+          "report": "557f9c970e9d34e98bf98842",
+          "page": 103,
+          "anchor": "主要产品包括UPS 不间断电源、太阳能逆变器"
+        },
+        {
+          "symbol": "603912.SH",
+          "expected": false,
+          "reason": "报告披露模块化数据中心和温控业务，未证实公司独立经营 UPS 产品。"
+        },
+        {
+          "symbol": "002837.SZ",
+          "expected": false,
+          "reason": "财报营业执照范围曾列出不间断电源，主营和现有产品的披露未能证实其独立经营 UPS。"
+        },
+        {
+          "symbol": "301018.SZ",
+          "expected": false,
+          "reason": "报告中的 UPS 室是空调和温控的使用场所，未见本公司经营 UPS 电源。"
+        },
+        {
+          "symbol": "300499.SZ",
+          "expected": false,
+          "reason": "报告中的水冷和热管理产品可服务电力电子设备，未证实经营独立 UPS 设备。"
+        }
+      ]
+    },
+    {
+      "id": "H12",
+      "category_id": "llm",
+      "as_of": "2025-09-30",
+      "candidates": [
+        {
+          "symbol": "002230.SZ",
+          "expected": true,
+          "report": "c35ed871348b8a0ed5eb05a8",
+          "page": 5,
+          "anchor": "简称讯飞星火,是科大讯飞推出的新一代认知智能大模型,拥有跨领域的知识和语言理解能力"
+        },
+        {
+          "symbol": "300418.SZ",
+          "expected": true,
+          "report": "35eb4c34a3e78ebde4cde8a9",
+          "page": 20,
+          "anchor": "公司正式发布了采用业内顶尖MoE(Mixture-of-Experts)专家混合模型架构的“天工2.0”大语言模型"
+        },
+        {
+          "symbol": "688111.SH",
+          "expected": false,
+          "reason": "财报所述语境为办公软件和 AI 应用，归档未见已推出可供外部独立使用的自研通用语言模型。"
+        },
+        {
+          "symbol": "301236.SZ",
+          "expected": false,
+          "reason": "报告涉及落地第三方模型驱动的应用、数据平台和训练服务，未见自主经营通用模型本身。",
+          "report": "40141eed7ec7b22e2c2705fb",
+          "page": 12,
+          "anchor": "帮助客户落地大语言模型驱动的知识库"
+        },
+        {
+          "symbol": "002261.SZ",
+          "expected": false,
+          "reason": "报告涉及产业政策、华为生态或行业智能应用，未见自主推出并向外部提供的通用模型。"
+        }
+      ]
+    },
+    {
+      "id": "H13",
+      "category_id": "ai-chip",
+      "as_of": "2026-10-30",
+      "candidates": [
+        {
+          "symbol": "688041.SH",
+          "expected": true,
+          "report": "38e0177906a207432512a988",
+          "page": 14,
+          "anchor": "公司的产品包括海光通用处理器(CPU)和海光协处理器(DCU)"
+        },
+        {
+          "symbol": "688256.SH",
+          "expected": true,
+          "report": "e9360bfb6ad2d66ce7b65da1",
+          "page": 13,
+          "anchor": "公司主要通过向客户提供智能芯片及板卡、智能整机等产品获取收入"
+        },
+        {
+          "symbol": "603893.SH",
+          "expected": true,
+          "report": "88e4a58a79029dfa9ffb2bb2",
+          "page": 10,
+          "anchor": "RK182X系列协处理器顺利量产,产品线、客户数量继续增长"
+        },
+        {
+          "symbol": "688608.SH",
+          "expected": false,
+          "reason": "BECO 是可穿戴和音频 SoC 中的协处理器内核，归档未证实有独立 AI 加速芯片产品。"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "reason": "报告中的 AI 加速卡及 GPU 主要用于说明行业需求。已披露经营的是接口、互连及通用处理器等产品。"
+        }
+      ]
+    },
+    {
+      "id": "H14",
+      "category_id": "ai-server",
+      "as_of": "2026-10-30",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "report": "396f017d7ee363ae37f79a4e",
+          "page": 10,
+          "anchor": "元脑SD200 超节点服务器在万亿参数大模型上实现Token 生成时间快达4.77ms"
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "report": "4a019403c7a57174c6c3d8e8",
+          "page": 13,
+          "anchor": "上述三大募投项目分别对应公司算力集群、AI服务器、存储三大核心产品线的研发升级迭代需求"
+        },
+        {
+          "symbol": "603296.SH",
+          "expected": true,
+          "report": "f09f2ee295dc8e24e1158752",
+          "page": 14,
+          "anchor": "公司已构建覆盖AI 服务器、通用服务器、交换机、超节点整机柜的全栈式产品体系"
+        },
+        {
+          "symbol": "002261.SZ",
+          "expected": true,
+          "report": "780e84fcbd71b16eec5949f3",
+          "page": 13,
+          "anchor": "形成以兆瀚系列AI 服务器为核心,覆盖PC 终端与行业AI 一体机的产品体系"
+        },
+        {
+          "symbol": "688041.SH",
+          "expected": false,
+          "reason": "涉及整机的材料来自合作伙伴生态。海光自身披露的产品是 CPU 与 DCU，而非 AI 服务器整机。",
+          "report": "e8534aa3ad4e20e37c023e8a",
+          "page": 15,
+          "anchor": "公司联合国内主流服务器厂商"
+        }
+      ]
+    },
+    {
+      "id": "H15",
+      "category_id": "storage-system",
+      "as_of": "2026-10-30",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "report": "96963a64428bc67de846ee8b",
+          "page": 9,
+          "anchor": "公司服务器、存储产品市场占有率持续保持全球前列"
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "report": "4a019403c7a57174c6c3d8e8",
+          "page": 13,
+          "anchor": "公司产品覆盖通用、高性能计算机、液冷机房硬件设备、分布式存储产品"
+        },
+        {
+          "symbol": "000938.SZ",
+          "expected": true,
+          "report": "42d0dec3e163249587eba5ca",
+          "page": 9,
+          "anchor": "存储产品:企业级智能全闪存存储、企业级智能混合闪存存储、分布式存储"
+        },
+        {
+          "symbol": "603986.SH",
+          "expected": false,
+          "reason": "归档明确披露存储器芯片产品，未证实为客户提供完整企业级存储设备或系统。"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "reason": "内存接口和模组配套芯片是设备零部件，归档未证实经营完整企业级存储系统。"
+        }
+      ]
+    },
+    {
+      "id": "H16",
+      "category_id": "optical-chip",
+      "as_of": "2026-10-30",
+      "candidates": [
+        {
+          "symbol": "002281.SZ",
+          "expected": true,
+          "report": "0e13c80bad21db3d4f5ff262",
+          "page": 10,
+          "anchor": "公司拥有多种类型激光器芯片(FP、DFB、EML、VCSEL 等)、探测器芯片(PD、APD)"
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": true,
+          "report": "031f02dd786aa15008719492",
+          "page": 14,
+          "anchor": "激光器芯片产品实现批量交付并形成了规模收入"
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "reason": "材料中光芯片是上游原料或光引擎研发对象，已经营的连接器、光器件和集成光引擎属于其他产品。"
+        },
+        {
+          "symbol": "300570.SZ",
+          "expected": false,
+          "reason": "已披露的主要产品为光无源器件、光有源器件和精密光学元件。材料中的光芯片概念未指向公司的独立芯片产品。"
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": false,
+          "reason": "财报描述光模块业务、光芯片研发及硅光设计集成。归档没有证实已具备独立光通信芯片产品或芯片生产。",
+          "report": "3432905a431a8254c2274c21",
+          "page": 25,
+          "anchor": "实现光芯片研发、光器件封装及光模块制造环节的全覆盖"
+        }
+      ]
+    },
+    {
+      "id": "H17",
+      "category_id": "ups",
+      "as_of": "2026-10-30",
+      "candidates": [
+        {
+          "symbol": "002335.SZ",
+          "expected": true,
+          "report": "e61c011f94bdfc892d2b4ec7",
+          "page": 123,
+          "anchor": "本公司与客户之间的销售商品合同包含转让UPS 不间断电源"
+        },
+        {
+          "symbol": "603912.SH",
+          "expected": false,
+          "reason": "报告披露模块化数据中心和温控业务，未证实公司独立经营 UPS 产品。",
+          "report": "fc02ef0370cb60e31a5beecb",
+          "page": 22,
+          "anchor": "集成机柜、UPS、配电、空调、监控、布线等于一体"
+        },
+        {
+          "symbol": "002837.SZ",
+          "expected": false,
+          "reason": "财报营业执照范围曾列出不间断电源，主营和现有产品的披露未能证实其独立经营 UPS。"
+        },
+        {
+          "symbol": "301018.SZ",
+          "expected": false,
+          "reason": "报告中的 UPS 室是空调和温控的使用场所，未见本公司经营 UPS 电源。"
+        },
+        {
+          "symbol": "300499.SZ",
+          "expected": false,
+          "reason": "报告中的水冷和热管理产品可服务电力电子设备，未证实经营独立 UPS 设备。"
+        }
+      ]
+    },
+    {
+      "id": "H18",
+      "category_id": "llm",
+      "as_of": "2026-10-30",
+      "candidates": [
+        {
+          "symbol": "002230.SZ",
+          "expected": true,
+          "report": "58d056ca7b2d22e9f7bcad8e",
+          "page": 5,
+          "anchor": "是科大讯飞于2023 年5 月6 号正式推出的、基于全国产算力集群训练的全栈自主可控的通用大模型"
+        },
+        {
+          "symbol": "300418.SZ",
+          "expected": true,
+          "report": "1cb5f6155c2da032632e8138",
+          "page": 26,
+          "anchor": "天工大模型4.0o1版和4o版同步上线,并登陆天工网页端和App端"
+        },
+        {
+          "symbol": "688111.SH",
+          "expected": false,
+          "reason": "财报所述语境为办公软件和 AI 应用，归档未见已推出可供外部独立使用的自研通用语言模型。"
+        },
+        {
+          "symbol": "301236.SZ",
+          "expected": false,
+          "reason": "报告涉及落地第三方模型驱动的应用、数据平台和训练服务，未见自主经营通用模型本身。",
+          "report": "d7555a9adf275697b4c6eec1",
+          "page": 17,
+          "anchor": "提供数据采集、清洗、标注及训练服务"
+        },
+        {
+          "symbol": "002261.SZ",
+          "expected": false,
+          "reason": "报告涉及产业政策、华为生态或行业智能应用，未见自主推出并向外部提供的通用模型。"
+        }
+      ]
+    }
+  ]
+}

@@ -27,6 +27,7 @@ MODEL = "gpt-6.2-sol"
 TIMEOUT = 240
 MODES = ("rag", "codex")
 GUIDED = "guided"
+HOLDOUT = "holdout"
 BUSINESS_SCOPE = {
     "transceiver": "公司经营可交付的完整光收发模块。光芯片、光器件、客户经营的光模块和单纯光模块代工不计。",
     "server": "公司提供服务器整机，包括通用或 AI 服务器。供应处理器、交换机等部件不计。",
@@ -76,13 +77,13 @@ def result_for_graph(task, graph, market):
     }
 
 
-def task_packet(task, graph, market):
+def task_packet(task, graph, market, definitions=BUSINESS_SCOPE):
     category = task["category_id"]
     symbols = [row["symbol"] for row in task["candidates"]]
     window = market.closing_prices(task["as_of"], symbols)
     return {
         "id": task["id"], "as_of": task["as_of"], "business": graph.categories[category]["label"],
-        "definition": BUSINESS_SCOPE[category], "first_date": window["start_date"], "last_date": window["end_date"],
+        "definition": definitions[category], "first_date": window["start_date"], "last_date": window["end_date"],
         "candidates": [{"symbol": symbol, "name": graph.companies[symbol]["name"],
                         "closes": window["closes"][symbol]} for symbol in symbols],
     }
@@ -115,15 +116,23 @@ def generation_prompt(packets, contexts=None):
     return "\n\n".join(lines)
 
 
-def prepare(work, corpus, include_guided=False):
+def study_files(study):
+    if study == HOLDOUT:
+        return BENCHMARK / "holdout_tasks.json", BENCHMARK / "HOLDOUT.md"
+    return BENCHMARK / "tasks.json", BENCHMARK / "WORKFLOW.md"
+
+
+def prepare(work, corpus, include_guided=False, study="original"):
     work.mkdir(parents=True, exist_ok=True)
     if any(work.glob("*-run.json")):
         raise ValueError("该目录已有实验记录，请用新的 --work 目录重新准备。")
-    tasks_path = BENCHMARK / "tasks.json"
+    tasks_path, protocol = study_files(study)
+    include_guided = include_guided or study == HOLDOUT
     graph_path = ROOT / "data/final_graph/graph.json"
     history_path = ROOT / "data/final_forecast/history.json"
     tasks_blob = load_json(tasks_path)
     tasks = tasks_blob["cases"]
+    definitions = tasks_blob["business_definitions"] if study == HOLDOUT else BUSINESS_SCOPE
     start = perf_counter()
     graph = GraphHistory.from_file(graph_path)
     market = ForecastReplay(ROOT / "data")
@@ -139,7 +148,7 @@ def prepare(work, corpus, include_guided=False):
     indexing_ms = round((perf_counter() - start) * 1000, 3)
     prepared, graph_rows, graph_ms = defaultdict(list), {}, {}
     for task in tasks:
-        prepared[task["as_of"]].append((task, task_packet(task, graph, market)))
+        prepared[task["as_of"]].append((task, task_packet(task, graph, market, definitions)))
         start = perf_counter()
         graph_rows[task["id"]] = result_for_graph(task, graph, market)
         graph_ms[task["id"]] = round((perf_counter() - start) * 1000, 3)
@@ -200,14 +209,15 @@ def prepare(work, corpus, include_guided=False):
             "questions_sha256": sha256(work / f"{day}-questions.json"),
         })
     dump(work / "prepared.json", {
-        "model": MODEL, "timeout_seconds_per_batch": TIMEOUT, "batches": batches,
-        "tasks_sha256": sha256(tasks_path), "protocol_sha256": sha256(BENCHMARK / "WORKFLOW.md"),
+        "model": MODEL, "timeout_seconds_per_batch": 360 if study == HOLDOUT else TIMEOUT, "batches": batches,
+        "tasks_sha256": sha256(tasks_path), "protocol_sha256": sha256(protocol),
         "graph_sha256": sha256(graph_path), "market_sha256": sha256(history_path),
         "source_manifest_sha256": hashlib_manifest(reports),
         "schema_sha256": sha256(work / "response.schema.json"),
         "graph_warmup_ms": warmup_ms, "bm25_index_ms": indexing_ms, "graph_ms": graph_ms,
         "graph_results": graph_rows,
-        **({"modes": ["codex", GUIDED], "guided_protocol_sha256": sha256(BENCHMARK / "MATCHED.md")}
+        **({"study": HOLDOUT, "modes": ["codex", GUIDED]} if study == HOLDOUT else
+           {"modes": ["codex", GUIDED], "guided_protocol_sha256": sha256(BENCHMARK / "MATCHED.md")}
            if include_guided else {}),
     })
     for batch in batches:
@@ -244,8 +254,18 @@ def check_inputs(work, manifest, batch, mode):
         raise ValueError(f"{day} 的冻结资料已变化，请重新准备。")
 
 
+def locked_tasks(manifest):
+    task_path, protocol = study_files(manifest.get("study"))
+    if sha256(task_path) != manifest["tasks_sha256"] or sha256(protocol) != manifest["protocol_sha256"]:
+        raise ValueError("标注或实验协议已变化。")
+    if "guided_protocol_sha256" in manifest and sha256(BENCHMARK / "MATCHED.md") != manifest["guided_protocol_sha256"]:
+        raise ValueError("图谱辅助对照的协议已变化。")
+    return task_path
+
+
 def live_run(work, executable, modes):
     manifest = load_json(work / "prepared.json")
+    locked_tasks(manifest)
     if not set(modes) <= set(manifest.get("modes", MODES)):
         raise ValueError("请先用 --include-guided 准备图谱辅助对照。")
     exe = codex_executable(executable)
@@ -427,15 +447,45 @@ def quality_matched_costs(batches, cases, runs):
     return pairs
 
 
-def score(work, output):
+def citation_key(definition, row):
+    evidence = [definition, row["symbol"], row["source_id"], row["page"], compact(row["quote"])]
+    return digest(compact_json(evidence).encode("utf-8")).hexdigest()[:20]
+
+
+def citations_to_review(cases):
+    queue = {}
+    for case in cases.values():
+        for result in case["results"].values():
+            for row in result["rows"]:
+                if not row["citation_verified"]:
+                    continue
+                key = citation_key(case["definition"], row)
+                queue.setdefault(key, {"as_of": case["as_of"], "business": case["business"],
+                                       "definition": case["definition"], "symbol": row["symbol"],
+                                       "source_id": row["source_id"], "page": row["page"], "quote": row["quote"],
+                                       **row["evidence"]})
+    return dict(sorted(queue.items()))
+
+
+def apply_citation_review(cases, queue, decisions):
+    if set(queue) != set(decisions) or any(type(value) is not bool for value in decisions.values()):
+        raise ValueError("引用复核须逐条填写布尔结论，并与当前原始回答一致。")
+    for case in cases.values():
+        for result in case["results"].values():
+            for row in result["rows"]:
+                row["citation_supports_business"] = (
+                    row["citation_verified"] and decisions[citation_key(case["definition"], row)])
+            result["complete"] = result["complete"] and all(row["citation_supports_business"] for row in result["rows"])
+
+
+def score(work, output, citation_review=None):
     manifest = load_json(work / "prepared.json")
-    task_file = BENCHMARK / "tasks.json"
-    if sha256(task_file) != manifest["tasks_sha256"] or sha256(BENCHMARK / "WORKFLOW.md") != manifest["protocol_sha256"]:
-        raise ValueError("人工标注或协议已变化。")
+    task_file = locked_tasks(manifest)
     tasks = {task["id"]: task for task in load_json(task_file)["cases"]}
     modes = manifest.get("modes", MODES)
-    if GUIDED in modes and sha256(BENCHMARK / "MATCHED.md") != manifest["guided_protocol_sha256"]:
-        raise ValueError("图谱辅助对照的协议已变化。")
+    holdout = manifest.get("study") == HOLDOUT
+    if citation_review and not holdout:
+        raise ValueError("该实验沿用原始评分协议。")
     cases, runs = {}, []
     for batch in manifest["batches"]:
         day = batch["as_of"]
@@ -454,11 +504,25 @@ def score(work, output):
                 "price_dates": [packet["first_date"], packet["last_date"]],
                 "results": {mode: score_case(tasks[key], packet, result.get(key, {}), archive_data)
                             for mode, result in answers.items()},
+                **({"definition": packet["definition"]} if holdout else {}),
             }
+    if holdout:
+        queue = citations_to_review(cases)
+        if citation_review is None:
+            dump(output, queue)
+            print(f"待复核 {len(queue)} 条不同引文，判断其能否用作公司经营该业务的证据。")
+            return
+        apply_citation_review(cases, queue, load_json(citation_review)["decisions"])
     summary = {mode: totals([case["results"][mode] for case in cases.values()]) for mode in ("graph", *modes)}
+    if holdout:
+        for mode, counts in summary.items():
+            counts["supported_citations"] = sum(row["citation_supports_business"]
+                                                for case in cases.values() for row in case["results"][mode]["rows"])
     public = {key: value for key, value in manifest.items() if key != "graph_results"}
     results = {"schema_version": "fingraph-workflow-eval-v1", **public, "summary": summary,
                "runs": runs, "cases": cases}
+    if holdout:
+        results["citation_review_sha256"] = sha256(citation_review)
     if GUIDED in modes:
         results["quality_matched_pairs"] = quality_matched_costs(manifest["batches"], cases, runs)
     dump(output, results)
@@ -473,16 +537,22 @@ def main():
     parser.add_argument("--codex", help="Path to the Codex CLI executable.")
     parser.add_argument("--mode", choices=("both", "matched", *MODES, GUIDED), default="both", help="Only affects live runs.")
     parser.add_argument("--include-guided", action="store_true", help="Prepare a matched graph-assisted archive arm.")
-    parser.add_argument("--output", type=Path, default=BENCHMARK / "workflow_results.json")
+    parser.add_argument("--study", choices=("original", HOLDOUT), default="original", help="Select a frozen study in prepare.")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--citation-review", type=Path, help="File of semantic decisions for the held-out study.")
     options = parser.parse_args()
     work = options.work.resolve()
     if options.operation == "prepare":
-        prepare(work, options.corpus, options.include_guided)
+        prepare(work, options.corpus, options.include_guided, options.study)
     elif options.operation == "run":
         modes = {"both": MODES, "matched": ("codex", GUIDED)}
         live_run(work, options.codex, modes.get(options.mode, (options.mode,)))
     else:
-        score(work, options.output)
+        manifest = load_json(work / "prepared.json")
+        default_output = BENCHMARK / "workflow_results.json"
+        if manifest.get("study") == HOLDOUT:
+            default_output = work / ("holdout-results.json" if options.citation_review else "citation-review.json")
+        score(work, options.output or default_output, options.citation_review)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { api } from './api';
@@ -13,14 +13,24 @@ import { CaseLibraryView } from './views/CaseLibraryView';
 import { KnowledgeUpdateView } from './views/KnowledgeUpdateView';
 import { SourcesMethodsView } from './views/SourcesMethodsView';
 
+const ForecastReplay = lazy(() => import('./views/ForecastReplay'));
+const VIEW_TITLES: Record<ViewKey, string> = {
+  forecast: 'AI 股票五日预测',
+  desk: '股票研究',
+  quant: '量化研究',
+  research: '事件研究',
+  cases: '事件目录',
+  update: '资料导入',
+  sources: '资料与方法',
+};
+
 export function App() {
   const queryClient = useQueryClient();
   const [view, setView] = useState<ViewKey>(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('view');
-    return requested === 'desk' || requested === 'research' || requested === 'cases' || requested === 'update' || requested === 'sources'
-      ? requested
-      : requested === 'quant' ? 'quant' : params.has('event') ? 'research' : 'desk';
+    if (requested && Object.hasOwn(VIEW_TITLES, requested)) return requested as ViewKey;
+    return params.has('event') ? 'research' : 'forecast';
   });
   const [eventId, setEventId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('event'));
   const [focusTarget, setFocusTarget] = useState<{ node: GraphNode; token: number } | null>(null);
@@ -56,8 +66,7 @@ export function App() {
   }, [view]);
 
   useEffect(() => {
-    const label = view === 'desk' ? '股票研究' : view === 'quant' ? '量化研究' : view === 'research' ? '事件研究' : view === 'cases' ? '事件目录' : view === 'update' ? '资料导入' : '资料与方法';
-    document.title = `${label} · FinGragh Agent`;
+    document.title = `${VIEW_TITLES[view]} · FinGragh Agent`;
   }, [view]);
 
   const startDemo = () => {
@@ -79,7 +88,7 @@ export function App() {
   const offline = healthQuery.isError || (overviewQuery.isError && !overview);
 
   return (
-    <div className={`app-shell ${demoStep !== null ? 'demo-active' : ''}`}>
+    <div className={`app-shell ${demoStep !== null ? 'demo-active' : 'research-shell'} ${view === 'forecast' ? 'forecast-shell' : ''}`}>
       <Sidebar
         view={view}
         onNavigate={setView}
@@ -90,7 +99,7 @@ export function App() {
       />
 
       <main className="main">
-        <Topbar
+        {view !== 'forecast' ? <Topbar
           view={view}
           health={healthQuery.data}
           overview={overview}
@@ -100,7 +109,7 @@ export function App() {
           }}
           onRefresh={() => queryClient.invalidateQueries()}
           refreshing={refreshing}
-        />
+        /> : null}
 
         {offline ? (
           <div className="offline-banner">
@@ -113,6 +122,11 @@ export function App() {
         ) : null}
 
         <div className="content">
+          {view === 'forecast' ? (
+            <Suspense fallback={<p role="status" className="forecast-route-loading">正在打开预测工作台…</p>}>
+              <ForecastReplay />
+            </Suspense>
+          ) : null}
           {view === 'desk' ? <ResearchDesk
             initialQuery={new URLSearchParams(window.location.search).get('query') ?? ''}
             initialSymbols={(new URLSearchParams(window.location.search).get('symbols') ?? '').split(',').filter(Boolean)}

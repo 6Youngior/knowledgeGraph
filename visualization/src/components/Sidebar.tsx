@@ -1,8 +1,9 @@
-import { BookOpen, FolderSearch, GitBranch, LineChart, Radar, Table2 } from 'lucide-react';
+import { BookOpen, FolderSearch, GitBranch, LineChart, Radar, Table2, TrendingUp } from 'lucide-react';
 import type { EventItem, Health, Overview, ViewKey } from '../types';
 import { LogoMark } from './Logo';
 import { StatusDot } from './Ui';
 const NAV = [
+  { key: 'forecast' as const, label: '五日预测', icon: TrendingUp },
   { key: 'desk' as const, label: '股票研究', icon: Table2 },
   { key: 'quant' as const, label: '量化研究', icon: LineChart },
   { key: 'research' as const, label: '事件研究', icon: Radar },
@@ -19,7 +20,8 @@ export function Sidebar({ view, onNavigate, events, overview, health }: {
       <div className="brand"><LogoMark size={32} /><div><strong>FinGragh Agent</strong><span>金融知识图谱智能体</span></div></div>
       <nav className="side-nav" aria-label="主导航">
         {NAV.map((item) => { const Icon = item.icon; return <button key={item.key} type="button"
-          className={view === item.key ? 'active' : ''} onClick={() => onNavigate(item.key)}>
+          className={view === item.key ? 'active' : ''} aria-label={item.label} title={item.label}
+          aria-current={view === item.key ? 'page' : undefined} onClick={() => onNavigate(item.key)}>
           <Icon size={18} /><span>{item.label}</span></button>; })}
       </nav>
       <div className="side-dataset"><span>研究范围</span><p>AI 产业与公司业务<br />{overview?.stats.entities ?? '—'} 实体 · {overview?.stats.relations ?? '—'} 关系<br />{events.length} 个产业事件</p></div>

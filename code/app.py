@@ -18,6 +18,7 @@ from extraction import ExtractionService
 from market import MarketData
 from research import ResearchService
 from financial_tools import FinancialResearch
+from forecast_replay import ForecastReplay
 from quant_tools import QuantResearch
 from stock_research import StockResearch
 
@@ -100,6 +101,22 @@ def create_app(data_dir: Path | None = None, persist=True):
                       limit: int = Query(default=40, ge=1, le=50),
                       as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
         return StockResearch(store.data_dir, as_of).screen(query, sort_by, limit)
+
+    @application.get("/api/forecast/dates")
+    def forecast_dates():
+        return ForecastReplay(store.data_dir).dates()
+
+    @application.get("/api/forecast/evaluation")
+    def forecast_evaluation():
+        return ForecastReplay(store.data_dir).evaluation()
+
+    @application.get("/api/forecast/{as_of}")
+    def forecast_research(as_of: str, graph_symbol: str | None = Query(default=None, max_length=12)):
+        return ForecastReplay(store.data_dir).predict(as_of, graph_symbol=graph_symbol)
+
+    @application.get("/api/forecast/{as_of}/outcome")
+    def forecast_outcome(as_of: str):
+        return ForecastReplay(store.data_dir).reveal(as_of)
 
     @application.post("/api/portfolio/analyze")
     def analyze_portfolio(body: PortfolioRequest):

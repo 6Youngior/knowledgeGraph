@@ -4,6 +4,10 @@ import type {
   ExtractRequest,
   ExtractionResult,
   ExtractionSample,
+  ForecastCalendar,
+  ForecastEvaluation,
+  ForecastOutcome,
+  ForecastSnapshot,
   GraphPayload,
   GraphQuery,
   Health,
@@ -149,6 +153,12 @@ export const api = {
     }),
   quant: (view: 'ranking' | 'backtest' | 'overview', limit = 30) =>
     request<QuantResponse>(withQuery('/quant', { view, limit }), undefined, 15000),
+  forecastDates: () => request<ForecastCalendar>('/forecast/dates'),
+  forecastEvaluation: () => request<ForecastEvaluation>('/forecast/evaluation'),
+  forecast: (asOf: string, graphSymbol?: string) => request<ForecastSnapshot>(
+    withQuery(`/forecast/${encodeURIComponent(asOf)}`, { graph_symbol: graphSymbol }),
+  ),
+  forecastOutcome: (asOf: string) => request<ForecastOutcome>(`/forecast/${encodeURIComponent(asOf)}/outcome`),
   research: () => request<ResearchOverview>('/research', undefined, 12000),
   researchDetail: (eventId: string, asOf?: string) =>
     request<ResearchDetail>(

@@ -10,6 +10,7 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import StrictFloat
 
 from financial_tools import FinancialResearch
+from forecast_replay import ForecastReplay
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
 from stock_research import StockResearch
@@ -156,6 +157,14 @@ def company_financials(symbol: str, periods: int = 4) -> dict:
 def quant_research(view: str = "ranking", limit: int = 10) -> dict:
     """查询AI股票池的Qlib量价基线；view为ranking预测排序、backtest模拟结果、overview实验信息。"""
     return QuantResearch(DATA_DIR / "quant" / "baseline.json", service.as_of).analyze(view, limit)
+
+
+@mcp.tool()
+def five_day_forecast(as_of: str = "latest", limit: int = 5) -> dict:
+    """查询最近可用或指定交易日的 AI 股票五日强弱预测。百分比曲线以研究日收盘为起点，工具只提供预测与研究日前的证据，历史结果可在网页单独揭晓。"""
+    if not 1 <= limit <= 12:
+        raise ValueError("数量需在 1 至 12 之间")
+    return ForecastReplay(DATA_DIR, service.as_of).predict(as_of, limit=limit)
 
 
 @mcp.tool()

@@ -167,7 +167,7 @@ class StockResearch:
         return {**result, "holdings": holdings, "business_overlap": overlap,
                 "business_note": "相同产品表示组合存在共同业务；权重为相关持仓权重之和，不是收入占比。无记录的业务不参与重叠计算。"}
 
-    def business_graph(self, query="", symbols=None):
+    def business_graph(self, query="", symbols=None, *, historical=False):
         if symbols is not None:
             if (not isinstance(symbols, list) or not 1 <= len(symbols) <= 20
                     or any(not isinstance(s, str) or s not in self.securities for s in symbols)
@@ -176,7 +176,7 @@ class StockResearch:
             selected = symbols
         else:
             selected = [r["symbol"] for r in self.screen(query, "name", 50)["rows"]]
-        if self.as_of < self.universe_date:
+        if self.as_of < self.universe_date and not (historical and symbols is not None):
             selected = []
         mapped = [s for s in selected if s in self.company_ids]
         company_ids = {self.company_ids[s] for s in mapped[:12]}

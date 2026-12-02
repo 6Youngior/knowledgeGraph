@@ -1,4 +1,78 @@
-export type ViewKey = 'desk' | 'quant' | 'research' | 'cases' | 'update' | 'sources';
+export type ViewKey = 'forecast' | 'desk' | 'quant' | 'research' | 'cases' | 'update' | 'sources';
+
+export interface ForecastCalendar {
+  dates: string[];
+  latest: string | null;
+  market_as_of: string | null;
+  horizon: number;
+}
+
+export interface ForecastPrediction {
+  symbol: string;
+  name: string;
+  score: number | null;
+  rank?: number;
+  forecast_pct?: (number | null)[] | null;
+  price_volume_forecast_pct?: (number | null)[] | null;
+  peer_count?: number;
+  peer_examples?: string[];
+  peer_return_5d_pct?: number | null;
+  peer_return_20d_pct?: number | null;
+}
+
+export interface ForecastHistory {
+  symbol: string;
+  dates: string[];
+  close: (number | null)[];
+}
+
+export interface ForecastSource {
+  id: string;
+  title: string;
+  url?: string | null;
+  published_at?: string | null;
+  page?: number | string | null;
+  text?: string | null;
+}
+
+export interface ForecastGraph {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  sources?: ForecastSource[];
+}
+
+export interface ForecastSnapshot {
+  as_of: string;
+  market_as_of: string | null;
+  horizon: number;
+  model: string;
+  model_kind?: string;
+  score_type?: string;
+  basis?: string;
+  outcome_available?: boolean;
+  forecast_dates?: string[];
+  predictions: ForecastPrediction[];
+  history?: ForecastHistory[];
+  graph?: ForecastGraph;
+}
+
+export interface ForecastOutcome {
+  as_of: string;
+  basis?: string;
+  dates?: string[];
+  outcomes: { symbol: string; actual_pct: (number | null)[] }[];
+}
+
+export interface ForecastEvaluation {
+  evaluation: {
+    metrics?: Record<string, { ranking_test_days?: number; rank_ic_mean?: number | null }>;
+    backtest?: {
+      start: string;
+      end: string;
+      summary: Record<string, { net_return_pct?: number | null; max_drawdown_pct?: number | null }>;
+    };
+  };
+}
 
 export type RelationGroup = 'direct' | 'adaptation' | 'industry' | 'distribution';
 

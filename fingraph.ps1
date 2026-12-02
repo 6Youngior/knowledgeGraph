@@ -2,6 +2,7 @@
     [switch]$Setup,
     [switch]$Check,
     [switch]$RegisterCommand,
+    [switch]$Offline,
     [string]$Python,
     [string]$Prompt
 )
@@ -20,6 +21,7 @@ function Invoke-Checked {
 
 Push-Location $projectRoot
 try {
+    if ($Offline -and $Prompt) { throw '离线模式请在终端中使用 /forecast 和 /web。' }
     if ($RegisterCommand) {
         & (Join-Path $agentRoot 'install-command.ps1')
         exit 0
@@ -37,13 +39,20 @@ try {
     if (-not (Test-Path -LiteralPath $localPython)) { throw '请先运行 .\fingraph.ps1 -Setup。' }
     $env:FINGRAPH_PYTHON = $localPython
     if ($Check) {
-        Invoke-Checked 'node' @((Join-Path $agentRoot 'bin\fingraph.mjs'), '--check')
+        $checkArgs = @((Join-Path $agentRoot 'bin\fingraph.mjs'), '--check')
+        if ($Offline) { $checkArgs += '--offline' }
+        Invoke-Checked 'node' $checkArgs
         exit 0
     }
     New-Item -ItemType Directory -Path $localState -Force | Out-Null
-    $portText = & $localPython -c "from dotenv import dotenv_values; v=dotenv_values('.env'); print(v.get('FINGRAPH_PORT') or '8017')"
-    if ($LASTEXITCODE -ne 0) { throw '无法读取本地配置。' }
+    $portText = $env:FINGRAPH_PORT
+    if (-not $portText) {
+        $portText = & $localPython -c "from dotenv import dotenv_values; v=dotenv_values('.env'); print(v.get('FINGRAPH_PORT') or '8017')"
+        if ($LASTEXITCODE -ne 0) { throw '无法读取本地配置。' }
+    }
     $port = [int]$portText
+    $env:FINGRAPH_PORT = [string]$port
+    if ($Offline) { $env:FINGRAPH_OFFLINE = '1' }
     $webUrl = "http://127.0.0.1:$port"
     $healthy = $false
     try {
@@ -51,7 +60,6 @@ try {
         $healthy = $health.status -eq 'ok' -and $health.engine -like '*NetworkX*'
     } catch { }
     if (-not $healthy) {
-        $env:FINGRAPH_PORT = [string]$port
         $appPath = Join-Path $projectRoot 'code\app.py'
         $webProcess = Start-Process -FilePath $localPython -ArgumentList ('"{0}"' -f $appPath) -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $localState 'web.stdout.log') -RedirectStandardError (Join-Path $localState 'web.stderr.log')
         for ($attempt = 0; $attempt -lt 40; $attempt++) {
@@ -66,6 +74,7 @@ try {
     }
     Write-Host "FinGragh Agent · $webUrl · 输入 /web 打开研究页"
     $agentArguments = @((Join-Path $agentRoot 'bin\fingraph.mjs'))
+    if ($Offline) { $agentArguments += '--offline' }
     if ($Prompt) { $agentArguments += @('--print', '--no-session', $Prompt) }
     Invoke-Checked 'node' $agentArguments
 } finally {

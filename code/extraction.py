@@ -33,6 +33,8 @@ class ExtractionService:
         self.provider_session_id = f"fingraph-{uuid.uuid4().hex}"
 
     def capability(self):
+        if os.getenv("FINGRAPH_OFFLINE") == "1":
+            return {"available": False, "provider": "本地抽取回放"}
         opencode = bool(shutil.which("opencode") or shutil.which("opencode.cmd") or shutil.which("opencode.ps1"))
         compatible = bool(self.base_url and self.api_key)
         return {"available": compatible or opencode, "provider": "兼容 API" if compatible else
@@ -91,6 +93,8 @@ text:
 再次强调：evidence 必须可以在上述 text 中逐字找到，仅输出 JSON。"""
 
     def _generate(self, prompt):
+        if os.getenv("FINGRAPH_OFFLINE") == "1":
+            raise RuntimeError("离线模式可使用已验证的抽取样例。")
         if self.base_url and self.api_key:
             budget = TokenBudget(self.root / ".fingraph" / "usage.sqlite")
             max_tokens = max(128, min(int(os.getenv("FINGRAPH_EXTRACTION_MAX_TOKENS", "2048")), 4096))

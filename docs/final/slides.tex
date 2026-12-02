@@ -1,0 +1,252 @@
+% !TeX program = xelatex
+% Build from docs/final. The course's Fudan template is shared with the midterm deck.
+\documentclass[aspectratio=169,12pt,fontset=none,usepdftitle=false]{ctexbeamer}
+\usepackage{fontspec,booktabs,tabularx,tikz,etoolbox}
+\setsansfont{Arial}
+\setmainfont{Arial}
+\setCJKmainfont{Microsoft YaHei}[BoldFont=Microsoft YaHei Bold,AutoFakeSlant=.15]
+\setCJKsansfont{Microsoft YaHei}[BoldFont=Microsoft YaHei Bold,AutoFakeSlant=.15]
+\usetikzlibrary{positioning}
+\makeatletter
+\def\input@path{{../presentation/vendor-fdu/}}
+\makeatother
+\usetheme{fdu}
+\usefonttheme{professionalfonts}
+\graphicspath{{../presentation/}{assets/}}
+
+\definecolor{Navy}{HTML}{132A46}
+\definecolor{FBlue}{HTML}{1766A3}
+\definecolor{Gold}{HTML}{875817}
+\definecolor{PaleBlue}{HTML}{EAF2F8}
+\definecolor{PaleGold}{HTML}{F7EFE0}
+\definecolor{Rule}{HTML}{CCD9E5}
+\setbeamercolor{normal text}{fg=Navy,bg=white}
+\setbeamercolor{structure}{fg=FBlue}
+\setbeamercolor{frametitle}{fg=white,bg=FBlue}
+\setbeamercolor{title}{fg=white,bg=FBlue}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{page number in head/foot}{fg=white,bg=Navy}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.05ex,dp=.9ex,rightskip=8mm plus1fil]{page number in head/foot}%
+    \hfill\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}%
+}
+\makeatletter
+\expandafter\patchcmd\csname beamer@@tmpl@background canvas\endcsname{opacity=.05}{opacity=.022}{}{}
+\makeatother
+\setlength{\parskip}{.3em}
+\renewcommand{\arraystretch}{1.32}
+\newcommand{\Key}[1]{\textcolor{FBlue}{\textbf{#1}}}
+\newcommand{\Mark}[1]{\textcolor{Gold}{\textbf{#1}}}
+\newcommand{\Metric}[2]{%
+  {\color{FBlue}\bfseries\fontsize{25}{28}\selectfont #1}\par
+  {\normalsize #2}\par
+}
+\newcommand{\Panel}[2]{%
+  \par\Key{#1}\par
+  \vspace{-1mm}{\color{Rule}\hrule}\vspace{2mm}%
+  #2\par
+}
+
+\title{FinGragh Agent}
+\subtitle{AI 股票五日预测与历史研究}
+\author{}
+\institute{《知识图谱》课程期末汇报}
+\date{}
+\hypersetup{pdftitle={FinGragh Agent：AI 股票五日预测与历史研究},
+  pdfsubject={选题 5：股票量化情报}, colorlinks=true, urlcolor=FBlue}
+
+% The retrieval experiment supplies its verified results here once available.
+\IfFileExists{results.tex}{\input{results.tex}}{}
+\providecommand{\RetrievalResults}{%
+  \par\medskip\Mark{资料任务的对照结果待汇总。}\par
+}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{接下来五个交易日，哪几只 AI 股票更强？}
+  \vspace{2mm}
+  {\Large 选一个历史交易日，对 \Key{38 只 AI 相关 A 股}做排序。}\par
+  \vspace{5mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \Panel{预测强弱}{%
+        用当日及此前的量价数据，估计随后五个交易日的累计涨跌，按第 5 日的预测值排名。}
+    \column{.47\textwidth}
+      \Panel{比较同行}{%
+        从当时已公开的财报找出做同一项业务的公司，看看同行行情能否改进预测。}
+  \end{columns}
+  \vspace{4mm}
+  研究范围包括芯片设计与制造、算力基础设施和 AI 软件。
+\end{frame}
+
+\begin{frame}{回到 2026 年 1 月 6 日}
+  \IfFileExists{assets/replay.png}{%
+    \begin{columns}[c,onlytextwidth]
+      \column{.69\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=.64\paperheight,keepaspectratio]{assets/replay.png}
+      \column{.28\textwidth}
+        \Key{终端给出排序}\par
+        按 1 月 6 日收盘时的行情重建预测。\par
+        \vspace{2mm}
+        \Key{网页核查证据}\par
+        选择华天科技，查看它与同行各自的财报。\par
+        \vspace{2mm}
+        \Key{揭晓实际走势}\par
+        对照随后五个交易日。
+    \end{columns}
+  }{%
+    \vspace{3mm}
+    \begin{columns}[T,onlytextwidth]
+      \column{.54\textwidth}
+        \Panel{终端给出排序}{%
+          \texttt{/forecast 2026-01-06}\par
+          37 只股票具备当日预测输入，前三名是华天科技、紫光股份和长电科技。}
+      \column{.41\textwidth}
+        \Panel{网页核查与揭晓}{%
+          \texttt{/web} 打开同一天\par
+          先看走势图和财报出处，再揭晓后续五日行情。}
+    \end{columns}
+    \vspace{5mm}
+    \Key{预测所用资料截至 1 月 6 日。}
+  }
+\end{frame}
+
+\begin{frame}{预测前三只都上涨，实际顺序有变化}
+  以 1 月 6 日收盘为起点，第 5 个交易日为 1 月 13 日。
+  \vspace{3mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.57\textwidth}
+      \begin{tabularx}{\linewidth}{@{}Xrr@{}}
+        \toprule
+        \textbf{预测排序} & \textbf{预测涨跌} & \textbf{实际涨跌}\\
+        \midrule
+        1\quad 华天科技 & \(+3.54\%\) & \(+2.73\%\)\\
+        2\quad 紫光股份 & \(+3.48\%\) & \(+2.67\%\)\\
+        3\quad 长电科技 & \(+1.89\%\) & \(+9.82\%\)\\
+        \bottomrule
+      \end{tabularx}
+    \column{.38\textwidth}
+      \Panel{华天科技的业务证据}{%
+        “主营业务为集成电路封装测试”\par
+        \href{https://static.cninfo.com.cn/finalpage/2024-08-28/1221002690.PDF\#page=10}{2024 年中报，第 10 页}}
+  \end{columns}
+  \vspace{3mm}
+  图谱按共同业务找到通富微电、长电科技和甬矽电子，模型使用这三家当时的历史行情。
+\end{frame}
+
+\begin{frame}{把公开财报连到交易日行情}
+  \begin{columns}[T,onlytextwidth]
+    \column{.33\textwidth}\Metric{299 份}{原始年报和中报}
+    \column{.33\textwidth}\Metric{336 条}{有证据的业务披露}
+    \column{.30\textwidth}\Metric{49,814 条}{股票日线记录}
+  \end{columns}
+  \vspace{5mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.51\textwidth}
+      \Panel{图谱}{%
+        披露覆盖 2022 至 2026 年，涉及 38 家公司和 62 种去重后的公司与细分业务组合。}
+    \column{.44\textwidth}
+      \Panel{预测输入}{%
+        每条业务关系保留披露日、页码和原文。查询按日期取证，行情按证券代码连接。}
+  \end{columns}
+  \vspace{3mm}
+  行情范围为 2021 年 1 月至 2026 年 11 月 12 日。
+\end{frame}
+
+\begin{frame}{如何判断公司确实经营某项业务？}
+  从主营业务段落和营业收入分产品表找证据，补充经过核对的公司惯用表述。
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \Panel{抽取}{%
+        “主营业务为集成电路封装测试”\par
+        \Key{华天科技经营集成电路封测}}
+    \column{.47\textwidth}
+      \Panel{跳过}{%
+        “公司正在研发 AI 芯片”\par
+        \Key{研发中的产品暂不记为已经营业务}}
+  \end{columns}
+  \vspace{3mm}
+  \Key{19 条定向人工标注}\enspace 13 条正例检出 11 条，6 条负例均未误收。\par
+  \Key{主要漏检}\enspace 分产品表格排版，以及通过出货量间接描述的业务。
+\end{frame}
+
+\begin{frame}{加入同行数据后，五日预测未改善}
+  同一组量价特征、模型参数和时间划分。图谱模型额外读取业务同行过去 5 日、20 日的行情均值。
+  \vspace{3mm}
+  \begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+    \toprule
+    \textbf{模型} & \textbf{排序相关性} & \textbf{前五只收涨比例} & \textbf{第 5 日平均误差}\\
+    \midrule
+    量价                       & \(0.0047\)  & \(48.26\%\) & \(7.48\) 个百分点\\
+    量价与图谱同行             & \(-0.0033\) & \(46.17\%\) & \(7.48\) 个百分点\\
+    预计股价维持当日收盘价     & — & — & \(7.40\) 个百分点\\
+    \bottomrule
+  \end{tabularx}
+  \vspace{3mm}
+  2026 年 1 月 5 日至 11 月 4 日，共 201 个交易日。
+  两种模型的排序相关性都接近零。
+\end{frame}
+
+\begin{frame}{模拟组合的结果对截止日敏感}
+  \begin{columns}[T,onlytextwidth]
+    \column{.53\textwidth}
+      \begin{tabularx}{\linewidth}{@{}Xrr@{}}
+        \toprule
+        \textbf{方案} & \textbf{净收益} & \textbf{最大回撤}\\
+        \midrule
+        量价与图谱同行 & \(+17.91\%\) & \(-45.49\%\)\\
+        量价           & \(+6.73\%\)  & \(-41.21\%\)\\
+        20 日动量      & \(+10.41\%\) & \(-47.30\%\)\\
+        同股票池等权   & \(-2.80\%\)  & \(-34.40\%\)\\
+        \bottomrule
+      \end{tabularx}
+    \column{.42\textwidth}
+      \Panel{结算日提前一个交易日}{%
+        图谱组从 \Key{+17.91\%} 变为 \Key{+6.28\%}，低于同日动量组的 \textbf{+10.50\%}。}
+      \vspace{2mm}
+      图谱组在区间中曾从高点回落约 45\%。
+  \end{columns}
+  \vspace{3mm}
+  2026 年 1 月 6 日至 11 月 11 日。每五个交易日选股，次日收盘成交，计入模拟交易费用。
+\end{frame}
+
+\begin{frame}{另一项任务：从财报中查清同业关系}
+  \begin{quote}
+    截至指定日期，哪些公司披露了同一项业务？依据在哪一页？
+  \end{quote}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \Panel{文本检索}{用 BM25 检索各家财报，再按同业规则筛选。}
+    \column{.47\textwidth}
+      \Panel{图谱查询}{沿细分业务找公司，回查公开日期及证据页。}
+  \end{columns}
+  \RetrievalResults
+\end{frame}
+
+\begin{frame}{结论}
+  \vspace{2mm}
+  \Panel{做成了什么}{%
+    在终端和网页上重现任一可用预测日的排名，核对业务证据，再查看随后五个交易日的真实走向。}
+  \vspace{3mm}
+  \Panel{实验说明了什么}{%
+    图谱能把同业判断落实到财报页。加入同行行情后，五日预测在这次样本外检验中未改善。}
+  \vspace{3mm}
+  \Panel{下一步}{%
+    扩大财报覆盖，在历史成分股范围内复验，纳入停牌、涨跌停和流动性约束。}
+\end{frame}
+
+\end{document}

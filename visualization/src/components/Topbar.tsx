@@ -8,6 +8,7 @@ import type { GraphNode, Health, Overview, ViewKey } from '../types';
 import { formatDate } from '../lib/format';
 
 const VIEW_LABEL: Record<ViewKey, string> = {
+  forecast: '五日预测',
   desk: '股票研究',
   quant: '量化研究',
   research: '事件研究',
@@ -41,7 +42,7 @@ export function Topbar({
   const searchQuery = useQuery({
     queryKey: ['global-search', debounced],
     queryFn: () => api.graph({ q: debounced.trim() }),
-    enabled: open && debounced.trim().length >= 2,
+    enabled: view !== 'forecast' && open && debounced.trim().length >= 2,
     staleTime: 15000,
     retry: 1,
   });
@@ -101,11 +102,11 @@ export function Topbar({
     <header className="topbar">
       <div className="topbar-left">
         <div className="breadcrumb"><span>FinGragh Agent</span><i>/</i><strong>{VIEW_LABEL[view]}</strong></div>
-        {view !== 'quant' ? <span className="topbar-date">资料登记至 {formatDate(overview?.as_of)}</span> : null}
+        {view !== 'quant' && view !== 'forecast' ? <span className="topbar-date">资料登记至 {formatDate(overview?.as_of)}</span> : null}
       </div>
 
       <div className="topbar-right">
-        <div className="global-search" ref={wrapRef}>
+        {view !== 'forecast' ? <div className="global-search" ref={wrapRef}>
           <Search size={16} />
           <input
             ref={inputRef}
@@ -157,7 +158,7 @@ export function Topbar({
               <div className="search-popover-foot"><span><CornerDownLeft size={12} /> 打开首个结果</span><span>Esc 关闭</span></div>
             </div>
           ) : null}
-        </div>
+        </div> : null}
 
         <span className={`service-state ${online ? 'online' : 'offline'}`}>
           <i /> {online ? '数据服务正常' : '服务未连接'}

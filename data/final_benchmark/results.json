@@ -1,0 +1,2684 @@
+{
+  "schema_version": "filing-peer-benchmark-v1",
+  "graph_sha256": "26a0bfacc9daae15ab08263fa9fe13021b54914ef3581854c8056b4fc3e5fba6",
+  "tasks_sha256": "44bdfe7152eb0f95b73e434ed0fa78cd9e761f5da43488ca8a90f1dc0ffb5276",
+  "archive_manifest_sha256": "078a2b54be15adad53659eddfca29479b6b20c237b9e57daf4e1d3c240eb56ca",
+  "input_reports": 299,
+  "candidate_reports": 204,
+  "evidence_days": 550,
+  "retrieval_top_k_per_company": 12,
+  "scope": "六类业务各设两个历史截面，每题固定五只候选证券。查找过去550天内已公开且明确披露该业务实际经营的公司。产品已推出、服务已有交付或正收入均可；仅研发、行业用途及外包不能作为纳入理由。上市公司的明确合并业务可以计入。",
+  "task_count": 12,
+  "summary": {
+    "graph": {
+      "tp": 35,
+      "fp": 0,
+      "fn": 9,
+      "tn": 16,
+      "precision": 1.0,
+      "recall": 0.7954545454545454,
+      "f1": 0.8860759493670886,
+      "exact_sets": 8,
+      "verified_citations": 35,
+      "true_peers_with_verified_citations": 35,
+      "future_citations": 0
+    },
+    "retrieval": {
+      "tp": 39,
+      "fp": 1,
+      "fn": 5,
+      "tn": 15,
+      "precision": 0.975,
+      "recall": 0.8863636363636364,
+      "f1": 0.9285714285714286,
+      "exact_sets": 8,
+      "verified_citations": 40,
+      "true_peers_with_verified_citations": 39,
+      "future_citations": 0
+    }
+  },
+  "sensitivity": {
+    "case": "T02",
+    "symbol": "300394.SZ",
+    "alternative_label": true,
+    "reason": "若将专门提供光模块代工服务计入光模块产品同行，则该公司应纳入。",
+    "summary": {
+      "graph": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 10,
+        "tn": 15,
+        "precision": 1.0,
+        "recall": 0.7777777777777778,
+        "f1": 0.875,
+        "exact_sets": 8,
+        "verified_citations": 35,
+        "true_peers_with_verified_citations": 35,
+        "future_citations": 0
+      },
+      "retrieval": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 5,
+        "tn": 15,
+        "precision": 1.0,
+        "recall": 0.8888888888888888,
+        "f1": 0.9411764705882353,
+        "exact_sets": 8,
+        "verified_citations": 40,
+        "true_peers_with_verified_citations": 40,
+        "future_citations": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "as_of": "2023-06-30",
+      "category_id": "transceiver",
+      "category": "光模块",
+      "candidates": [
+        {
+          "symbol": "300308.SZ",
+          "name": "中际旭创",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-f24b7dd4ccb4d9a98ab972ba",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-24/1216523562.PDF#page=20",
+            "published_at": "2023-04-24",
+            "available_at": "2023-04-24",
+            "page": 20,
+            "quote": "公司主营业务为高端光通信收发模块以及光器件的研发、生产及销售"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "300502.SZ",
+          "name": "新易盛",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-32c6e0754af6f641689cdbd4",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-27/1216626421.PDF#page=9",
+            "published_at": "2023-04-27",
+            "available_at": "2023-04-27",
+            "page": 9,
+            "quote": "公司业务主要涵盖全系列光通信应用的光模块"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "300570.SZ",
+          "name": "太辰光",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-8a2fec14c033272c9e94e14f",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-31/1216273909.PDF#page=11",
+            "published_at": "2023-03-31",
+            "available_at": "2023-03-31",
+            "page": 11,
+            "quote": "光有源产品 光模块、有源光缆（AOC）等 实现光电信号转换"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "300394.SZ",
+          "name": "天孚通信",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-0be2a0268ca7b38b6358ed6a",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216495256.PDF#page=24",
+            "published_at": "2023-04-21",
+            "available_at": "2023-04-21",
+            "page": 24,
+            "quote": "目前已具备光收发模块"
+          },
+          "reason": "这里只披露具备相关工艺能力，主营业务和产品销售披露指向光器件与光连接等。"
+        },
+        {
+          "symbol": "688498.SH",
+          "name": "源杰科技",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-7d7749e552804c25e93d9e28",
+            "title": "陕西源杰半导体科技股份有限公司2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-26/1216594180.PDF#page=17",
+            "published_at": "2023-04-26",
+            "available_at": "2023-04-26",
+            "page": 17,
+            "quote": "已实现向国际前十大及国内主流光模块厂商批量供货，已成为国内领先的光芯片"
+          },
+          "reason": "直接销售的是光芯片，光模块厂商是客户。"
+        }
+      ],
+      "retrieval_passages_reviewed": 40,
+      "graph": [
+        {
+          "symbol": "300308.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-f24b7dd4ccb4d9a98ab972ba",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-24/1216523562.PDF#page=27",
+            "available_at": "2023-04-24",
+            "published_at": "2023-04-24",
+            "page": 27,
+            "quote": "高速光通信模块       8,746,316,940.16            90.71%     6,363,964,462.18            82.70%             8.01%"
+          }
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-32c6e0754af6f641689cdbd4",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-27/1216626421.PDF#page=9",
+            "available_at": "2023-04-27",
+            "published_at": "2023-04-27",
+            "page": 9,
+            "quote": "3、据 LightCounting 预测，未来五年全球光模块市场将保持两位数增长\n\n\n\n\n\n二、报告期内公司从事的主要业务\n\n\n公司需遵守《深圳证券交易所上市公司自律监管指引第4 号——创业板行业信息披露》中的“通信相关业务”的披露要\n求\n\n（一）主营业务、主要产品及用途\n\n目前，公司业务主要涵盖全系列光通信应用的光模块，公司一直致力于高性能光模块的研发、生产和销售，产品服务于\n\n数据中心、数据通信、5G 无线网络、电信传输、固网接入、智能电网、安防监控等领域的国内外客户"
+          }
+        },
+        {
+          "symbol": "300570.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-4fc9799b468beb751c13cc9d",
+            "title": "2022年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2022-08-10/1214260255.PDF#page=9",
+            "available_at": "2022-08-10",
+            "published_at": "2022-08-10",
+            "page": 9,
+            "quote": "有源产品主要包括实现光电信号转换的有源光缆和光模块及其重要\n\n组件"
+          }
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "300308.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-ea2a30aa554b076e6fbbaec0",
+            "title": "2022年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2022-08-26/1214407833.PDF#page=100",
+            "published_at": "2022-08-26",
+            "available_at": "2022-08-26",
+            "page": 100,
+            "quote": "销售商品\n\n  本公司的主营业务为销售光通信收发模块及器件"
+          }
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-75bb6b5e6b4536d615939b3d",
+            "title": "2021年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2022-04-22/1213027303.PDF#page=28",
+            "published_at": "2022-04-22",
+            "available_at": "2022-04-22",
+            "page": 28,
+            "quote": "公司在目前已实现100G、\n\n400G光模块的批量出货，已成功推出800G光模块产品系列组合、基于硅光解决方案的400G光模块产品及400G ZR/ZR+相干\n\n光模块产品"
+          }
+        },
+        {
+          "symbol": "300570.SZ",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "as_of": "2026-09-30",
+      "category_id": "transceiver",
+      "category": "光模块",
+      "candidates": [
+        {
+          "symbol": "300308.SZ",
+          "name": "中际旭创",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225491753.PDF#page=11",
+            "published_at": "2026-08-22",
+            "available_at": "2026-08-22",
+            "page": 11,
+            "quote": "公司提供全面的400G OSFP 光模块产品"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "300502.SZ",
+          "name": "新易盛",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-bc164fb2026947ef377e0f24",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499406.PDF#page=9",
+            "published_at": "2026-08-25",
+            "available_at": "2026-08-25",
+            "page": 9,
+            "quote": "业务主要涵盖全系列光通信应用的光模块的研发、生产和销售"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "300570.SZ",
+          "name": "太辰光",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-5323a0839637da4b12baa2b8",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475478.PDF#page=10",
+            "published_at": "2026-08-15",
+            "available_at": "2026-08-15",
+            "page": 10,
+            "quote": "光模块、有源光缆"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "300394.SZ",
+          "name": "天孚通信",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-6f508be2da82fb7b1728e2e6",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480328.PDF#page=14",
+            "published_at": "2026-08-19",
+            "available_at": "2026-08-19",
+            "page": 14,
+            "quote": "公司客户覆盖全球头部光模块厂商及全球头部AI 算力基础设施厂商"
+          },
+          "reason": "光模块厂商是客户，报告将可售产品列为上游光器件等。"
+        },
+        {
+          "symbol": "688498.SH",
+          "name": "源杰科技",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-031f02dd786aa15008719492",
+            "title": "陕西源杰半导体科技股份有限公司2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527905.PDF#page=23",
+            "published_at": "2026-08-29",
+            "available_at": "2026-08-29",
+            "page": 23,
+            "quote": "满足通信系统及光模块产品"
+          },
+          "reason": "光模块是光芯片面向的下游产品。"
+        }
+      ],
+      "retrieval_passages_reviewed": 40,
+      "graph": [
+        {
+          "symbol": "300308.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225491753.PDF#page=10",
+            "available_at": "2026-08-22",
+            "published_at": "2026-08-22",
+            "page": 10,
+            "quote": "（二）主要产品及应用场景\n\n  产品系列         图片               特点            应用场景\n\n\n                              公司提供全面的1.6T OSFP 224 光模块产  主要用于1.6T 以太\n                          品组合，并在业界率先出货1.6T DR8 网、数据中心及云网\n1.6T OSFP                                            OSFP224 产品"
+          }
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-bc164fb2026947ef377e0f24",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499406.PDF#page=9",
+            "available_at": "2026-08-25",
+            "published_at": "2026-08-25",
+            "page": 9,
+            "quote": "成都新易盛通信技术股份有限公司2026 年半年度报告全文\n\n\n         第三节管理层讨论与分析\n\n\n一、报告期内公司从事的主要业务\n\n\n（一）主营业务、主要产品及用途\n\n目前，公司系全球光互联解决方案的领导者和创新者，业务主要涵盖全系列光通信应用的光模块的研发、生产和销售，\n产品服务于人工智能算力集群(AI Cluster)、云数据中心、电信网络（传输网络、5G 无线网络、FTTx 固定接入）等领域\n\n的国内外客户"
+          }
+        },
+        {
+          "symbol": "300570.SZ",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "300308.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-0290f380253dde79613d43a1",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225056459.PDF#page=11",
+            "published_at": "2026-03-31",
+            "available_at": "2026-03-31",
+            "page": 11,
+            "quote": "公司主营业务为高端光通信收发模块的研发、生产及销售，产品服务于云计算数据中心、数据通信、"
+          }
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-bc164fb2026947ef377e0f24",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499406.PDF#page=11",
+            "published_at": "2026-08-25",
+            "available_at": "2026-08-25",
+            "page": 11,
+            "quote": "是全球首批量产并交付1.6T 光模块产品的公司。公司也是全球首个推出并规模量产线性可插拔LPO 光模块的厂商，功"
+          }
+        },
+        {
+          "symbol": "300570.SZ",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-6f508be2da82fb7b1728e2e6",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480328.PDF#page=12",
+            "published_at": "2026-08-19",
+            "available_at": "2026-08-19",
+            "page": 12,
+            "quote": "公司以研发创新为驱动，依托高复用的技术平台与深度的产\n\n业链垂直整合能力，提供结合无源光器件、有源光器件和光模块代工服务的一站式光互连解决方案"
+          }
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "as_of": "2024-06-28",
+      "category_id": "server",
+      "category": "服务器",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "name": "浪潮信息",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+            "title": "2023年年度报告（更新前）",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=10",
+            "published_at": "2024-04-20",
+            "available_at": "2024-04-20",
+            "page": 10,
+            "quote": "公司服务器、存储产品市场占有率持续保持全球前列"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603019.SH",
+          "name": "中科曙光",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+            "title": "中科曙光2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=16",
+            "published_at": "2024-04-18",
+            "available_at": "2024-04-18",
+            "page": 16,
+            "quote": "高端计算机产品主要包括机架式服务器、高密度服务器、刀片服务器"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "000938.SZ",
+          "name": "紫光股份",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-b792615deaf10a71a0606cdc",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-30/1219912267.PDF#page=11",
+            "published_at": "2024-04-30",
+            "available_at": "2024-04-30",
+            "page": 11,
+            "quote": "服务器：通用服务器、人工智能服务器"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603296.SH",
+          "name": "华勤技术",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-8c0e1a5420ec7c2d2439efec",
+            "title": "华勤技术2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-25/1219794475.PDF#page=15",
+            "published_at": "2024-04-25",
+            "available_at": "2024-04-25",
+            "page": 15,
+            "quote": "公司数据产品业务主要包括通用服务器、交换机与AI 服务器"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688041.SH",
+          "name": "海光信息",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-b13ce2124b1c9189665b4b01",
+            "title": "海光信息技术股份有限公司2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-12/1219582015.PDF#page=15",
+            "published_at": "2024-04-12",
+            "available_at": "2024-04-12",
+            "page": 15,
+            "quote": "公司的主营业务是研发、设计和销售应用于服务器、工作站等计算、存储设备中的高端处理器"
+          },
+          "reason": "公司销售处理器，服务器是应用设备。"
+        }
+      ],
+      "retrieval_passages_reviewed": 27,
+      "graph": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+            "title": "2023年年度报告（更新前）",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=15",
+            "available_at": "2024-04-20",
+            "published_at": "2024-04-20",
+            "page": 15,
+            "quote": "服务器及部件         65,239,594,371.29          99.04%   69,057,910,998.42          99.18%    -5.53%"
+          }
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+            "title": "中科曙光2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=16",
+            "available_at": "2024-04-18",
+            "published_at": "2024-04-18",
+            "page": 16,
+            "quote": "1.高端计算机\n\n  高端计算机产品主要包括机架式服务器、高密度服务器、刀片服务器、超融合一体机产品\n\n等，能够面向多种应用场景，兼顾性能、能效、应用生态，具有领先的计算密度和节能性，产品\n\n整合高速网络和存储技术，可实现超大规模线性扩展"
+          }
+        },
+        {
+          "symbol": "000938.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-b792615deaf10a71a0606cdc",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-30/1219912267.PDF#page=11",
+            "available_at": "2024-04-30",
+            "published_at": "2024-04-30",
+            "page": 11,
+            "quote": "2、服务器：通用服务器、人工智能服务器、塑合刀片服务器、关键业务服务器、边缘服务器等"
+          }
+        },
+        {
+          "symbol": "603296.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-01e856fc13f47c7be57e17c1",
+            "title": "华勤技术2023年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217714474.PDF#page=15",
+            "available_at": "2023-08-31",
+            "published_at": "2023-08-31",
+            "page": 15,
+            "quote": "随着服务器日益成为支撑人工智能、工业互联网、物联网等新型基础设施建设发展的重要引\n\n擎，公司数据产品业务发展迅速，是国内为数不多能够提供从通用服务器、异构人工智能服务器、\n\n交换机数通产品到存储服务器等全栈式产品组合的厂商，并正在发力企业级数据中心蓝海市场"
+          }
+        },
+        {
+          "symbol": "688041.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-ae60343839dd35fc0cbbaab4",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-12/1216383011.PDF#page=64",
+            "published_at": "2023-04-12",
+            "available_at": "2023-04-12",
+            "page": 64,
+            "quote": "浪潮信息公司主要从事服务器及部件的研发、制造和销售，库存商品主要系服务器，原材料主要系芯片、内存、"
+          }
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-98da5ba22cc28b94570b2a2f",
+            "title": "中科曙光2023年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217637210.PDF#page=16",
+            "published_at": "2023-08-25",
+            "available_at": "2023-08-25",
+            "page": 16,
+            "quote": "2、曙光国际\n\n  该公司成立于2017 年8 月8 日，注册资本为150,000.00 万元，主要经营业务为高端服务器\n\n的研发与销售、软件、技术服务等"
+          }
+        },
+        {
+          "symbol": "000938.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-b792615deaf10a71a0606cdc",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-30/1219912267.PDF#page=11",
+            "published_at": "2024-04-30",
+            "available_at": "2024-04-30",
+            "page": 11,
+            "quote": "2、服务器：通用服务器、人工智能服务器、塑合刀片服务器、关键业务服务器、边缘服务器等；"
+          }
+        },
+        {
+          "symbol": "603296.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-01e856fc13f47c7be57e17c1",
+            "title": "华勤技术2023年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217714474.PDF#page=10",
+            "published_at": "2023-08-31",
+            "available_at": "2023-08-31",
+            "page": 10,
+            "quote": "公司服务器业务主要包括通用服务器、交换\n\n机与AI 服务器，公司服务器ODM 业务已实现规模收入，2022 年度服务器主营业务收入超26.7 亿\n\n                                             10 / 212"
+          }
+        },
+        {
+          "symbol": "688041.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "as_of": "2026-09-30",
+      "category_id": "server",
+      "category": "服务器",
+      "candidates": [
+        {
+          "symbol": "000977.SZ",
+          "name": "浪潮信息",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-396f017d7ee363ae37f79a4e",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530925.PDF#page=10",
+            "published_at": "2026-08-29",
+            "available_at": "2026-08-29",
+            "page": 10,
+            "quote": "公司已构建涵盖全液冷冷板服务器、全液冷机柜"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603019.SH",
+          "name": "中科曙光",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+            "title": "中科曙光2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=12",
+            "published_at": "2026-08-26",
+            "available_at": "2026-08-26",
+            "page": 12,
+            "quote": "公司构建了覆盖终端、服务器、存储、超节点、高性能计算机的完整产品体系"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "000938.SZ",
+          "name": "紫光股份",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-42d0dec3e163249587eba5ca",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524307.PDF#page=9",
+            "published_at": "2026-08-29",
+            "available_at": "2026-08-29",
+            "page": 9,
+            "quote": "服务器：通用计算服务器、人工智能计算服务器"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603296.SH",
+          "name": "华勤技术",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-f09f2ee295dc8e24e1158752",
+            "title": "华勤技术2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502465.PDF#page=14",
+            "published_at": "2026-08-26",
+            "available_at": "2026-08-26",
+            "page": 14,
+            "quote": "公司已构建覆盖AI 服务器、通用服务器、交换机、超节点整机柜的全栈式产品体系"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688041.SH",
+          "name": "海光信息",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-38e0177906a207432512a988",
+            "title": "海光信息技术股份有限公司2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225472510.PDF#page=14",
+            "published_at": "2026-08-14",
+            "available_at": "2026-08-14",
+            "page": 14,
+            "quote": "公司的主营业务是研发、设计和销售应用于服务器、工作站等计算、存储设备中的高端处理器"
+          },
+          "reason": "公司销售处理器，服务器是应用设备。"
+        }
+      ],
+      "retrieval_passages_reviewed": 22,
+      "graph": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-396f017d7ee363ae37f79a4e",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530925.PDF#page=12",
+            "available_at": "2026-08-29",
+            "published_at": "2026-08-29",
+            "page": 12,
+            "quote": "服务器产品           7,806,243.85            92.51%      7,528,619.25            93.88%             3.69%"
+          }
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "000938.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-42d0dec3e163249587eba5ca",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524307.PDF#page=9",
+            "available_at": "2026-08-29",
+            "published_at": "2026-08-29",
+            "page": 9,
+            "quote": "2、服务器：通用计算服务器、人工智能计算服务器、关键业务计算服务器、边缘计算服务器等"
+          }
+        },
+        {
+          "symbol": "603296.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-d30d1f625f9f0dd5e6e59aed",
+            "title": "华勤技术2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225025934.PDF#page=11",
+            "available_at": "2026-03-24",
+            "published_at": "2026-03-24",
+            "page": 11,
+            "quote": "在数据中心领域，公司已构建AI 服务器、通用服务器、交换机、存储服务器等全栈式产品组\n合，在各大CSP 客户中已经建立了核心供应商地位，同时持续开拓行业以及渠道市场客户"
+          }
+        },
+        {
+          "symbol": "688041.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "000977.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-c2f5bfe90b96425989a62dad",
+            "title": "2024年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222950880.PDF#page=12",
+            "published_at": "2025-03-29",
+            "available_at": "2025-03-29",
+            "page": 12,
+            "quote": "公司推出的全液冷冷板服务器实现了对CPU、内存、硬盘和网卡等服务器主要发热部件的冷板全液冷覆盖，PUE 降至接近于"
+          }
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+            "title": "中科曙光2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=12",
+            "published_at": "2026-08-26",
+            "available_at": "2026-08-26",
+            "page": 12,
+            "quote": "力，公司构建了覆盖终端、服务器、存储、超节点、高性能计算机的完整产品体系：完成1650MW"
+          }
+        },
+        {
+          "symbol": "000938.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-800c4831eea23ff93e392caa",
+            "title": "2024年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2025-04-29/1223369453.PDF#page=12",
+            "published_at": "2025-04-29",
+            "available_at": "2025-04-29",
+            "page": 12,
+            "quote": "2、服务器：通用服务器、人工智能服务器、弹性塑合服务器、关键业务服务器、边缘服务器等；"
+          }
+        },
+        {
+          "symbol": "603296.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-f09f2ee295dc8e24e1158752",
+            "title": "华勤技术2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502465.PDF#page=14",
+            "published_at": "2026-08-26",
+            "available_at": "2026-08-26",
+            "page": 14,
+            "quote": "公司已构建覆盖AI 服务器、通用服务器、交换机、超节点整机柜的全栈式产品体系，在国"
+          }
+        },
+        {
+          "symbol": "688041.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "as_of": "2023-06-30",
+      "category_id": "cpu",
+      "category": "通用处理器",
+      "candidates": [
+        {
+          "symbol": "688041.SH",
+          "name": "海光信息",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-0da135b6e8db10b74fb4b144",
+            "title": "海光信息技术股份有限公司2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-18/1216442414.PDF#page=14",
+            "published_at": "2023-04-18",
+            "available_at": "2023-04-18",
+            "page": 14,
+            "quote": "海光CPU 系列产品海光二号为主力销售产品"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688047.SH",
+          "name": "龙芯中科",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-7a90fcd9ed072b6c77082a77",
+            "title": "龙芯中科2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-26/1216596471.PDF#page=15",
+            "published_at": "2023-04-26",
+            "available_at": "2023-04-26",
+            "page": 15,
+            "quote": "龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688008.SH",
+          "name": "澜起科技",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-ffcd526643209201c6ad73df",
+            "title": "澜起科技2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-28/1216669836.PDF#page=50",
+            "published_at": "2023-04-28",
+            "available_at": "2023-04-28",
+            "page": 50,
+            "quote": "公司2022 年度津逮®CPU 业务持续拓展，产品线销售收入稳健"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688256.SH",
+          "name": "寒武纪",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-d14fedd06d401ded89a096d7",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-29/1216711776.PDF#page=7",
+            "published_at": "2023-04-29",
+            "available_at": "2023-04-29",
+            "page": 7,
+            "quote": "目前广泛应用于CPU 与协处理器芯片的互联"
+          },
+          "reason": "该句解释互联技术，公司披露的主营是 AI 芯片和加速产品。"
+        },
+        {
+          "symbol": "688608.SH",
+          "name": "恒玄科技",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-6dcadd58aed90d17825b174f",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-28/1216236322.PDF#page=19",
+            "published_at": "2023-03-28",
+            "available_at": "2023-03-28",
+            "page": 19,
+            "quote": "系列可穿戴主控芯片，单芯片集成了ARM CPU"
+          },
+          "reason": "CPU 是该 SoC 集成的功能，报告未将其披露为独立经营的通用处理器产品。"
+        }
+      ],
+      "retrieval_passages_reviewed": 38,
+      "graph": [
+        {
+          "symbol": "688041.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-0da135b6e8db10b74fb4b144",
+            "title": "海光信息技术股份有限公司2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-18/1216442414.PDF#page=14",
+            "available_at": "2023-04-18",
+            "published_at": "2023-04-18",
+            "page": 14,
+            "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）"
+          }
+        },
+        {
+          "symbol": "688047.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-7a90fcd9ed072b6c77082a77",
+            "title": "龙芯中科2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-26/1216596471.PDF#page=15",
+            "available_at": "2023-04-26",
+            "published_at": "2023-04-26",
+            "page": 15,
+            "quote": "二、报告期内公司所从事的主要业务、经营模式、行业情况及研发情况说明\n(一) 主要业务、主要产品或服务情况\n  公司主营业务为处理器及配套芯片的研制、销售及服务，主要产品与服务包括\n处理器及配套芯片产品与基础软硬件解决方案业务"
+          }
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-ffcd526643209201c6ad73df",
+            "title": "澜起科技2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-28/1216669836.PDF#page=16",
+            "available_at": "2023-04-28",
+            "published_at": "2023-04-28",
+            "page": 16,
+            "quote": "其中，互连类芯片产品主要包括内存接口芯片、内存模组配套芯片、PCIe Retimer 芯\n\n片、MXC 芯片、CKD 芯片等，津逮®服务器平台产品包括津逮®CPU 和混合安全内存模组\n\n（HSDIMM®）"
+          }
+        },
+        {
+          "symbol": "688256.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688608.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "688041.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-0da135b6e8db10b74fb4b144",
+            "title": "海光信息技术股份有限公司2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-18/1216442414.PDF#page=13",
+            "published_at": "2023-04-18",
+            "available_at": "2023-04-18",
+            "page": 13,
+            "quote": "平和产品的竞争优势。报告期内，公司推出了CPU 新产品海光三号，下一代CPU 产品海光四号、"
+          }
+        },
+        {
+          "symbol": "688047.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-7a90fcd9ed072b6c77082a77",
+            "title": "龙芯中科2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-26/1216596471.PDF#page=17",
+            "published_at": "2023-04-26",
+            "available_at": "2023-04-26",
+            "page": 17,
+            "quote": "器行业的领先地位。公司推出了自主指令系统，掌握了CPU IP 核的所有源代码，拥有"
+          }
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-9944287c10a8cb475b2bc64a",
+            "title": "澜起科技2021年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2022-04-29/1213226085.PDF#page=15",
+            "published_at": "2022-04-29",
+            "available_at": "2022-04-29",
+            "page": 15,
+            "quote": "津逮®CPU 方面，公司推出了更高性能的第三代津逮®CPU 并已应用于多款服务器。"
+          }
+        },
+        {
+          "symbol": "688256.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688608.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "as_of": "2026-06-30",
+      "category_id": "cpu",
+      "category": "通用处理器",
+      "candidates": [
+        {
+          "symbol": "688041.SH",
+          "name": "海光信息",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-abe3c5f80e80e2b6a56d243c",
+            "title": "海光信息技术股份有限公司2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225083088.PDF#page=13",
+            "published_at": "2026-04-08",
+            "available_at": "2026-04-08",
+            "page": 13,
+            "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688047.SH",
+          "name": "龙芯中科",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-eb8cf423ee31b77589b431ab",
+            "title": "龙芯中科2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225234886.PDF#page=16",
+            "published_at": "2026-04-29",
+            "available_at": "2026-04-29",
+            "page": 16,
+            "quote": "公司主营业务为处理器及配套芯片的研制、销售及服务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688008.SH",
+          "name": "澜起科技",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-f443d9e6b46c8b9136a59527",
+            "title": "澜起科技2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225057736.PDF#page=18",
+            "published_at": "2026-03-31",
+            "available_at": "2026-03-31",
+            "page": 18,
+            "quote": "津逮®产品主要包括津逮®CPU 及数据保护和可信计算加速芯片等"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688256.SH",
+          "name": "寒武纪",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-e9360bfb6ad2d66ce7b65da1",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-13/1225007336.PDF#page=13",
+            "published_at": "2026-03-13",
+            "available_at": "2026-03-13",
+            "page": 13,
+            "quote": "与CPU、GPU 等芯片相比，通用型智能芯片"
+          },
+          "reason": "CPU 是产品性能的比较对象。"
+        },
+        {
+          "symbol": "688608.SH",
+          "name": "恒玄科技",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-dbd77e5f3a4e52b04850ebcb",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037702.PDF#page=13",
+            "published_at": "2026-03-27",
+            "available_at": "2026-03-27",
+            "page": 13,
+            "quote": "公司芯片集成多核异构CPU、嵌入式NPU"
+          },
+          "reason": "报告描述 SoC 集成的 CPU 功能。"
+        }
+      ],
+      "retrieval_passages_reviewed": 47,
+      "graph": [
+        {
+          "symbol": "688041.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-abe3c5f80e80e2b6a56d243c",
+            "title": "海光信息技术股份有限公司2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225083088.PDF#page=13",
+            "available_at": "2026-04-08",
+            "published_at": "2026-04-08",
+            "page": 13,
+            "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）"
+          }
+        },
+        {
+          "symbol": "688047.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-eb8cf423ee31b77589b431ab",
+            "title": "龙芯中科2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225234886.PDF#page=16",
+            "available_at": "2026-04-29",
+            "published_at": "2026-04-29",
+            "page": 16,
+            "quote": "龙芯中科技术股份有限公司2025 年年度报告\n\n\n\n         第三节 管理层讨论与分析\n\n一、报告期内公司所从事的主要业务、经营模式、行业情况说明\n\n(一) 主要业务、主要产品或服务情况\n\n  公司主营业务为处理器及配套芯片的研制、销售及服务，主要通过向客户销售处理器及配套\n芯片与提供基础软硬件解决方案获取业务收入"
+          }
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-f443d9e6b46c8b9136a59527",
+            "title": "澜起科技2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225057736.PDF#page=18",
+            "available_at": "2026-03-31",
+            "published_at": "2026-03-31",
+            "page": 18,
+            "quote": "津逮®产品主要包括津逮®CPU 及数据保护和可信计算加速芯片等"
+          }
+        },
+        {
+          "symbol": "688256.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688608.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "688041.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-e8534aa3ad4e20e37c023e8a",
+            "title": "海光信息技术股份有限公司2025年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2025-08-06/1224401320.PDF#page=14",
+            "published_at": "2025-08-06",
+            "available_at": "2025-08-06",
+            "page": 14,
+            "quote": "断丰富。公司主要产品包括高端通用处理器（CPU）和协处理器（DCU），已成功完成多代产品"
+          }
+        },
+        {
+          "symbol": "688047.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688256.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "688608.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "as_of": "2024-06-28",
+      "category_id": "foundry",
+      "category": "晶圆代工",
+      "candidates": [
+        {
+          "symbol": "688981.SH",
+          "name": "中芯国际",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-c26951660ae179cd1880b509",
+            "title": "中芯国际2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219447098.PDF#page=13",
+            "published_at": "2024-03-29",
+            "available_at": "2024-03-29",
+            "page": 13,
+            "quote": "公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688249.SH",
+          "name": "晶合集成",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-5279366a7dbe424212ba4c05",
+            "title": "晶合集成2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-15/1219612124.PDF#page=28",
+            "published_at": "2024-04-15",
+            "available_at": "2024-04-15",
+            "page": 28,
+            "quote": "公司主要从事12英寸晶圆代工业务，主要向客户提供DDIC及其他工艺平台的晶圆代工服务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688347.SH",
+          "name": "华虹宏力",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-77ddb35e2a024dbcabe3f859",
+            "title": "华虹半导体有限公司2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219453558.PDF#page=17",
+            "published_at": "2024-03-29",
+            "available_at": "2024-03-29",
+            "page": 17,
+            "quote": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002185.SZ",
+          "name": "华天科技",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-8240dcaf04bc0523442001ef",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-02/1219490652.PDF#page=14",
+            "published_at": "2024-04-02",
+            "available_at": "2024-04-02",
+            "page": 14,
+            "quote": "公司的主营业务为集成电路封装测试"
+          },
+          "reason": "主营披露为封测，窗口内未找到经营晶圆代工的证据。"
+        },
+        {
+          "symbol": "603986.SH",
+          "name": "兆易创新",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-ab43f8ed1bd512a1fb328283",
+            "title": "兆易创新2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219696457.PDF#page=12",
+            "published_at": "2024-04-20",
+            "available_at": "2024-04-20",
+            "page": 12,
+            "quote": "将晶圆制造、封装和测试等环节外包给专门的晶圆代工、封装及测试厂商"
+          },
+          "reason": "公司采用外包生产。"
+        }
+      ],
+      "retrieval_passages_reviewed": 15,
+      "graph": [
+        {
+          "symbol": "688981.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-c26951660ae179cd1880b509",
+            "title": "中芯国际2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219447098.PDF#page=13",
+            "available_at": "2024-03-29",
+            "published_at": "2024-03-29",
+            "page": 13,
+            "quote": "(二)主要经营模式\n\n1. 盈利模式\n\n  公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务，并提供设计服务与IP\n支持、光掩模制造等配套服务"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-5279366a7dbe424212ba4c05",
+            "title": "晶合集成2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-15/1219612124.PDF#page=14",
+            "available_at": "2024-04-15",
+            "published_at": "2024-04-15",
+            "page": 14,
+            "quote": "(一) 主要业务、主要产品或服务情况\n  公司主要从事12 英寸晶圆代工业务，致力于研发及应用行业先进的工艺，为客户提供不同工\n\n艺平台、多种制程节点的晶圆代工服务"
+          }
+        },
+        {
+          "symbol": "688347.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-77ddb35e2a024dbcabe3f859",
+            "title": "华虹半导体有限公司2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219453558.PDF#page=17",
+            "available_at": "2024-03-29",
+            "published_at": "2024-03-29",
+            "page": 17,
+            "quote": "(二) 主要经营模式\n1、盈利模式\n公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务从而实\n现收入和利润"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603986.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "688981.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-c26951660ae179cd1880b509",
+            "title": "中芯国际2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219447098.PDF#page=13",
+            "published_at": "2024-03-29",
+            "available_at": "2024-03-29",
+            "page": 13,
+            "quote": "二、报告期内公司所从事的主要业务、经营模式、行业情况及研发情况说明\n\n(一)主要业务、主要产品或服务情况\n\n  中芯国际是世界领先的集成电路晶圆代工企业之一，也是中国大陆集成电路制造业领导者，\n拥有领先的工艺制造能力、产能优势、服务配套，向全球客户提供8 英寸和12 英寸晶圆代工与技\n术服务"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-5279366a7dbe424212ba4c05",
+            "title": "晶合集成2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-15/1219612124.PDF#page=14",
+            "published_at": "2024-04-15",
+            "available_at": "2024-04-15",
+            "page": 14,
+            "quote": "二、报告期内公司所从事的主要业务、经营模式、行业情况及研发情况说明\n\n(一) 主要业务、主要产品或服务情况\n  公司主要从事12 英寸晶圆代工业务，致力于研发及应用行业先进的工艺，为客户提供不同工\n\n艺平台、多种制程节点的晶圆代工服务"
+          }
+        },
+        {
+          "symbol": "688347.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-77ddb35e2a024dbcabe3f859",
+            "title": "华虹半导体有限公司2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219453558.PDF#page=17",
+            "published_at": "2024-03-29",
+            "available_at": "2024-03-29",
+            "page": 17,
+            "quote": "二、报告期内公司所从事的主要业务、经营模式、行业情况及研发情况说明\n\n(一) 主要业务、主要产品或服务情况\n华虹半导体是全球领先的特色工艺晶圆代工企业，也是行业内特色工艺平台覆盖最全面的晶圆代\n工企业"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603986.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "as_of": "2026-06-30",
+      "category_id": "foundry",
+      "category": "晶圆代工",
+      "candidates": [
+        {
+          "symbol": "688981.SH",
+          "name": "中芯国际",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-c022cf9323967f66a239ce4f",
+            "title": "中芯国际2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037057.PDF#page=13",
+            "published_at": "2026-03-27",
+            "available_at": "2026-03-27",
+            "page": 13,
+            "quote": "公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688249.SH",
+          "name": "晶合集成",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-e670646db30465a17ab7072c",
+            "title": "晶合集成2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037053.PDF#page=13",
+            "published_at": "2026-03-27",
+            "available_at": "2026-03-27",
+            "page": 13,
+            "quote": "公司主要从事12 英寸晶圆代工业务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688347.SH",
+          "name": "华虹宏力",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-cfa3a9f72f185f97896f3d04",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225039291.PDF#page=11",
+            "published_at": "2026-03-27",
+            "available_at": "2026-03-27",
+            "page": 11,
+            "quote": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002185.SZ",
+          "name": "华天科技",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-f48ccf00cc32cdcae6203aa8",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225059982.PDF#page=12",
+            "published_at": "2026-03-31",
+            "available_at": "2026-03-31",
+            "page": 12,
+            "quote": "公司的主营业务为集成电路封装测试"
+          },
+          "reason": "主营披露为封测，窗口内未找到经营晶圆代工的证据。"
+        },
+        {
+          "symbol": "603986.SH",
+          "name": "兆易创新",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-653c636397dca983bbf65315",
+            "title": "兆易创新2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225061352.PDF#page=10",
+            "published_at": "2026-03-31",
+            "available_at": "2026-03-31",
+            "page": 10,
+            "quote": "将晶圆制造、封装和测试等环节外包给专门的晶圆代工、封装及测试厂商"
+          },
+          "reason": "公司采用外包生产。"
+        }
+      ],
+      "retrieval_passages_reviewed": 9,
+      "graph": [
+        {
+          "symbol": "688981.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-c022cf9323967f66a239ce4f",
+            "title": "中芯国际2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037057.PDF#page=13",
+            "available_at": "2026-03-27",
+            "published_at": "2026-03-27",
+            "page": 13,
+            "quote": "新增重要非主营业务情况\n\n□适用√不适用\n\n\n  主要经营模式\n\n1.盈利模式\n\n  公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务，并提供设计服务与IP\n支持、光掩模制造等配套服务"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-e670646db30465a17ab7072c",
+            "title": "晶合集成2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037053.PDF#page=13",
+            "available_at": "2026-03-27",
+            "published_at": "2026-03-27",
+            "page": 13,
+            "quote": "(一) 主要业务、主要产品或服务情况\n  公司主要从事12 英寸晶圆代工业务，致力于研发及应用行业先进的工艺，为客户提供不同工\n艺平台、多种制程节点的晶圆代工服务"
+          }
+        },
+        {
+          "symbol": "688347.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-cfa3a9f72f185f97896f3d04",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225039291.PDF#page=11",
+            "available_at": "2026-03-27",
+            "published_at": "2026-03-27",
+            "page": 11,
+            "quote": "新增重要非主营业务情况\n□适用√不适用\n\n(二) 主要经营模式\n\n1、盈利模式\n\n公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务从而实\n现收入和利润"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603986.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "688981.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-d0d08d761acb9c16f88343e3",
+            "title": "中芯国际2024年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2025-03-28/1222924320.PDF#page=12",
+            "published_at": "2025-03-28",
+            "available_at": "2025-03-28",
+            "page": 12,
+            "quote": "二、报告期内公司所从事的主要业务、经营模式、行业情况及研发情况说明\n\n(一)主要业务、主要产品或服务情况\n\n  中芯国际是世界领先的集成电路晶圆代工企业之一，也是中国大陆集成电路制造业领导者，\n拥有领先的工艺制造能力、产能优势、服务配套，向全球客户提供8 英寸和12 英寸晶圆代工与技\n术服务"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-e670646db30465a17ab7072c",
+            "title": "晶合集成2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037053.PDF#page=13",
+            "published_at": "2026-03-27",
+            "available_at": "2026-03-27",
+            "page": 13,
+            "quote": "合肥晶合集成电路股份有限公司2025 年年度报告\n\n\n         第三节 管理层讨论与分析\n\n一、报告期内公司所从事的主要业务、经营模式、行业情况说明\n\n(一) 主要业务、主要产品或服务情况\n  公司主要从事12 英寸晶圆代工业务，致力于研发及应用行业先进的工艺，为客户提供不同工\n艺平台、多种制程节点的晶圆代工服务"
+          }
+        },
+        {
+          "symbol": "688347.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-cfa3a9f72f185f97896f3d04",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225039291.PDF#page=11",
+            "published_at": "2026-03-27",
+            "available_at": "2026-03-27",
+            "page": 11,
+            "quote": "第四节 管理层讨论与分析\n\n一、报告期内公司所从事的主要业务、经营模式、行业情况说明\n\n(一) 主要业务、主要产品或服务情况\n\n华虹半导体是全球领先的特色工艺晶圆代工企业，也是行业内特色工艺平台覆盖最全面的晶圆代\n工企业"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603986.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "as_of": "2023-06-30",
+      "category_id": "packaging",
+      "category": "芯片封装与测试",
+      "candidates": [
+        {
+          "symbol": "600584.SH",
+          "name": "长电科技",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-7feb5ebdffd2eb0f52297011",
+            "title": "江苏长电科技股份有限公司2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-31/1216269388.PDF#page=11",
+            "published_at": "2023-03-31",
+            "available_at": "2023-03-31",
+            "page": 11,
+            "quote": "公司目前提供的半导体微系统集成和封装测试服务涵盖了高、中、低各种半导体封测类型"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002156.SZ",
+          "name": "通富微电",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-71d2143471a588275a021576",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-30/1216261971.PDF#page=12",
+            "published_at": "2023-03-30",
+            "available_at": "2023-03-30",
+            "page": 12,
+            "quote": "公司是集成电路封装测试服务提供商"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002185.SZ",
+          "name": "华天科技",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-7e1246dd8674564460b5bdfc",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-28/1216235113.PDF#page=13",
+            "published_at": "2023-03-28",
+            "available_at": "2023-03-28",
+            "page": 13,
+            "quote": "公司的主营业务为集成电路封装测试"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688362.SH",
+          "name": "甬矽电子",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-d9cdd166ce2b2072088db5aa",
+            "title": "甬矽电子2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216498007.PDF#page=14",
+            "published_at": "2023-04-21",
+            "available_at": "2023-04-21",
+            "page": 14,
+            "quote": "公司主营业务为集成电路的封装和测试"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688249.SH",
+          "name": "晶合集成",
+          "expected": false,
+          "evidence": null,
+          "reason": "当时的项目档案缺少该公司的原始年度或半年度报告，不能确认纳入。"
+        }
+      ],
+      "retrieval_passages_reviewed": 9,
+      "graph": [
+        {
+          "symbol": "600584.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-7feb5ebdffd2eb0f52297011",
+            "title": "江苏长电科技股份有限公司2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-31/1216269388.PDF#page=9",
+            "available_at": "2023-03-31",
+            "published_at": "2023-03-31",
+            "page": 9,
+            "quote": "二、报告期内公司所处行业情况\n\n  公司所属行业为半导体芯片成品制造和测试子行业，半导体行业根据不同的产品分类主要包\n括集成电路、分立器件、光电子器件和传感器等四个大类，广泛应用于通信类、高性能计算、消\n费类、汽车和工业等重要领域"
+          }
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-71d2143471a588275a021576",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-30/1216261971.PDF#page=16",
+            "available_at": "2023-03-30",
+            "published_at": "2023-03-30",
+            "page": 16,
+            "quote": "集成电路封装测试    20,997,778,004.80        97.99%   15,554,971,715.45         98.37%            34.99%"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-7e1246dd8674564460b5bdfc",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-28/1216235113.PDF#page=13",
+            "available_at": "2023-03-28",
+            "published_at": "2023-03-28",
+            "page": 13,
+            "quote": "报告期，公司的主营业务为集成电路封装测试，目前公司集成电路封装产品主要有\n\nDIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、\n\n\n\n                                                                                                        13"
+          }
+        },
+        {
+          "symbol": "688362.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-d9cdd166ce2b2072088db5aa",
+            "title": "甬矽电子2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216498007.PDF#page=13",
+            "available_at": "2023-04-21",
+            "published_at": "2023-04-21",
+            "page": 13,
+            "quote": "(一) 主要业务、主要产品或服务情况\n  公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供集成电路封装与测试解\n决方案，并收取封装和测试服务加工费"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "600584.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-37bbe6b058a5314436fbc186",
+            "title": "江苏长电科技股份有限公司2021年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2022-03-31/1212740906.PDF#page=163",
+            "published_at": "2022-03-31",
+            "available_at": "2022-03-31",
+            "page": 163,
+            "quote": "现为子公司STATS\nChipPAC Pte. Ltd.的全资子公司，注册资本为550 万日元，主营业务为集成电路封装测试产品销\n售"
+          }
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-eda12c662576b2fff92d6e7d",
+            "title": "2021年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2022-03-30/1212729915.PDF#page=13",
+            "published_at": "2022-03-30",
+            "available_at": "2022-03-30",
+            "page": 13,
+            "quote": "二、报告期内公司从事的主要业务\n\n\n  公司主要从事集成电路封装测试一体化服务"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-7e1246dd8674564460b5bdfc",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-03-28/1216235113.PDF#page=13",
+            "published_at": "2023-03-28",
+            "available_at": "2023-03-28",
+            "page": 13,
+            "quote": "二、报告期内公司从事的主要业务\n\n\n  报告期，公司的主营业务为集成电路封装测试，目前公司集成电路封装产品主要有\n\nDIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、\n\n\n\n                                                                                                        13"
+          }
+        },
+        {
+          "symbol": "688362.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-d9cdd166ce2b2072088db5aa",
+            "title": "甬矽电子2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216498007.PDF#page=13",
+            "published_at": "2023-04-21",
+            "available_at": "2023-04-21",
+            "page": 13,
+            "quote": "二、报告期内公司所从事的主要业务、经营模式、行业情况及研发情况说明\n\n(一) 主要业务、主要产品或服务情况\n  公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供集成电路封装与测试解\n决方案，并收取封装和测试服务加工费"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "as_of": "2026-09-30",
+      "category_id": "packaging",
+      "category": "芯片封装与测试",
+      "candidates": [
+        {
+          "symbol": "600584.SH",
+          "name": "长电科技",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-67170af3af0be598b1b02807",
+            "title": "江苏长电科技股份有限公司2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225487900.PDF#page=8",
+            "published_at": "2026-08-21",
+            "available_at": "2026-08-21",
+            "page": 8,
+            "quote": "公司所属行业为半导体芯片成品制造和测试子行业"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002156.SZ",
+          "name": "通富微电",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-f1c668983e4f9137e40ed045",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527099.PDF#page=9",
+            "published_at": "2026-08-29",
+            "available_at": "2026-08-29",
+            "page": 9,
+            "quote": "公司是集成电路封装测试服务提供商"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002185.SZ",
+          "name": "华天科技",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-26b800f3abed815c52f3521e",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225488275.PDF#page=10",
+            "published_at": "2026-08-22",
+            "available_at": "2026-08-22",
+            "page": 10,
+            "quote": "公司的主营业务为集成电路封装测试"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688362.SH",
+          "name": "甬矽电子",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-b51a2338fe8e38338b6bede5",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225505706.PDF#page=11",
+            "published_at": "2026-08-26",
+            "available_at": "2026-08-26",
+            "page": 11,
+            "quote": "公司主营业务为集成电路的封装和测试"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "688249.SH",
+          "name": "晶合集成",
+          "expected": false,
+          "evidence": {
+            "source_id": "src:filing-3abaf95a87582039fd819d4a",
+            "title": "晶合集成2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225498332.PDF#page=11",
+            "published_at": "2026-08-25",
+            "available_at": "2026-08-25",
+            "page": 11,
+            "quote": "公司主要从事12 英寸晶圆代工业务"
+          },
+          "reason": "封测是报告中介绍的产业链分工；公司披露为晶圆代工。"
+        }
+      ],
+      "retrieval_passages_reviewed": 11,
+      "graph": [
+        {
+          "symbol": "600584.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-67170af3af0be598b1b02807",
+            "title": "江苏长电科技股份有限公司2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225487900.PDF#page=7",
+            "available_at": "2026-08-21",
+            "published_at": "2026-08-21",
+            "page": 7,
+            "quote": "□适用√不适用\n\n\n十、存在股权激励、员工持股计划的公司可选择披露扣除股份支付影响后的净利润\n\n□适用√不适用\n\n\n十一、其他\n\n□适用√不适用\n\n         第三节 管理层讨论与分析\n\n一、报告期内公司所属行业及主营业务情况说明\n\n  （一）公司主要业务、经营模式\n  长电科技是全球领先的集成电路制造与技术服务提供商，向全球半导体客户提供全方位、一\n站式芯片成品制造解决方案，涵盖微系统集成、设计仿真、晶圆中测、芯片及器件封装、成品测\n试、产品认证以及全球直运等服务"
+          }
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-f1c668983e4f9137e40ed045",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527099.PDF#page=9",
+            "available_at": "2026-08-29",
+            "published_at": "2026-08-29",
+            "page": 9,
+            "quote": "（一）公司主要业务情况\n\n\n  公司是集成电路封装测试服务提供商，为全球客户提供从设计仿真到封装测试的一站式服务"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-26b800f3abed815c52f3521e",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225488275.PDF#page=10",
+            "available_at": "2026-08-22",
+            "published_at": "2026-08-22",
+            "page": 10,
+            "quote": "1、公司主营业务情况\n\n  报告期，公司的主营业务为集成电路封装测试，目前公司集成电路封装产品主要有\n\nDIP、SOT、SOP、QFP、QFN/DFN、BGA/LGA、FC、MCM、SiP、WLP、TSV、Bumping、MEMS、\n\nFO、PLP、2.5D/3D 等多个系列"
+          }
+        },
+        {
+          "symbol": "688362.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-b51a2338fe8e38338b6bede5",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225505706.PDF#page=11",
+            "available_at": "2026-08-26",
+            "published_at": "2026-08-26",
+            "page": 11,
+            "quote": "（一）主营业务情况\n  公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供集成电路封装与测试解\n决方案，并收取封装和测试服务加工费"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "600584.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-67170af3af0be598b1b02807",
+            "title": "江苏长电科技股份有限公司2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225487900.PDF#page=155",
+            "published_at": "2026-08-21",
+            "available_at": "2026-08-21",
+            "page": 155,
+            "quote": "本集团各个报告分部提供的主要产品及劳务\n为芯片封测服务"
+          }
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-f1c668983e4f9137e40ed045",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527099.PDF#page=9",
+            "published_at": "2026-08-29",
+            "available_at": "2026-08-29",
+            "page": 9,
+            "quote": "通富微电子股份有限公司2026 年半年度报告全文\n\n\n         第三节 管理层讨论与分析\n\n\n一、报告期内公司从事的主要业务\n\n\n  （一）公司主要业务情况\n\n\n  公司是集成电路封装测试服务提供商，为全球客户提供从设计仿真到封装测试的一站式服务"
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-26b800f3abed815c52f3521e",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225488275.PDF#page=10",
+            "published_at": "2026-08-22",
+            "available_at": "2026-08-22",
+            "page": 10,
+            "quote": "报告期，公司的主营业务为集成电路封装测试，目前公司集成电路封装产品主要有"
+          }
+        },
+        {
+          "symbol": "688362.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-ee7a3b3ab47700fa54082767",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-21/1225130241.PDF#page=16",
+            "published_at": "2026-04-21",
+            "available_at": "2026-04-21",
+            "page": 16,
+            "quote": "甬矽电子（宁波）股份有限公司2025 年年度报告\n\n\n\n         第三节 管理层讨论与分析\n\n\n一、报告期内公司所从事的主要业务、经营模式、行业情况说明\n\n(一) 主要业务、主要产品或服务情况\n\n  公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供集成电路封装与测试解\n决方案，并收取封装和测试服务加工费"
+          }
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": false,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "as_of": "2024-06-28",
+      "category_id": "liquid-cooling",
+      "category": "液冷设备与系统",
+      "candidates": [
+        {
+          "symbol": "002837.SZ",
+          "name": "英维克",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-49c875154c7181f805be0eeb",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-16/1219623801.PDF#page=12",
+            "published_at": "2024-04-16",
+            "available_at": "2024-04-16",
+            "page": 12,
+            "quote": "公司已推出针对算力设备和数据中心的Coolinside 液冷机柜及全链条液冷解决方案"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "301018.SZ",
+          "name": "申菱环境",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-6abf7bee79d11846cee60e1f",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-29/1219866326.PDF#page=9",
+            "published_at": "2024-04-29",
+            "available_at": "2024-04-29",
+            "page": 9,
+            "quote": "为客户提供端到端液冷解决方案规划、设备和服务"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002335.SZ",
+          "name": "科华数据",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-5cb5d280b26c79005434d98c",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-26/1219828957.PDF#page=11",
+            "published_at": "2024-04-26",
+            "available_at": "2024-04-26",
+            "page": 11,
+            "quote": "为客户提供液冷数据中心全生命周期服务，成功交付中国移动长三角地区液冷数据中"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603912.SH",
+          "name": "佳力图",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-b70beafbff7142869ee5205b",
+            "title": "603912：佳力图2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-03-22/1225670083.pdf#page=46",
+            "published_at": "2024-03-22",
+            "available_at": "2024-03-22",
+            "page": 46,
+            "quote": "目前佳力图数据中心液冷解决方案主要包含冷板式液冷方案以及单相浸没式液冷方案"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603019.SH",
+          "name": "中科曙光",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+            "title": "中科曙光2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=14",
+            "published_at": "2024-04-18",
+            "available_at": "2024-04-18",
+            "page": 14,
+            "quote": "解决方案内的液冷系统，基于公司多年的技术积累，在计算核心部件实现液冷散热"
+          },
+          "reason": null
+        }
+      ],
+      "retrieval_passages_reviewed": 31,
+      "graph": [
+        {
+          "symbol": "002837.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-49c875154c7181f805be0eeb",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-16/1219623801.PDF#page=12",
+            "available_at": "2024-04-16",
+            "published_at": "2024-04-16",
+            "page": 12,
+            "quote": "公司对冷板、\n\n浸没等液冷技术平台长期投入，2022 年8 月Intel 与英维克等20 家合作伙伴联合发布了《绿色数据中心创新实践：冷\n\n板液冷系统设计参考》白皮书"
+          }
+        },
+        {
+          "symbol": "301018.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-6abf7bee79d11846cee60e1f",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-29/1219866326.PDF#page=11",
+            "available_at": "2024-04-29",
+            "published_at": "2024-04-29",
+            "page": 11,
+            "quote": "主\n\n要产品包括房间级精密空调、列间行级精密空调、机柜级背板空调、元件级液冷温控系统、直接蒸发冷却空调机组、间\n\n接蒸发冷却空调机组、蒸发冷却冷水机组、自然冷却冷水机组、DPC 相变冷却系统、氟泵自然冷却机组、氟泵双循环机\n\n组、机架式空调机组、恒湿机组、新风机组等"
+          }
+        },
+        {
+          "symbol": "002335.SZ",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603912.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "002837.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-dc12859e78101e36f623bde6",
+            "title": "2022年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2023-04-11/1216370943.PDF#page=12",
+            "published_at": "2023-04-11",
+            "available_at": "2023-04-11",
+            "page": 12,
+            "quote": "板液冷系统设计参考》白皮书。公司已推出针对算力设备和数据中心的Coolinside 液冷机柜及全链条液冷解决方案，相"
+          }
+        },
+        {
+          "symbol": "301018.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-6abf7bee79d11846cee60e1f",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-29/1219866326.PDF#page=9",
+            "published_at": "2024-04-29",
+            "available_at": "2024-04-29",
+            "page": 9,
+            "quote": "公司高度重\n\n视液冷技术的研发投入和技术推广，通过持续的研发创新，为客户提供端到端液冷解决方案规划、设备和服务，助力客\n\n户构建新一代绿色数据中心"
+          }
+        },
+        {
+          "symbol": "002335.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-5cb5d280b26c79005434d98c",
+            "title": "2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-26/1219828957.PDF#page=12",
+            "published_at": "2024-04-26",
+            "available_at": "2024-04-26",
+            "page": 12,
+            "quote": "在算力技术方面，公司兼顾算力提升和绿色节能，推出抽屉式液冷CDU、机柜式液冷、液冷微模\n\n块、液冷集装箱等液冷解决方案，满足客户不同场景的液冷数据中心部署需求，结合高功率UPS、高压直流等自有产品\n\n技术，能够为客户提供高能效、低能耗的高算力部署方案"
+          }
+        },
+        {
+          "symbol": "603912.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+            "title": "中科曙光2023年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=16",
+            "published_at": "2024-04-18",
+            "available_at": "2024-04-18",
+            "page": 16,
+            "quote": "数据IO 性能优化能力;公司推出业界首款液冷存储产品，实现冷板式液冷与存储技术深度结合，"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "as_of": "2026-09-30",
+      "category_id": "liquid-cooling",
+      "category": "液冷设备与系统",
+      "candidates": [
+        {
+          "symbol": "002837.SZ",
+          "name": "英维克",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-7b807ec8fe7ee24edc63807f",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225495981.PDF#page=9",
+            "published_at": "2026-08-25",
+            "available_at": "2026-08-25",
+            "page": 9,
+            "quote": "英维克推出高可靠Coolinside 全链条液冷解决方案"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "301018.SZ",
+          "name": "申菱环境",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-9f3e0616759471fab100a768",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-27/1225181199.PDF#page=12",
+            "published_at": "2026-04-27",
+            "available_at": "2026-04-27",
+            "page": 12,
+            "quote": "为客户提供端到端液冷解决方案规划、设备"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "002335.SZ",
+          "name": "科华数据",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-557f9c970e9d34e98bf98842",
+            "title": "2024年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2025-04-26/1223324436.PDF#page=13",
+            "published_at": "2025-04-26",
+            "available_at": "2025-04-26",
+            "page": 13,
+            "quote": "公司推出冷板式液冷微模块"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603912.SH",
+          "name": "佳力图",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-fc02ef0370cb60e31a5beecb",
+            "title": "603912：佳力图2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225026036.PDF#page=16",
+            "published_at": "2026-03-24",
+            "available_at": "2026-03-24",
+            "page": 16,
+            "quote": "公司凭借多年制冷技术研发积累，创新推出集装箱式模块化液冷系统"
+          },
+          "reason": null
+        },
+        {
+          "symbol": "603019.SH",
+          "name": "中科曙光",
+          "expected": true,
+          "evidence": {
+            "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+            "title": "中科曙光2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=12",
+            "published_at": "2026-08-26",
+            "available_at": "2026-08-26",
+            "page": 12,
+            "quote": "数据中心液冷系统交付，连续五年位居国内液冷市场占有率第一"
+          },
+          "reason": null
+        }
+      ],
+      "retrieval_passages_reviewed": 16,
+      "graph": [
+        {
+          "symbol": "002837.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-7b807ec8fe7ee24edc63807f",
+            "title": "2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225495981.PDF#page=9",
+            "available_at": "2026-08-25",
+            "published_at": "2026-08-25",
+            "page": 9,
+            "quote": "英维克推出高可靠Coolinside 全链条液冷解决方案，从冷板、快速\n\n接头、Manifold、CDU、机柜，到SoluKing 长效液冷工质、管路、冷源等“端到端”的产品覆盖"
+          }
+        },
+        {
+          "symbol": "301018.SZ",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "002335.SZ",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603912.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": false,
+          "citation_verified": false,
+          "future_citation": false,
+          "evidence": null
+        }
+      ],
+      "retrieval": [
+        {
+          "symbol": "002837.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-2cbfc5dc8a60b01212b68d93",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-21/1225131813.PDF#page=9",
+            "published_at": "2026-04-21",
+            "available_at": "2026-04-21",
+            "page": 9,
+            "quote": "作为全链条液冷的开创者，英维克率先推出高可靠Coolinside 全链\n\n条液冷解决方案"
+          }
+        },
+        {
+          "symbol": "301018.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-9f3e0616759471fab100a768",
+            "title": "2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-04-27/1225181199.PDF#page=10",
+            "published_at": "2026-04-27",
+            "available_at": "2026-04-27",
+            "page": 10,
+            "quote": "液冷测试中心、液冷长运平台、净化\n\n车间、智能化产线等全新设施将大幅提高公司在液冷产品上的研发测试和加工制造能力，大幅提升交付产能和质量保障\n\n能力，更好的满足头部客户对于液冷产品的可靠性和高质量要求，构建更强大的竞争力，为液冷业务规模快速增长提供\n\n强有力的保障"
+          }
+        },
+        {
+          "symbol": "002335.SZ",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-557f9c970e9d34e98bf98842",
+            "title": "2024年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2025-04-26/1223324436.PDF#page=13",
+            "published_at": "2025-04-26",
+            "available_at": "2025-04-26",
+            "page": 13,
+            "quote": "心需求。同时，公司积极推进智算中心液冷产品的开发和落地，推出的解耦型冷板式液冷数据中心等产品及解决方案已"
+          }
+        },
+        {
+          "symbol": "603912.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-fc02ef0370cb60e31a5beecb",
+            "title": "603912：佳力图2025年年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225026036.PDF#page=16",
+            "published_at": "2026-03-24",
+            "available_at": "2026-03-24",
+            "page": 16,
+            "quote": "公司凭借多年制冷技术研发积累，创新推出集装箱式模块化液冷系统，以“工厂预制+现场"
+          }
+        },
+        {
+          "symbol": "603019.SH",
+          "expected": true,
+          "selected": true,
+          "citation_verified": true,
+          "future_citation": false,
+          "evidence": {
+            "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+            "title": "中科曙光2026年半年度报告",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=12",
+            "published_at": "2026-08-26",
+            "available_at": "2026-08-26",
+            "page": 12,
+            "quote": "依托该能\n力，公司构建了覆盖终端、服务器、存储、超节点、高性能计算机的完整产品体系：完成1650MW\n数据中心液冷系统交付，连续五年位居国内液冷市场占有率第一"
+          }
+        }
+      ]
+    }
+  ]
+}

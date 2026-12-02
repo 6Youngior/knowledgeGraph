@@ -1,0 +1,90 @@
+{
+  "schema_version": "filing-peer-tasks-v1",
+  "scope": "六类业务各设两个历史截面，每题固定五只候选证券。查找过去550天内已公开且明确披露该业务实际经营的公司。产品已推出、服务已有交付或正收入均可；仅研发、行业用途及外包不能作为纳入理由。上市公司的明确合并业务可以计入。",
+  "cases": [
+    {"id":"T01","category_id":"transceiver","as_of":"2023-06-30","candidates":[
+      {"symbol":"300308.SZ","expected":true,"report":"f24b7dd4ccb4d9a98ab972ba","page":20,"anchor":"公司主营业务为高端光通信收发模块以及光器件的研发、生产及销售"},
+      {"symbol":"300502.SZ","expected":true,"report":"32c6e0754af6f641689cdbd4","page":9,"anchor":"公司业务主要涵盖全系列光通信应用的光模块"},
+      {"symbol":"300570.SZ","expected":true,"report":"8a2fec14c033272c9e94e14f","page":11,"anchor":"光有源产品 光模块、有源光缆（AOC）等 实现光电信号转换"},
+      {"symbol":"300394.SZ","expected":false,"report":"0be2a0268ca7b38b6358ed6a","page":24,"anchor":"目前已具备光收发模块","reason":"这里只披露具备相关工艺能力，主营业务和产品销售披露指向光器件与光连接等。"},
+      {"symbol":"688498.SH","expected":false,"report":"7d7749e552804c25e93d9e28","page":17,"anchor":"已实现向国际前十大及国内主流光模块厂商批量供货，已成为国内领先的光芯片","reason":"直接销售的是光芯片，光模块厂商是客户。"}
+    ]},
+    {"id":"T02","category_id":"transceiver","as_of":"2026-09-30","candidates":[
+      {"symbol":"300308.SZ","expected":true,"report":"e0ecd7c365c65e90b1fa4b46","page":11,"anchor":"公司提供全面的400G OSFP 光模块产品"},
+      {"symbol":"300502.SZ","expected":true,"report":"bc164fb2026947ef377e0f24","page":9,"anchor":"业务主要涵盖全系列光通信应用的光模块的研发、生产和销售"},
+      {"symbol":"300570.SZ","expected":true,"report":"5323a0839637da4b12baa2b8","page":10,"anchor":"光模块、有源光缆"},
+      {"symbol":"300394.SZ","expected":false,"report":"6f508be2da82fb7b1728e2e6","page":14,"anchor":"公司客户覆盖全球头部光模块厂商及全球头部AI 算力基础设施厂商","reason":"光模块厂商是客户，报告将可售产品列为上游光器件等。"},
+      {"symbol":"688498.SH","expected":false,"report":"031f02dd786aa15008719492","page":23,"anchor":"满足通信系统及光模块产品","reason":"光模块是光芯片面向的下游产品。"}
+    ]},
+    {"id":"T03","category_id":"server","as_of":"2024-06-28","candidates":[
+      {"symbol":"000977.SZ","expected":true,"report":"e5bad17b88b37d765f9f72f4","page":10,"anchor":"公司服务器、存储产品市场占有率持续保持全球前列"},
+      {"symbol":"603019.SH","expected":true,"report":"4e038ac91c58e40c5fdb0505","page":16,"anchor":"高端计算机产品主要包括机架式服务器、高密度服务器、刀片服务器"},
+      {"symbol":"000938.SZ","expected":true,"report":"b792615deaf10a71a0606cdc","page":11,"anchor":"服务器：通用服务器、人工智能服务器"},
+      {"symbol":"603296.SH","expected":true,"report":"8c0e1a5420ec7c2d2439efec","page":15,"anchor":"公司数据产品业务主要包括通用服务器、交换机与AI 服务器"},
+      {"symbol":"688041.SH","expected":false,"report":"b13ce2124b1c9189665b4b01","page":15,"anchor":"公司的主营业务是研发、设计和销售应用于服务器、工作站等计算、存储设备中的高端处理器","reason":"公司销售处理器，服务器是应用设备。"}
+    ]},
+    {"id":"T04","category_id":"server","as_of":"2026-09-30","candidates":[
+      {"symbol":"000977.SZ","expected":true,"report":"396f017d7ee363ae37f79a4e","page":10,"anchor":"公司已构建涵盖全液冷冷板服务器、全液冷机柜"},
+      {"symbol":"603019.SH","expected":true,"report":"4a019403c7a57174c6c3d8e8","page":12,"anchor":"公司构建了覆盖终端、服务器、存储、超节点、高性能计算机的完整产品体系"},
+      {"symbol":"000938.SZ","expected":true,"report":"42d0dec3e163249587eba5ca","page":9,"anchor":"服务器：通用计算服务器、人工智能计算服务器"},
+      {"symbol":"603296.SH","expected":true,"report":"f09f2ee295dc8e24e1158752","page":14,"anchor":"公司已构建覆盖AI 服务器、通用服务器、交换机、超节点整机柜的全栈式产品体系"},
+      {"symbol":"688041.SH","expected":false,"report":"38e0177906a207432512a988","page":14,"anchor":"公司的主营业务是研发、设计和销售应用于服务器、工作站等计算、存储设备中的高端处理器","reason":"公司销售处理器，服务器是应用设备。"}
+    ]},
+    {"id":"T05","category_id":"cpu","as_of":"2023-06-30","candidates":[
+      {"symbol":"688041.SH","expected":true,"report":"0da135b6e8db10b74fb4b144","page":14,"anchor":"海光CPU 系列产品海光二号为主力销售产品"},
+      {"symbol":"688047.SH","expected":true,"report":"7a90fcd9ed072b6c77082a77","page":15,"anchor":"龙芯中科研制的芯片包括龙芯1 号、龙芯2 号、龙芯3 号三大系列处理器芯片"},
+      {"symbol":"688008.SH","expected":true,"report":"ffcd526643209201c6ad73df","page":50,"anchor":"公司2022 年度津逮®CPU 业务持续拓展，产品线销售收入稳健"},
+      {"symbol":"688256.SH","expected":false,"report":"d14fedd06d401ded89a096d7","page":7,"anchor":"目前广泛应用于CPU 与协处理器芯片的互联","reason":"该句解释互联技术，公司披露的主营是 AI 芯片和加速产品。"},
+      {"symbol":"688608.SH","expected":false,"report":"6dcadd58aed90d17825b174f","page":19,"anchor":"系列可穿戴主控芯片，单芯片集成了ARM CPU","reason":"CPU 是该 SoC 集成的功能，报告未将其披露为独立经营的通用处理器产品。"}
+    ]},
+    {"id":"T06","category_id":"cpu","as_of":"2026-06-30","candidates":[
+      {"symbol":"688041.SH","expected":true,"report":"abe3c5f80e80e2b6a56d243c","page":13,"anchor":"公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）"},
+      {"symbol":"688047.SH","expected":true,"report":"eb8cf423ee31b77589b431ab","page":16,"anchor":"公司主营业务为处理器及配套芯片的研制、销售及服务"},
+      {"symbol":"688008.SH","expected":true,"report":"f443d9e6b46c8b9136a59527","page":18,"anchor":"津逮®产品主要包括津逮®CPU 及数据保护和可信计算加速芯片等"},
+      {"symbol":"688256.SH","expected":false,"report":"e9360bfb6ad2d66ce7b65da1","page":13,"anchor":"与CPU、GPU 等芯片相比，通用型智能芯片","reason":"CPU 是产品性能的比较对象。"},
+      {"symbol":"688608.SH","expected":false,"report":"dbd77e5f3a4e52b04850ebcb","page":13,"anchor":"公司芯片集成多核异构CPU、嵌入式NPU","reason":"报告描述 SoC 集成的 CPU 功能。"}
+    ]},
+    {"id":"T07","category_id":"foundry","as_of":"2024-06-28","candidates":[
+      {"symbol":"688981.SH","expected":true,"report":"c26951660ae179cd1880b509","page":13,"anchor":"公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务"},
+      {"symbol":"688249.SH","expected":true,"report":"5279366a7dbe424212ba4c05","page":28,"anchor":"公司主要从事12英寸晶圆代工业务，主要向客户提供DDIC及其他工艺平台的晶圆代工服务"},
+      {"symbol":"688347.SH","expected":true,"report":"77ddb35e2a024dbcabe3f859","page":17,"anchor":"公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务"},
+      {"symbol":"002185.SZ","expected":false,"report":"8240dcaf04bc0523442001ef","page":14,"anchor":"公司的主营业务为集成电路封装测试","reason":"主营披露为封测，窗口内未找到经营晶圆代工的证据。"},
+      {"symbol":"603986.SH","expected":false,"report":"ab43f8ed1bd512a1fb328283","page":12,"anchor":"将晶圆制造、封装和测试等环节外包给专门的晶圆代工、封装及测试厂商","reason":"公司采用外包生产。"}
+    ]},
+    {"id":"T08","category_id":"foundry","as_of":"2026-06-30","candidates":[
+      {"symbol":"688981.SH","expected":true,"report":"c022cf9323967f66a239ce4f","page":13,"anchor":"公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务"},
+      {"symbol":"688249.SH","expected":true,"report":"e670646db30465a17ab7072c","page":13,"anchor":"公司主要从事12 英寸晶圆代工业务"},
+      {"symbol":"688347.SH","expected":true,"report":"cfa3a9f72f185f97896f3d04","page":11,"anchor":"公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务"},
+      {"symbol":"002185.SZ","expected":false,"report":"f48ccf00cc32cdcae6203aa8","page":12,"anchor":"公司的主营业务为集成电路封装测试","reason":"主营披露为封测，窗口内未找到经营晶圆代工的证据。"},
+      {"symbol":"603986.SH","expected":false,"report":"653c636397dca983bbf65315","page":10,"anchor":"将晶圆制造、封装和测试等环节外包给专门的晶圆代工、封装及测试厂商","reason":"公司采用外包生产。"}
+    ]},
+    {"id":"T09","category_id":"packaging","as_of":"2023-06-30","candidates":[
+      {"symbol":"600584.SH","expected":true,"report":"7feb5ebdffd2eb0f52297011","page":11,"anchor":"公司目前提供的半导体微系统集成和封装测试服务涵盖了高、中、低各种半导体封测类型"},
+      {"symbol":"002156.SZ","expected":true,"report":"71d2143471a588275a021576","page":12,"anchor":"公司是集成电路封装测试服务提供商"},
+      {"symbol":"002185.SZ","expected":true,"report":"7e1246dd8674564460b5bdfc","page":13,"anchor":"公司的主营业务为集成电路封装测试"},
+      {"symbol":"688362.SH","expected":true,"report":"d9cdd166ce2b2072088db5aa","page":14,"anchor":"公司主营业务为集成电路的封装和测试"},
+      {"symbol":"688249.SH","expected":false,"reason":"当时的项目档案缺少该公司的原始年度或半年度报告，不能确认纳入。"}
+    ]},
+    {"id":"T10","category_id":"packaging","as_of":"2026-09-30","candidates":[
+      {"symbol":"600584.SH","expected":true,"report":"67170af3af0be598b1b02807","page":8,"anchor":"公司所属行业为半导体芯片成品制造和测试子行业"},
+      {"symbol":"002156.SZ","expected":true,"report":"f1c668983e4f9137e40ed045","page":9,"anchor":"公司是集成电路封装测试服务提供商"},
+      {"symbol":"002185.SZ","expected":true,"report":"26b800f3abed815c52f3521e","page":10,"anchor":"公司的主营业务为集成电路封装测试"},
+      {"symbol":"688362.SH","expected":true,"report":"b51a2338fe8e38338b6bede5","page":11,"anchor":"公司主营业务为集成电路的封装和测试"},
+      {"symbol":"688249.SH","expected":false,"report":"3abaf95a87582039fd819d4a","page":11,"anchor":"公司主要从事12 英寸晶圆代工业务","reason":"封测是报告中介绍的产业链分工；公司披露为晶圆代工。"}
+    ]},
+    {"id":"T11","category_id":"liquid-cooling","as_of":"2024-06-28","candidates":[
+      {"symbol":"002837.SZ","expected":true,"report":"49c875154c7181f805be0eeb","page":12,"anchor":"公司已推出针对算力设备和数据中心的Coolinside 液冷机柜及全链条液冷解决方案"},
+      {"symbol":"301018.SZ","expected":true,"report":"6abf7bee79d11846cee60e1f","page":9,"anchor":"为客户提供端到端液冷解决方案规划、设备和服务"},
+      {"symbol":"002335.SZ","expected":true,"report":"5cb5d280b26c79005434d98c","page":11,"anchor":"为客户提供液冷数据中心全生命周期服务，成功交付中国移动长三角地区液冷数据中"},
+      {"symbol":"603912.SH","expected":true,"report":"b70beafbff7142869ee5205b","page":46,"anchor":"目前佳力图数据中心液冷解决方案主要包含冷板式液冷方案以及单相浸没式液冷方案"},
+      {"symbol":"603019.SH","expected":true,"report":"4e038ac91c58e40c5fdb0505","page":14,"anchor":"解决方案内的液冷系统，基于公司多年的技术积累，在计算核心部件实现液冷散热"}
+    ]},
+    {"id":"T12","category_id":"liquid-cooling","as_of":"2026-09-30","candidates":[
+      {"symbol":"002837.SZ","expected":true,"report":"7b807ec8fe7ee24edc63807f","page":9,"anchor":"英维克推出高可靠Coolinside 全链条液冷解决方案"},
+      {"symbol":"301018.SZ","expected":true,"report":"9f3e0616759471fab100a768","page":12,"anchor":"为客户提供端到端液冷解决方案规划、设备"},
+      {"symbol":"002335.SZ","expected":true,"report":"557f9c970e9d34e98bf98842","page":13,"anchor":"公司推出冷板式液冷微模块"},
+      {"symbol":"603912.SH","expected":true,"report":"fc02ef0370cb60e31a5beecb","page":16,"anchor":"公司凭借多年制冷技术研发积累，创新推出集装箱式模块化液冷系统"},
+      {"symbol":"603019.SH","expected":true,"report":"4a019403c7a57174c6c3d8e8","page":12,"anchor":"数据中心液冷系统交付，连续五年位居国内液冷市场占有率第一"}
+    ]}
+  ]
+}

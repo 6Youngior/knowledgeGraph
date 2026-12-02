@@ -1,6 +1,7 @@
 """As-of views of business relationships backed by original company filings."""
 from __future__ import annotations
 
+import hashlib
 import json
 from bisect import bisect_right
 from collections import defaultdict
@@ -11,6 +12,7 @@ from typing import Iterable
 
 SCHEMA_VERSION = "filing-business-graph-v1"
 EVIDENCE_DAYS = 550
+PEER_DISCLOSURES = "peer_disclosures.json"
 
 
 def _day(value: date | str) -> str:
@@ -18,6 +20,24 @@ def _day(value: date | str) -> str:
     if str(value) != result:
         raise ValueError("研究日期须使用 YYYY-MM-DD")
     return result
+
+
+def peer_graph_payload(data_dir: Path) -> dict:
+    folder = data_dir / "final_graph"
+    research = folder / "research_graph.json"
+    encoded = (research if research.is_file() else folder / "graph.json").read_bytes()
+    base = json.loads(encoded)
+    update_path = folder / PEER_DISCLOSURES
+    if not update_path.is_file():
+        return base
+    new = json.loads(update_path.read_bytes())
+    if hashlib.sha256(encoded).hexdigest() != new["base_graph_sha256"]:
+        raise ValueError("新披露与研究图谱版本不一致。")
+    reports = base["reports"] + new["reports"]
+    observations = base["observations"] + new["observations"]
+    if len({row["id"] for row in reports}) != len(reports) or len({(row["source_id"], row["category_id"]) for row in observations}) != len(observations):
+        raise ValueError("新披露包含重复的报告或业务观察。")
+    return {**base, "reports": reports, "observations": observations}
 
 
 class GraphHistory:
@@ -53,9 +73,7 @@ class GraphHistory:
 
     @classmethod
     def for_peer_research(cls, data_dir: Path) -> GraphHistory:
-        folder = data_dir / "final_graph"
-        expanded = folder / "research_graph.json"
-        return cls.from_file(expanded if expanded.is_file() else folder / "graph.json")
+        return cls(peer_graph_payload(data_dir))
 
     def _visible(self, as_of: date | str, symbols: Iterable[str] | None = None):
         end = _day(as_of)

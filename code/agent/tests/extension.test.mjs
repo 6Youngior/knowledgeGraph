@@ -37,6 +37,18 @@ const server = http.createServer((req, res) => {
     }));
     return;
   }
+  if (req.url.startsWith("/api/stocks/peers/financials?")) {
+    const query = new URL(req.url, "http://localhost").searchParams;
+    const evidence = { page: 9, url: "https://example.test/filing.pdf#page=9" };
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ as_of: query.get("as_of"), period_end: query.get("period_end"),
+      business: query.get("business"), start_date: "2026-08-17", end_date: "2026-08-24",
+      ranked: [{ name: "华天科技", parent_margin_pct: 7.7387, five_day_change_pct: 2.87, evidence,
+        statement: { values: { revenue: evidence, parent_net_profit: evidence } } }],
+      without_financials: [{ name: "通富微电" }], without_evidence: ["688008.SH"],
+    }));
+    return;
+  }
   if (req.url !== "/api/health") {
     res.writeHead(404, { "content-type": "application/json" });
     res.end(JSON.stringify({ detail: "not found" }));
@@ -106,7 +118,7 @@ test("brand header and command surface", async () => {
   assert.match(header, /\/model/);
   assert.match(header, /\/usage/);
   assert.doesNotMatch(header, /1\.5\.2/);
-  assert.deepEqual(Object.keys(state.commands), ["forecast", "peers", "financials", "web"]);
+  assert.deepEqual(Object.keys(state.commands), ["forecast", "peers", "peer-financials", "financials", "web"]);
   assert.ok(!state.commands.help);
   assert.ok(!state.commands.usage);
   assert.ok(!state.commands.time);
@@ -129,6 +141,18 @@ test("/peers renders evidence and opens the same cohort and date without a model
   assert.equal(handoff.get("date"), "2023-06-30");
   assert.equal(handoff.get("business"), "光模块");
   assert.equal(handoff.get("symbols"), "300570.SZ,300308.SZ");
+});
+
+test("/peer-financials compares exactly one period and retains missing peers", async () => {
+  makeContext();
+  process.env.FINGRAPH_WEB_URL = base;
+  await state.commands["peer-financials"].handler("2026-08-24 2026-06-30 芯片封装与测试 002185.SZ,002156.SZ,688008.SH", ctx);
+  assert.equal(state.messages[0].options.triggerTurn, false);
+  const output = state.messages[0].message.content;
+  assert.match(output, /2026-06-30 合并报表/);
+  assert.match(output, /华天科技.+7\.74%/);
+  assert.match(output, /本期数据暂缺 通富微电/);
+  assert.match(output, /暂无业务证据 688008\.SH/);
 });
 
 test("offline demo opens the same forecast shown in the terminal only at startup", async () => {

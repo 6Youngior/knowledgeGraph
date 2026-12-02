@@ -22,7 +22,7 @@ from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
 from forecast_replay import ForecastReplay
-from historical_research import historical_peer_review
+from historical_research import historical_peer_financial_review, historical_peer_review
 from research_tools import CHINA
 from quant_tools import QuantResearch
 from stock_research import StockResearch
@@ -125,6 +125,14 @@ def create_app(data_dir: Path | None = None, persist=True):
         graph = GraphHistory.for_peer_research(store.data_dir)
         return historical_peer_review(graph, ForecastReplay(store.data_dir), business, as_of,
                                       symbols.split(",") if symbols is not None else None)
+
+    @application.get("/api/stocks/peers/financials")
+    def historical_peer_financials(as_of: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                                  period_end: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                                  business: str = Query(min_length=1, max_length=80),
+                                  symbols: str | None = Query(default=None, max_length=400)):
+        return historical_peer_financial_review(store.data_dir, datetime.now(CHINA).date().isoformat(), business,
+                                                as_of, period_end, symbols.split(",") if symbols is not None else None)
 
     @application.get("/api/forecast/dates")
     def forecast_dates():

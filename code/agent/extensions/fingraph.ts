@@ -161,13 +161,17 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     handler: async (args, ctx) => showForecast(args.trim() || "latest", ctx),
   });
 
+  function peerArguments(parts: string[]) {
+    const last = parts.at(-1) ?? "";
+    const symbols = /^\d{6}\.(?:SH|SZ)(?:,\d{6}\.(?:SH|SZ))*$/i.test(last) ? parts.pop()!.toUpperCase() : undefined;
+    return { business: parts.join(" "), symbols };
+  }
+
   pi.registerCommand("peers", {
     description: "查看图谱已记录的历史同业、财报和五日涨跌",
     async handler(args, ctx) {
       const [asOf, ...parts] = args.trim().split(/\s+/);
-      const last = parts.at(-1) ?? "";
-      const symbols = /^\d{6}\.(?:SH|SZ)(?:,\d{6}\.(?:SH|SZ))*$/i.test(last) ? parts.pop()!.toUpperCase() : undefined;
-      const business = parts.join(" ");
+      const { business, symbols } = peerArguments(parts);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !business) {
         ctx.ui.notify("用法 /peers 2023-06-30 光模块 [逗号分隔的候选证券代码]", "warning");
         return;
@@ -200,6 +204,44 @@ export default function fingraphExtension(pi: ExtensionAPI) {
         }
         lines.push("", "输入 `/web` 在网页回放同一组公司的财报证据。");
         pi.sendMessage({ customType: "fingraph-peers", content: lines.join("\n"), display: true }, { triggerTurn: false });
+      } catch (error) {
+        ctx.ui.notify(error instanceof Error ? error.message : "研究服务不可用。", "warning");
+      }
+    },
+  });
+
+  pi.registerCommand("peer-financials", {
+    description: "按指定报告期的归母净利率比较历史同业",
+    async handler(args, ctx) {
+      const [asOf, period, ...parts] = args.trim().split(/\s+/);
+      const { business, symbols } = peerArguments(parts);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !/^\d{4}-(?:06-30|12-31)$/.test(period ?? "") || !business) {
+        ctx.ui.notify("用法 /peer-financials 2026-09-02 2026-06-30 光模块 [逗号分隔的候选证券代码]", "warning");
+        return;
+      }
+      try {
+        const query = new URLSearchParams({ as_of: asOf, period_end: period, business });
+        if (symbols) query.set("symbols", symbols);
+        const response = await fetch(`${getWebUrl()}/api/stocks/peers/financials?${query}`, { signal: AbortSignal.timeout(8000) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "无法读取同业报表。");
+        currentEvent = undefined;
+        researchView = "peers";
+        peerSelection = { date: result.as_of, business: result.business, symbols };
+        const lines = [
+          `### ${result.business} · ${result.period_end} 合并报表`,
+          `研究日 ${result.as_of} · 过去五日 ${result.start_date} 至 ${result.end_date}`,
+          "", "| 公司 | 归母净利率 | 五日涨跌 | 财报出处 |", "| --- | ---: | ---: | --- |",
+        ];
+        for (const row of result.ranked) {
+          const { revenue, parent_net_profit: profit } = row.statement.values;
+          const change = typeof row.five_day_change_pct === "number" ? `${row.five_day_change_pct.toFixed(2)}%` : "—";
+          lines.push(`| ${row.name} | ${row.parent_margin_pct.toFixed(2)}% | ${change} | [业务 p${row.evidence.page}](${row.evidence.url}) · [营收 p${revenue.page}](${revenue.url}) · [归母净利 p${profit.page}](${profit.url}) |`);
+        }
+        if (!result.ranked.length) lines.push("", "该报告期暂无可比较的已披露数值。");
+        if (result.without_financials.length) lines.push("", "本期数据暂缺 " + result.without_financials.map((row: { name: string }) => row.name).join("、"));
+        if (result.without_evidence.length) lines.push("", "暂无业务证据 " + result.without_evidence.join("、"));
+        pi.sendMessage({ customType: "fingraph-peer-financials", content: lines.join("\n"), display: true }, { triggerTurn: false });
       } catch (error) {
         ctx.ui.notify(error instanceof Error ? error.message : "研究服务不可用。", "warning");
       }

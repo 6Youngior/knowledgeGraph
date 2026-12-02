@@ -30,13 +30,36 @@ def _load(path: Path, modified: int, size: int) -> dict:
     return payload
 
 
-def filing_financials(data_dir: Path, symbol: str, as_of: str, periods: int, *, latest: str) -> dict:
+def reporting_period(value: str) -> str:
+    period = date.fromisoformat(value)
+    if period.isoformat() != value or (period.month, period.day) not in {(6, 30), (12, 31)}:
+        raise ValueError("报告期末须为 YYYY-06-30 或 YYYY-12-31。")
+    return value
+
+
+def statement_view(entry: dict) -> dict:
+    values = []
+    for metric, (label, statement) in METRICS.items():
+        fact = entry["values"].get(metric)
+        if fact is None:
+            continue
+        heading = entry["statements"][statement]
+        values.append({"metric": metric, "label": label, **fact, "url": f"{entry['url']}#page={fact['page']}",
+                       "statement": STATEMENTS[statement], "unit": heading["unit"],
+                       "unit_page": heading["unit_page"], "unit_quote": heading["unit_quote"],
+                       "column_page": heading["column_page"], "column_quote": heading["column_quote"]})
+    return {**{key: value for key, value in entry.items() if key not in {"values", "statements"}}, "values": values}
+
+
+def filing_financials(data_dir: Path, symbol: str, as_of: str, periods: int, *, latest: str, period_end: str | None = None) -> dict:
     """Return whole annual or half-year statements available by a disclosure date."""
     cutoff = date.fromisoformat(as_of).isoformat()
     if cutoff != as_of or cutoff > latest:
         raise ValueError("研究日期须使用 YYYY-MM-DD，且不晚于当前研究快照。")
     if type(periods) is not int or not 1 <= periods <= 8:
         raise ValueError("报告期数量应在 1—8 之间")
+    if period_end is not None:
+        reporting_period(period_end)
     wanted = symbol.strip().upper()
     path = (data_dir / FILE).resolve()
     result = {"as_of": cutoff, "symbol": wanted, "reports": [], "archive_available": path.is_file()}
@@ -48,22 +71,11 @@ def filing_financials(data_dir: Path, symbol: str, as_of: str, periods: int, *, 
         if report["symbol"] != wanted or report["available_at"] > cutoff:
             continue
         key = report["period_end"]
+        if period_end is not None and key != period_end:
+            continue
         previous = known.get(key)
         if previous is None or (report["available_at"], report["source_id"]) > (previous["available_at"], previous["source_id"]):
             known[key] = report
 
-    for period in sorted(known, reverse=True)[:periods]:
-        entry = known[period]
-        values = []
-        for metric, (label, statement) in METRICS.items():
-            fact = entry["values"].get(metric)
-            if fact is None:
-                continue
-            heading = entry["statements"][statement]
-            values.append({"metric": metric, "label": label, **fact, "url": f"{entry['url']}#page={fact['page']}",
-                           "statement": STATEMENTS[statement], "unit": heading["unit"],
-                           "unit_page": heading["unit_page"], "unit_quote": heading["unit_quote"],
-                           "column_page": heading["column_page"], "column_quote": heading["column_quote"]})
-        result["reports"].append({**{key: value for key, value in entry.items() if key not in {"values", "statements"}},
-                                  "values": values})
+    result["reports"] = [statement_view(known[period]) for period in sorted(known, reverse=True)[:periods]]
     return result

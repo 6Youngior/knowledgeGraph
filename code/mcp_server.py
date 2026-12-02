@@ -15,6 +15,7 @@ from filing_archive import FilingArchive, archive_directory, filing_snapshot
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from forecast_replay import ForecastReplay
+from historical_research import historical_peer_financial_review as compare_peer_financials
 from historical_research import historical_peer_review as review_historical_peers
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
@@ -226,6 +227,16 @@ def historical_peer_review(as_of: str, business: str, candidates: list[str] | No
         for item in confirmed_filings:
             extra[item.symbol] = {**archive.check_citation(**item.model_dump()), "origin": "filing_search"}
     return review_historical_peers(graph, ForecastReplay(DATA_DIR, service.as_of), business, as_of, candidates, extra)
+
+
+@mcp.tool()
+def historical_peer_financial_review(as_of: str, business: str, period_end: str, candidates: list[str] | None = None) -> dict:
+    """Find historical business peers and rank by net profit attributable to shareholders divided by revenue.
+
+    Use one annual or half-year reporting period. The result includes the past five-session price change and
+    original evidence pages, and lists peers with missing financial data separately.
+    """
+    return compare_peer_financials(DATA_DIR, service.as_of, business, as_of, period_end, candidates)
 
 
 @mcp.tool()

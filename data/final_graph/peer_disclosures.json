@@ -1,0 +1,28 @@
+{
+  "base_graph_sha256": "1e4c8fa6fbb73af5db4deb5832cad4c350f5fce0759b189f24e6028cb70acc4f",
+  "reports": [
+    {
+      "id": "src:filing-6f508be2da82fb7b1728e2e6",
+      "symbol": "300394.SZ",
+      "title": "2026年半年度报告",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480328.PDF",
+      "published_at": "2026-08-19",
+      "available_at": "2026-08-19",
+      "version_status": "original_filing",
+      "pdf_sha256": "6f508be2da82fb7b1728e2e638b5ce721baa3cf98a64234db636358019d913f5",
+      "text_sha256": "04c670881612b5f1240986a7fb43d38f11c5b0dd4bcfc20c99034fc1ff1cdeac"
+    }
+  ],
+  "observations": [
+    {
+      "symbol": "300394.SZ",
+      "category_id": "transceiver",
+      "available_at": "2026-08-19",
+      "source_id": "src:filing-6f508be2da82fb7b1728e2e6",
+      "page": 12,
+      "quote": "公司以研发创新为驱动，依托高复用的技术平台与深度的产\n\n业链垂直整合能力，提供结合无源光器件、有源光器件和光模块代工服务的一站式光互连解决方案",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480328.PDF#page=12",
+      "method": "reviewed_original_filing"
+    }
+  ]
+}

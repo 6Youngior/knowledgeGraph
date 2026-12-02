@@ -16,10 +16,13 @@ from tempfile import TemporaryDirectory, mkdtemp
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from audit_filing_financials import audit as audit_filing_financials
+from expand_business_graph import expanded_payload
 from final_benchmark import archive, load_json, sha256
+from final_graph import PEER_DISCLOSURES, peer_graph_payload
 from final_graph_extract import ROOT, checked_pages, cleaned_path
 from filing_archive import normalized
 from filing_financials import FILE as FILING_FINANCIALS_FILE
+from peer_financial_benchmark import RESULT as PEER_FINANCIAL_RESULT
 from workflow_benchmark import HOLDOUT, MODES, answers_by_case, dump, hashlib_manifest
 
 
@@ -30,7 +33,9 @@ GRAPH = Path("data/final_graph/graph.json")
 AUDIT = GRAPH.with_name("audit_results.json")
 RESEARCH_GRAPH = GRAPH.with_name("research_graph.json")
 SUPPLEMENT = GRAPH.with_name("reviewed_supplement.json")
+NEW_DISCLOSURES = GRAPH.with_name(PEER_DISCLOSURES)
 FILING_FINANCIALS = Path("data") / FILING_FINANCIALS_FILE
+PEER_FINANCIAL_STUDY = Path("data") / PEER_FINANCIAL_RESULT
 FORECAST = Path("data/final_forecast")
 STUDIES = {
     "workflow": Path("data/final_benchmark/workflow_results.json"),
@@ -241,6 +246,14 @@ def verify():
         match_file(expanded, ROOT / RESEARCH_GRAPH)
         research_hash["research_graph_sha256"] = sha256(expanded)
         financials_graph = expanded
+    if (ROOT / NEW_DISCLOSURES).is_file():
+        print("核对同业查询新增的业务披露", flush=True)
+        checked = expanded_payload(financials_graph, ROOT / NEW_DISCLOSURES, ROOT / CORPUS)
+        actual = peer_graph_payload(ROOT / "data")
+        if (sorted(actual["reports"], key=lambda row: (row["available_at"], row["id"])) != checked["reports"] or
+            sorted(actual["observations"], key=lambda row: (row["available_at"], row["source_id"], row["category_id"])) != checked["observations"]):
+            raise ValueError("同业查询的新披露和原始财报不一致。")
+        research_hash["peer_disclosures_sha256"] = sha256(ROOT / NEW_DISCLOSURES)
     if (ROOT / FILING_FINANCIALS).is_file():
         financials_output = work / FILING_FINANCIALS.name
         run_local(work, "从原始合并报表重建财务观察", "extract_filing_financials.py", "--corpus", ROOT / CORPUS,
@@ -249,6 +262,13 @@ def verify():
         research_hash["filing_financials_sha256"] = sha256(financials_output)
         print("核对合并报表原文、摘要金额与披露日期", flush=True)
         research_hash["filing_financials_audit"] = audit_filing_financials(ROOT / CORPUS, financials_graph, ROOT / "data")
+
+    if (ROOT / PEER_FINANCIAL_STUDY).is_file():
+        study = work / PEER_FINANCIAL_STUDY.name
+        run_local(work, "复算同业财务文本检索对照与补录回归", "peer_financial_benchmark.py", "--corpus", ROOT / CORPUS,
+                  "--output", study)
+        match_file(study, ROOT / PEER_FINANCIAL_STUDY)
+        research_hash["peer_financial_study_sha256"] = sha256(study)
 
     studies = {name: verify_study(work, name, file) for name, file in STUDIES.items()}
 

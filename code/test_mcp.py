@@ -134,6 +134,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 "price_history", "company_financials", "entity_relations", "quant_research",
                 "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",
                 "search_historical_filings", "read_historical_filing", "historical_filing_financials",
+                "historical_peer_financial_review",
             })
             overview = tool_value(await session.call_tool("overview", {}))
             self.assertIn("knowledge", overview)
@@ -176,6 +177,29 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             })
             self.assertTrue(later.isError)
         await self.exercise("2026-06-30", check)
+
+    async def test_historical_peer_financials_requires_visible_matching_period(self):
+        async def check(session):
+            arguments = {"business": "芯片封装与测试", "period_end": "2026-06-30",
+                         "candidates": ["002185.SZ", "002156.SZ", "600584.SH", "688362.SH", "688008.SH"]}
+            early = tool_value(await session.call_tool("historical_peer_financial_review", {**arguments, "as_of": "2026-08-24"}))
+            late = tool_value(await session.call_tool("historical_peer_financial_review", {**arguments, "as_of": "2026-09-02"}))
+            self.assertEqual([row["symbol"] for row in early["ranked"]], ["002185.SZ", "600584.SH"])
+            self.assertEqual([row["symbol"] for row in early["without_financials"]], ["002156.SZ", "688362.SH"])
+            self.assertEqual(early["without_evidence"], ["688008.SH"])
+            self.assertEqual(late["without_financials"], [])
+            self.assertEqual(late["ranked"][0]["symbol"], "002156.SZ")
+            self.assertEqual(late["ranked"][0]["statement"]["values"]["revenue"]["amount_cny"], "16041019909.75")
+            self.assertTrue((await session.call_tool("historical_peer_financial_review", {**arguments, "as_of": "2026-09-03"})).isError)
+            optical = {**arguments, "business": "光模块", "candidates": ["300394.SZ"]}
+            before = tool_value(await session.call_tool("historical_peer_financial_review", {**optical, "as_of": "2026-08-18"}))
+            after = tool_value(await session.call_tool("historical_peer_financial_review", {**optical, "as_of": "2026-08-19"}))
+            self.assertEqual(before["without_evidence"], ["300394.SZ"])
+            card = after["ranked"][0]
+            self.assertEqual((card["symbol"], card["evidence"]["available_at"], card["evidence"]["page"]),
+                             ("300394.SZ", "2026-08-19", 12))
+            self.assertEqual(card["statement"]["values"]["parent_net_profit"]["amount_cny"], "1204285104.14")
+        await self.exercise("2026-09-02", check)
 
     async def test_past_cutoff_is_applied_to_all_current_snapshots(self):
         async def check(session):

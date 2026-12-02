@@ -1,0 +1,790 @@
+{
+  "schema_version": "filing-peer-financial-tasks-v1",
+  "business_definitions": {
+    "packaging": "公司或并表主体提供集成电路封装与测试服务。只设计芯片、购买或委托封测、讨论行业状况的公司不计。",
+    "transceiver": "公司或并表主体经营完整光通信收发模块产品或提供整件光模块代工。单独经营光芯片、光引擎、光器件或为现有光模块厂商供货不计。",
+    "foundry": "公司或并表主体实际为客户提供半导体晶圆制造代工服务。芯片设计、外包制造、晶圆级封装与测试服务不计。"
+  },
+  "cases": [
+    {
+      "id": "F01",
+      "category_id": "packaging",
+      "as_of": "2024-09-02",
+      "period_end": "2024-06-30",
+      "candidates": [
+        {
+          "symbol": "002185.SZ",
+          "expected": true,
+          "report": "bbf53aafaa077ed105eb6a9e",
+          "page": 10,
+          "anchor": "公司的主营业务为集成电路封装测试"
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": true,
+          "report": "2fc57d051844ac877a93833a",
+          "page": 9,
+          "anchor": "公司是集成电路封装测试服务提供商"
+        },
+        {
+          "symbol": "600584.SH",
+          "expected": true,
+          "report": "02dc92dd3d435e260bfe35f4",
+          "page": 10,
+          "anchor": "公司目前提供的半导体微系统集成和封装测试服务"
+        },
+        {
+          "symbol": "688362.SH",
+          "expected": true,
+          "report": "8e3d31b881c5e3f913f5d597",
+          "page": 9,
+          "anchor": "公司主营业务为集成电路的封装和测试"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "report": "4b303897faafca098d1676f1",
+          "page": 11,
+          "anchor": "公司是一家集成电路设计企业",
+          "reason": "财报描述芯片设计和产品开发，未证明对外经营封测服务。"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "category_id": "transceiver",
+      "as_of": "2024-09-02",
+      "period_end": "2024-06-30",
+      "candidates": [
+        {
+          "symbol": "300308.SZ",
+          "expected": true,
+          "report": "c748eafa16eef8bb5a3502d3",
+          "page": 10,
+          "anchor": "公司主营业务为高端光通信收发模块的研发、生产及销售"
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": true,
+          "report": "46ba24abe807ae9bcfe52060",
+          "page": 9,
+          "anchor": "公司业务主要涵盖全系列光通信应用的光模块"
+        },
+        {
+          "symbol": "002281.SZ",
+          "expected": true,
+          "report": "4e3f4cbd97f580f4389f8ace",
+          "page": 16,
+          "anchor": "公司产品涵盖全系列光通信模块、无源光器件和模块"
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": false,
+          "report": "6ac43531094d085fd078eac7",
+          "page": 13,
+          "anchor": "专业从事高速光器件的研发、规模量产和销售业务",
+          "reason": "该时期的原始报告支持光器件与光引擎，未证明整件代工。"
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": false,
+          "report": "814c8c41a20f0f5f2e7bbe9a",
+          "page": 10,
+          "anchor": "主营业务为光芯片的研发、设计、生产与销售",
+          "reason": "该报告支持激光器、探测器芯片，未证明整件模块。"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "category_id": "foundry",
+      "as_of": "2024-09-02",
+      "period_end": "2024-06-30",
+      "candidates": [
+        {
+          "symbol": "688981.SH",
+          "expected": true,
+          "report": "e8577f090568b4bd2d7b854a",
+          "page": 10,
+          "anchor": "向全球客户提供8英寸和12英寸晶圆代工与技术服务"
+        },
+        {
+          "symbol": "688347.SH",
+          "expected": true,
+          "report": "9b97a3bb4eb1424eecd0acff",
+          "page": 9,
+          "anchor": "华虹半导体是全球领先的特色工艺晶圆代工企业"
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": true,
+          "report": "f618cc608545f9006ad166bc",
+          "page": 11,
+          "anchor": "公司主要从事12英寸晶圆代工业务及其配套服务"
+        },
+        {
+          "symbol": "688385.SH",
+          "expected": false,
+          "report": "74df9d3c04021b0212891fd5",
+          "page": 9,
+          "anchor": "公司主要从事超大规模集成电路的设计、开发、测试",
+          "reason": "设计与测试业务未提供为客户生产晶圆的依据。"
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": false,
+          "report": "2fc57d051844ac877a93833a",
+          "page": 9,
+          "anchor": "公司是集成电路封装测试服务提供商",
+          "reason": "封装测试与晶圆制造是不同工序。"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "category_id": "packaging",
+      "as_of": "2026-08-24",
+      "period_end": "2026-06-30",
+      "candidates": [
+        {
+          "symbol": "002185.SZ",
+          "expected": true,
+          "report": "f48ccf00cc32cdcae6203aa8",
+          "page": 12,
+          "anchor": "公司的主营业务为集成电路封装测试"
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": true,
+          "report": "b8225569b0838cc980698220",
+          "page": 11,
+          "anchor": "公司是集成电路封装测试服务提供商"
+        },
+        {
+          "symbol": "600584.SH",
+          "expected": true,
+          "report": "ed6acca8cb4acaa776ebb971",
+          "page": 12,
+          "anchor": "公司目前提供的半导体微系统集成和封装测试服务"
+        },
+        {
+          "symbol": "688362.SH",
+          "expected": true,
+          "report": "ee7a3b3ab47700fa54082767",
+          "page": 16,
+          "anchor": "公司主要从事集成电路的封装和测试业务"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "report": "f443d9e6b46c8b9136a59527",
+          "page": 18,
+          "anchor": "澜起科技是一家全球领先的无晶圆厂集成电路设计公司",
+          "reason": "披露为无晶圆厂设计企业，未证明对外经营封测服务。"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "category_id": "transceiver",
+      "as_of": "2026-08-24",
+      "period_end": "2026-06-30",
+      "candidates": [
+        {
+          "symbol": "300308.SZ",
+          "expected": true,
+          "report": "0290f380253dde79613d43a1",
+          "page": 11,
+          "anchor": "公司主营业务为高端光通信收发模块的研发、生产及销售"
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": true,
+          "report": "3432905a431a8254c2274c21",
+          "page": 10,
+          "anchor": "业务主要涵盖全系列光通信应用的光模块的研发、生产和销售"
+        },
+        {
+          "symbol": "002281.SZ",
+          "expected": true,
+          "report": "8363cd690d29f4d6f913339f",
+          "page": 10,
+          "anchor": "25G、50G、100G灰光和彩光等光收发模块"
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": true,
+          "report": "6f508be2da82fb7b1728e2e6",
+          "page": 12,
+          "anchor": "提供结合无源光器件、有源光器件和光模块代工服务的一站式光互连解决方案"
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": false,
+          "report": "a513c4e60068e006161e139e",
+          "page": 13,
+          "anchor": "主营业务为光芯片的研发、设计、生产与销售",
+          "reason": "产品为激光器等光芯片，未证明整件模块。"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "category_id": "foundry",
+      "as_of": "2026-08-26",
+      "period_end": "2026-06-30",
+      "candidates": [
+        {
+          "symbol": "688981.SH",
+          "expected": true,
+          "report": "c022cf9323967f66a239ce4f",
+          "page": 13,
+          "anchor": "向全球客户提供8英寸和12英寸晶圆代工与技术服务"
+        },
+        {
+          "symbol": "688347.SH",
+          "expected": true,
+          "report": "cfa3a9f72f185f97896f3d04",
+          "page": 11,
+          "anchor": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务"
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": true,
+          "report": "e670646db30465a17ab7072c",
+          "page": 13,
+          "anchor": "公司主要从事12英寸晶圆代工业务"
+        },
+        {
+          "symbol": "688385.SH",
+          "expected": false,
+          "report": "b18f350b0948c399c5dcfd48",
+          "page": 17,
+          "anchor": "公司采用集成电路设计行业典型的Fabless经营模式，专注于集成电路设计业务",
+          "reason": "公司披露为 Fabless 设计并委托制造。"
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": false,
+          "report": "b8225569b0838cc980698220",
+          "page": 11,
+          "anchor": "公司是集成电路封装测试服务提供商",
+          "reason": "封装测试与晶圆制造是不同工序。"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "category_id": "packaging",
+      "as_of": "2026-09-02",
+      "period_end": "2026-06-30",
+      "candidates": [
+        {
+          "symbol": "002185.SZ",
+          "expected": true,
+          "report": "f48ccf00cc32cdcae6203aa8",
+          "page": 12,
+          "anchor": "公司的主营业务为集成电路封装测试"
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": true,
+          "report": "b8225569b0838cc980698220",
+          "page": 11,
+          "anchor": "公司是集成电路封装测试服务提供商"
+        },
+        {
+          "symbol": "600584.SH",
+          "expected": true,
+          "report": "ed6acca8cb4acaa776ebb971",
+          "page": 12,
+          "anchor": "公司目前提供的半导体微系统集成和封装测试服务"
+        },
+        {
+          "symbol": "688362.SH",
+          "expected": true,
+          "report": "ee7a3b3ab47700fa54082767",
+          "page": 16,
+          "anchor": "公司主要从事集成电路的封装和测试业务"
+        },
+        {
+          "symbol": "688008.SH",
+          "expected": false,
+          "report": "f443d9e6b46c8b9136a59527",
+          "page": 18,
+          "anchor": "澜起科技是一家全球领先的无晶圆厂集成电路设计公司",
+          "reason": "披露为无晶圆厂设计企业，未证明对外经营封测服务。"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "category_id": "transceiver",
+      "as_of": "2026-09-02",
+      "period_end": "2026-06-30",
+      "candidates": [
+        {
+          "symbol": "300308.SZ",
+          "expected": true,
+          "report": "0290f380253dde79613d43a1",
+          "page": 11,
+          "anchor": "公司主营业务为高端光通信收发模块的研发、生产及销售"
+        },
+        {
+          "symbol": "300502.SZ",
+          "expected": true,
+          "report": "3432905a431a8254c2274c21",
+          "page": 10,
+          "anchor": "业务主要涵盖全系列光通信应用的光模块的研发、生产和销售"
+        },
+        {
+          "symbol": "002281.SZ",
+          "expected": true,
+          "report": "8363cd690d29f4d6f913339f",
+          "page": 10,
+          "anchor": "25G、50G、100G灰光和彩光等光收发模块"
+        },
+        {
+          "symbol": "300394.SZ",
+          "expected": true,
+          "report": "6f508be2da82fb7b1728e2e6",
+          "page": 12,
+          "anchor": "提供结合无源光器件、有源光器件和光模块代工服务的一站式光互连解决方案"
+        },
+        {
+          "symbol": "688498.SH",
+          "expected": false,
+          "report": "a513c4e60068e006161e139e",
+          "page": 13,
+          "anchor": "主营业务为光芯片的研发、设计、生产与销售",
+          "reason": "产品为激光器等光芯片，未证明整件模块。"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "category_id": "foundry",
+      "as_of": "2026-09-02",
+      "period_end": "2026-06-30",
+      "candidates": [
+        {
+          "symbol": "688981.SH",
+          "expected": true,
+          "report": "c022cf9323967f66a239ce4f",
+          "page": 13,
+          "anchor": "向全球客户提供8英寸和12英寸晶圆代工与技术服务"
+        },
+        {
+          "symbol": "688347.SH",
+          "expected": true,
+          "report": "cfa3a9f72f185f97896f3d04",
+          "page": 11,
+          "anchor": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务"
+        },
+        {
+          "symbol": "688249.SH",
+          "expected": true,
+          "report": "e670646db30465a17ab7072c",
+          "page": 13,
+          "anchor": "公司主要从事12英寸晶圆代工业务"
+        },
+        {
+          "symbol": "688385.SH",
+          "expected": false,
+          "report": "b18f350b0948c399c5dcfd48",
+          "page": 17,
+          "anchor": "公司采用集成电路设计行业典型的Fabless经营模式，专注于集成电路设计业务",
+          "reason": "公司披露为 Fabless 设计并委托制造。"
+        },
+        {
+          "symbol": "002156.SZ",
+          "expected": false,
+          "report": "b8225569b0838cc980698220",
+          "page": 11,
+          "anchor": "公司是集成电路封装测试服务提供商",
+          "reason": "封装测试与晶圆制造是不同工序。"
+        }
+      ]
+    }
+  ],
+  "financial_reference": [
+    {
+      "symbol": "002156.SZ",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-2fc57d051844ac877a93833a",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "11080086982.96",
+          "amount_cny": "11080086982.96"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "322663289.17",
+          "amount_cny": "322663289.17"
+        }
+      }
+    },
+    {
+      "symbol": "002156.SZ",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-f1c668983e4f9137e40ed045",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "16041019909.75",
+          "amount_cny": "16041019909.75"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "1717458597.00",
+          "amount_cny": "1717458597.00"
+        }
+      }
+    },
+    {
+      "symbol": "002185.SZ",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-bbf53aafaa077ed105eb6a9e",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 8,
+          "printed": "6718197240.22",
+          "amount_cny": "6718197240.22"
+        },
+        "parent_net_profit": {
+          "page": 8,
+          "printed": "222733881.47",
+          "amount_cny": "222733881.47"
+        }
+      }
+    },
+    {
+      "symbol": "002185.SZ",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-26b800f3abed815c52f3521e",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 8,
+          "printed": "10510627614.20",
+          "amount_cny": "10510627614.20"
+        },
+        "parent_net_profit": {
+          "page": 8,
+          "printed": "813402689.67",
+          "amount_cny": "813402689.67"
+        }
+      }
+    },
+    {
+      "symbol": "002281.SZ",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "3109944587.68",
+          "amount_cny": "3109944587.68"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "208699527.24",
+          "amount_cny": "208699527.24"
+        }
+      }
+    },
+    {
+      "symbol": "002281.SZ",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-0e13c80bad21db3d4f5ff262",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "6609670765.36",
+          "amount_cny": "6609670765.36"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "582178717.03",
+          "amount_cny": "582178717.03"
+        }
+      }
+    },
+    {
+      "symbol": "300308.SZ",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-c748eafa16eef8bb5a3502d3",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 8,
+          "printed": "10798594185.75",
+          "amount_cny": "10798594185.75"
+        },
+        "parent_net_profit": {
+          "page": 8,
+          "printed": "2358421051.42",
+          "amount_cny": "2358421051.42"
+        }
+      }
+    },
+    {
+      "symbol": "300308.SZ",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 8,
+          "printed": "41777861795.03",
+          "amount_cny": "41777861795.03"
+        },
+        "parent_net_profit": {
+          "page": 8,
+          "printed": "13651149693.27",
+          "amount_cny": "13651149693.27"
+        }
+      }
+    },
+    {
+      "symbol": "300394.SZ",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-6f508be2da82fb7b1728e2e6",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 10,
+          "printed": "2827938748.37",
+          "amount_cny": "2827938748.37"
+        },
+        "parent_net_profit": {
+          "page": 10,
+          "printed": "1204285104.14",
+          "amount_cny": "1204285104.14"
+        }
+      }
+    },
+    {
+      "symbol": "300502.SZ",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-46ba24abe807ae9bcfe52060",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "2727674771.39",
+          "amount_cny": "2727674771.39"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "865142094.15",
+          "amount_cny": "865142094.15"
+        }
+      }
+    },
+    {
+      "symbol": "300502.SZ",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-bc164fb2026947ef377e0f24",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "20909746962.20",
+          "amount_cny": "20909746962.20"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "7529168039.39",
+          "amount_cny": "7529168039.39"
+        }
+      }
+    },
+    {
+      "symbol": "600584.SH",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-02dc92dd3d435e260bfe35f4",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 6,
+          "printed": "15486543440.75",
+          "amount_cny": "15486543440.75"
+        },
+        "parent_net_profit": {
+          "page": 6,
+          "printed": "619282750.24",
+          "amount_cny": "619282750.24"
+        }
+      }
+    },
+    {
+      "symbol": "600584.SH",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-67170af3af0be598b1b02807",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 6,
+          "printed": "19527223323.13",
+          "amount_cny": "19527223323.13"
+        },
+        "parent_net_profit": {
+          "page": 6,
+          "printed": "844644275.04",
+          "amount_cny": "844644275.04"
+        }
+      }
+    },
+    {
+      "symbol": "688249.SH",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-f618cc608545f9006ad166bc",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 8,
+          "printed": "4397777256.70",
+          "amount_cny": "4397777256.70"
+        },
+        "parent_net_profit": {
+          "page": 8,
+          "printed": "187002537.88",
+          "amount_cny": "187002537.88"
+        }
+      }
+    },
+    {
+      "symbol": "688249.SH",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-3abaf95a87582039fd819d4a",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 8,
+          "printed": "5956673576.99",
+          "amount_cny": "5956673576.99"
+        },
+        "parent_net_profit": {
+          "page": 8,
+          "printed": "245372807.46",
+          "amount_cny": "245372807.46"
+        }
+      }
+    },
+    {
+      "symbol": "688347.SH",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-9b97a3bb4eb1424eecd0acff",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "6732158761.10",
+          "amount_cny": "6732158761.10"
+        },
+        "parent_net_profit": {
+          "page": 8,
+          "printed": "264916278.85",
+          "amount_cny": "264916278.85"
+        }
+      }
+    },
+    {
+      "symbol": "688347.SH",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-b1e82d737dfef7a6cdbc5162",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "9574266889.90",
+          "amount_cny": "9574266889.90"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "398844876.76",
+          "amount_cny": "398844876.76"
+        }
+      }
+    },
+    {
+      "symbol": "688362.SH",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-8e3d31b881c5e3f913f5d597",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "1629485901.52",
+          "amount_cny": "1629485901.52"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "12105858.77",
+          "amount_cny": "12105858.77"
+        }
+      }
+    },
+    {
+      "symbol": "688362.SH",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-b51a2338fe8e38338b6bede5",
+      "yuan_per_printed_unit": 1,
+      "figures": {
+        "revenue": {
+          "page": 8,
+          "printed": "2411414302.45",
+          "amount_cny": "2411414302.45"
+        },
+        "parent_net_profit": {
+          "page": 9,
+          "printed": "39360723.27",
+          "amount_cny": "39360723.27"
+        }
+      }
+    },
+    {
+      "symbol": "688981.SH",
+      "period_end": "2024-06-30",
+      "source_id": "src:filing-e8577f090568b4bd2d7b854a",
+      "yuan_per_printed_unit": 1000,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "26269310",
+          "amount_cny": "26269310000.00"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "1646285",
+          "amount_cny": "1646285000.00"
+        }
+      }
+    },
+    {
+      "symbol": "688981.SH",
+      "period_end": "2026-06-30",
+      "source_id": "src:filing-6a44b7cfe77129d47089ae71",
+      "yuan_per_printed_unit": 1000,
+      "figures": {
+        "revenue": {
+          "page": 7,
+          "printed": "38635115",
+          "amount_cny": "38635115000.00"
+        },
+        "parent_net_profit": {
+          "page": 7,
+          "printed": "4467431",
+          "amount_cny": "4467431000.00"
+        }
+      }
+    }
+  ]
+}

@@ -198,13 +198,15 @@ class TextRetrieval:
         return {symbol: sorted((p for p in eligible if p.frequencies[0]),
                                key=relevance, reverse=True)[:TOP_K] for symbol, eligible in rows.items()}
 
-    def select(self, task, companies):
+    def select(self, task, companies, *, inspected_pages=None):
         category = task["category_id"]
         selected = {}
         examined = 0
         for symbol, top in self.retrieve(task).items():
             for passage in top:
                 examined += 1
+                if inspected_pages is not None:
+                    inspected_pages.add((passage.sid, passage.page))
                 if supports_business(passage, companies[symbol]["name"], category):
                     selected[symbol] = filing_ref(self.reports[passage.sid][1], passage.page, passage.quote)
                     break

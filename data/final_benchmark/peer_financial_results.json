@@ -1,0 +1,422 @@
+{
+  "schema_version": "filing-peer-financial-results-v1",
+  "tasks_sha256": "578ba88c62ab1d96db055129c0bd758f37cb20e54e2eecd40f2601860969e5bb",
+  "review_sha256": "30caa9a1dce2b193a7a4ad92ea9b38b9329a4d78f5e9ec41fc4adc3fd1a2c344",
+  "archive_manifest_sha256": "078a2b54be15adad53659eddfca29479b6b20c237b9e57daf4e1d3c240eb56ca",
+  "graph_sha256": "1e4c8fa6fbb73af5db4deb5832cad4c350f5fce0759b189f24e6028cb70acc4f",
+  "financials_sha256": "590b6ef738e85d8257d91b8016536d8e0656ebed1a0db17dec9b2b16efd6531e",
+  "market_history_sha256": "f7c8955ed45666c6b82f35df03b9b0388fb59a97d31c2f0bfb4e46e94ac3df72",
+  "candidate_reports": 106,
+  "bm25_passages_per_issuer": 12,
+  "summary": {
+    "graph": {
+      "complete": 7,
+      "members": 7,
+      "citations": 9,
+      "amounts": 7,
+      "past_returns": 9
+    },
+    "bm25": {
+      "complete": 8,
+      "members": 8,
+      "citations": 8,
+      "amounts": 8,
+      "past_returns": 9
+    }
+  },
+  "quality_matched": {
+    "tasks": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F06",
+      "F07",
+      "F09"
+    ],
+    "pages": {
+      "graph": 65,
+      "bm25": 118
+    }
+  },
+  "cases": [
+    {
+      "id": "F01",
+      "as_of": "2024-09-02",
+      "period_end": "2024-06-30",
+      "category_id": "packaging",
+      "graph": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 14,
+        "ranked_symbols": [
+          "600584.SH",
+          "002185.SZ",
+          "002156.SZ",
+          "688362.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 20,
+        "ranked_symbols": [
+          "600584.SH",
+          "002185.SZ",
+          "002156.SZ",
+          "688362.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    },
+    {
+      "id": "F02",
+      "as_of": "2024-09-02",
+      "period_end": "2024-06-30",
+      "category_id": "transceiver",
+      "graph": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 9,
+        "ranked_symbols": [
+          "300502.SZ",
+          "300308.SZ",
+          "002281.SZ"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 34,
+        "ranked_symbols": [
+          "300502.SZ",
+          "300308.SZ",
+          "002281.SZ"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    },
+    {
+      "id": "F03",
+      "as_of": "2024-09-02",
+      "period_end": "2024-06-30",
+      "category_id": "foundry",
+      "graph": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 8,
+        "ranked_symbols": [
+          "688981.SH",
+          "688249.SH",
+          "688347.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 15,
+        "ranked_symbols": [
+          "688981.SH",
+          "688249.SH",
+          "688347.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    },
+    {
+      "id": "F04",
+      "as_of": "2026-08-24",
+      "period_end": "2026-06-30",
+      "category_id": "packaging",
+      "graph": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 8,
+        "ranked_symbols": [
+          "002185.SZ",
+          "600584.SH"
+        ],
+        "period_unavailable": [
+          "002156.SZ",
+          "688362.SH"
+        ],
+        "missed_peers": [],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 12,
+        "ranked_symbols": [
+          "002185.SZ",
+          "600584.SH"
+        ],
+        "period_unavailable": [
+          "002156.SZ",
+          "688362.SH"
+        ],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    },
+    {
+      "id": "F05",
+      "as_of": "2026-08-24",
+      "period_end": "2026-06-30",
+      "category_id": "transceiver",
+      "graph": {
+        "complete": false,
+        "members": false,
+        "citations": true,
+        "amounts": false,
+        "past_returns": true,
+        "pages_examined": 8,
+        "ranked_symbols": [
+          "300308.SZ",
+          "002281.SZ"
+        ],
+        "period_unavailable": [
+          "300502.SZ"
+        ],
+        "missed_peers": [
+          "300394.SZ"
+        ],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": false,
+        "members": false,
+        "citations": false,
+        "amounts": false,
+        "past_returns": true,
+        "pages_examined": 29,
+        "ranked_symbols": [
+          "300394.SZ",
+          "300308.SZ",
+          "002281.SZ"
+        ],
+        "period_unavailable": [
+          "300502.SZ",
+          "688498.SH"
+        ],
+        "missed_peers": [],
+        "extra_peers": [
+          "688498.SH"
+        ]
+      }
+    },
+    {
+      "id": "F06",
+      "as_of": "2026-08-26",
+      "period_end": "2026-06-30",
+      "category_id": "foundry",
+      "graph": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 5,
+        "ranked_symbols": [
+          "688249.SH"
+        ],
+        "period_unavailable": [
+          "688347.SH",
+          "688981.SH"
+        ],
+        "missed_peers": [],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 6,
+        "ranked_symbols": [
+          "688249.SH"
+        ],
+        "period_unavailable": [
+          "688347.SH",
+          "688981.SH"
+        ],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    },
+    {
+      "id": "F07",
+      "as_of": "2026-09-02",
+      "period_end": "2026-06-30",
+      "category_id": "packaging",
+      "graph": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 13,
+        "ranked_symbols": [
+          "002156.SZ",
+          "002185.SZ",
+          "600584.SH",
+          "688362.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 19,
+        "ranked_symbols": [
+          "002156.SZ",
+          "002185.SZ",
+          "600584.SH",
+          "688362.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    },
+    {
+      "id": "F08",
+      "as_of": "2026-09-02",
+      "period_end": "2026-06-30",
+      "category_id": "transceiver",
+      "graph": {
+        "complete": false,
+        "members": false,
+        "citations": true,
+        "amounts": false,
+        "past_returns": true,
+        "pages_examined": 10,
+        "ranked_symbols": [
+          "300502.SZ",
+          "300308.SZ",
+          "002281.SZ"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [
+          "300394.SZ"
+        ],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 38,
+        "ranked_symbols": [
+          "300394.SZ",
+          "300502.SZ",
+          "300308.SZ",
+          "002281.SZ"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    },
+    {
+      "id": "F09",
+      "as_of": "2026-09-02",
+      "period_end": "2026-06-30",
+      "category_id": "foundry",
+      "graph": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 8,
+        "ranked_symbols": [
+          "688981.SH",
+          "688347.SH",
+          "688249.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      },
+      "bm25": {
+        "complete": true,
+        "members": true,
+        "citations": true,
+        "amounts": true,
+        "past_returns": true,
+        "pages_examined": 12,
+        "ranked_symbols": [
+          "688981.SH",
+          "688347.SH",
+          "688249.SH"
+        ],
+        "period_unavailable": [],
+        "missed_peers": [],
+        "extra_peers": []
+      }
+    }
+  ],
+  "release_regression": {
+    "updates_sha256": "679eaa827ff4ef0c358ec081923254018733d551ebe60087458e46db452e260a",
+    "cases": {
+      "F01": true,
+      "F02": true,
+      "F03": true,
+      "F04": true,
+      "F05": true,
+      "F06": true,
+      "F07": true,
+      "F08": true,
+      "F09": true
+    },
+    "complete": 9
+  }
+}

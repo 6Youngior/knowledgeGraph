@@ -26,6 +26,8 @@ REPRO = Path(".fingraph/reproduction")
 CORPUS = REPRO / "filings"
 GRAPH = Path("data/final_graph/graph.json")
 AUDIT = GRAPH.with_name("audit_results.json")
+RESEARCH_GRAPH = GRAPH.with_name("research_graph.json")
+SUPPLEMENT = GRAPH.with_name("reviewed_supplement.json")
 FORECAST = Path("data/final_forecast")
 STUDIES = {
     "workflow": Path("data/final_benchmark/workflow_results.json"),
@@ -34,6 +36,7 @@ STUDIES = {
 }
 HOLDOUT_CITATIONS = Path("data/final_benchmark/holdout_citations.json")
 FORECAST_FILES = ("forecast.json", "history.json", "outcomes.json")
+RESEARCH_FORECAST = FORECAST / "research_graph_experiment.json"
 SCHEMA = "fingraph-course-release-v1"
 
 
@@ -92,6 +95,11 @@ def pack(revision, destination):
             ):
                 raise ValueError("请选择包含复现入口、排除本地配置和缓存的 Git 版本。")
             graph = json.loads(bundle.read(GRAPH.as_posix()))
+            if RESEARCH_GRAPH.as_posix() in names:
+                expanded = json.loads(bundle.read(RESEARCH_GRAPH.as_posix()))
+                if (digest(bundle.read(GRAPH.as_posix())).hexdigest() != expanded["base_graph_sha256"] or
+                    digest(bundle.read(SUPPLEMENT.as_posix())).hexdigest() != expanded["reviewed_supplement_sha256"]):
+                    raise ValueError("研究图谱与原图谱或补录引文不一致。")
             forecast = json.loads(bundle.read((FORECAST / "forecast.json").as_posix()))
             studies = {name: json.loads(bundle.read(path.as_posix())) for name, path in STUDIES.items()
                        if name != "workflow-holdout" or path.as_posix() in names}
@@ -145,6 +153,23 @@ def run_local(work, label, script, *arguments):
 def match_file(actual, reference):
     if sha256(actual) != sha256(reference):
         raise ValueError(f"重建文件与发布版不一致：{actual.name}，结果见 {actual.parent}")
+
+
+def forecast_receipt(folder):
+    result = load_json(folder / "forecast.json")
+    evaluation = result["evaluation"]
+    backtest = evaluation["backtest"]
+    return {
+        "build_id": result["build_id"],
+        "market_as_of": result["market_as_of"],
+        "market_manifest_sha256": result["source_manifest_sha256"],
+        "graph_sha256": evaluation["historical_graph"]["source_sha256"],
+        "segments": evaluation["segments"],
+        "metrics": evaluation["metrics"],
+        "trading_period": [backtest["start"], backtest["end"]],
+        "trading_summary": backtest["summary"],
+        "files": {name: sha256(folder / name) for name in FORECAST_FILES},
+    }
 
 
 def without_local_times(result):
@@ -202,6 +227,13 @@ def verify():
     run_local(work, "逐条核查财报页码与抽取结果", "final_graph_audit.py", "--corpus", ROOT / CORPUS,
               "--graph", rebuilt_graph, "--output", audit)
     match_file(audit, ROOT / AUDIT)
+    research_hash = {}
+    if (ROOT / RESEARCH_GRAPH).is_file():
+        expanded = work / RESEARCH_GRAPH.name
+        run_local(work, "重建补齐财报证据的研究图谱", "expand_business_graph.py", "--base", rebuilt_graph,
+                  "--corpus", ROOT / CORPUS, "--output", expanded)
+        match_file(expanded, ROOT / RESEARCH_GRAPH)
+        research_hash["research_graph_sha256"] = sha256(expanded)
 
     studies = {name: verify_study(work, name, file) for name, file in STUDIES.items()}
 
@@ -210,8 +242,16 @@ def verify():
               "--graph", rebuilt_graph, "--work", work / "training", "--output", outputs)
     for name in FORECAST_FILES:
         match_file(outputs / name, ROOT / FORECAST / name)
+    if (ROOT / RESEARCH_FORECAST).is_file():
+        research_outputs = work / "research-forecast"
+        run_local(work, "用补齐证据的研究图谱重跑预测", "run_final_forecast.py", "--train", "--source", ROOT / MARKET,
+                  "--graph", work / RESEARCH_GRAPH.name, "--work", work / "research-training", "--output", research_outputs)
+        repeated = forecast_receipt(research_outputs)
+        if repeated != load_json(ROOT / RESEARCH_FORECAST):
+            raise ValueError("扩充研究图谱后的预测或交易模拟与发布记录不一致。")
+        research_hash["research_forecast_sha256"] = repeated["files"]
     dump(work / "verified.json", {
-        **release, "graph_sha256": sha256(rebuilt_graph), "audit_sha256": sha256(audit),
+        **release, **research_hash, "graph_sha256": sha256(rebuilt_graph), "audit_sha256": sha256(audit),
         "studies": studies, "forecast_sha256": {name: sha256(outputs / name) for name in FORECAST_FILES},
     })
     print(f"图谱、抽取核验、对照题输入及得分、三份预测发布文件均已核对。\n验证记录已写入 {work}", flush=True)
@@ -241,15 +281,15 @@ async def verify_tools():
             arguments = {"as_of": day, "business": task["category_id"], "candidates": symbols}
             graph_result = await call_tool(session, key, "historical_peer_review", arguments)
             initial = [row["symbol"] for row in graph_result["ranked"]]
-            if initial != [row["symbol"] for row in results["graph"]["rows"]]:
-                raise ValueError(f"{key} 的图谱查询结果与保存的答卷不同。")
             saved = results["guided"]
+            expected_symbols = saved["expected_order"]
+            if initial != [symbol for symbol in expected_symbols if symbol in initial]:
+                raise ValueError(f"{key} 的图谱查询包含意外公司或排序不同。")
             supplements = [{field: row[field] for field in ("symbol", "source_id", "page", "quote")}
                            for row in saved["rows"] if row["symbol"] not in initial and row["citation_supports_business"]]
             ranked = await call_tool(session, key, "historical_peer_review", {
                 **arguments, "confirmed_filings": supplements,
             })
-            expected_symbols = saved["expected_order"]
             if ([ranked["start_date"], ranked["end_date"]] != cases[key]["price_dates"] or
                 [row["symbol"] for row in ranked["ranked"]] != expected_symbols or
                 set(ranked["without_evidence"]) != set(symbols) - set(expected_symbols)):
@@ -266,15 +306,13 @@ async def verify_tools():
                     evidence["url"] != f"{page['url']}#page={page['page']}" or
                     normalized(evidence["quote"]) not in normalized(page["text"])):
                     raise ValueError(f"{key} 的 {row['symbol']} 引文、日期或出处不一致。")
-                if evidence.get("origin") == "filing_search":
-                    counts["filing_references"] += 1
-                    before = (date.fromisoformat(page["available_at"]) - timedelta(days=1)).isoformat()
-                    future = await session.call_tool("read_historical_filing", {"as_of": before, **selection})
-                    if not future.isError or "not in the supplied snapshot" not in future.content[0].text:
-                        raise ValueError(f"{key} 的 {row['symbol']} 财报未通过公开日期检查。")
-                    counts["future_reads_rejected"] += 1
-                else:
-                    counts["graph_references"] += 1
+                field = "filing_references" if evidence.get("origin") == "filing_search" else "graph_references"
+                counts[field] += 1
+                before = (date.fromisoformat(page["available_at"]) - timedelta(days=1)).isoformat()
+                future = await session.call_tool("read_historical_filing", {"as_of": before, **selection})
+                if not future.isError or "not in the supplied snapshot" not in future.content[0].text:
+                    raise ValueError(f"{key} 的 {row['symbol']} 财报未通过公开日期检查。")
+                counts["future_reads_rejected"] += 1
             counts["questions"] += 1
     print(json.dumps(counts, ensure_ascii=False, indent=2))
 

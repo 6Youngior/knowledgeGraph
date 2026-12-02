@@ -19,9 +19,9 @@ python -m venv .fingraph/quant-env
 .\.fingraph\quant-env\Scripts\python.exe code/course_release.py verify
 ```
 
-依赖装好后，验证全程可离线。它会重建业务图谱，核查财报摘录和手工标注，重新准备三轮对照题并给保存的原始回答计分。最后从原行情重训五日预测、跑交易模拟，并逐一校验三份发布文件的 SHA-256。检查日志和新结果写入 `.fingraph/reproduction-check/`。
+依赖装好后，验证全程可离线。它会重建首次图谱与补录后的研究图谱，核查财报摘录和手工标注，重新准备三轮对照题并给保存的答卷计分。最后从原行情分别重训两版图谱的五日预测，重跑交易模拟并核对发布文件的 SHA-256。检查日志和新结果写入 `.fingraph/reproduction-check/`。
 
-安装演示依赖后，可用 `.\.venv\Scripts\python.exe code/course_release.py verify-tools` 检查实际的 FinGragh MCP。它用答卷中的已核验引文补齐图谱遗漏，复算 18 道题的交易日、涨跌和排序，并检查补充财报在披露前不可读取。运行只使用包内资料。
+安装演示依赖后，可用 `.\.venv\Scripts\python.exe code/course_release.py verify-tools` 检查实际的 FinGragh MCP。它复算 18 道题的交易日、涨跌和排序，并逐一检查引用的财报页在披露前不可读取。
 
 解压目录层级较深时，可以将量化环境建在较短的路径下，用该环境的 `python.exe` 运行验证。
 

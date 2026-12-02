@@ -108,7 +108,7 @@ def create_app(data_dir: Path | None = None, persist=True):
     def historical_peers(as_of: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
                          business: str = Query(min_length=1, max_length=80),
                          symbols: str | None = Query(default=None, max_length=400)):
-        graph = GraphHistory.from_file(store.data_dir / "final_graph" / "graph.json")
+        graph = GraphHistory.for_peer_research(store.data_dir)
         return historical_peer_review(graph, ForecastReplay(store.data_dir), business, as_of,
                                       symbols.split(",") if symbols is not None else None)
 

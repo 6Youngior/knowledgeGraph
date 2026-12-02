@@ -207,7 +207,7 @@ class FilingCitation(BaseModel):
 def historical_peer_review(as_of: str, business: str, candidates: list[str] | None = None,
                            confirmed_filings: list[FilingCitation] | None = None) -> dict:
     """查历史同业与过去五日涨跌。用原文核实实际经营后，可补传财报页和引文，工具核对出处并统一计算行情。"""
-    graph = GraphHistory.from_file(DATA_DIR / "final_graph" / "graph.json")
+    graph = GraphHistory.for_peer_research(DATA_DIR)
     extra = {}
     if confirmed_filings:
         symbols = list(dict.fromkeys(item.symbol for item in confirmed_filings))

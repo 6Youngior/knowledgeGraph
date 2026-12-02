@@ -51,6 +51,12 @@ class GraphHistory:
     def from_file(cls, path: Path | str) -> GraphHistory:
         return cls(json.loads(Path(path).read_text(encoding="utf-8")))
 
+    @classmethod
+    def for_peer_research(cls, data_dir: Path) -> GraphHistory:
+        folder = data_dir / "final_graph"
+        expanded = folder / "research_graph.json"
+        return cls.from_file(expanded if expanded.is_file() else folder / "graph.json")
+
     def _visible(self, as_of: date | str, symbols: Iterable[str] | None = None):
         end = _day(as_of)
         start = (date.fromisoformat(end) - timedelta(days=EVIDENCE_DAYS)).isoformat()

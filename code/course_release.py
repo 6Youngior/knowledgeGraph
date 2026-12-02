@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
+import math
 import os
 import shutil
 import subprocess
 import sys
+from datetime import date, timedelta
 from hashlib import sha256 as digest
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
@@ -14,6 +17,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from final_benchmark import archive, load_json, sha256
 from final_graph_extract import ROOT, checked_pages, cleaned_path
+from filing_archive import normalized
 from workflow_benchmark import HOLDOUT, MODES, answers_by_case, dump, hashlib_manifest
 
 
@@ -213,6 +217,75 @@ def verify():
     print(f"图谱、抽取核验、对照题输入及得分、三份预测发布文件均已核对。\n验证记录已写入 {work}", flush=True)
 
 
+async def verify_tools():
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    reference = ROOT / STUDIES["workflow-holdout"]
+    tasks = load_json(reference.with_name("holdout_tasks.json"))["cases"]
+    cases = load_json(reference)["cases"]
+    market_as_of = load_json(ROOT / FORECAST / "forecast.json")["market_as_of"]
+    server = StdioServerParameters(
+        command=sys.executable,
+        args=[str(ROOT / "code/mcp_server.py"), "--data-dir", str(ROOT / "data"), "--as-of", market_as_of],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONUTF8": "1", "FINGRAPH_OFFLINE": "1", "PYTHON_DOTENV_DISABLED": "1"},
+    )
+    counts = {"questions": 0, "graph_references": 0, "filing_references": 0, "future_reads_rejected": 0}
+    async with stdio_client(server) as (receive, send), ClientSession(receive, send) as session:
+        await session.initialize()
+        for task in tasks:
+            key, day = task["id"], task["as_of"]
+            symbols = [candidate["symbol"] for candidate in task["candidates"]]
+            results = cases[key]["results"]
+            arguments = {"as_of": day, "business": task["category_id"], "candidates": symbols}
+            graph_result = await call_tool(session, key, "historical_peer_review", arguments)
+            initial = [row["symbol"] for row in graph_result["ranked"]]
+            if initial != [row["symbol"] for row in results["graph"]["rows"]]:
+                raise ValueError(f"{key} 的图谱查询结果与保存的答卷不同。")
+            saved = results["guided"]
+            supplements = [{field: row[field] for field in ("symbol", "source_id", "page", "quote")}
+                           for row in saved["rows"] if row["symbol"] not in initial and row["citation_supports_business"]]
+            ranked = await call_tool(session, key, "historical_peer_review", {
+                **arguments, "confirmed_filings": supplements,
+            })
+            expected_symbols = saved["expected_order"]
+            if ([ranked["start_date"], ranked["end_date"]] != cases[key]["price_dates"] or
+                [row["symbol"] for row in ranked["ranked"]] != expected_symbols or
+                set(ranked["without_evidence"]) != set(symbols) - set(expected_symbols)):
+                raise ValueError(f"{key} 的候选、顺序或交易日不一致。")
+            for row, expected in zip(ranked["ranked"], saved["rows"], strict=True):
+                actual, change = row["five_day_change_pct"], expected["actual_change_pct"]
+                if actual != change and (actual is None or change is None or
+                                         not math.isclose(actual, change, abs_tol=1e-9, rel_tol=0)):
+                    raise ValueError(f"{key} 的 {row['symbol']} 行情计算与保存的结果不同。")
+                evidence = row["evidence"]
+                selection = {"symbol": row["symbol"], "source_id": evidence["source_id"], "page": evidence["page"]}
+                page = await call_tool(session, key, "read_historical_filing", {"as_of": day, **selection})
+                if (page["available_at"] != evidence["available_at"] or page["available_at"] > day or
+                    evidence["url"] != f"{page['url']}#page={page['page']}" or
+                    normalized(evidence["quote"]) not in normalized(page["text"])):
+                    raise ValueError(f"{key} 的 {row['symbol']} 引文、日期或出处不一致。")
+                if evidence.get("origin") == "filing_search":
+                    counts["filing_references"] += 1
+                    before = (date.fromisoformat(page["available_at"]) - timedelta(days=1)).isoformat()
+                    future = await session.call_tool("read_historical_filing", {"as_of": before, **selection})
+                    if not future.isError or "not in the supplied snapshot" not in future.content[0].text:
+                        raise ValueError(f"{key} 的 {row['symbol']} 财报未通过公开日期检查。")
+                    counts["future_reads_rejected"] += 1
+                else:
+                    counts["graph_references"] += 1
+            counts["questions"] += 1
+    print(json.dumps(counts, ensure_ascii=False, indent=2))
+
+
+async def call_tool(session, case_id, name, arguments):
+    result = await session.call_tool(name, arguments)
+    if result.isError:
+        raise ValueError(f"{case_id} 的 {name} 查询失败：{result.content[0].text}")
+    return result.structuredContent or json.loads(result.content[0].text)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
@@ -220,11 +293,14 @@ def main():
     package.add_argument("--revision", default="HEAD")
     package.add_argument("--output", type=Path, default=ROOT / "docs/final/FinGragh-期末复现包.zip")
     commands.add_parser("verify", help="从解压目录离线重建和复核结果。")
+    commands.add_parser("verify-tools", help="用已保存的同业证据检查 FinGragh 的 MCP 工具及历史日期限制。")
     args = parser.parse_args()
     if args.operation == "pack":
         pack(args.revision, args.output)
-    else:
+    elif args.operation == "verify":
         verify()
+    else:
+        asyncio.run(verify_tools())
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
-import { BookOpen, FolderSearch, GitBranch, LineChart, Radar } from 'lucide-react';
+import { BookOpen, FolderSearch, GitBranch, LineChart, Radar, Table2 } from 'lucide-react';
 import type { EventItem, Health, Overview, ViewKey } from '../types';
 import { LogoMark } from './Logo';
 import { StatusDot } from './Ui';
 const NAV = [
+  { key: 'desk' as const, label: '股票研究', icon: Table2 },
   { key: 'quant' as const, label: '量化研究', icon: LineChart },
   { key: 'research' as const, label: '事件研究', icon: Radar },
   { key: 'cases' as const, label: '事件目录', icon: FolderSearch },

@@ -7,6 +7,7 @@ import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { DemoOverlay } from './components/DemoOverlay';
 import { QuantView } from './views/QuantView';
+import ResearchDesk from './views/ResearchDesk';
 import { ResearchView } from './views/ResearchView';
 import { CaseLibraryView } from './views/CaseLibraryView';
 import { KnowledgeUpdateView } from './views/KnowledgeUpdateView';
@@ -17,9 +18,9 @@ export function App() {
   const [view, setView] = useState<ViewKey>(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('view');
-    return requested === 'research' || requested === 'cases' || requested === 'update' || requested === 'sources'
+    return requested === 'desk' || requested === 'research' || requested === 'cases' || requested === 'update' || requested === 'sources'
       ? requested
-      : requested === 'quant' ? 'quant' : params.has('event') ? 'research' : 'quant';
+      : requested === 'quant' ? 'quant' : params.has('event') ? 'research' : 'desk';
   });
   const [eventId, setEventId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('event'));
   const [focusTarget, setFocusTarget] = useState<{ node: GraphNode; token: number } | null>(null);
@@ -55,7 +56,7 @@ export function App() {
   }, [view]);
 
   useEffect(() => {
-    const label = view === 'quant' ? '量化研究' : view === 'research' ? '事件研究' : view === 'cases' ? '事件目录' : view === 'update' ? '资料导入' : '资料与方法';
+    const label = view === 'desk' ? '股票研究' : view === 'quant' ? '量化研究' : view === 'research' ? '事件研究' : view === 'cases' ? '事件目录' : view === 'update' ? '资料导入' : '资料与方法';
     document.title = `${label} · FinGragh Agent`;
   }, [view]);
 
@@ -112,6 +113,10 @@ export function App() {
         ) : null}
 
         <div className="content">
+          {view === 'desk' ? <ResearchDesk
+            initialQuery={new URLSearchParams(window.location.search).get('query') ?? ''}
+            initialSymbols={(new URLSearchParams(window.location.search).get('symbols') ?? '').split(',').filter(Boolean)}
+          /> : null}
           {view === 'quant' ? <QuantView /> : null}
 
           {view === 'research' ? (

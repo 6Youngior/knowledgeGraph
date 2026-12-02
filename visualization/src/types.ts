@@ -1,4 +1,4 @@
-export type ViewKey = 'quant' | 'research' | 'cases' | 'update' | 'sources';
+export type ViewKey = 'desk' | 'quant' | 'research' | 'cases' | 'update' | 'sources';
 
 export type RelationGroup = 'direct' | 'adaptation' | 'industry' | 'distribution';
 

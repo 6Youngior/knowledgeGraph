@@ -1,0 +1,211 @@
+.business-graph-panel {
+  --biz-gold: #9a6b24;
+  --biz-gold-soft: #fcf8ef;
+  --biz-line: #e2e7ec;
+  --biz-ink: #101827;
+  --biz-muted: #586779;
+  --biz-faint: #6f7d8d;
+  margin-top: 18px;
+  border: 1px solid var(--biz-line);
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.business-graph-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 15px 18px 12px;
+}
+
+.business-graph-kicker {
+  color: var(--biz-gold);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.business-graph-head h2 {
+  margin-top: 3px;
+  color: var(--biz-ink);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.business-graph-head p {
+  margin-top: 4px;
+  color: var(--biz-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.business-graph-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.business-graph-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 31px;
+  height: 31px;
+  padding: 0 8px;
+  border: 1px solid var(--biz-line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--biz-muted);
+  font-size: 13px;
+}
+.business-graph-actions button:hover { border-color: #c9b58d; color: var(--biz-gold); }
+.business-graph-actions button.active { border-color: #d8c39d; background: var(--biz-gold-soft); color: #76551f; }
+
+.business-graph-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  min-height: 510px;
+  border-top: 1px solid var(--biz-line);
+}
+
+.business-graph-canvas {
+  min-width: 0;
+  min-height: 510px;
+  background: #fbfcfd;
+}
+
+.business-graph-canvas .react-flow__attribution {
+  background: transparent !important;
+  color: #9aa4ae;
+  font-size: 13px !important;
+}
+
+.business-graph-node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 7px 11px;
+  border: 1px solid #cfd8e1;
+  border-left: 3px solid #64748b;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--biz-ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+
+.business-graph-node span {
+  color: var(--biz-faint);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.business-graph-node strong {
+  overflow: hidden;
+  color: var(--biz-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.business-graph-node-company { border-left-color: #365f82; }
+.business-graph-node-product { border-left-color: #14776f; }
+.business-graph-node-industry { border-left-color: #a77a31; background: #fffdf9; }
+.business-graph-node.active { border-color: #b89358; border-left-color: var(--biz-gold); background: #fdf9f0; }
+.business-graph-node .react-flow__handle { width: 2px; height: 2px; min-width: 2px; min-height: 2px; opacity: 0; border: 0; }
+
+.business-graph-evidence {
+  min-width: 0;
+  max-height: 800px;
+  overflow-y: auto;
+  padding: 13px 15px 14px;
+  border-left: 1px solid var(--biz-line);
+  background: #fff;
+}
+
+.business-graph-evidence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--biz-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.business-graph-evidence-head button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--biz-faint);
+  font-size: 13px;
+}
+
+.business-graph-hint {
+  margin-top: 14px;
+  color: var(--biz-faint);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.business-graph-selected {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--biz-line);
+}
+.business-graph-selected span { color: var(--biz-gold); font-size: 13px; }
+.business-graph-selected strong { color: var(--biz-ink); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.business-graph-selected small { color: var(--biz-faint); font-size: 13px; }
+
+.business-graph-evidence-list { display: flex; flex-direction: column; gap: 13px; margin-top: 12px; }
+.business-graph-evidence-item { display: flex; flex-direction: column; gap: 5px; }
+.business-graph-evidence-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.business-graph-evidence-title span { color: var(--biz-ink); font-size: 13px; font-weight: 600; }
+.business-graph-evidence-title small { color: var(--biz-faint); font-size: 13px; }
+.business-graph-evidence-item blockquote {
+  margin: 0;
+  padding: 7px 9px;
+  border-left: 2px solid #d8c39d;
+  background: var(--biz-gold-soft);
+  color: var(--biz-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.business-graph-source { display: flex; flex-direction: column; gap: 1px; }
+.business-graph-source a { color: #76551f; font-size: 13px; font-weight: 550; line-height: 1.45; }
+.business-graph-source a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.business-graph-source span { color: var(--biz-faint); font-size: 13px; }
+.business-graph-warning { margin-top: 14px; color: #86632d; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+
+.business-graph-state {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 170px;
+  padding: 18px;
+  color: var(--biz-faint);
+  font-size: 13px;
+}
+.business-graph-state.error { color: var(--biz-muted); }
+.business-graph-state.error > svg { color: #b54437; }
+.business-graph-state > button { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; border: 1px solid var(--biz-line); border-radius: 4px; background: #fff; padding: 5px 9px; color: var(--biz-muted); font-size: 13px; }
+.business-graph-spin { animation: business-graph-spin .9s linear infinite; }
+@keyframes business-graph-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) {
+  .business-graph-layout { grid-template-columns: 1fr; }
+  .business-graph-canvas { min-height: 420px; }
+  .business-graph-evidence { max-height: none; border-top: 1px solid var(--biz-line); border-left: 0; }
+}
+
+@media (max-width: 640px) {
+  .business-graph-head { flex-direction: column; gap: 10px; padding: 13px 14px 11px; }
+  .business-graph-head h2 { font-size: 18px; }
+  .business-graph-actions { width: 100%; }
+  .business-graph-actions button:first-child { flex: 1; }
+  .business-graph-canvas { min-height: 360px; }
+  .business-graph-node { padding-left: 9px; padding-right: 9px; }
+}

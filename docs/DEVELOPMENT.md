@@ -47,7 +47,15 @@ npm ci --prefix visualization
 npm run build --prefix visualization
 ```
 
-构建结果由 FastAPI 提供，默认端口 `8017`。默认打开量化研究页；事件图谱保留独立入口及 `/?event=event%3Aglm5-release` 链接。
+构建结果由 FastAPI 提供，终端启动器默认使用端口 `8017`。首页打开股票研究工作台，量化页可通过 `/?view=quant` 进入，事件图谱可通过 `/?event=event%3Aglm5-release` 进入。
+
+只验证股票研究工作台时，可以单独启动 Web 服务，访问 `http://127.0.0.1:8017`。业务筛选、组合检查和图谱浏览使用仓库中的数据。
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app:app --app-dir code --host 127.0.0.1 --port 8017
+```
+
+工作台的 `/api/stocks/screen` 和 `/api/portfolio/analyze` 与 MCP 的 `screen_stocks` 和 `analyze_portfolio` 共用数据和计算逻辑。业务图谱通过 `/api/stocks/graph` 读取公司、产品、行业及原文证据。组合风险计算要求区间内的正权重股票有连续报价。
 
 ## Qlib 量化实验
 
@@ -126,7 +134,7 @@ npm run build --prefix visualization
 
 入图写入本地 `data/runtime/`，重复执行不增加同一事实。MCP 检测图谱和来源文件变化后刷新，`entity_relations` 返回公司、产品或模型的一跳关系及出处。仓库内已发布首轮审核后的 22 条关系证据，其中 1 条补充已有事实，因此新增关系为 21 条。[审核记录](../data/corpus/extraction_review.json)是开发样本记录，没有作为独立测试集评分。
 
-2023 年披露批次沿用同一流程，实际采集的 75 份文件中选取 72 份原始年报、中报，排除 3 份更正版本；与现有资料合并后共 168 份去重文档。首批 8 段历史文本审核采用 29 条关系证据，新增 22 条事实。片段选择优先主营业务章节，并排除风险讨论及财务表中指向该章节的引用，避免关键词较多的无关段落排在前面。
+2023 年披露批次从 75 份文件中选取 72 份原始年报、中报。随后核验了分别于 2022 年、2024 年公开的 62 份和 73 份原始披露，合并后共 303 份去重文档。片段选择优先主营业务章节，跳过风险讨论和仅在财务表中引用主营业务章节的文字。[财报语料与审核记录](../data/corpus/)
 
 ## 时间与实验
 

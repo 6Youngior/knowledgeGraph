@@ -4,12 +4,14 @@ from __future__ import annotations
 import argparse
 import os
 import threading
+from datetime import date
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
-from pydantic import StrictFloat
+from pydantic import BaseModel, StrictFloat
 
 from final_graph import GraphHistory
+from filing_archive import FilingArchive, archive_directory, filing_snapshot
 from financial_tools import FinancialResearch
 from forecast_replay import ForecastReplay
 from historical_research import historical_peer_review as review_historical_peers
@@ -170,10 +172,49 @@ def five_day_forecast(as_of: str = "latest", limit: int = 5) -> dict:
 
 
 @mcp.tool()
-def historical_peer_review(as_of: str, business: str, candidates: list[str] | None = None) -> dict:
-    """按历史日期查披露过同一细分业务的公司，附原始财报依据，并按最近五个交易日涨跌排序。指定业务名或标识，以及可选证券代码。"""
+def search_historical_filings(as_of: str, symbols: list[str], terms: list[str], limit_per_stock: int = 5) -> dict:
+    """搜索研究日及之前已公开的原始财报文本。可查找图谱遗漏，返回报告 ID、原文摘录和 PDF 页码。"""
+    archive, available = visible_filings(as_of, symbols)
+    return {"as_of": as_of, "archive_available": available,
+            "matches": archive.search_filings(symbols, terms, limit_per_stock)}
+
+
+@mcp.tool()
+def read_historical_filing(as_of: str, symbol: str, source_id: str, page: int) -> dict:
+    """读取指定历史日期可见的原始财报页。source_id 和 page 来自财报搜索或图谱证据。"""
+    archive, _ = visible_filings(as_of, [symbol])
+    return archive.read_filing_page(source_id, page)
+
+
+def visible_filings(as_of: str, symbols: list[str]) -> tuple[FilingArchive, bool]:
+    cutoff = date.fromisoformat(as_of).isoformat()
+    if cutoff != as_of or cutoff > service.as_of:
+        raise ValueError("请提供当前研究时点或之前的日期，格式为 YYYY-MM-DD。")
+    if not 1 <= len(symbols) <= 18:
+        raise ValueError("一次查询支持 1 至 18 只证券。")
+    corpus = archive_directory(DATA_DIR.parent)
+    return FilingArchive(filing_snapshot(corpus, symbols, cutoff)), any(corpus.glob("*/documents.jsonl"))
+
+
+class FilingCitation(BaseModel):
+    symbol: str
+    source_id: str
+    page: int
+    quote: str
+
+
+@mcp.tool()
+def historical_peer_review(as_of: str, business: str, candidates: list[str] | None = None,
+                           confirmed_filings: list[FilingCitation] | None = None) -> dict:
+    """查历史同业与过去五日涨跌。用原文核实实际经营后，可补传财报页和引文，工具核对出处并统一计算行情。"""
     graph = GraphHistory.from_file(DATA_DIR / "final_graph" / "graph.json")
-    return review_historical_peers(graph, ForecastReplay(DATA_DIR, service.as_of), business, as_of, candidates)
+    extra = {}
+    if confirmed_filings:
+        symbols = list(dict.fromkeys(item.symbol for item in confirmed_filings))
+        archive, _ = visible_filings(as_of, symbols)
+        for item in confirmed_filings:
+            extra[item.symbol] = {**archive.check_citation(**item.model_dump()), "origin": "filing_search"}
+    return review_historical_peers(graph, ForecastReplay(DATA_DIR, service.as_of), business, as_of, candidates, extra)
 
 
 @mcp.tool()

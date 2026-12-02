@@ -26,6 +26,7 @@ BENCHMARK = ROOT / "data/final_benchmark"
 MODEL = "gpt-6.2-sol"
 TIMEOUT = 240
 MODES = ("rag", "codex")
+GUIDED = "guided"
 BUSINESS_SCOPE = {
     "transceiver": "公司经营可交付的完整光收发模块。光芯片、光器件、客户经营的光模块和单纯光模块代工不计。",
     "server": "公司提供服务器整机，包括通用或 AI 服务器。供应处理器、交换机等部件不计。",
@@ -114,7 +115,7 @@ def generation_prompt(packets, contexts=None):
     return "\n\n".join(lines)
 
 
-def prepare(work, corpus):
+def prepare(work, corpus, include_guided=False):
     work.mkdir(parents=True, exist_ok=True)
     if any(work.glob("*-run.json")):
         raise ValueError("该目录已有实验记录，请用新的 --work 目录重新准备。")
@@ -134,7 +135,7 @@ def prepare(work, corpus):
              if report["symbol"] in symbols}
     validate_tasks(tasks_blob, reports, pages, graph.companies)
     start = perf_counter()
-    retrieval = TextRetrieval(reports, pages, tasks)
+    retrieval = None if include_guided else TextRetrieval(reports, pages, tasks)
     indexing_ms = round((perf_counter() - start) * 1000, 3)
     prepared, graph_rows, graph_ms = defaultdict(list), {}, {}
     for task in tasks:
@@ -161,14 +162,31 @@ def prepare(work, corpus):
         dump(work / f"{day}-questions.json", questions)
         contexts = {}
         query_start = perf_counter()
-        for task, _ in cases:
-            contexts[task["id"]] = [
-                {"symbol": symbol, "source_id": p.sid, "page": p.page, "quote": p.quote,
-                 "available_at": reports[p.sid][1]["available_at"]}
-                for symbol, hits in retrieval.retrieve(task).items() for p in hits
-            ]
+        if retrieval:
+            for task, _ in cases:
+                contexts[task["id"]] = [
+                    {"symbol": symbol, "source_id": p.sid, "page": p.page, "quote": p.quote,
+                     "available_at": reports[p.sid][1]["available_at"]}
+                    for symbol, hits in retrieval.retrieve(task).items() for p in hits
+                ]
         retrieval_ms = round((perf_counter() - query_start) * 1000, 3)
-        prompts = {"rag": generation_prompt(questions, contexts), "codex": generation_prompt(questions)}
+        prompts = {"codex": generation_prompt(questions)}
+        if retrieval:
+            prompts = {"rag": generation_prompt(questions, contexts), **prompts}
+        if include_guided:
+            leads = {case["id"]: [
+                {key: row[key] for key in ("symbol", "source_id", "page", "quote")}
+                for row in sorted(graph_rows[case["id"]]["ranked"], key=lambda row: row["symbol"])
+                if row["source_id"] in eligible
+            ] for case in questions}
+            prompts[GUIDED] = prompts["codex"] + (
+                "\n\nThe following evidence leads were found in the time-filtered business graph. They might be incomplete. "
+                "Use each lead only when its quote substantiates the business, and check any uncertain leads on their source page. "
+                "Search the same original filing archive for every candidate without sufficient evidence. "
+                "The absence of a graph lead says nothing about whether a company operates the business. "
+                "Calculate all changes from the same closes and apply the usual ranking and evidence rules."
+                "\n\nGRAPH LEADS (unordered, no price calculations):\n" + compact_json(leads)
+            )
         for mode, prompt in prompts.items():
             (work / f"{day}-{mode}.txt").write_text(prompt, encoding="utf-8", newline="\n")
         batches.append({
@@ -177,7 +195,7 @@ def prepare(work, corpus):
             "retrieval_query_ms": retrieval_ms,
             "rag_passages": {key: len(value) for key, value in contexts.items()},
             "prompt_chars": {key: len(value) for key, value in prompts.items()},
-            "prompt_sha256": {mode: sha256(work / f"{day}-{mode}.txt") for mode in MODES},
+            "prompt_sha256": {mode: sha256(work / f"{day}-{mode}.txt") for mode in prompts},
             "filings_sha256": sha256(work / f"{day}-filings.json"),
             "questions_sha256": sha256(work / f"{day}-questions.json"),
         })
@@ -189,10 +207,12 @@ def prepare(work, corpus):
         "schema_sha256": sha256(work / "response.schema.json"),
         "graph_warmup_ms": warmup_ms, "bm25_index_ms": indexing_ms, "graph_ms": graph_ms,
         "graph_results": graph_rows,
+        **({"modes": ["codex", GUIDED], "guided_protocol_sha256": sha256(BENCHMARK / "MATCHED.md")}
+           if include_guided else {}),
     })
     for batch in batches:
         print(f"{batch['as_of']} {len(batch['cases'])} 题, {batch['eligible_reports']} 份财报, "
-              f"RAG 输入 {batch['prompt_chars']['rag']:,} 字符", flush=True)
+              + ", ".join(f"{mode} 输入 {size:,} 字符" for mode, size in batch["prompt_chars"].items()), flush=True)
 
 
 def hashlib_manifest(reports):
@@ -226,14 +246,17 @@ def check_inputs(work, manifest, batch, mode):
 
 def live_run(work, executable, modes):
     manifest = load_json(work / "prepared.json")
+    if not set(modes) <= set(manifest.get("modes", MODES)):
+        raise ValueError("请先用 --include-guided 准备图谱辅助对照。")
     exe = codex_executable(executable)
     env = {key: value for key, value in os.environ.items()
            if "API_KEY" not in key.upper() and "AUTH_TOKEN" not in key.upper()}
     env["PYTHONUTF8"] = "1"
     build = subprocess.check_output([exe, "--version"], env=env, text=True, timeout=15).strip()
-    for batch in manifest["batches"]:
+    for index, batch in enumerate(manifest["batches"]):
         day = batch["as_of"]
-        for mode in modes:
+        order = tuple(reversed(modes)) if modes == ("codex", GUIDED) and index % 2 else modes
+        for mode in order:
             check_inputs(work, manifest, batch, mode)
             summary = work / f"{day}-{mode}-run.json"
             if summary.exists():
@@ -245,7 +268,7 @@ def live_run(work, executable, modes):
                           "--disable", "multi_agent", "--disable", "multi_agent_v2", "-c", "web_search=disabled",
                           "-c", "model_reasoning_effort=low", "-m", manifest["model"], "--json", "-C", str(isolated),
                           "--output-schema", str(work / "response.schema.json")]
-            if mode == "codex":
+            if mode in ("codex", GUIDED):
                 archive_file = work / f"{day}-filings.json"
                 server = Path(__file__).with_name("workflow_benchmark_archive.py").resolve()
                 parameters += [
@@ -281,7 +304,7 @@ def live_run(work, executable, modes):
             from_archive = [item for item in tools if item.get("server") == "benchmark_filings"]
             if status == "completed" and (len(from_archive) != len(tools) or (mode == "rag" and tools)):
                 status = "unexpected_tool"
-            if status == "completed" and mode == "codex" and not any(
+            if status == "completed" and mode in ("codex", GUIDED) and not any(
                 item["status"] == "completed" for item in from_archive
             ):
                 status = "missing_archive_query"
@@ -384,21 +407,44 @@ def totals(cases):
     }
 
 
+def quality_matched_costs(batches, cases, runs):
+    methods = ("codex", GUIDED)
+    recorded = {(run["as_of"], run["mode"]): run for run in runs}
+    pairs = []
+    for batch in batches:
+        day, questions = batch["as_of"], batch["cases"]
+        counts = {mode: sum(cases[key]["results"][mode]["complete"] for key in questions) for mode in methods}
+        pair = {"as_of": day, "questions": len(questions), "complete": counts}
+        attempts = [recorded[day, mode] for mode in methods]
+        same_settings = all(attempts[0].get(key) == attempts[1].get(key) for key in ("model", "cli"))
+        if same_settings and all(count == len(questions) for count in counts.values()):
+            pair["costs"] = {run["mode"]: {
+                "elapsed_ms": run["elapsed_ms"], "archive_calls": len(run["tools"]),
+                "input_tokens": (run.get("usage") or {}).get("input_tokens"),
+                "cached_input_tokens": (run.get("usage") or {}).get("cached_input_tokens"),
+            } for run in attempts}
+        pairs.append(pair)
+    return pairs
+
+
 def score(work, output):
     manifest = load_json(work / "prepared.json")
     task_file = BENCHMARK / "tasks.json"
     if sha256(task_file) != manifest["tasks_sha256"] or sha256(BENCHMARK / "WORKFLOW.md") != manifest["protocol_sha256"]:
         raise ValueError("人工标注或协议已变化。")
     tasks = {task["id"]: task for task in load_json(task_file)["cases"]}
+    modes = manifest.get("modes", MODES)
+    if GUIDED in modes and sha256(BENCHMARK / "MATCHED.md") != manifest["guided_protocol_sha256"]:
+        raise ValueError("图谱辅助对照的协议已变化。")
     cases, runs = {}, []
     for batch in manifest["batches"]:
         day = batch["as_of"]
-        for mode in MODES:
+        for mode in modes:
             check_inputs(work, manifest, batch, mode)
         archive_data = load_json(work / f"{day}-filings.json")["reports"]
         questions = load_json(work / f"{day}-questions.json")
         answers = {"graph": manifest["graph_results"]}
-        for mode in MODES:
+        for mode in modes:
             answers[mode], run = answers_by_case(work, batch, mode)
             runs.append(run)
         for packet in questions:
@@ -409,10 +455,13 @@ def score(work, output):
                 "results": {mode: score_case(tasks[key], packet, result.get(key, {}), archive_data)
                             for mode, result in answers.items()},
             }
-    summary = {mode: totals([case["results"][mode] for case in cases.values()]) for mode in ("graph", *MODES)}
+    summary = {mode: totals([case["results"][mode] for case in cases.values()]) for mode in ("graph", *modes)}
     public = {key: value for key, value in manifest.items() if key != "graph_results"}
-    dump(output, {"schema_version": "fingraph-workflow-eval-v1", **public, "summary": summary,
-                  "runs": runs, "cases": cases})
+    results = {"schema_version": "fingraph-workflow-eval-v1", **public, "summary": summary,
+               "runs": runs, "cases": cases}
+    if GUIDED in modes:
+        results["quality_matched_pairs"] = quality_matched_costs(manifest["batches"], cases, runs)
+    dump(output, results)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
@@ -422,14 +471,16 @@ def main():
     parser.add_argument("--work", type=Path, default=ROOT / ".fingraph/final/workflow")
     parser.add_argument("--corpus", type=Path, default=ROOT / ".fingraph/corpus")
     parser.add_argument("--codex", help="Path to the Codex CLI executable.")
-    parser.add_argument("--mode", choices=("both", *MODES), default="both", help="Only affects live runs.")
+    parser.add_argument("--mode", choices=("both", "matched", *MODES, GUIDED), default="both", help="Only affects live runs.")
+    parser.add_argument("--include-guided", action="store_true", help="Prepare a matched graph-assisted archive arm.")
     parser.add_argument("--output", type=Path, default=BENCHMARK / "workflow_results.json")
     options = parser.parse_args()
     work = options.work.resolve()
     if options.operation == "prepare":
-        prepare(work, options.corpus)
+        prepare(work, options.corpus, options.include_guided)
     elif options.operation == "run":
-        live_run(work, options.codex, MODES if options.mode == "both" else [options.mode])
+        modes = {"both": MODES, "matched": ("codex", GUIDED)}
+        live_run(work, options.codex, modes.get(options.mode, (options.mode,)))
     else:
         score(work, options.output)
 

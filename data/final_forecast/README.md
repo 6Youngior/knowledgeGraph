@@ -43,4 +43,6 @@
 .fingraph/quant-env/Scripts/python.exe code/run_final_forecast.py --train --graph data/final_graph/graph.json
 ```
 
+课程复现包带有生成本轮结果的行情快照，以及复跑全部实验的入口。[复现命令](../../docs/final/README.md#一键演示与实验复现)
+
 训练中间文件默认保存在 `.fingraph/final/forecast/`。预测的 `peer_count` 是有可用 20 日行情的同行数，`peer_examples` 列出最多四个实际纳入同行特征的证券代码。每次发布同时记录模型所用的行情清单和图谱文件哈希。本轮在两个新的工作目录完整重跑，三份 JSON 的 SHA-256 分别一致，发布标识为 `4e1ae3e1aced5743daaf`。

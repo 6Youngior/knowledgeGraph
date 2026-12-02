@@ -1,0 +1,4041 @@
+{
+  "schema_version": "fingraph-workflow-eval-v1",
+  "model": "gpt-6.2-sol",
+  "timeout_seconds_per_batch": 240,
+  "batches": [
+    {
+      "as_of": "2023-06-30",
+      "cases": [
+        "T01",
+        "T05",
+        "T09"
+      ],
+      "eligible_reports": 35,
+      "eligible_pages": 7018,
+      "retrieval_query_ms": 0.001,
+      "rag_passages": {},
+      "prompt_chars": {
+        "codex": 3056,
+        "guided": 5718
+      },
+      "prompt_sha256": {
+        "codex": "ae9ca9d76a111b6d90f7034545b8c5c85f6fd3805c7dfec0f81aaf10a93f11b3",
+        "guided": "1af90f0c2c0174e6dd356f689d0c0f25fb5577b162aef38d2017254d990f0f08"
+      },
+      "filings_sha256": "2e0d600de19ddd36fd4f973071ef86a5a57bf4ba1de6c833ca521469a06da9b3",
+      "questions_sha256": "edb5591a10cb6601f6c592467fe6af93b347691ae00f4362605fc7791447f2b8"
+    },
+    {
+      "as_of": "2024-06-28",
+      "cases": [
+        "T03",
+        "T07",
+        "T11"
+      ],
+      "eligible_reports": 38,
+      "eligible_pages": 7646,
+      "retrieval_query_ms": 0.001,
+      "rag_passages": {},
+      "prompt_chars": {
+        "codex": 3029,
+        "guided": 5292
+      },
+      "prompt_sha256": {
+        "codex": "4f496e2745deee54ae92838f4e6b53a7a682274d385af7ba7aed8ebbd7abd443",
+        "guided": "95a25d7792a2808b47096b70f094e50f07914d5a9eaabca1769045887329d958"
+      },
+      "filings_sha256": "2b1d344118cf4af702c45128bf9274ae6801e9e45cec10bc94ebc14e8ec27d1b",
+      "questions_sha256": "2e613acf4c925a0381fcfba761817a187aad006eababbd0c5d2088b9d2115034"
+    },
+    {
+      "as_of": "2026-06-30",
+      "cases": [
+        "T06",
+        "T08"
+      ],
+      "eligible_reports": 16,
+      "eligible_pages": 3447,
+      "retrieval_query_ms": 0.001,
+      "rag_passages": {},
+      "prompt_chars": {
+        "codex": 2590,
+        "guided": 4231
+      },
+      "prompt_sha256": {
+        "codex": "a10b3a05848005766da9b5cc199d1abf6d4678ca71b5843b4aa6165b3cacfb73",
+        "guided": "0ae87d7e6bdd8a71160c8e7ac0c93e3190d93aabbd3f1e5babafaa683c1ee4d0"
+      },
+      "filings_sha256": "d128baf5f32b97c198db9bb1007e2772280408d11bf3dc2adb37f642c46307ba",
+      "questions_sha256": "5051b22b95e63520131b9b6f1926c86f280da9472e38b9b2386dd1c74ffcae44"
+    },
+    {
+      "as_of": "2026-09-30",
+      "cases": [
+        "T02",
+        "T04",
+        "T10",
+        "T12"
+      ],
+      "eligible_reports": 46,
+      "eligible_pages": 9297,
+      "retrieval_query_ms": 0.001,
+      "rag_passages": {},
+      "prompt_chars": {
+        "codex": 3516,
+        "guided": 6360
+      },
+      "prompt_sha256": {
+        "codex": "2f446157999551656b6adb49b2131f0d9bd49916efb6d05dc6369640b9cca4ca",
+        "guided": "fe4faa491c88819e749ff78f6f9812da70dfdf7aa6ae0c1b77946fccbccf439d"
+      },
+      "filings_sha256": "ca0f35f92dc909d1b6c4810c7d464ffaf3320014ca0cf5b0d2b8441d5d174fde",
+      "questions_sha256": "116bffa3fe3b88ca3c39456a70c5a9fab5d986f7b6f5c92d5d829ae381a8ad78"
+    }
+  ],
+  "tasks_sha256": "44bdfe7152eb0f95b73e434ed0fa78cd9e761f5da43488ca8a90f1dc0ffb5276",
+  "protocol_sha256": "ad167287f147bf9e673b6e9a0f48bd741c50e1e356d61e200616fb894c9a5625",
+  "graph_sha256": "26a0bfacc9daae15ab08263fa9fe13021b54914ef3581854c8056b4fc3e5fba6",
+  "market_sha256": "f7c8955ed45666c6b82f35df03b9b0388fb59a97d31c2f0bfb4e46e94ac3df72",
+  "source_manifest_sha256": "078a2b54be15adad53659eddfca29479b6b20c237b9e57daf4e1d3c240eb56ca",
+  "schema_sha256": "64b65548d84c578d37edf1499fd1e9fe10ff8f884ccec084dab0f043f947670c",
+  "graph_warmup_ms": 50.807,
+  "bm25_index_ms": 0.001,
+  "graph_ms": {
+    "T01": 0.358,
+    "T02": 0.318,
+    "T03": 0.327,
+    "T04": 0.3,
+    "T05": 0.434,
+    "T06": 0.331,
+    "T07": 0.313,
+    "T08": 0.272,
+    "T09": 0.284,
+    "T10": 0.323,
+    "T11": 0.384,
+    "T12": 0.436
+  },
+  "modes": [
+    "codex",
+    "guided"
+  ],
+  "guided_protocol_sha256": "7c8e2e996d3ececad36278779278822f1a256ac261e4f9faa8d58d919e5214cc",
+  "summary": {
+    "graph": {
+      "complete": 8,
+      "exact_sets": 8,
+      "ordered_sets": 8,
+      "correct_selections": 35,
+      "incorrect_selections": 0,
+      "verified_citations": 35,
+      "verified_correct_selections": 35,
+      "correct_changes": 35,
+      "row_count": 35
+    },
+    "codex": {
+      "complete": 12,
+      "exact_sets": 12,
+      "ordered_sets": 12,
+      "correct_selections": 44,
+      "incorrect_selections": 0,
+      "verified_citations": 44,
+      "verified_correct_selections": 44,
+      "correct_changes": 44,
+      "row_count": 44
+    },
+    "guided": {
+      "complete": 12,
+      "exact_sets": 12,
+      "ordered_sets": 12,
+      "correct_selections": 44,
+      "incorrect_selections": 0,
+      "verified_citations": 44,
+      "verified_correct_selections": 44,
+      "correct_changes": 44,
+      "row_count": 44
+    }
+  },
+  "runs": [
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2023-06-30",
+      "mode": "codex",
+      "elapsed_ms": 104612.871,
+      "usage": {
+        "input_tokens": 399013,
+        "cached_input_tokens": 348544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2538,
+        "reasoning_output_tokens": 0
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "list_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "3c51ebfc662b1ffb7252a4c4bf733c30934acfd7db4e12291a5077a629549194"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2023-06-30",
+      "mode": "guided",
+      "elapsed_ms": 90139.422,
+      "usage": {
+        "input_tokens": 159171,
+        "cached_input_tokens": 118400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1722,
+        "reasoning_output_tokens": 0
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "39e19b2e39bc0d2b8c29cbbb0b4dc6cceb5601276419671b27d1407a353cc943"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2024-06-28",
+      "mode": "codex",
+      "elapsed_ms": 90689.758,
+      "usage": {
+        "input_tokens": 259061,
+        "cached_input_tokens": 210048,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2101,
+        "reasoning_output_tokens": 64
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "018deeebe4a84e74ce7f5f98cfb3c440a4cf87189917b87ed75d9230f9f36d40"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2024-06-28",
+      "mode": "guided",
+      "elapsed_ms": 88800.099,
+      "usage": {
+        "input_tokens": 204032,
+        "cached_input_tokens": 158848,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2207,
+        "reasoning_output_tokens": 12
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "0316d0a61effd1473448148dabdd08508acec53a666c935d2181cdb8316dea40"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2026-06-30",
+      "mode": "codex",
+      "elapsed_ms": 54694.923,
+      "usage": {
+        "input_tokens": 113802,
+        "cached_input_tokens": 78720,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1136,
+        "reasoning_output_tokens": 0
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "60f08723f49e8665926b836be9da0ba668dcdf8515c41f164e8894c4e69d1453"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2026-06-30",
+      "mode": "guided",
+      "elapsed_ms": 93801.338,
+      "usage": {
+        "input_tokens": 112590,
+        "cached_input_tokens": 77440,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1186,
+        "reasoning_output_tokens": 0
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "c512328ba403d4afca4895e96f00762da6990f1ef17d737d9498c7401432d105"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2026-09-30",
+      "mode": "codex",
+      "elapsed_ms": 86872.583,
+      "usage": {
+        "input_tokens": 206736,
+        "cached_input_tokens": 160640,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2150,
+        "reasoning_output_tokens": 0
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "b39080e416f56a5ac1cfe96353de16a8304d005e14dece6c8d9847ad308fca5e"
+    },
+    {
+      "status": "completed",
+      "cli": "codex-cli 0.172.0",
+      "model": "gpt-6.2-sol",
+      "as_of": "2026-09-30",
+      "mode": "guided",
+      "elapsed_ms": 102159.657,
+      "usage": {
+        "input_tokens": 179342,
+        "cached_input_tokens": 129792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3040,
+        "reasoning_output_tokens": 25
+      },
+      "tools": [
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "failed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "search_filings",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        },
+        {
+          "type": "mcp_tool_call",
+          "server": "benchmark_filings",
+          "tool": "read_filing_page",
+          "status": "completed"
+        }
+      ],
+      "response_sha256": "6470f904384d78771e8aca013107637d4dd2d7739deeaa290b89e035c6f461de"
+    }
+  ],
+  "cases": {
+    "T01": {
+      "as_of": "2023-06-30",
+      "business": "光模块",
+      "price_dates": [
+        "2023-06-21",
+        "2023-06-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "300502.SZ",
+            "300570.SZ",
+            "300308.SZ"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300502.SZ",
+              "change_pct": -3.6082474226804218,
+              "source_id": "src:filing-32c6e0754af6f641689cdbd4",
+              "page": 9,
+              "quote": "3、据 LightCounting 预测，未来五年全球光模块市场将保持两位数增长\n\n\n\n\n\n二、报告期内公司从事的主要业务\n\n\n公司需遵守《深圳证券交易所上市公司自律监管指引第4 号——创业板行业信息披露》中的“通信相关业务”的披露要\n求\n\n（一）主营业务、主要产品及用途\n\n目前，公司业务主要涵盖全系列光通信应用的光模块，公司一直致力于高性能光模块的研发、生产和销售，产品服务于\n\n数据中心、数据通信、5G 无线网络、电信传输、固网接入、智能电网、安防监控等领域的国内外客户",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.6082474226804124,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-04-27",
+                "available_at": "2023-04-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-27/1216626421.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "300570.SZ",
+              "change_pct": -4.260420509037255,
+              "source_id": "src:filing-4fc9799b468beb751c13cc9d",
+              "page": 9,
+              "quote": "有源产品主要包括实现光电信号转换的有源光缆和光模块及其重要\n\n组件",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -4.260420509037256,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年半年度报告",
+                "published_at": "2022-08-10",
+                "available_at": "2022-08-10",
+                "url": "https://static.cninfo.com.cn/finalpage/2022-08-10/1214260255.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "300308.SZ",
+              "change_pct": -8.020095092850088,
+              "source_id": "src:filing-f24b7dd4ccb4d9a98ab972ba",
+              "page": 27,
+              "quote": "高速光通信模块       8,746,316,940.16            90.71%     6,363,964,462.18            82.70%             8.01%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.020095092850093,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-04-24",
+                "available_at": "2023-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-24/1216523562.PDF#page=27"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "300502.SZ",
+            "300570.SZ",
+            "300308.SZ"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300502.SZ",
+              "change_pct": -3.61,
+              "source_id": "src:filing-32c6e0754af6f641689cdbd4",
+              "page": 13,
+              "quote": "25G、50G、100G、200G 系列光模块产品并实现批量交付。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.6082474226804124,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-04-27",
+                "available_at": "2023-04-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-27/1216626421.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "300570.SZ",
+              "change_pct": -4.26,
+              "source_id": "src:filing-4fc9799b468beb751c13cc9d",
+              "page": 9,
+              "quote": "有源产品主要包括实现光电信号转换的有源光缆和光模块及其重要\n\n组件。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -4.260420509037256,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年半年度报告",
+                "published_at": "2022-08-10",
+                "available_at": "2022-08-10",
+                "url": "https://static.cninfo.com.cn/finalpage/2022-08-10/1214260255.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "300308.SZ",
+              "change_pct": -8.02,
+              "source_id": "src:filing-f24b7dd4ccb4d9a98ab972ba",
+              "page": 28,
+              "quote": "光通信收发模块      境外                625 万只             8,377,000,019.93",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.020095092850093,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-04-24",
+                "available_at": "2023-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-24/1216523562.PDF#page=28"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "300502.SZ",
+            "300570.SZ",
+            "300308.SZ"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300502.SZ",
+              "change_pct": -3.61,
+              "source_id": "src:filing-32c6e0754af6f641689cdbd4",
+              "page": 9,
+              "quote": "目前，公司业务主要涵盖全系列光通信应用的光模块，公司一直致力于高性能光模块的研发、生产和销售",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.6082474226804124,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-04-27",
+                "available_at": "2023-04-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-27/1216626421.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "300570.SZ",
+              "change_pct": -4.26,
+              "source_id": "src:filing-8a2fec14c033272c9e94e14f",
+              "page": 11,
+              "quote": "光有源产品                光模块、有源光缆（AOC）等           实现光电信号转换",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -4.260420509037256,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-03-31",
+                "available_at": "2023-03-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-31/1216273909.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "300308.SZ",
+              "change_pct": -8.02,
+              "source_id": "src:filing-f24b7dd4ccb4d9a98ab972ba",
+              "page": 27,
+              "quote": "高速光通信模块       8,746,316,940.16            90.71%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.020095092850093,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-04-24",
+                "available_at": "2023-04-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-24/1216523562.PDF#page=27"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T05": {
+      "as_of": "2023-06-30",
+      "business": "通用处理器",
+      "price_dates": [
+        "2023-06-21",
+        "2023-06-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688008.SH",
+            "688041.SH",
+            "688047.SH"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688008.SH",
+              "change_pct": -1.172083111347899,
+              "source_id": "src:filing-ffcd526643209201c6ad73df",
+              "page": 16,
+              "quote": "其中，互连类芯片产品主要包括内存接口芯片、内存模组配套芯片、PCIe Retimer 芯\n\n片、MXC 芯片、CKD 芯片等，津逮®服务器平台产品包括津逮®CPU 和混合安全内存模组\n\n（HSDIMM®）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.1720831113478956,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "澜起科技2022年年度报告",
+                "published_at": "2023-04-28",
+                "available_at": "2023-04-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-28/1216669836.PDF#page=16"
+              }
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": -10.71428571428571,
+              "source_id": "src:filing-0da135b6e8db10b74fb4b144",
+              "page": 14,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.714285714285714,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2022年年度报告",
+                "published_at": "2023-04-18",
+                "available_at": "2023-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-18/1216442414.PDF#page=14"
+              }
+            },
+            {
+              "symbol": "688047.SH",
+              "change_pct": -17.2744306716633,
+              "source_id": "src:filing-7a90fcd9ed072b6c77082a77",
+              "page": 15,
+              "quote": "二、报告期内公司所从事的主要业务、经营模式、行业情况及研发情况说明\n(一) 主要业务、主要产品或服务情况\n  公司主营业务为处理器及配套芯片的研制、销售及服务，主要产品与服务包括\n处理器及配套芯片产品与基础软硬件解决方案业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -17.274430671663303,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "龙芯中科2022年年度报告",
+                "published_at": "2023-04-26",
+                "available_at": "2023-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-26/1216596471.PDF#page=15"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688008.SH",
+            "688041.SH",
+            "688047.SH"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688008.SH",
+              "change_pct": -1.17,
+              "source_id": "src:filing-ffcd526643209201c6ad73df",
+              "page": 24,
+              "quote": "津逮®CPU 是公司推出的一系列具有预检测、动态安全监控功能的x86 架构处理器，适用于\n\n津逮®或其他通用的服务器平台。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.1720831113478956,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "澜起科技2022年年度报告",
+                "published_at": "2023-04-28",
+                "available_at": "2023-04-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-28/1216669836.PDF#page=24"
+              }
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": -10.71,
+              "source_id": "src:filing-0da135b6e8db10b74fb4b144",
+              "page": 14,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.714285714285714,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2022年年度报告",
+                "published_at": "2023-04-18",
+                "available_at": "2023-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-18/1216442414.PDF#page=14"
+              }
+            },
+            {
+              "symbol": "688047.SH",
+              "change_pct": -17.27,
+              "source_id": "src:filing-7a90fcd9ed072b6c77082a77",
+              "page": 15,
+              "quote": "报告期内基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、\n2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -17.274430671663303,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "龙芯中科2022年年度报告",
+                "published_at": "2023-04-26",
+                "available_at": "2023-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-26/1216596471.PDF#page=15"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688008.SH",
+            "688041.SH",
+            "688047.SH"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688008.SH",
+              "change_pct": -1.17,
+              "source_id": "src:filing-ffcd526643209201c6ad73df",
+              "page": 24,
+              "quote": "津逮®CPU 是公司推出的一系列具有预检测、动态安全监控功能的x86 架构处理器，适用于\n\n津逮®或其他通用的服务器平台。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.1720831113478956,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "澜起科技2022年年度报告",
+                "published_at": "2023-04-28",
+                "available_at": "2023-04-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-28/1216669836.PDF#page=24"
+              }
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": -10.71,
+              "source_id": "src:filing-0da135b6e8db10b74fb4b144",
+              "page": 14,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.714285714285714,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2022年年度报告",
+                "published_at": "2023-04-18",
+                "available_at": "2023-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-18/1216442414.PDF#page=14"
+              }
+            },
+            {
+              "symbol": "688047.SH",
+              "change_pct": -17.27,
+              "source_id": "src:filing-7a90fcd9ed072b6c77082a77",
+              "page": 15,
+              "quote": "报告期内基于LA 架构CPU 已形成了由1C102、1C103、2K0500、2K1000LA、\n2K1500、2K2000、3A5000、3C5000、3D5000 组成的性能由低到高的完整系列。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -17.274430671663303,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "龙芯中科2022年年度报告",
+                "published_at": "2023-04-26",
+                "available_at": "2023-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-26/1216596471.PDF#page=15"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T09": {
+      "as_of": "2023-06-30",
+      "business": "芯片封装与测试",
+      "price_dates": [
+        "2023-06-21",
+        "2023-06-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688362.SH",
+            "002185.SZ",
+            "002156.SZ",
+            "600584.SH"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688362.SH",
+              "change_pct": -0.5989817310572132,
+              "source_id": "src:filing-d9cdd166ce2b2072088db5aa",
+              "page": 13,
+              "quote": "(一) 主要业务、主要产品或服务情况\n  公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供集成电路封装与测试解\n决方案，并收取封装和测试服务加工费",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.5989817310572028,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "甬矽电子2022年年度报告",
+                "published_at": "2023-04-21",
+                "available_at": "2023-04-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216498007.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "002185.SZ",
+              "change_pct": -1.4084507042253613,
+              "source_id": "src:filing-7e1246dd8674564460b5bdfc",
+              "page": 13,
+              "quote": "报告期，公司的主营业务为集成电路封装测试，目前公司集成电路封装产品主要有\n\nDIP/SDIP、SOT、SOP、SSOP、TSSOP/ETSSOP、QFP/LQFP/TQFP、QFN/DFN、BGA/LGA、FC、\n\n\n\n                                                                                                        13",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.408450704225352,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-03-28",
+                "available_at": "2023-03-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-28/1216235113.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "002156.SZ",
+              "change_pct": -3.3978494623655875,
+              "source_id": "src:filing-71d2143471a588275a021576",
+              "page": 16,
+              "quote": "集成电路封装测试    20,997,778,004.80        97.99%   15,554,971,715.45         98.37%            34.99%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.3978494623655915,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-03-30",
+                "available_at": "2023-03-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-30/1216261971.PDF#page=16"
+              }
+            },
+            {
+              "symbol": "600584.SH",
+              "change_pct": -7.179487179487176,
+              "source_id": "src:filing-7feb5ebdffd2eb0f52297011",
+              "page": 9,
+              "quote": "二、报告期内公司所处行业情况\n\n  公司所属行业为半导体芯片成品制造和测试子行业，半导体行业根据不同的产品分类主要包\n括集成电路、分立器件、光电子器件和传感器等四个大类，广泛应用于通信类、高性能计算、消\n费类、汽车和工业等重要领域",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.17948717948718,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "江苏长电科技股份有限公司2022年年度报告",
+                "published_at": "2023-03-31",
+                "available_at": "2023-03-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-31/1216269388.PDF#page=9"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688362.SH",
+            "002185.SZ",
+            "002156.SZ",
+            "600584.SH"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688362.SH",
+              "change_pct": -0.6,
+              "source_id": "src:filing-d9cdd166ce2b2072088db5aa",
+              "page": 13,
+              "quote": "公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供集成电路封装与测试解\n决方案，并收取封装和测试服务加工费。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.5989817310572028,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "甬矽电子2022年年度报告",
+                "published_at": "2023-04-21",
+                "available_at": "2023-04-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216498007.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "002185.SZ",
+              "change_pct": -1.41,
+              "source_id": "src:filing-7e1246dd8674564460b5bdfc",
+              "page": 14,
+              "quote": "公司为专业的集成电路封装测试代工企业，经营模式为根据客户要求及行业技术标准\n\n和规范，为客户提供专业的集成电路封装测试服务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.408450704225352,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-03-28",
+                "available_at": "2023-03-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-28/1216235113.PDF#page=14"
+              }
+            },
+            {
+              "symbol": "002156.SZ",
+              "change_pct": -3.4,
+              "source_id": "src:filing-71d2143471a588275a021576",
+              "page": 12,
+              "quote": "公司是集成电路封装测试服务提供商，为全球客户提供设计仿真和封装测试一站式服务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.3978494623655915,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-03-30",
+                "available_at": "2023-03-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-30/1216261971.PDF#page=12"
+              }
+            },
+            {
+              "symbol": "600584.SH",
+              "change_pct": -7.18,
+              "source_id": "src:filing-7feb5ebdffd2eb0f52297011",
+              "page": 86,
+              "quote": "本公司及其子公司（以下合称“本集团”）的主要经营活动为：集成电路的封装与测试",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.17948717948718,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "江苏长电科技股份有限公司2022年年度报告",
+                "published_at": "2023-03-31",
+                "available_at": "2023-03-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-31/1216269388.PDF#page=86"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688362.SH",
+            "002185.SZ",
+            "002156.SZ",
+            "600584.SH"
+          ],
+          "reported_dates": [
+            "2023-06-21",
+            "2023-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688362.SH",
+              "change_pct": -0.6,
+              "source_id": "src:filing-d9cdd166ce2b2072088db5aa",
+              "page": 13,
+              "quote": "公司主要从事集成电路的封装和测试业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.5989817310572028,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "甬矽电子2022年年度报告",
+                "published_at": "2023-04-21",
+                "available_at": "2023-04-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216498007.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "002185.SZ",
+              "change_pct": -1.41,
+              "source_id": "src:filing-7e1246dd8674564460b5bdfc",
+              "page": 13,
+              "quote": "报告期，公司的主营业务为集成电路封装测试",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.408450704225352,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-03-28",
+                "available_at": "2023-03-28",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-28/1216235113.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "002156.SZ",
+              "change_pct": -3.4,
+              "source_id": "src:filing-71d2143471a588275a021576",
+              "page": 16,
+              "quote": "集成电路封装测试    20,997,778,004.80        97.99%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.3978494623655915,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2022年年度报告",
+                "published_at": "2023-03-30",
+                "available_at": "2023-03-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-03-30/1216261971.PDF#page=16"
+              }
+            },
+            {
+              "symbol": "600584.SH",
+              "change_pct": -7.18,
+              "source_id": "src:filing-ca2e32b26c13e00da57f36c9",
+              "page": 8,
+              "quote": "提供全方位的芯片成品制造一站式\n服务，包括集成电路的系统集成、设计仿真、技术开发、产品认证、晶圆中测、晶圆级中道封装\n测试、系统级封装测试、芯片成品测试",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.17948717948718,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "江苏长电科技股份有限公司2022年半年度报告",
+                "published_at": "2022-08-19",
+                "available_at": "2022-08-19",
+                "url": "https://static.cninfo.com.cn/finalpage/2022-08-19/1214332274.PDF#page=8"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T03": {
+      "as_of": "2024-06-28",
+      "business": "服务器",
+      "price_dates": [
+        "2024-06-21",
+        "2024-06-28"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "603019.SH",
+            "603296.SH",
+            "000977.SZ",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 0.5920078934385842,
+              "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+              "page": 16,
+              "quote": "1.高端计算机\n\n  高端计算机产品主要包括机架式服务器、高密度服务器、刀片服务器、超融合一体机产品\n\n等，能够面向多种应用场景，兼顾性能、能效、应用生态，具有领先的计算密度和节能性，产品\n\n整合高速网络和存储技术，可实现超大规模线性扩展",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 0.5920078934385792,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2023年年度报告",
+                "published_at": "2024-04-18",
+                "available_at": "2024-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=16"
+              }
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -3.361344537815125,
+              "source_id": "src:filing-01e856fc13f47c7be57e17c1",
+              "page": 15,
+              "quote": "随着服务器日益成为支撑人工智能、工业互联网、物联网等新型基础设施建设发展的重要引\n\n擎，公司数据产品业务发展迅速，是国内为数不多能够提供从通用服务器、异构人工智能服务器、\n\n交换机数通产品到存储服务器等全栈式产品组合的厂商，并正在发力企业级数据中心蓝海市场",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.361344537815126,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2023年半年度报告",
+                "published_at": "2023-08-31",
+                "available_at": "2023-08-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217714474.PDF#page=15"
+              }
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -3.5466666666666646,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 15,
+              "quote": "服务器及部件         65,239,594,371.29          99.04%   69,057,910,998.42          99.18%    -5.53%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.546666666666667,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=15"
+              }
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -3.9359861591695466,
+              "source_id": "src:filing-b792615deaf10a71a0606cdc",
+              "page": 11,
+              "quote": "2、服务器：通用服务器、人工智能服务器、塑合刀片服务器、关键业务服务器、边缘服务器等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.93598615916955,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-30",
+                "available_at": "2024-04-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-30/1219912267.PDF#page=11"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "603019.SH",
+            "603296.SH",
+            "000977.SZ",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 0.59,
+              "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+              "page": 16,
+              "quote": "高端计算机产品主要包括机架式服务器、高密度服务器、刀片服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 0.5920078934385792,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2023年年度报告",
+                "published_at": "2024-04-18",
+                "available_at": "2024-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=16"
+              }
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -3.36,
+              "source_id": "src:filing-8c0e1a5420ec7c2d2439efec",
+              "page": 15,
+              "quote": "公司数据产品业务主要包括通用服务器、交换机与AI 服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.361344537815126,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2023年年度报告",
+                "published_at": "2024-04-25",
+                "available_at": "2024-04-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-25/1219794475.PDF#page=15"
+              }
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -3.55,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 11,
+              "quote": "公司研制了中国第一台整机柜服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.546666666666667,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -3.94,
+              "source_id": "src:filing-4dcdc2280f8683512f1b63da",
+              "page": 16,
+              "quote": "公司AI 服务器获得7 项冠军",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.93598615916955,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年半年度报告",
+                "published_at": "2023-08-25",
+                "available_at": "2023-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217635185.PDF#page=16"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "603019.SH",
+            "603296.SH",
+            "000977.SZ",
+            "000938.SZ"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 0.59,
+              "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+              "page": 16,
+              "quote": "高端计算机产品主要包括机架式服务器、高密度服务器、刀片服务器、超融合一体机产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 0.5920078934385792,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2023年年度报告",
+                "published_at": "2024-04-18",
+                "available_at": "2024-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=16"
+              }
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -3.36,
+              "source_id": "src:filing-01e856fc13f47c7be57e17c1",
+              "page": 15,
+              "quote": "报告期内公司为服务器品牌厂商\n\n提供通用型服务器、为云计算系统集成商提供定制型服务器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.361344537815126,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2023年半年度报告",
+                "published_at": "2023-08-31",
+                "available_at": "2023-08-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-31/1217714474.PDF#page=15"
+              }
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -3.55,
+              "source_id": "src:filing-e5bad17b88b37d765f9f72f4",
+              "page": 11,
+              "quote": "公司研制了中国第一台整机柜服务器、\n\n\n第一台OTII 边缘服务器、全球计算密度最高的AI 服务器等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.546666666666667,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告（更新前）",
+                "published_at": "2024-04-20",
+                "available_at": "2024-04-20",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-20/1219703600.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -3.94,
+              "source_id": "src:filing-b792615deaf10a71a0606cdc",
+              "page": 11,
+              "quote": "2、服务器：通用服务器、人工智能服务器、塑合刀片服务器、关键业务服务器、边缘服务器等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.93598615916955,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-30",
+                "available_at": "2024-04-30",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-30/1219912267.PDF#page=11"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T07": {
+      "as_of": "2024-06-28",
+      "business": "晶圆代工",
+      "price_dates": [
+        "2024-06-21",
+        "2024-06-28"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688981.SH",
+            "688347.SH",
+            "688249.SH"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688981.SH",
+              "change_pct": -5.43589743589743,
+              "source_id": "src:filing-c26951660ae179cd1880b509",
+              "page": 13,
+              "quote": "(二)主要经营模式\n\n1. 盈利模式\n\n  公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务，并提供设计服务与IP\n支持、光掩模制造等配套服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.435897435897436,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中芯国际2023年年度报告",
+                "published_at": "2024-03-29",
+                "available_at": "2024-03-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219447098.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688347.SH",
+              "change_pct": -6.858924395946997,
+              "source_id": "src:filing-77ddb35e2a024dbcabe3f859",
+              "page": 17,
+              "quote": "(二) 主要经营模式\n1、盈利模式\n公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务从而实\n现收入和利润",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.858924395947,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华虹半导体有限公司2023年年度报告",
+                "published_at": "2024-03-29",
+                "available_at": "2024-03-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219453558.PDF#page=17"
+              }
+            },
+            {
+              "symbol": "688249.SH",
+              "change_pct": -7.315521628498733,
+              "source_id": "src:filing-5279366a7dbe424212ba4c05",
+              "page": 14,
+              "quote": "(一) 主要业务、主要产品或服务情况\n  公司主要从事12 英寸晶圆代工业务，致力于研发及应用行业先进的工艺，为客户提供不同工\n\n艺平台、多种制程节点的晶圆代工服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.315521628498728,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "晶合集成2023年年度报告",
+                "published_at": "2024-04-15",
+                "available_at": "2024-04-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-15/1219612124.PDF#page=14"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688981.SH",
+            "688347.SH",
+            "688249.SH"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688981.SH",
+              "change_pct": -5.44,
+              "source_id": "src:filing-c26951660ae179cd1880b509",
+              "page": 19,
+              "quote": "向全球客户提供8 英寸和12 英寸晶圆代工",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.435897435897436,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中芯国际2023年年度报告",
+                "published_at": "2024-03-29",
+                "available_at": "2024-03-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219447098.PDF#page=19"
+              }
+            },
+            {
+              "symbol": "688347.SH",
+              "change_pct": -6.86,
+              "source_id": "src:filing-77ddb35e2a024dbcabe3f859",
+              "page": 17,
+              "quote": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.858924395947,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华虹半导体有限公司2023年年度报告",
+                "published_at": "2024-03-29",
+                "available_at": "2024-03-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219453558.PDF#page=17"
+              }
+            },
+            {
+              "symbol": "688249.SH",
+              "change_pct": -7.32,
+              "source_id": "src:filing-5279366a7dbe424212ba4c05",
+              "page": 18,
+              "quote": "公司主要从事12 英寸晶圆代工业务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.315521628498728,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "晶合集成2023年年度报告",
+                "published_at": "2024-04-15",
+                "available_at": "2024-04-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-15/1219612124.PDF#page=18"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688981.SH",
+            "688347.SH",
+            "688249.SH"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688981.SH",
+              "change_pct": -5.44,
+              "source_id": "src:filing-c26951660ae179cd1880b509",
+              "page": 13,
+              "quote": "公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -5.435897435897436,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中芯国际2023年年度报告",
+                "published_at": "2024-03-29",
+                "available_at": "2024-03-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219447098.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688347.SH",
+              "change_pct": -6.86,
+              "source_id": "src:filing-77ddb35e2a024dbcabe3f859",
+              "page": 17,
+              "quote": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.858924395947,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华虹半导体有限公司2023年年度报告",
+                "published_at": "2024-03-29",
+                "available_at": "2024-03-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-29/1219453558.PDF#page=17"
+              }
+            },
+            {
+              "symbol": "688249.SH",
+              "change_pct": -7.32,
+              "source_id": "src:filing-5279366a7dbe424212ba4c05",
+              "page": 14,
+              "quote": "公司主要从事12 英寸晶圆代工业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -7.315521628498728,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "晶合集成2023年年度报告",
+                "published_at": "2024-04-15",
+                "available_at": "2024-04-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-15/1219612124.PDF#page=14"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T11": {
+      "as_of": "2024-06-28",
+      "business": "液冷设备与系统",
+      "price_dates": [
+        "2024-06-21",
+        "2024-06-28"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "603019.SH",
+            "603912.SH",
+            "002837.SZ",
+            "002335.SZ",
+            "301018.SZ"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "603019.SH",
+            "603912.SH",
+            "002335.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002837.SZ",
+              "change_pct": -3.723816912335143,
+              "source_id": "src:filing-49c875154c7181f805be0eeb",
+              "page": 12,
+              "quote": "公司对冷板、\n\n浸没等液冷技术平台长期投入，2022 年8 月Intel 与英维克等20 家合作伙伴联合发布了《绿色数据中心创新实践：冷\n\n板液冷系统设计参考》白皮书",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.7238169123351437,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-16",
+                "available_at": "2024-04-16",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-16/1219623801.PDF#page=12"
+              }
+            },
+            {
+              "symbol": "301018.SZ",
+              "change_pct": -8.730691739422436,
+              "source_id": "src:filing-6abf7bee79d11846cee60e1f",
+              "page": 11,
+              "quote": "主\n\n要产品包括房间级精密空调、列间行级精密空调、机柜级背板空调、元件级液冷温控系统、直接蒸发冷却空调机组、间\n\n接蒸发冷却空调机组、蒸发冷却冷水机组、自然冷却冷水机组、DPC 相变冷却系统、氟泵自然冷却机组、氟泵双循环机\n\n组、机架式空调机组、恒湿机组、新风机组等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.730691739422431,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-29",
+                "available_at": "2024-04-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-29/1219866326.PDF#page=11"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "603019.SH",
+            "603912.SH",
+            "002837.SZ",
+            "002335.SZ",
+            "301018.SZ"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 0.59,
+              "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+              "page": 17,
+              "quote": "公司产品覆盖通用、高端计算机、液冷机房硬件设备",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 0.5920078934385792,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2023年年度报告",
+                "published_at": "2024-04-18",
+                "available_at": "2024-04-18",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-18/1219653314.PDF#page=17"
+              }
+            },
+            {
+              "symbol": "603912.SH",
+              "change_pct": -1.17,
+              "source_id": "src:filing-b70beafbff7142869ee5205b",
+              "page": 37,
+              "quote": "1.国防科大计算机机房：\n                                       采用冷板液冷系统",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.1686143572621035,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "603912：佳力图2023年年度报告",
+                "published_at": "2024-03-22",
+                "available_at": "2024-03-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-22/1225670083.pdf#page=37"
+              }
+            },
+            {
+              "symbol": "002837.SZ",
+              "change_pct": -3.72,
+              "source_id": "src:filing-49c875154c7181f805be0eeb",
+              "page": 12,
+              "quote": "公司已推出针对算力设备和数据中心的Coolinside 液冷机柜及全链条液冷解决方案",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.7238169123351437,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-16",
+                "available_at": "2024-04-16",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-16/1219623801.PDF#page=12"
+              }
+            },
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -6.16,
+              "source_id": "src:filing-5cb5d280b26c79005434d98c",
+              "page": 11,
+              "quote": "为客户提供液冷数据中心全生命周期服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.163021868787276,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-26",
+                "available_at": "2024-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-26/1219828957.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "301018.SZ",
+              "change_pct": -8.73,
+              "source_id": "src:filing-6abf7bee79d11846cee60e1f",
+              "page": 11,
+              "quote": "产品包括房间级精密空调、列间行级精密空调、机柜级背板空调、元件级液冷温控系统",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.730691739422431,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-29",
+                "available_at": "2024-04-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-29/1219866326.PDF#page=11"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "603019.SH",
+            "603912.SH",
+            "002837.SZ",
+            "002335.SZ",
+            "301018.SZ"
+          ],
+          "reported_dates": [
+            "2024-06-21",
+            "2024-06-28"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": 0.59,
+              "source_id": "src:filing-98da5ba22cc28b94570b2a2f",
+              "page": 11,
+              "quote": "公司产品覆盖通用、高端计算机、液冷机房硬件设备、分布式存储产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 0.5920078934385792,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2023年半年度报告",
+                "published_at": "2023-08-25",
+                "available_at": "2023-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2023-08-25/1217637210.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "603912.SH",
+              "change_pct": -1.17,
+              "source_id": "src:filing-b70beafbff7142869ee5205b",
+              "page": 46,
+              "quote": "边缘云计算产品系列包括集装箱数据中心、一\n\n体化柜、单联柜、户外柜以及液冷边缘计算柜等五个产品种类",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.1686143572621035,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "603912：佳力图2023年年度报告",
+                "published_at": "2024-03-22",
+                "available_at": "2024-03-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-03-22/1225670083.pdf#page=46"
+              }
+            },
+            {
+              "symbol": "002837.SZ",
+              "change_pct": -3.72,
+              "source_id": "src:filing-49c875154c7181f805be0eeb",
+              "page": 12,
+              "quote": "公司已推出针对算力设备和数据中心的Coolinside 液冷机柜及全链条液冷解决方案",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -3.7238169123351437,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-16",
+                "available_at": "2024-04-16",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-16/1219623801.PDF#page=12"
+              }
+            },
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -6.16,
+              "source_id": "src:filing-5cb5d280b26c79005434d98c",
+              "page": 11,
+              "quote": "为客户提供液冷数据中心全生命周期服务，成功交付中国移动长三角地区液冷数据中\n\n心、海外液冷集装箱等项目。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.163021868787276,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-26",
+                "available_at": "2024-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-26/1219828957.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "301018.SZ",
+              "change_pct": -8.73,
+              "source_id": "src:filing-6abf7bee79d11846cee60e1f",
+              "page": 11,
+              "quote": "主\n\n要产品包括房间级精密空调、列间行级精密空调、机柜级背板空调、元件级液冷温控系统",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.730691739422431,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2023年年度报告",
+                "published_at": "2024-04-29",
+                "available_at": "2024-04-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2024-04-29/1219866326.PDF#page=11"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T06": {
+      "as_of": "2026-06-30",
+      "business": "通用处理器",
+      "price_dates": [
+        "2026-06-23",
+        "2026-06-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688008.SH",
+            "688041.SH",
+            "688047.SH"
+          ],
+          "reported_dates": [
+            "2026-06-23",
+            "2026-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688008.SH",
+              "change_pct": 20.162386853657587,
+              "source_id": "src:filing-f443d9e6b46c8b9136a59527",
+              "page": 18,
+              "quote": "津逮®产品主要包括津逮®CPU 及数据保护和可信计算加速芯片等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 20.16238685365759,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "澜起科技2025年年度报告",
+                "published_at": "2026-03-31",
+                "available_at": "2026-03-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225057736.PDF#page=18"
+              }
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": 16.813880126182966,
+              "source_id": "src:filing-abe3c5f80e80e2b6a56d243c",
+              "page": 13,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 16.813880126182966,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2025年年度报告",
+                "published_at": "2026-04-08",
+                "available_at": "2026-04-08",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225083088.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688047.SH",
+              "change_pct": 8.853543528749363,
+              "source_id": "src:filing-eb8cf423ee31b77589b431ab",
+              "page": 16,
+              "quote": "龙芯中科技术股份有限公司2025 年年度报告\n\n\n\n         第三节 管理层讨论与分析\n\n一、报告期内公司所从事的主要业务、经营模式、行业情况说明\n\n(一) 主要业务、主要产品或服务情况\n\n  公司主营业务为处理器及配套芯片的研制、销售及服务，主要通过向客户销售处理器及配套\n芯片与提供基础软硬件解决方案获取业务收入",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.853543528749384,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "龙芯中科2025年年度报告",
+                "published_at": "2026-04-29",
+                "available_at": "2026-04-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225234886.PDF#page=16"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688008.SH",
+            "688041.SH",
+            "688047.SH"
+          ],
+          "reported_dates": [
+            "2026-06-23",
+            "2026-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688008.SH",
+              "change_pct": 20.16,
+              "source_id": "src:filing-f443d9e6b46c8b9136a59527",
+              "page": 28,
+              "quote": "我们先后推出了第一代至第六代津逮®CPU",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 20.16238685365759,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "澜起科技2025年年度报告",
+                "published_at": "2026-03-31",
+                "available_at": "2026-03-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225057736.PDF#page=28"
+              }
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": 16.81,
+              "source_id": "src:filing-abe3c5f80e80e2b6a56d243c",
+              "page": 13,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 16.813880126182966,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2025年年度报告",
+                "published_at": "2026-04-08",
+                "available_at": "2026-04-08",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225083088.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688047.SH",
+              "change_pct": 8.85,
+              "source_id": "src:filing-eb8cf423ee31b77589b431ab",
+              "page": 17,
+              "quote": "龙芯3A5000 是面向个人计算机、服务器等信息化领域的64 位4 核通用处理器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.853543528749384,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "龙芯中科2025年年度报告",
+                "published_at": "2026-04-29",
+                "available_at": "2026-04-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225234886.PDF#page=17"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688008.SH",
+            "688041.SH",
+            "688047.SH"
+          ],
+          "reported_dates": [
+            "2026-06-23",
+            "2026-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688008.SH",
+              "change_pct": 20.16,
+              "source_id": "src:filing-f443d9e6b46c8b9136a59527",
+              "page": 28,
+              "quote": "津逮®CPU 是一系列具有预检测、动态安全监控功能的x86 架构处理器，适用于津逮®或其他\n通用的服务器平台。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 20.16238685365759,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "澜起科技2025年年度报告",
+                "published_at": "2026-03-31",
+                "available_at": "2026-03-31",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225057736.PDF#page=28"
+              }
+            },
+            {
+              "symbol": "688041.SH",
+              "change_pct": 16.81,
+              "source_id": "src:filing-abe3c5f80e80e2b6a56d243c",
+              "page": 13,
+              "quote": "公司的产品包括海光通用处理器（CPU）和海光协处理器（DCU）",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 16.813880126182966,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "海光信息技术股份有限公司2025年年度报告",
+                "published_at": "2026-04-08",
+                "available_at": "2026-04-08",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225083088.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688047.SH",
+              "change_pct": 8.85,
+              "source_id": "src:filing-eb8cf423ee31b77589b431ab",
+              "page": 17,
+              "quote": "龙芯3A5000 是面向个人计算机、服务器等信息化领域的64 位4 核通用处理器",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 8.853543528749384,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "龙芯中科2025年年度报告",
+                "published_at": "2026-04-29",
+                "available_at": "2026-04-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225234886.PDF#page=17"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T08": {
+      "as_of": "2026-06-30",
+      "business": "晶圆代工",
+      "price_dates": [
+        "2026-06-23",
+        "2026-06-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "688347.SH",
+            "688981.SH",
+            "688249.SH"
+          ],
+          "reported_dates": [
+            "2026-06-23",
+            "2026-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688347.SH",
+              "change_pct": 15.139687756778986,
+              "source_id": "src:filing-cfa3a9f72f185f97896f3d04",
+              "page": 11,
+              "quote": "新增重要非主营业务情况\n□适用√不适用\n\n(二) 主要经营模式\n\n1、盈利模式\n\n公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务从而实\n现收入和利润",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 15.139687756778965,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225039291.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "688981.SH",
+              "change_pct": 12.081863091037404,
+              "source_id": "src:filing-c022cf9323967f66a239ce4f",
+              "page": 13,
+              "quote": "新增重要非主营业务情况\n\n□适用√不适用\n\n\n  主要经营模式\n\n1.盈利模式\n\n  公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务，并提供设计服务与IP\n支持、光掩模制造等配套服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 12.081863091037404,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中芯国际2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037057.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688249.SH",
+              "change_pct": 6.5908270133622215,
+              "source_id": "src:filing-e670646db30465a17ab7072c",
+              "page": 13,
+              "quote": "(一) 主要业务、主要产品或服务情况\n  公司主要从事12 英寸晶圆代工业务，致力于研发及应用行业先进的工艺，为客户提供不同工\n艺平台、多种制程节点的晶圆代工服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.590827013362224,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "晶合集成2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037053.PDF#page=13"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "688347.SH",
+            "688981.SH",
+            "688249.SH"
+          ],
+          "reported_dates": [
+            "2026-06-23",
+            "2026-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688347.SH",
+              "change_pct": 15.14,
+              "source_id": "src:filing-cfa3a9f72f185f97896f3d04",
+              "page": 11,
+              "quote": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 15.139687756778965,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225039291.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "688981.SH",
+              "change_pct": 12.08,
+              "source_id": "src:filing-c022cf9323967f66a239ce4f",
+              "page": 13,
+              "quote": "公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 12.081863091037404,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中芯国际2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037057.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688249.SH",
+              "change_pct": 6.59,
+              "source_id": "src:filing-e670646db30465a17ab7072c",
+              "page": 13,
+              "quote": "公司主要从事12 英寸晶圆代工业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.590827013362224,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "晶合集成2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037053.PDF#page=13"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "688347.SH",
+            "688981.SH",
+            "688249.SH"
+          ],
+          "reported_dates": [
+            "2026-06-23",
+            "2026-06-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "688347.SH",
+              "change_pct": 15.14,
+              "source_id": "src:filing-cfa3a9f72f185f97896f3d04",
+              "page": 11,
+              "quote": "公司主要从事基于多种工艺节点、不同技术的特色工艺平台的可定制半导体晶圆代工服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 15.139687756778965,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225039291.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "688981.SH",
+              "change_pct": 12.08,
+              "source_id": "src:filing-c022cf9323967f66a239ce4f",
+              "page": 13,
+              "quote": "公司主要从事基于多种技术节点和技术平台的集成电路晶圆代工业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 12.081863091037404,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中芯国际2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037057.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "688249.SH",
+              "change_pct": 6.59,
+              "source_id": "src:filing-e670646db30465a17ab7072c",
+              "page": 13,
+              "quote": "公司主要从事12 英寸晶圆代工业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": 6.590827013362224,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "晶合集成2025年年度报告",
+                "published_at": "2026-03-27",
+                "available_at": "2026-03-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225037053.PDF#page=13"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T02": {
+      "as_of": "2026-09-30",
+      "business": "光模块",
+      "price_dates": [
+        "2026-09-22",
+        "2026-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "300570.SZ",
+            "300308.SZ",
+            "300502.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "300570.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300308.SZ",
+              "change_pct": -12.8738411060624,
+              "source_id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+              "page": 10,
+              "quote": "（二）主要产品及应用场景\n\n  产品系列         图片               特点            应用场景\n\n\n                              公司提供全面的1.6T OSFP 224 光模块产  主要用于1.6T 以太\n                          品组合，并在业界率先出货1.6T DR8 网、数据中心及云网\n1.6T OSFP                                            OSFP224 产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.873841106062406,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-22",
+                "available_at": "2026-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225491753.PDF#page=10"
+              }
+            },
+            {
+              "symbol": "300502.SZ",
+              "change_pct": -14.505494505494509,
+              "source_id": "src:filing-bc164fb2026947ef377e0f24",
+              "page": 9,
+              "quote": "成都新易盛通信技术股份有限公司2026 年半年度报告全文\n\n\n         第三节管理层讨论与分析\n\n\n一、报告期内公司从事的主要业务\n\n\n（一）主营业务、主要产品及用途\n\n目前，公司系全球光互联解决方案的领导者和创新者，业务主要涵盖全系列光通信应用的光模块的研发、生产和销售，\n产品服务于人工智能算力集群(AI Cluster)、云数据中心、电信网络（传输网络、5G 无线网络、FTTx 固定接入）等领域\n\n的国内外客户",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -14.505494505494505,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-25",
+                "available_at": "2026-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499406.PDF#page=9"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "300570.SZ",
+            "300308.SZ",
+            "300502.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300570.SZ",
+              "change_pct": -6.64,
+              "source_id": "src:filing-5323a0839637da4b12baa2b8",
+              "page": 10,
+              "quote": "光模块、有源光缆 实现光电 光有源产品 (AOC)等 信号转换",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.642926228787479,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-15",
+                "available_at": "2026-08-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475478.PDF#page=10"
+              }
+            },
+            {
+              "symbol": "300308.SZ",
+              "change_pct": -12.87,
+              "source_id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+              "page": 24,
+              "quote": "公司继续为全球大多数头部云服务厂商及AI 计算解决方案提供商批量交付高速光模块产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.873841106062406,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-22",
+                "available_at": "2026-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225491753.PDF#page=24"
+              }
+            },
+            {
+              "symbol": "300502.SZ",
+              "change_pct": -14.51,
+              "source_id": "src:filing-bc164fb2026947ef377e0f24",
+              "page": 15,
+              "quote": "公司已成功推出业界最新的基于单波200G 光器件的800G/1.6T 光模块产品",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -14.505494505494505,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-25",
+                "available_at": "2026-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499406.PDF#page=15"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "300570.SZ",
+            "300308.SZ",
+            "300502.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "300570.SZ",
+              "change_pct": -6.64,
+              "source_id": "src:filing-5323a0839637da4b12baa2b8",
+              "page": 10,
+              "quote": "光模块、有源光缆  实现光电\n光有源产品\n              （AOC）等   信号转换",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.642926228787479,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-15",
+                "available_at": "2026-08-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475478.PDF#page=10"
+              }
+            },
+            {
+              "symbol": "300308.SZ",
+              "change_pct": -12.87,
+              "source_id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+              "page": 10,
+              "quote": "公司光模块产品可通过实现电信号与光信号的相互转换来传输海量数据",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.873841106062406,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-22",
+                "available_at": "2026-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225491753.PDF#page=10"
+              }
+            },
+            {
+              "symbol": "300502.SZ",
+              "change_pct": -14.51,
+              "source_id": "src:filing-bc164fb2026947ef377e0f24",
+              "page": 9,
+              "quote": "业务主要涵盖全系列光通信应用的光模块的研发、生产和销售",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -14.505494505494505,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-25",
+                "available_at": "2026-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499406.PDF#page=9"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T04": {
+      "as_of": "2026-09-30",
+      "business": "服务器",
+      "price_dates": [
+        "2026-09-22",
+        "2026-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "603019.SH",
+            "603296.SH",
+            "000938.SZ",
+            "000977.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "603019.SH"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603296.SH",
+              "change_pct": -6.805955210809477,
+              "source_id": "src:filing-d30d1f625f9f0dd5e6e59aed",
+              "page": 11,
+              "quote": "在数据中心领域，公司已构建AI 服务器、通用服务器、交换机、存储服务器等全栈式产品组\n合，在各大CSP 客户中已经建立了核心供应商地位，同时持续开拓行业以及渠道市场客户",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.805955210809458,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2025年年度报告",
+                "published_at": "2026-03-24",
+                "available_at": "2026-03-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225025934.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -8.143322475570047,
+              "source_id": "src:filing-42d0dec3e163249587eba5ca",
+              "page": 9,
+              "quote": "2、服务器：通用计算服务器、人工智能计算服务器、关键业务计算服务器、边缘计算服务器等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.143322475570033,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524307.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -8.620928620928614,
+              "source_id": "src:filing-396f017d7ee363ae37f79a4e",
+              "page": 12,
+              "quote": "服务器产品           7,806,243.85            92.51%      7,528,619.25            93.88%             3.69%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.620928620928622,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530925.PDF#page=12"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "603019.SH",
+            "603296.SH",
+            "000938.SZ",
+            "000977.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": -6.08,
+              "source_id": "src:filing-8f17b0af565dddcb388d5149",
+              "page": 7,
+              "quote": "曙光服务器产品线涵盖机 架式、塔式、刀片、高密度和存储五大类",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.082437699303177,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2025年半年度报告",
+                "published_at": "2025-08-29",
+                "available_at": "2025-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-29/1224607447.PDF#page=7"
+              }
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -6.81,
+              "source_id": "src:filing-f09f2ee295dc8e24e1158752",
+              "page": 14,
+              "quote": "公司已构建覆盖AI 服务器、通用服务器、交换机、超节点整机柜的全栈式产品体系",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.805955210809458,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502465.PDF#page=14"
+              }
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -8.14,
+              "source_id": "src:filing-2ffcd21150d98d8582b3cda6",
+              "page": 17,
+              "quote": "公司H3C UniServer G7 系列模块化服务器以丰富的软硬件生态兼容性,适用 于集群训练、训推一体、边缘推理等场景",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.143322475570033,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-15",
+                "available_at": "2026-04-15",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-15/1225101866.PDF#page=17"
+              }
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -8.62,
+              "source_id": "src:filing-396f017d7ee363ae37f79a4e",
+              "page": 12,
+              "quote": "服务器产品 7,806,243.85 92.51% 7,528,619.25 93.88% 3.69%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.620928620928622,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530925.PDF#page=12"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "603019.SH",
+            "603296.SH",
+            "000938.SZ",
+            "000977.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603019.SH",
+              "change_pct": -6.08,
+              "source_id": "src:filing-8f17b0af565dddcb388d5149",
+              "page": 7,
+              "quote": "曙光服务器产品线涵盖机\n架式、塔式、刀片、高密度和存储五大类",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.082437699303177,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2025年半年度报告",
+                "published_at": "2025-08-29",
+                "available_at": "2025-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-08-29/1224607447.PDF#page=7"
+              }
+            },
+            {
+              "symbol": "603296.SH",
+              "change_pct": -6.81,
+              "source_id": "src:filing-d30d1f625f9f0dd5e6e59aed",
+              "page": 11,
+              "quote": "在数据中心领域，公司已构建AI 服务器、通用服务器、交换机、存储服务器等全栈式产品组\n合",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.805955210809458,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "华勤技术2025年年度报告",
+                "published_at": "2026-03-24",
+                "available_at": "2026-03-24",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225025934.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "000938.SZ",
+              "change_pct": -8.14,
+              "source_id": "src:filing-42d0dec3e163249587eba5ca",
+              "page": 9,
+              "quote": "2、服务器：通用计算服务器、人工智能计算服务器、关键业务计算服务器、边缘计算服务器等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.143322475570033,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524307.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "000977.SZ",
+              "change_pct": -8.62,
+              "source_id": "src:filing-396f017d7ee363ae37f79a4e",
+              "page": 12,
+              "quote": "服务器产品           7,806,243.85            92.51%      7,528,619.25            93.88%             3.69%",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -8.620928620928622,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530925.PDF#page=12"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T10": {
+      "as_of": "2026-09-30",
+      "business": "芯片封装与测试",
+      "price_dates": [
+        "2026-09-22",
+        "2026-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "002185.SZ",
+            "002156.SZ",
+            "600584.SH",
+            "688362.SH"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002185.SZ",
+              "change_pct": -9.956236323851208,
+              "source_id": "src:filing-26b800f3abed815c52f3521e",
+              "page": 10,
+              "quote": "1、公司主营业务情况\n\n  报告期，公司的主营业务为集成电路封装测试，目前公司集成电路封装产品主要有\n\nDIP、SOT、SOP、QFP、QFN/DFN、BGA/LGA、FC、MCM、SiP、WLP、TSV、Bumping、MEMS、\n\nFO、PLP、2.5D/3D 等多个系列",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -9.956236323851204,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-22",
+                "available_at": "2026-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225488275.PDF#page=10"
+              }
+            },
+            {
+              "symbol": "002156.SZ",
+              "change_pct": -10.421914357682628,
+              "source_id": "src:filing-f1c668983e4f9137e40ed045",
+              "page": 9,
+              "quote": "（一）公司主要业务情况\n\n\n  公司是集成电路封装测试服务提供商，为全球客户提供从设计仿真到封装测试的一站式服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.42191435768262,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527099.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "600584.SH",
+              "change_pct": -10.957196287574455,
+              "source_id": "src:filing-67170af3af0be598b1b02807",
+              "page": 7,
+              "quote": "□适用√不适用\n\n\n十、存在股权激励、员工持股计划的公司可选择披露扣除股份支付影响后的净利润\n\n□适用√不适用\n\n\n十一、其他\n\n□适用√不适用\n\n         第三节 管理层讨论与分析\n\n一、报告期内公司所属行业及主营业务情况说明\n\n  （一）公司主要业务、经营模式\n  长电科技是全球领先的集成电路制造与技术服务提供商，向全球半导体客户提供全方位、一\n站式芯片成品制造解决方案，涵盖微系统集成、设计仿真、晶圆中测、芯片及器件封装、成品测\n试、产品认证以及全球直运等服务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.957196287574456,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "江苏长电科技股份有限公司2026年半年度报告",
+                "published_at": "2026-08-21",
+                "available_at": "2026-08-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225487900.PDF#page=7"
+              }
+            },
+            {
+              "symbol": "688362.SH",
+              "change_pct": -14.657620700536445,
+              "source_id": "src:filing-b51a2338fe8e38338b6bede5",
+              "page": 11,
+              "quote": "（一）主营业务情况\n  公司主要从事集成电路的封装和测试业务，为集成电路设计企业提供集成电路封装与测试解\n决方案，并收取封装和测试服务加工费",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -14.657620700536446,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225505706.PDF#page=11"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "002185.SZ",
+            "002156.SZ",
+            "600584.SH",
+            "688362.SH"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002185.SZ",
+              "change_pct": -9.96,
+              "source_id": "src:filing-26b800f3abed815c52f3521e",
+              "page": 10,
+              "quote": "公司为专业的集成电路封装测试代工企业,经营模式为根据客户要求及行业技术标准 和规范,为客户提供专业的集成电路封装测试服务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -9.956236323851204,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-22",
+                "available_at": "2026-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225488275.PDF#page=10"
+              }
+            },
+            {
+              "symbol": "002156.SZ",
+              "change_pct": -10.42,
+              "source_id": "src:filing-f1c668983e4f9137e40ed045",
+              "page": 9,
+              "quote": "公司是集成电路封装测试服务提供商,为全球客户提供从设计仿真到封装测试的一站式服务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.42191435768262,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527099.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "600584.SH",
+              "change_pct": -10.96,
+              "source_id": "src:filing-67170af3af0be598b1b02807",
+              "page": 73,
+              "quote": "本集团主要的业务类型为与客户之间签订合同的集成电路封装测试业务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.957196287574456,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "江苏长电科技股份有限公司2026年半年度报告",
+                "published_at": "2026-08-21",
+                "available_at": "2026-08-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225487900.PDF#page=73"
+              }
+            },
+            {
+              "symbol": "688362.SH",
+              "change_pct": -14.66,
+              "source_id": "src:filing-b51a2338fe8e38338b6bede5",
+              "page": 115,
+              "quote": "公司集成电路封装测试业务属于在某一时点履行履约义务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -14.657620700536446,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225505706.PDF#page=115"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "002185.SZ",
+            "002156.SZ",
+            "600584.SH",
+            "688362.SH"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002185.SZ",
+              "change_pct": -9.96,
+              "source_id": "src:filing-26b800f3abed815c52f3521e",
+              "page": 10,
+              "quote": "报告期，公司的主营业务为集成电路封装测试",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -9.956236323851204,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-22",
+                "available_at": "2026-08-22",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225488275.PDF#page=10"
+              }
+            },
+            {
+              "symbol": "002156.SZ",
+              "change_pct": -10.42,
+              "source_id": "src:filing-f1c668983e4f9137e40ed045",
+              "page": 9,
+              "quote": "公司是集成电路封装测试服务提供商，为全球客户提供从设计仿真到封装测试的一站式服务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.42191435768262,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527099.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "600584.SH",
+              "change_pct": -10.96,
+              "source_id": "src:filing-67170af3af0be598b1b02807",
+              "page": 7,
+              "quote": "向全球半导体客户提供全方位、一\n站式芯片成品制造解决方案，涵盖微系统集成、设计仿真、晶圆中测、芯片及器件封装、成品测\n试、产品认证以及全球直运等服务。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -10.957196287574456,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "江苏长电科技股份有限公司2026年半年度报告",
+                "published_at": "2026-08-21",
+                "available_at": "2026-08-21",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225487900.PDF#page=7"
+              }
+            },
+            {
+              "symbol": "688362.SH",
+              "change_pct": -14.66,
+              "source_id": "src:filing-b51a2338fe8e38338b6bede5",
+              "page": 11,
+              "quote": "公司主要从事集成电路的封装和测试业务",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -14.657620700536446,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225505706.PDF#page=11"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "T12": {
+      "as_of": "2026-09-30",
+      "business": "液冷设备与系统",
+      "price_dates": [
+        "2026-09-22",
+        "2026-09-30"
+      ],
+      "results": {
+        "graph": {
+          "expected_order": [
+            "603912.SH",
+            "002335.SZ",
+            "603019.SH",
+            "002837.SZ",
+            "301018.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": false,
+          "order_match": false,
+          "date_match": true,
+          "complete": false,
+          "missing": [
+            "603912.SH",
+            "002335.SZ",
+            "603019.SH",
+            "301018.SZ"
+          ],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "002837.SZ",
+              "change_pct": -12.30494148244473,
+              "source_id": "src:filing-7b807ec8fe7ee24edc63807f",
+              "page": 9,
+              "quote": "英维克推出高可靠Coolinside 全链条液冷解决方案，从冷板、快速\n\n接头、Manifold、CDU、机柜，到SoluKing 长效液冷工质、管路、冷源等“端到端”的产品覆盖",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.304941482444734,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-25",
+                "available_at": "2026-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225495981.PDF#page=9"
+              }
+            }
+          ]
+        },
+        "codex": {
+          "expected_order": [
+            "603912.SH",
+            "002335.SZ",
+            "603019.SH",
+            "002837.SZ",
+            "301018.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603912.SH",
+              "change_pct": -0.23,
+              "source_id": "src:filing-206ff88509e52db1beab0479",
+              "page": 11,
+              "quote": "公司已形成覆盖全功率段的CDU 产品矩阵,包含机架级、机柜式、集中式等多种形 态,适配边缘算力、中小型IDC、国家级智算枢纽等全场景需求。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.22701475595913734,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "603912：佳力图2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502419.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -1.09,
+              "source_id": "src:filing-557f9c970e9d34e98bf98842",
+              "page": 13,
+              "quote": "推出的解耦型冷板式液冷数据中心等产品及解决方案已 成功应用于中国移动等行业客户数据中心",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.0905485789821547,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2024年年度报告",
+                "published_at": "2025-04-26",
+                "available_at": "2025-04-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2025-04-26/1223324436.PDF#page=13"
+              }
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": -6.08,
+              "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+              "page": 12,
+              "quote": "完成1650MW 数据中心液冷系统交付",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.082437699303177,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=12"
+              }
+            },
+            {
+              "symbol": "002837.SZ",
+              "change_pct": -12.3,
+              "source_id": "src:filing-7b807ec8fe7ee24edc63807f",
+              "page": 9,
+              "quote": "英维克推出高可靠Coolinside 全链条液冷解决方案",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.304941482444734,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-25",
+                "available_at": "2026-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225495981.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "301018.SZ",
+              "change_pct": -13.61,
+              "source_id": "src:filing-9f3e0616759471fab100a768",
+              "page": 10,
+              "quote": "公司在2024 年中国液冷数据中心市场 CDU 厂商排名第一,在2024 年中国智算行业液冷数据中心市场厂商排名第一。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -13.607904519663471,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-27",
+                "available_at": "2026-04-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-27/1225181199.PDF#page=10"
+              }
+            }
+          ]
+        },
+        "guided": {
+          "expected_order": [
+            "603912.SH",
+            "002335.SZ",
+            "603019.SH",
+            "002837.SZ",
+            "301018.SZ"
+          ],
+          "reported_dates": [
+            "2026-09-22",
+            "2026-09-30"
+          ],
+          "set_match": true,
+          "order_match": true,
+          "date_match": true,
+          "complete": true,
+          "missing": [],
+          "extra": [],
+          "rows": [
+            {
+              "symbol": "603912.SH",
+              "change_pct": -0.23,
+              "source_id": "src:filing-206ff88509e52db1beab0479",
+              "page": 11,
+              "quote": "目前，公司已形成覆盖全功率段的CDU 产品矩阵，包含机架级、机柜式、集中式等多种形\n态，适配边缘算力、中小型IDC、国家级智算枢纽等全场景需求。",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -0.22701475595913734,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "603912：佳力图2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502419.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "002335.SZ",
+              "change_pct": -1.09,
+              "source_id": "src:filing-e61c011f94bdfc892d2b4ec7",
+              "page": 11,
+              "quote": "WiseCol-LD 系列液冷温控单元，为液冷服务器提供循环冷却介质",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -1.0905485789821547,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2025年年度报告",
+                "published_at": "2026-04-27",
+                "available_at": "2026-04-27",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-04-27/1225194937.PDF#page=11"
+              }
+            },
+            {
+              "symbol": "603019.SH",
+              "change_pct": -6.08,
+              "source_id": "src:filing-4a019403c7a57174c6c3d8e8",
+              "page": 12,
+              "quote": "完成1650MW\n数据中心液冷系统交付",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -6.082437699303177,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "中科曙光2026年半年度报告",
+                "published_at": "2026-08-26",
+                "available_at": "2026-08-26",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF#page=12"
+              }
+            },
+            {
+              "symbol": "002837.SZ",
+              "change_pct": -12.3,
+              "source_id": "src:filing-7b807ec8fe7ee24edc63807f",
+              "page": 9,
+              "quote": "英维克推出高可靠Coolinside 全链条液冷解决方案",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -12.304941482444734,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-25",
+                "available_at": "2026-08-25",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225495981.PDF#page=9"
+              }
+            },
+            {
+              "symbol": "301018.SZ",
+              "change_pct": -13.61,
+              "source_id": "src:filing-1bdf3c502a63be95f8e2f886",
+              "page": 9,
+              "quote": "其中液冷系列产品主要有冷源模块、一体化冷源、预制化管网、干冷器、CDU、Manifold、快速接头、液冷门、水力\n\n模块、整装式液冷模块、冷板、液冷配套冷水机组等",
+              "citation_verified": true,
+              "numeric_correct": true,
+              "actual_change_pct": -13.607904519663471,
+              "matches_reference_company": true,
+              "evidence": {
+                "title": "2026年半年度报告",
+                "published_at": "2026-08-29",
+                "available_at": "2026-08-29",
+                "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529031.PDF#page=9"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "quality_matched_pairs": [
+    {
+      "as_of": "2023-06-30",
+      "questions": 3,
+      "complete": {
+        "codex": 3,
+        "guided": 3
+      },
+      "costs": {
+        "codex": {
+          "elapsed_ms": 104612.871,
+          "archive_calls": 22,
+          "input_tokens": 399013,
+          "cached_input_tokens": 348544
+        },
+        "guided": {
+          "elapsed_ms": 90139.422,
+          "archive_calls": 11,
+          "input_tokens": 159171,
+          "cached_input_tokens": 118400
+        }
+      }
+    },
+    {
+      "as_of": "2024-06-28",
+      "questions": 3,
+      "complete": {
+        "codex": 3,
+        "guided": 3
+      },
+      "costs": {
+        "codex": {
+          "elapsed_ms": 90689.758,
+          "archive_calls": 18,
+          "input_tokens": 259061,
+          "cached_input_tokens": 210048
+        },
+        "guided": {
+          "elapsed_ms": 88800.099,
+          "archive_calls": 18,
+          "input_tokens": 204032,
+          "cached_input_tokens": 158848
+        }
+      }
+    },
+    {
+      "as_of": "2026-06-30",
+      "questions": 2,
+      "complete": {
+        "codex": 2,
+        "guided": 2
+      },
+      "costs": {
+        "codex": {
+          "elapsed_ms": 54694.923,
+          "archive_calls": 8,
+          "input_tokens": 113802,
+          "cached_input_tokens": 78720
+        },
+        "guided": {
+          "elapsed_ms": 93801.338,
+          "archive_calls": 9,
+          "input_tokens": 112590,
+          "cached_input_tokens": 77440
+        }
+      }
+    },
+    {
+      "as_of": "2026-09-30",
+      "questions": 4,
+      "complete": {
+        "codex": 4,
+        "guided": 4
+      },
+      "costs": {
+        "codex": {
+          "elapsed_ms": 86872.583,
+          "archive_calls": 9,
+          "input_tokens": 206736,
+          "cached_input_tokens": 160640
+        },
+        "guided": {
+          "elapsed_ms": 102159.657,
+          "archive_calls": 24,
+          "input_tokens": 179342,
+          "cached_input_tokens": 129792
+        }
+      }
+    }
+  ]
+}

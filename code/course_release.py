@@ -1,0 +1,217 @@
+"""Build the course archive and reproduce the final experiments offline."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from hashlib import sha256 as digest
+from pathlib import Path
+from tempfile import TemporaryDirectory, mkdtemp
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from final_benchmark import archive, load_json, sha256
+from final_graph_extract import ROOT, checked_pages, cleaned_path
+from workflow_benchmark import MODES, answers_by_case, dump, hashlib_manifest
+
+
+MARKET = Path(".fingraph/market/ai-a-share")
+REPRO = Path(".fingraph/reproduction")
+CORPUS = REPRO / "filings"
+GRAPH = Path("data/final_graph/graph.json")
+AUDIT = GRAPH.with_name("audit_results.json")
+FORECAST = Path("data/final_forecast")
+STUDIES = {
+    "workflow": Path("data/final_benchmark/workflow_results.json"),
+    "workflow-paired": Path("data/final_benchmark/matched_results.json"),
+}
+FORECAST_FILES = ("forecast.json", "history.json", "outcomes.json")
+SCHEMA = "fingraph-course-release-v1"
+
+
+def market_files(expected_hash):
+    source = (ROOT / MARKET).resolve()
+    manifest = source / "manifest.json"
+    if sha256(manifest) != expected_hash:
+        raise ValueError("锁定行情清单与发布结果不一致。")
+    files = [manifest]
+    for entry in load_json(manifest)["series"]:
+        file = (source / entry["relative_path"]).resolve()
+        if not file.is_relative_to(source) or not file.is_file() or sha256(file) != entry["file_sha256"]:
+            raise ValueError(f"行情文件校验失败：{entry['relative_path']}")
+        files.append(file)
+    return files
+
+
+def checked_archive(source, graph, workflow):
+    reports = archive(source, {company["symbol"] for company in graph["companies"]})
+    if len(reports) != graph["stats"]["input_reports"] or hashlib_manifest(reports) != workflow["source_manifest_sha256"]:
+        raise ValueError("财报来源清单与发布结果不一致。")
+    return reports
+
+
+def response_files(source, workflow):
+    saved = {(run["as_of"], run["mode"]): run for run in workflow["runs"]}
+    for batch in workflow["batches"]:
+        day = batch["as_of"]
+        for mode in workflow.get("modes", MODES):
+            _, run = answers_by_case(source, batch, mode)
+            if run != saved[day, mode]:
+                raise ValueError(f"已记录的回答与发布结果不一致：{day} {mode}")
+            if run["status"] == "not_run":
+                continue
+            record = source / f"{day}-{mode}-run.json"
+            yield record
+            if load_json(record)["status"] == "completed":
+                yield source / f"{day}-{mode}-response.json"
+
+
+def pack(revision, destination):
+    tree = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", revision + "^{tree}"], cwd=ROOT, text=True,
+    ).strip()
+    destination = destination.resolve()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".course-release-", dir=destination.parent) as temp:
+        candidate = Path(temp) / destination.name
+        subprocess.run(["git", "archive", "--format=zip", "--output", candidate, tree], cwd=ROOT, check=True)
+        with ZipFile(candidate, "a", compression=ZIP_DEFLATED, compresslevel=6) as bundle:
+            names = bundle.namelist()
+            if "code/course_release.py" not in names or any(
+                path.startswith((".fingraph/", ".git/", "docs/add/")) or
+                path == ".env" or (path.startswith(".env.") and path != ".env.example")
+                for path in names
+            ):
+                raise ValueError("请选择包含复现入口、排除本地配置和缓存的 Git 版本。")
+            graph = json.loads(bundle.read(GRAPH.as_posix()))
+            forecast = json.loads(bundle.read((FORECAST / "forecast.json").as_posix()))
+            studies = {name: json.loads(bundle.read(path.as_posix())) for name, path in STUDIES.items()}
+
+            files = market_files(forecast["source_manifest_sha256"])
+            for file in files:
+                name = MARKET / file.relative_to(files[0].parent)
+                bundle.write(file, name.as_posix())
+
+            reports = checked_archive(ROOT / ".fingraph/corpus", graph, studies["workflow"])
+            rows = []
+            for source_id, (directory, report) in reports.items():
+                checked_pages(directory, report)
+                page_name = "pages/" + digest(source_id.encode("utf-8")).hexdigest() + ".jsonl"
+                bundle.write(cleaned_path(directory, report["pages_file"]), (CORPUS / "reports" / page_name).as_posix())
+                rows.append({**report, "pages_file": page_name, "text_file": None})
+            bundle.writestr((CORPUS / "reports/documents.jsonl").as_posix(), "".join(
+                json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n" for row in rows
+            ))
+
+            for name, study in studies.items():
+                if hashlib_manifest(reports) != study["source_manifest_sha256"]:
+                    raise ValueError(f"对照记录 {name} 的财报清单校验失败。")
+                for file in response_files(ROOT / ".fingraph/final" / name, study):
+                    bundle.write(file, (REPRO / name / file.name).as_posix())
+            bundle.writestr((REPRO / "release.json").as_posix(), json.dumps({
+                "schema": SCHEMA, "source_tree": tree, "forecast_build": forecast["build_id"],
+                "market_series": len(files) - 1, "filing_reports": len(reports),
+            }, ensure_ascii=False, indent=2) + "\n")
+        candidate.replace(destination)
+    print(f"{destination}  ({destination.stat().st_size / (1024 * 1024):.1f} MiB)", flush=True)
+
+
+def run_local(work, label, script, *arguments):
+    log_path = work / f"{label}.log"
+    print(label, flush=True)
+    with log_path.open("wb") as log:
+        result = subprocess.run([sys.executable, ROOT / "code" / script, *arguments], cwd=ROOT,
+                                stdout=log, stderr=subprocess.STDOUT,
+                                env={**os.environ, "PYTHONUTF8": "1", "FINGRAPH_OFFLINE": "1",
+                                     "PYTHON_DOTENV_DISABLED": "1"})
+    if result.returncode:
+        tail = "\n".join(log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-18:])
+        raise RuntimeError(f"运行失败，详见 {log_path}\n{tail}")
+
+
+def match_file(actual, reference):
+    if sha256(actual) != sha256(reference):
+        raise ValueError(f"重建文件与发布版不一致：{actual.name}，结果见 {actual.parent}")
+
+
+def without_local_times(result):
+    # Archived CLI times describe the recorded runs; just the local recomputation is newly timed.
+    replay = {key: value for key, value in result.items() if key not in {"graph_warmup_ms", "bm25_index_ms", "graph_ms"}}
+    replay["batches"] = [{key: value for key, value in batch.items() if key != "retrieval_query_ms"}
+                         for batch in result["batches"]]
+    return replay
+
+
+def verify_study(work, name, reference):
+    workflow = load_json(ROOT / reference)
+    local = work / name
+    local.mkdir()
+    bench = local / "inputs"
+    options = ("--include-guided",) if "guided_protocol_sha256" in workflow else ()
+    run_local(local, "重建对照题的输入", "workflow_benchmark.py", "prepare", "--corpus", ROOT / CORPUS,
+              "--work", bench, *options)
+    for file in response_files(ROOT / REPRO / name, workflow):
+        shutil.copyfile(file, bench / file.name)
+    scored = local / reference.name
+    run_local(local, "按原题重算得分", "workflow_benchmark.py", "score", "--work", bench, "--output", scored)
+    if without_local_times(load_json(scored)) != without_local_times(workflow):
+        raise ValueError(f"重新计分或输入指纹与发布版不一致：{scored}")
+    return workflow["summary"]
+
+
+def verify():
+    release = load_json(ROOT / REPRO / "release.json")
+    forecast = load_json(ROOT / FORECAST / "forecast.json")
+    graph = load_json(ROOT / GRAPH)
+    workflow = load_json(ROOT / STUDIES["workflow"])
+    if release["schema"] != SCHEMA or release["forecast_build"] != forecast["build_id"]:
+        raise ValueError("课程包与发布版本不一致。")
+    inputs = market_files(forecast["source_manifest_sha256"])
+    reports = checked_archive(ROOT / CORPUS, graph, workflow)
+    if len(inputs) - 1 != release["market_series"] or len(reports) != release["filing_reports"]:
+        raise ValueError("课程包输入清单数量不一致。")
+
+    base = ROOT / ".fingraph/reproduction-check"
+    base.mkdir(exist_ok=True)
+    work = Path(mkdtemp(prefix="run-", dir=base))
+    rebuilt_graph = work / GRAPH.name
+    run_local(work, "重建带日期的业务图谱", "final_graph_extract.py", "--corpus", ROOT / CORPUS,
+              "--output", rebuilt_graph)
+    match_file(rebuilt_graph, ROOT / GRAPH)
+    audit = work / AUDIT.name
+    run_local(work, "逐条核查财报页码与抽取结果", "final_graph_audit.py", "--corpus", ROOT / CORPUS,
+              "--graph", rebuilt_graph, "--output", audit)
+    match_file(audit, ROOT / AUDIT)
+
+    studies = {name: verify_study(work, name, file) for name, file in STUDIES.items()}
+
+    outputs = work / "forecast"
+    run_local(work, "复训五日预测并重跑交易模拟", "run_final_forecast.py", "--train", "--source", ROOT / MARKET,
+              "--graph", rebuilt_graph, "--work", work / "training", "--output", outputs)
+    for name in FORECAST_FILES:
+        match_file(outputs / name, ROOT / FORECAST / name)
+    dump(work / "verified.json", {
+        **release, "graph_sha256": sha256(rebuilt_graph), "audit_sha256": sha256(audit),
+        "studies": studies, "forecast_sha256": {name: sha256(outputs / name) for name in FORECAST_FILES},
+    })
+    print(f"图谱、抽取核验、对照题输入及得分、三份预测发布文件均已核对。\n验证记录已写入 {work}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="operation", required=True)
+    package = commands.add_parser("pack", help="将 Git 源码、发布工件和本地冻结输入打包。")
+    package.add_argument("--revision", default="HEAD")
+    package.add_argument("--output", type=Path, default=ROOT / "docs/final/FinGragh-期末复现包.zip")
+    commands.add_parser("verify", help="从解压目录离线重建和复核结果。")
+    args = parser.parse_args()
+    if args.operation == "pack":
+        pack(args.revision, args.output)
+    else:
+        verify()
+
+
+if __name__ == "__main__":
+    main()

@@ -6,7 +6,8 @@ from forecast_replay import ForecastReplay
 
 
 def historical_peer_review(graph: GraphHistory, market: ForecastReplay, category: str,
-                           as_of: str, candidates: list[str] | None = None) -> dict:
+                           as_of: str, candidates: list[str] | None = None,
+                           filing_evidence: dict[str, dict] | None = None) -> dict:
     category = category.strip()
     if category not in graph.categories:
         category = next((entry["id"] for entry in graph.categories.values() if entry["label"] == category), "")
@@ -17,6 +18,10 @@ def historical_peer_review(graph: GraphHistory, market: ForecastReplay, category
         raise ValueError("请提供研究池内的证券代码。")
     market_window = market.closing_prices(as_of, symbols)
     evidence = graph.business_evidence(as_of, category, symbols)
+    if filing_evidence:
+        if not set(filing_evidence) <= set(symbols):
+            raise ValueError("补充财报须属于本次候选公司。")
+        evidence.update(filing_evidence)
     ranked = []
     for symbol, reference in evidence.items():
         prices = market_window["closes"][symbol]

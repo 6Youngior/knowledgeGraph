@@ -167,15 +167,16 @@ def read_jsonl(path):
 
 
 def checked_pages(root, report):
-    body = cleaned_path(root, report["text_file"]).read_text(encoding="utf-8")
-    digest = report["text_sha256"]
-    if hashlib.sha256(body.encode("utf-8")).hexdigest() != digest:
-        raise ValueError(f"prepared text hash mismatch: {report['id']}")
     pages = [(row["page"], row["text"]) for row in read_jsonl(cleaned_path(root, report["pages_file"]))]
     if [number for number, _ in pages] != list(range(1, report["pages"] + 1)):
         raise ValueError(f"prepared page ordering mismatch: {report['id']}")
-    if "\n\n".join(text.strip() for _, text in pages).strip() != body:
-        raise ValueError(f"prepared pages differ from text: {report['id']}")
+    body = "\n\n".join(text.strip() for _, text in pages).strip()
+    if hashlib.sha256(body.encode("utf-8")).hexdigest() != report["text_sha256"]:
+        raise ValueError(f"prepared text hash mismatch: {report['id']}")
+    # The course archive carries the verified pages without a second copy of the text.
+    if report["text_file"] is not None:
+        if cleaned_path(root, report["text_file"]).read_text(encoding="utf-8") != body:
+            raise ValueError(f"prepared pages differ from text: {report['id']}")
     return pages
 
 

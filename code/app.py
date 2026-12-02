@@ -18,7 +18,9 @@ from extraction import ExtractionService
 from market import MarketData
 from research import ResearchService
 from financial_tools import FinancialResearch
+from final_graph import GraphHistory
 from forecast_replay import ForecastReplay
+from historical_research import historical_peer_review
 from quant_tools import QuantResearch
 from stock_research import StockResearch
 
@@ -101,6 +103,14 @@ def create_app(data_dir: Path | None = None, persist=True):
                       limit: int = Query(default=40, ge=1, le=50),
                       as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
         return StockResearch(store.data_dir, as_of).screen(query, sort_by, limit)
+
+    @application.get("/api/stocks/peers")
+    def historical_peers(as_of: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                         business: str = Query(min_length=1, max_length=80),
+                         symbols: str | None = Query(default=None, max_length=400)):
+        graph = GraphHistory.from_file(store.data_dir / "final_graph" / "graph.json")
+        return historical_peer_review(graph, ForecastReplay(store.data_dir), business, as_of,
+                                      symbols.split(",") if symbols is not None else None)
 
     @application.get("/api/forecast/dates")
     def forecast_dates():

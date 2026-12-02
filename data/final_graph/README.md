@@ -29,3 +29,12 @@
 .\.venv\Scripts\python.exe -X utf8 code/final_graph_extract.py
 .\.venv\Scripts\python.exe -X utf8 code/final_graph_audit.py
 ```
+
+如果只有仓库里的财报目录，可以从发布链接恢复对应的原版 PDF，再用固定版本的解析器生成逐页文本。已有 PDF 缓存时，指定其目录即可复用。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r code/requirements-documents.txt
+.\.venv\Scripts\python.exe -X utf8 code/restore_filing_corpus.py --fetch
+```
+
+恢复命令会分别校验 PDF 和解析全文的 SHA-256。远端链接若返回了另一版本，或解析器生成了不同正文，命令会报告对应的档案 ID。默认输出为 `.fingraph/corpus/restored`，下载和解析缓存保存在项目本地。

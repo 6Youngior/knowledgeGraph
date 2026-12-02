@@ -1,5 +1,19 @@
 # 历史同行筛选对照
 
+一次完整的历史研究还要算行情并给证据。扩展对照沿用这 12 道题，增加了实际的生成式 RAG 和 Codex 查询。两者均使用原始报告的研究日快照。[实验约定](WORKFLOW.md)
+
+| 完整研究流程 | 整题答对 | 正确且引用可核 | 累计用时 |
+| --- | ---: | ---: | ---: |
+| 时序图谱与行情工具 | 8 / 12 | 35 / 44 | 0.06 秒 |
+| BM25 检索与模型回答 | 10 / 12 | 42 / 44 | 257.39 秒 |
+| Codex 自行查档 | 12 / 12 | 44 / 44 | 369.56 秒 |
+
+图谱耗时包含加载发布数据和查询，构图另用约 13 秒。RAG 包含检索和模型用时，首次建索引另用约 20 秒。两条模型路线均使用 Codex CLI v0.172.0 的 `gpt-6.2-sol`，按四个日期分批，使用相同的两端收盘价格。图谱在 2023 年光模块题中找齐三家，RAG 漏掉太辰光。图谱在 2026 年液冷题只找到一家，两条模型路线都找到五家。[逐题答案、原文与运行记录](workflow_results.json)
+
+直查工具按 PDF 页统计字面命中的词数，再返回页内摘录。冻结协议中「同一段落」一处应为「同一页」。[直查工具源码](../../code/workflow_benchmark_archive.py)
+
+## 初次筛选对照
+
 五日预测可以使用同行过去的走势。先检验一个更容易核对的问题：在某个历史交易日，五只候选股票中，哪些公司已经公开披露在经营这项业务？
 
 | 方法 | 正确纳入 | 多纳入 | 漏纳入 | 查准率 | 召回率 | 整组正确 |
@@ -29,3 +43,13 @@
 .venv/Scripts/python.exe -X utf8 code/final_benchmark.py
 .venv/Scripts/python.exe -X utf8 -m unittest discover -s code -p test_final_benchmark.py -v
 ```
+
+扩展对照分三个步骤，先准备评测资料，再单独运行模型，最后评分。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 code/workflow_benchmark.py prepare
+.\.venv\Scripts\python.exe -X utf8 code/workflow_benchmark.py run
+.\.venv\Scripts\python.exe -X utf8 code/workflow_benchmark.py score
+```
+
+`run` 使用已登录的 Codex CLI。`prepare`、`score` 和离线演示均在本地执行。可用 `--mode rag` 或 `--mode codex` 单独运行一个对照组。如需保留上次作答并重新取样，三个步骤使用同一个新的 `--work` 目录。报告公开当前实测的逐题结果，后续模型生成可能产生不同答案。

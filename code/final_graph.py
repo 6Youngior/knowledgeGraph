@@ -69,6 +69,21 @@ class GraphHistory:
             memberships[symbol].add(category_id)
         return dict(memberships)
 
+    def business_evidence(self, as_of: date | str, category_id: str,
+                          symbols: Iterable[str] | None = None) -> dict[str, dict]:
+        """Return the latest eligible original filing for each matching issuer."""
+        selected = {}
+        for symbol, category, row in self._visible(as_of, symbols):
+            if category != category_id:
+                continue
+            report = self.reports[row["source_id"]]
+            selected[symbol] = {
+                "source_id": report["id"], "title": report["title"], "url": row["url"],
+                "available_at": report["available_at"], "published_at": report["published_at"],
+                "page": row["page"], "quote": row["quote"],
+            }
+        return selected
+
     def snapshot(self, as_of: date | str, symbols: Iterable[str] | None = None) -> dict:
         cutoff = _day(as_of)
         requested = list(dict.fromkeys(symbols)) if symbols is not None else list(self.companies)

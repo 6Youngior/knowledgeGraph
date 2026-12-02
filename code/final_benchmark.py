@@ -172,7 +172,7 @@ class TextRetrieval:
                         self.by_company[report["symbol"], category].append(Passage(
                             source_id, number, quote, length, (matches, *terms), revenue_context))
 
-    def select(self, task, companies):
+    def retrieve(self, task):
         start, end = limits(task["as_of"])
         category = task["category_id"]
         rows = {}
@@ -183,7 +183,7 @@ class TextRetrieval:
         population = [p for values in rows.values() for p in values]
         count = len(population)
         if not count:
-            return {}, 0
+            return {}
         db_length = sum(p.length for p in population) / count
         df = [sum(p.frequencies[i] > 0 for p in population) for i in range(len(INTENT) + 1)]
         weights = [math.log(1 + (count - n + .5) / (n + .5)) for n in df]
@@ -195,10 +195,14 @@ class TextRetrieval:
             available = self.reports[p.sid][1]["available_at"]
             return score, available, -p.page, p.sid, p.quote
 
+        return {symbol: sorted((p for p in eligible if p.frequencies[0]),
+                               key=relevance, reverse=True)[:TOP_K] for symbol, eligible in rows.items()}
+
+    def select(self, task, companies):
+        category = task["category_id"]
         selected = {}
         examined = 0
-        for symbol, eligible in rows.items():
-            top = sorted((p for p in eligible if p.frequencies[0]), key=relevance, reverse=True)[:TOP_K]
+        for symbol, top in self.retrieve(task).items():
             for passage in top:
                 examined += 1
                 if supports_business(passage, companies[symbol]["name"], category):
@@ -209,20 +213,7 @@ class TextRetrieval:
 
 def graph_select(history, task):
     symbols = [row["symbol"] for row in task["candidates"]]
-    snapshot = history.snapshot(task["as_of"], symbols)
-    sources = {source["id"]: source for source in snapshot["sources"]}
-    selected = {}
-    for edge in snapshot["edges"]:
-        if edge["target"] != task["category_id"]:
-            continue
-        source = sources[edge["source_ids"][0]]
-        report_id = source["id"].rsplit(":p", 1)[0]
-        selected[edge["source"].removeprefix("issuer:")] = {
-            "source_id": report_id, "title": source["title"], "url": source["url"],
-            "available_at": source["available_at"], "published_at": source["published_at"],
-            "page": source["page"], "quote": edge["evidence"],
-        }
-    return selected
+    return history.business_evidence(task["as_of"], task["category_id"], symbols)
 
 
 def score(case, selected, references, reports, pages):

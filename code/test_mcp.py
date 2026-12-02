@@ -132,7 +132,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual({t.name for t in tools.tools}, {
                 "overview", "search_entities", "related_stocks", "read_source",
                 "price_history", "company_financials", "entity_relations", "quant_research",
-                "screen_stocks", "analyze_portfolio", "five_day_forecast",
+                "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",
             })
             overview = tool_value(await session.call_tool("overview", {}))
             self.assertIn("knowledge", overview)
@@ -153,6 +153,28 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(relations["found"])
             self.assertTrue(relations["relations"])
         await self.exercise("2026-11-11", check)
+
+    async def test_historical_peer_workflow_restates_dates_and_evidence(self):
+        async def check(session):
+            review = await session.call_tool("historical_peer_review", {
+                "as_of": "2026-06-30", "business": "通用处理器",
+                "candidates": ["688041.SH", "688047.SH", "688008.SH", "688256.SH", "688608.SH"],
+            })
+            self.assertFalse(review.isError)
+            result = tool_value(review)
+            self.assertEqual((result["start_date"], result["end_date"]), ("2026-06-23", "2026-06-30"))
+            rows = result["ranked"]
+            self.assertTrue(rows)
+            values = [row["five_day_change_pct"] for row in rows]
+            self.assertEqual(values, sorted(values, reverse=True))
+            for row in rows:
+                self.assertLessEqual(row["evidence"]["available_at"], result["as_of"])
+                self.assertIn("#page=", row["evidence"]["url"])
+            later = await session.call_tool("historical_peer_review", {
+                "as_of": "2026-07-01", "business": "通用处理器",
+            })
+            self.assertTrue(later.isError)
+        await self.exercise("2026-06-30", check)
 
     async def test_past_cutoff_is_applied_to_all_current_snapshots(self):
         async def check(session):

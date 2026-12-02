@@ -9,8 +9,10 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 from pydantic import StrictFloat
 
+from final_graph import GraphHistory
 from financial_tools import FinancialResearch
 from forecast_replay import ForecastReplay
+from historical_research import historical_peer_review as review_historical_peers
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
 from stock_research import StockResearch
@@ -165,6 +167,13 @@ def five_day_forecast(as_of: str = "latest", limit: int = 5) -> dict:
     if not 1 <= limit <= 12:
         raise ValueError("数量需在 1 至 12 之间")
     return ForecastReplay(DATA_DIR, service.as_of).predict(as_of, limit=limit)
+
+
+@mcp.tool()
+def historical_peer_review(as_of: str, business: str, candidates: list[str] | None = None) -> dict:
+    """按历史日期查披露过同一细分业务的公司，附原始财报依据，并按最近五个交易日涨跌排序。指定业务名或标识，以及可选证券代码。"""
+    graph = GraphHistory.from_file(DATA_DIR / "final_graph" / "graph.json")
+    return review_historical_peers(graph, ForecastReplay(DATA_DIR, service.as_of), business, as_of, candidates)
 
 
 @mcp.tool()

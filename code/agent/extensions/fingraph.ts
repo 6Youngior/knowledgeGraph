@@ -115,7 +115,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     if (ctx.mode !== "tui") return;
     ctx.ui.setHeader((_tui, theme) => buildHeader(theme, ctx));
     ctx.ui.setTitle(`${PRODUCT_NAME} · ${PRODUCT_DESCRIPTION}`);
-    ctx.ui.setStatus("fingraph", offline ? "/forecast · /web" : "/forecast · /web · /model · /usage");
+    ctx.ui.setStatus("fingraph", offline ? "/forecast · /peers · /web" : "/forecast · /peers · /web · /model · /usage");
   });
 
   async function showForecast(date: string, ctx: ExtensionContext) {
@@ -154,12 +154,53 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     handler: async (args, ctx) => showForecast(args.trim() || "latest", ctx),
   });
 
+  pi.registerCommand("peers", {
+    description: "查询往日同业、财报证据和截至当日的五日涨跌",
+    async handler(args, ctx) {
+      const [asOf, ...parts] = args.trim().split(/\s+/);
+      const last = parts.at(-1) ?? "";
+      const symbols = /^\d{6}\.(?:SH|SZ)(?:,\d{6}\.(?:SH|SZ))*$/i.test(last) ? parts.pop()!.toUpperCase() : undefined;
+      const business = parts.join(" ");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !business) {
+        ctx.ui.notify("用法 /peers 2023-06-30 光模块 [逗号分隔的候选证券代码]", "warning");
+        return;
+      }
+      try {
+        const query = new URLSearchParams({ as_of: asOf, business });
+        if (symbols) query.set("symbols", symbols);
+        const response = await fetch(`${getWebUrl()}/api/stocks/peers?${query}`, {
+          signal: AbortSignal.timeout(8000),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "无法查询该日期的同行。");
+        if (!result.ranked.length) {
+          ctx.ui.notify("所选公司在这个日期没有已入图的业务证据。", "info");
+          return;
+        }
+        const lines = [
+          `${result.as_of} · ${result.business} · 回查 ${result.candidate_count} 家`,
+          `过去五日 ${result.start_date} 至 ${result.end_date}`,
+          "", "| 公司 | 五日涨跌 | 财报依据 |", "| --- | ---: | --- |",
+        ];
+        for (const row of result.ranked) {
+          const value = row.five_day_change_pct;
+          const change = typeof value === "number" ? `${value >= 0 ? "+" : ""}${value.toFixed(2)}%` : "—";
+          const source = row.evidence;
+          lines.push(`| ${row.name} (${row.symbol}) | ${change} | [${source.title} · 第 ${source.page} 页](${source.url}) |`);
+        }
+        pi.sendMessage({ customType: "fingraph-peers", content: lines.join("\n"), display: true }, { triggerTurn: false });
+      } catch (error) {
+        ctx.ui.notify(error instanceof Error ? error.message : "研究服务不可用。", "warning");
+      }
+    },
+  });
+
   if (offline) pi.on("input", async (event, ctx) => {
     const text = event.text.trim();
     if (/五[日天]|五个交易日|5个交易日|强弱预测|未来几天|哪些股票.*涨/.test(text)) {
       await showForecast(text.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0] ?? "latest", ctx);
     } else {
-      ctx.ui.notify("本地研究模式支持五日预测。输入 /forecast [日期] 查询，/web 打开图表。", "info");
+      ctx.ui.notify("输入 /forecast 查五日预测，/peers 查历史同业，或 /web 打开图表。", "info");
     }
     return { action: "handled" };
   });

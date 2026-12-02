@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+from bisect import bisect_right
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -79,6 +80,29 @@ class ForecastReplay:
         dates = sorted(d for d in self.forecast.get("dates", {}) if _day(d) <= self.ceiling)
         return {"dates": dates, "latest": dates[-1] if dates else None,
                 "market_as_of": self.forecast.get("market_as_of"), "horizon": self.forecast.get("horizon", 5)}
+
+    def closing_prices(self, as_of: str, symbols: list[str], sessions: int = 5) -> dict:
+        """Find both endpoints in the shared exchange calendar without shifting missing closes."""
+        cutoff = _day(as_of)
+        if cutoff > self.ceiling:
+            raise ValueError("研究日期超过当前可用的查询时点")
+        if cutoff > self.forecast.get("market_as_of", ""):
+            raise ValueError("研究日期超过归档行情范围")
+        if type(sessions) is not int or not 1 <= sessions <= 252:
+            raise ValueError("交易日间隔须在 1 至 252 之间")
+        history = self._companion("history.json", FORECAST_SCHEMA)
+        calendar = history.get("calendar", [])
+        end = bisect_right(calendar, cutoff) - 1
+        if end < sessions:
+            raise ValueError("该日期之前的行情不足")
+        first, last = calendar[end - sessions], calendar[end]
+        closes = {}
+        for symbol in symbols:
+            by_date = dict(history.get("series", {}).get(symbol, []))
+            prices = [by_date.get(day) for day in (first, last)]
+            closes[symbol] = prices if all(type(value) in (int, float) and math.isfinite(value) and value > 0
+                                           for value in prices) else None
+        return {"start_date": first, "end_date": last, "sessions": sessions, "closes": closes}
 
     def _snapshot(self, as_of: str) -> tuple[str, dict]:
         if as_of == "latest":

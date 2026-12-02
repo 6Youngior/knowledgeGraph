@@ -1,6 +1,8 @@
 """Verify the published forecast keeps actual prices behind the reveal route."""
 import os
+import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -8,6 +10,29 @@ from fastapi.testclient import TestClient
 from forecast_replay import ForecastReplay
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class HistoricalClosingPriceTests(unittest.TestCase):
+    def test_all_stocks_use_the_same_calendar_endpoints(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            data = Path(scratch)
+            folder = data / "final_forecast"
+            folder.mkdir()
+            snapshot = {"schema_version": "fingraph-forecast-v1", "build_id": "unit",
+                        "market_as_of": "2024-06-28", "horizon": 5}
+            (folder / "forecast.json").write_text(json.dumps(snapshot), encoding="utf-8")
+            (folder / "history.json").write_text(json.dumps({
+                **snapshot, "calendar": ["2024-06-24", "2024-06-25", "2024-06-26", "2024-06-27", "2024-06-28"],
+                "series": {"A": [["2024-06-25", 10], ["2024-06-26", 11], ["2024-06-27", 12], ["2024-06-28", 15]],
+                           "B": [["2024-06-24", 3], ["2024-06-27", 4], ["2024-06-28", 7]]},
+            }), encoding="utf-8")
+            market = ForecastReplay(data, "2024-06-27")
+            self.assertEqual(market.closing_prices("2024-06-27", ["A", "B"], sessions=2), {
+                "start_date": "2024-06-25", "end_date": "2024-06-27", "sessions": 2,
+                "closes": {"A": [10, 12], "B": None},
+            })
+            with self.assertRaises(ValueError):
+                market.closing_prices("2024-06-28", ["A"], sessions=2)
 
 
 @unittest.skipUnless((ROOT / "data/final_forecast/forecast.json").is_file(), "requires the published research snapshot")
@@ -43,3 +68,17 @@ class ForecastReplayTests(unittest.TestCase):
             cutoff.predict(days[1])
         with self.assertRaises(KeyError):
             cutoff.reveal(days[0])
+
+    def test_historical_peer_output_is_available_in_offline_web_service(self):
+        os.environ.setdefault("PYTHON_DOTENV_DISABLED", "1")
+        from app import create_app
+
+        with TestClient(create_app(ROOT / "data", persist=False)) as client:
+            certain = client.get("/api/stocks/peers", params={
+                "as_of": "2023-06-30", "business": "光模块",
+                "symbols": "300308.SZ,300502.SZ,300570.SZ,300394.SZ,688498.SH",
+            })
+            self.assertEqual(certain.status_code, 200)
+            self.assertEqual([row["symbol"] for row in certain.json()["ranked"]],
+                             ["300502.SZ", "300570.SZ", "300308.SZ"])
+            self.assertEqual(certain.json()["start_date"], "2023-06-21")

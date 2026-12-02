@@ -17,6 +17,17 @@ const openModule = await jiti.import(stubPath);
 
 const health = { mode: "ok" };
 const server = http.createServer((req, res) => {
+  if (req.url.startsWith("/api/stocks/peers?")) {
+    const query = new URL(req.url, "http://localhost").searchParams;
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ as_of: query.get("as_of"), business: query.get("business"), candidate_count: 1,
+      start_date: "2023-06-21", end_date: "2023-06-30", ranked: [{
+        name: "太辰光", symbol: query.get("symbols"), five_day_change_pct: -4.255,
+        evidence: { title: "2022年半年度报告", page: 9, url: "https://example.test/filing.pdf#page=9" },
+      }],
+    }));
+    return;
+  }
   if (req.url !== "/api/health") {
     res.writeHead(404, { "content-type": "application/json" });
     res.end(JSON.stringify({ detail: "not found" }));
@@ -41,12 +52,13 @@ let notices;
 process.env.FINGRAPH_AS_OF = "2026-11-11";
 
 function makeContext() {
-  state = { commands: {}, tools: [], events: {}, ui: {} };
+  state = { commands: {}, tools: [], events: {}, ui: {}, messages: [] };
   notices = [];
   const pi = {
     on(event, handler) { (state.events[event] ??= []).push(handler); },
     registerCommand(name, definition) { state.commands[name] = definition; },
     registerTool(definition) { state.tools.push(definition.name); },
+    sendMessage(message, options) { state.messages.push({ message, options }); },
   };
   extension.default(pi);
   ctx = {
@@ -85,12 +97,21 @@ test("brand header and command surface", async () => {
   assert.match(header, /\/model/);
   assert.match(header, /\/usage/);
   assert.doesNotMatch(header, /1\.5\.2/);
-  assert.deepEqual(Object.keys(state.commands), ["forecast", "web"]);
+  assert.deepEqual(Object.keys(state.commands), ["forecast", "peers", "web"]);
   assert.ok(!state.commands.help);
   assert.ok(!state.commands.usage);
   assert.ok(!state.commands.time);
   assert.deepEqual(state.tools, []);
   assert.equal(state.ui.title, "FinGragh Agent · 金融知识图谱智能体");
+});
+
+test("/peers renders historical evidence and does not start a model turn", async () => {
+  makeContext();
+  process.env.FINGRAPH_WEB_URL = base;
+  await state.commands.peers.handler("2023-06-30 光模块 300570.SZ", ctx);
+  assert.equal(state.messages[0].options.triggerTurn, false);
+  assert.match(state.messages[0].message.content, /2023-06-21 至 2023-06-30/);
+  assert.match(state.messages[0].message.content, /太辰光 \(300570\.SZ\).*第 9 页/);
 });
 
 test("pixel header survives terminal resizing and long model names", () => {

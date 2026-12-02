@@ -1,0 +1,277 @@
+% !TeX program = xelatex
+% Compile from docs/final. The normal PDF hides the speaker notes.
+\documentclass[aspectratio=169,12pt,fontset=none,usepdftitle=false]{ctexbeamer}
+\usepackage{fontspec,tikz}
+\setsansfont{Arial}
+\setmainfont{Arial}
+\setmonofont{Consolas}
+\setCJKmainfont{Microsoft YaHei}[BoldFont=Microsoft YaHei Bold]
+\setCJKsansfont{Microsoft YaHei}[BoldFont=Microsoft YaHei Bold]
+\setCJKmonofont{Microsoft YaHei}
+\makeatletter
+\def\input@path{{../presentation/vendor-fdu/}}
+\makeatother
+\usetheme{fdu}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{background canvas}{}
+\setbeamertemplate{background}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{navigation symbols}{}
+
+\definecolor{Paper}{HTML}{F5F3EA}
+\definecolor{Ink}{HTML}{1B261E}
+\definecolor{Quiet}{HTML}{47544B}
+\definecolor{Forest}{HTML}{294B39}
+\definecolor{Leaf}{HTML}{E2EAE0}
+\definecolor{Line}{HTML}{C9CFC1}
+\definecolor{Sable}{HTML}{171612}
+\definecolor{Amber}{HTML}{CDA65C}
+\definecolor{LightGold}{HTML}{EBCF96}
+\definecolor{Sand}{HTML}{ECE2CA}
+\definecolor{WarmWhite}{HTML}{F4EEE3}
+\definecolor{Rust}{HTML}{8A432C}
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
+\hypersetup{pdftitle={FinGragh Agent｜AI 股票五日预测与历史研究},
+  pdfsubject={知识图谱课程期末汇报},colorlinks=true,urlcolor=Forest}
+
+% Coordinates in millimeters on the 160 × 90 canvas, measured from top left.
+\newenvironment{Canvas}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.north west)},x=1mm,y=-1mm]
+    \fill[#1] (0,0) rectangle (160,90);
+}{%
+    \end{scope}
+  \end{tikzpicture}%
+}
+\newcommand{\Place}[4]{%
+  \node[anchor=north west,inner sep=0pt,outer sep=0pt,text width=#3mm,align=left] at (#1,#2) {#4};%
+}
+\newcommand{\Art}[3]{%
+  \node[anchor=north west,inner sep=0pt,outer sep=0pt] at (#1,#2) {#3};%
+}
+\newcommand{\Type}[4]{{\color{#3}\fontsize{#1}{#2}\selectfont #4}}
+\newcommand{\Label}[1]{\Type{10}{13}{Forest}{\bfseries #1}}
+\newcommand{\Body}[1]{\Type{12}{18}{Ink}{#1}}
+\newcommand{\Detail}[1]{\Type{10.7}{16}{Quiet}{#1}}
+\newcommand{\Number}[2]{\Type{#1}{#1}{Forest}{\bfseries #2}}
+\newcommand{\Title}[2]{%
+  \fill[Forest] (10,7) rectangle (12,9);
+  \Place{14}{5.9}{134}{\Label{#1}}
+  \Place{10}{13.2}{140}{\Type{21}{25}{Ink}{\bfseries #2}}
+  \draw[Line,line width=.42pt] (10,25.5) -- (150,25.5);
+}
+\newcommand{\RuleAt}[1]{\draw[Line,line width=.42pt] (10,#1) -- (150,#1);}
+
+\begin{document}
+
+\begin{frame}[plain]
+\begin{Canvas}{Sable}
+  \fill[Amber] (10,9) rectangle (12,11);
+  \Place{14}{7.8}{136}{\Type{10.5}{14}{LightGold}{《知识图谱》课程期末汇报}}
+  \Art{6.5}{21}{\includegraphics[width=147mm]{../assets/fingragh-agent-cover.pdf}}
+  \Place{10}{61}{140}{\Type{25}{32}{WarmWhite}{\bfseries AI 股票五日预测与历史研究}}
+  \Place{10}{76}{140}{\Type{12}{17}{LightGold}{时序金融知识图谱与研究 Agent}}
+\end{Canvas}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{选题}{未来五个交易日，哪只 AI 股票更强？}
+  \Place{10}{32}{47}{\Number{49}{38}}
+  \Place{10}{53}{48}{\Body{只 AI 相关 A 股}}
+  \Place{10}{62}{48}{\Detail{芯片设计与制造\par 算力基础设施\par AI 软件}}
+  \draw[Line,line width=.55pt] (62,33) -- (62,81);
+  \Place{69}{33}{81}{\Label{在终端提出问题}}
+  \Place{69}{40}{81}{\Body{Agent 按历史日期查行情、调预测模型，也可从图谱查同行及对应的财报。}}
+  \Place{69}{59}{81}{\Label{接着输入 \texttt{/web}}}
+  \Place{69}{66}{81}{\Body{在网页查看同一次研究。先核查预测和证据，再揭晓后来发生的行情。}}
+\end{Canvas}
+\note{终端对话使用配置的模型 API，预测数值由量化工具计算。图谱的研究问题是同行行情能否帮模型排得更准，以及能否帮研究者查证。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{历史回放｜2026 年 10 月 19 日收盘}{加了同行信息，首位变了}
+  \Place{10}{30}{141}{\Body{高澜股份和中科曙光，接下来五个交易日谁更强？}}
+  \fill[Leaf] (10,42) rectangle (150,51.5);
+  \Place{14}{44}{28}{\Label{股票}}
+  \Place{48}{44}{28}{\Label{过去五日}}
+  \Place{80}{44}{28}{\Label{仅量价预测}}
+  \Place{114}{44}{34}{\Label{量价＋同行预测}}
+  \Place{14}{54}{28}{\Body{高澜股份}}
+  \Place{48}{54}{28}{\Body{−6.86\%}}
+  \Place{80}{54}{28}{\Body{+2.64\%}}
+  \Place{114}{53.5}{32}{\Number{15}{+2.32\%}}
+  \RuleAt{62}
+  \Place{14}{64}{28}{\Body{中科曙光}}
+  \Place{48}{64}{28}{\Body{+0.63\%}}
+  \Place{80}{63.5}{28}{\Number{15}{+3.77\%}}
+  \Place{114}{64}{32}{\Body{+1.07\%}}
+  \RuleAt{72}
+  \Place{10}{78}{140}{\Detail{两列预测都只使用截至 10 月 19 日已知的行情和披露。}}
+\end{Canvas}
+\note{在两只候选中，量价选中科曙光，量价加同行信息选高澜股份。用模型 API 演示时，在 2026-10-19 会话中向 Agent 提出本页问题，再用 /web 看同一研究。离线时，输入 /forecast 2026-10-19 和 /web 后可在网页查看这两只股票。预测值见 data/final\_forecast/forecast.json。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{历史回放｜第 5 个交易日}{揭晓结果，中科曙光涨得更多}
+  \Art{10}{31}{\includegraphics[width=94mm]{assets/pixel-forecast.png}}
+  \draw[Line,line width=.5pt] (109,31) -- (109,78);
+  \Place{115}{31}{35}{\Label{五日实际涨跌}}
+  \Place{115}{40}{35}{\Number{22}{+0.77\%}}
+  \Place{115}{49}{35}{\Detail{高澜股份}}
+  \Place{115}{59}{35}{\Number{22}{+5.26\%}}
+  \Place{115}{68}{35}{\Detail{中科曙光}}
+  \Place{10}{80}{141}{\Detail{这一次，实际排序与仅量价模型一致。}}
+\end{Canvas}
+\note{截图来自网页研究台，主动揭晓后才画出绿色实际线。第 5 日为 10 月 26 日。实际值见 data/final\_forecast/outcomes.json。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{图谱构建}{用财报披露日确定同行关系}
+  \Place{10}{31}{33}{\Number{35}{391}}
+  \Place{43}{38}{46}{\Body{条业务证据}}
+  \Place{10}{53}{33}{\Number{35}{73}}
+  \Place{43}{60}{46}{\Body{组公司与业务关系}}
+  \draw[Line,line width=.55pt] (91,33) -- (91,74);
+  \Place{98}{32}{53}{\Body{299 份归档财报}}
+  \Place{98}{44}{53}{\Body{2,280 条报表金额}}
+  \Place{98}{56}{53}{\Body{49,814 条股票日线}}
+  \Place{98}{66}{53}{\Detail{2021 年 1 月至\par 2026 年 11 月 12 日}}
+  \RuleAt{77}
+  \Place{10}{81}{141}{\Detail{从财报提取产品、交付与经营描述，连到对应业务，保留披露日期与原文页码。}}
+\end{Canvas}
+\note{391 条来自合并后的研究图谱。财务金额按公司、报告和指标另存，股票日线按证券代码接入。数据定义见 data/final\_graph/README.md。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{图谱构建}{两家公司为何归为液冷同行？}
+  \fill[Leaf] (52,29) rectangle (108,40);
+  \node[inner sep=0pt] at (80,34.7) {\Type{12}{16}{Forest}{\bfseries 液冷设备与系统}};
+  \draw[Forest,line width=.65pt] (80,40) -- (80,44) -- (40,44) -- (40,48)
+    (80,44) -- (120,44) -- (120,48);
+  \fill[Forest] (39.1,47) rectangle (40.9,48.8) (119.1,47) rectangle (120.9,48.8);
+  \Place{12}{51}{62}{\Type{14}{18}{Ink}{\bfseries 高澜股份}}
+  \Place{88}{51}{62}{\Type{14}{18}{Ink}{\bfseries 中科曙光}}
+  \Place{12}{59}{66}{\Detail{“为客户的大型电力及算力设备\par 提供全生命周期液冷解决方案”}}
+  \Place{88}{59}{62}{\Detail{“曙光数创推出相变浸没液冷\par 基础设施 C8000 V3.0”}}
+  \Place{12}{71}{64}{\Label{\href{https://static.cninfo.com.cn/finalpage/2026-08-22/1225489302.PDF\#page=11}{2026 年中报第 11 页 · 8 月 22 日}}}
+  \Place{88}{71}{62}{\Label{\href{https://static.cninfo.com.cn/finalpage/2026-08-26/1225507613.PDF\#page=8}{2026 年中报第 8 页 · 8 月 26 日}}}
+  \RuleAt{78}
+  \Place{10}{81}{140}{\Detail{抽查 19 页财报。13 页有业务证据，找到 11 页。其余 6 页均正确跳过。}}
+\end{Canvas}
+\note{连线表示两家公司财报均披露液冷业务。在回放日期前两份中报都已公开。按财报中实际产品、交付或经营描述确定关系，发布意向和行业趋势不纳入。人工核查样本见 data/final\_graph/。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{预测评测}{同行图谱带来的改善尚不稳定}
+  \Place{10}{29.5}{141}{\Detail{用 LightGBM 预测，按排名与五日实际涨跌的一致程度打分。}}
+  \fill[Leaf] (10,39) rectangle (150,47.5);
+  \Place{14}{41}{57}{\Label{预测模型的输入}}
+  \Place{79}{41}{34}{\Label{2025 年｜234 日}}
+  \Place{117}{41}{33}{\Label{2026 年｜201 日}}
+  \Place{14}{50}{65}{\Body{量价}}
+  \Place{79}{50}{33}{\Body{0.0003}}
+  \Place{117}{50}{33}{\Body{0.0047}}
+  \Place{14}{57}{65}{\Body{量价＋同行图谱}}
+  \Place{79}{56.7}{33}{\Number{13}{0.0195}}
+  \Place{117}{57}{33}{\Body{0.0044}}
+  \Place{14}{64}{65}{\Body{量价＋财务指标}}
+  \Place{79}{64}{33}{\Body{−0.0416}}
+  \Place{117}{64}{33}{\Body{−0.0007}}
+  \Place{14}{71}{65}{\Body{量价＋同行图谱＋财务指标}}
+  \Place{79}{71}{33}{\Body{−0.0292}}
+  \Place{117}{71}{33}{\Body{−0.0038}}
+  \RuleAt{78}
+  \Place{10}{81}{140}{\Detail{加图谱的分数差在两段都未达显著。加财务指标后，排序分数均下降。}}
+\end{Canvas}
+\note{分数为逐日 Spearman 排序相关系数的均值，即 Rank IC。只统计四组共同可比的日期。2025 年供早停的时期为 2024 年，2026 年实验供早停的时期为 2025 年，避免用测试成绩调模型。配对区间和训练细节见 data/final\_forecast/README.md。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{交易模拟｜2026 年 1 月 6 日至 11 月 11 日}{换一种同行划分，收益差多少？}
+  \Place{10}{31}{84}{\Label{含交易费的累计模拟收益}}
+  \draw[Line,line width=.45pt] (52,40) -- (52,74);
+  \Place{10}{42}{46}{\Body{细分业务图谱}}
+  \fill[Forest] (52,43) rectangle (91.2,46);
+  \Place{94}{41}{21}{\Body{+37.66\%}}
+  \Place{10}{55}{44}{\Body{仅量价}}
+  \fill[Quiet] (52,56) rectangle (59,59);
+  \Place{62}{54}{24}{\Body{+6.73\%}}
+  \Place{10}{68}{43}{\Body{随机分组五次}}
+  \draw[Forest,line width=.75pt] (56.9,71) -- (90.1,71);
+  \draw[Forest,line width=.75pt] (56.9,69) -- (56.9,73) (90.1,69) -- (90.1,73);
+  \Place{52}{76}{59}{\Detail{+4.74\% 至 +36.66\%}}
+  \draw[Line,line width=.55pt] (117,32) -- (117,81);
+  \Place{122}{38}{28}{\Label{图谱模型}}
+  \Place{122}{53}{29}{\Type{16}{21}{Rust}{\bfseries −38.49\%}}
+  \Place{122}{64}{29}{\Detail{最大回撤}}
+\end{Canvas}
+\note{每五个交易日换仓，次日收盘成交。随机重排同行的最高值与图谱组接近。图谱组在倒数第二日的累计收益是 +6.28\%。单段模拟对同行划分、行情和截止日期都敏感。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{检索对照｜18 道历史同业题}{先看图谱线索，再查财报}
+  \Place{10}{30}{87}{\Detail{按业务找公司，给出财报原文和页码。}}
+  \fill[Leaf] (10,43) rectangle (99,51);
+  \Place{14}{44.5}{61}{\Label{查询方式}}
+  \Place{77}{44.5}{20}{\Label{整题答对}}
+  \Place{14}{53}{62}{\Body{只查首次图谱与行情}}
+  \Place{77}{53}{20}{\Body{2 / 18}}
+  \Place{14}{62}{62}{\Body{Codex 直接查财报}}
+  \Place{77}{62}{20}{\Body{17 / 18}}
+  \Place{14}{71}{62}{\Body{同一模型先读图谱再查财报}}
+  \Place{77}{70.6}{22}{\Number{15}{18 / 18}}
+  \RuleAt{80}
+  \draw[Line,line width=.5pt] (104,31) -- (104,77);
+  \Place{111}{34}{38}{\Label{全文工具调用}}
+  \Place{111}{45}{42}{\Number{18}{107 → 88}}
+  \Place{111}{57}{39}{\Detail{只比较两组都答全的 12 题。}}
+  \Place{111}{69}{39}{\Detail{同一模型，同一套财报。}}
+\end{Canvas}
+\note{额外答对的是 2026 年 10 月 30 日的加速芯片题，补查到瑞芯微中报的端侧推理芯片量产证据。两组均答对的 12 题是前两批完整答对的新题。图谱和档案是事先建好的，次数不含其构建成本。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Paper}
+  \Title{检索对照｜9 道同业财务题}{少翻了财报，也漏了两题}
+  \fill[Leaf] (10,33) rectangle (150,43);
+  \Place{14}{35}{37}{\Label{查询方式}}
+  \Place{55}{35}{30}{\Label{整题答对}}
+  \Place{96}{35}{52}{\Label{共同答对七题的查阅页数}}
+  \Place{14}{48}{39}{\Body{图谱与财务工具}}
+  \Place{55}{47}{31}{\Number{16}{7 / 9}}
+  \Place{96}{47}{38}{\Number{16}{65 页}}
+  \RuleAt{58}
+  \Place{14}{62}{39}{\Body{BM25 检索}}
+  \Place{55}{61}{31}{\Number{16}{8 / 9}}
+  \Place{96}{61}{38}{\Number{16}{118 页}}
+  \RuleAt{72}
+  \Place{10}{77}{140}{\Body{图谱首轮漏收天孚通信中报第 12 页的光模块证据，影响两题。}}
+\end{Canvas}
+\note{页数只比较两条路线同时答全的题，不能用来推断全题时长。固定证据缺口在旧题复测中修复，接下来需要用新题验证。题目和对照见 data/final\_benchmark/PEER\_FINANCIAL.md。}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{Canvas}{Sable}
+  \fill[Amber] (10,10) rectangle (12,12);
+  \Place{14}{8.8}{133}{\Type{10.5}{14}{LightGold}{结论与下一步}}
+  \Place{10}{22}{140}{\Type{25}{31}{WarmWhite}{\bfseries 预测与证据来自同一个历史时点}}
+  \draw[Amber,line width=.45pt,opacity=.5] (10,40) -- (150,40);
+  \Place{10}{47}{65}{\Type{12}{16}{LightGold}{\bfseries 目前能做}}
+  \Place{10}{55}{65}{\Type{12}{18}{WarmWhite}{在同一历史时点比较股票强弱，核查同行关系，并和实际行情对照。}}
+  \Place{84}{47}{66}{\Type{12}{16}{LightGold}{\bfseries 接下来验证}}
+  \Place{84}{55}{66}{\Type{12}{18}{WarmWhite}{补齐业务证据，用新题检验核查效率，用新行情检验五日排序。}}
+  \fill[Amber] (143,80) rectangle (146,83) (147,76) rectangle (150,79);
+  \fill[LightGold] (147,80) rectangle (150,83);
+\end{Canvas}
+\end{frame}
+
+\end{document}

@@ -1,8 +1,8 @@
-# FinGragh Agent
+![FinGragh Agent](docs/assets/fingragh-agent-cover.svg)
 
 FinGragh Agent 在终端回答 AI 产业的股票研究问题。它把财报里的业务关系、近期行情和五日预测接入 Pi，按问题选用工具。用 `/web` 打开同一次研究，可以查看价格曲线、业务图谱和原始财报。
 
-[![观看 FinGragh Agent 的历史回放](docs/final/assets/replay.png)](docs/final/assets/replay-demo.mp4)
+[终端启动](#在终端做研究) · [离线回放](#离线回放) · [课程展示](#课程展示)
 
 ## 在终端做研究
 
@@ -26,6 +26,8 @@ Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\
 ```
 
 装好依赖后，运行 `.\fingraph.cmd -Demo`。终端和浏览器会一起打开 2026 年 1 月 6 日的回放。先看排序和财报，点击「揭晓实际走势」对照结果。回放读取已归档的分析结果，无需模型 API。
+
+[![观看 FinGragh Agent 的历史回放](docs/final/assets/replay.png)](docs/final/assets/replay-demo.mp4)
 
 想自己选日期时，运行 `.\fingraph.cmd -Offline`，再在终端输入下面两行。
 
@@ -65,7 +67,7 @@ Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\
 
 ## 课程展示
 
-[期末汇报 PDF](docs/final/FinGragh-期末汇报.pdf) · [技术报告 PDF](docs/final/FinGragh-技术报告.pdf) · [讲稿](docs/final/TALK.md) · [源码与编译说明](docs/final/)
+[期末汇报 PDF（像素版）](docs/final/FinGragh-期末汇报-像素版.pdf) · [原版汇报](docs/final/FinGragh-期末汇报.pdf) · [技术报告 PDF](docs/final/FinGragh-技术报告.pdf) · [源码、编译与讲稿](docs/final/)
 
 [期中汇报](docs/presentation/FinGraph-期中汇报.pdf)
 

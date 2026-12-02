@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 304" width="1280" height="304" role="img" aria-labelledby="title">
+  <title id="title">FinGragh Agent</title>
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M1 1h1v1H1z" fill="#7f7356" opacity=".29"/>
+    </pattern>
+  </defs>
+  <path fill="#171612" d="M20 0h1240v10h10v10h10v264h-10v10h-10v10H20v-10H10v-10H0V20h10V10h10z"/>
+  <path d="M34 28h154m-154 0v38m1212 210h-154m154 0v-38" fill="none" stroke="#635536" stroke-width="2"/>
+  <path d="M34 28h24m-24 0v14m1212 234h-24m24 0v-14" fill="none" stroke="#cda65c" stroke-width="3"/>
+  <rect x="784" y="38" width="394" height="33" fill="url(#grid)"/>
+  <rect x="92" y="222" width="1088" height="39" fill="url(#grid)"/>
+  <g shape-rendering="crispEdges">
+    <path fill="#cda65c" transform="translate(80 91) scale(14 15)" d="
+      M0 0h5v1H0z M6 0h5v1H6z M12 0h1v1H12z M16 0h1v1H16z M19 0h4v1H19z M24 0h4v1H24z M31 0h3v1H31z M37 0h4v1H37z M42 0h1v1H42z M46 0h1v1H46z
+      M0 1h1v1H0z M8 1h1v1H8z M12 1h2v1H12z M16 1h1v1H16z M18 1h1v1H18z M24 1h1v1H24z M28 1h1v1H28z M30 1h1v1H30z M34 1h1v1H34z M36 1h1v1H36z M42 1h1v1H42z M46 1h1v1H46z
+      M0 2h1v1H0z M8 2h1v1H8z M12 2h2v1H12z M16 2h1v1H16z M18 2h1v1H18z M24 2h1v1H24z M28 2h1v1H28z M30 2h1v1H30z M34 2h1v1H34z M36 2h1v1H36z M42 2h1v1H42z M46 2h1v1H46z
+      M0 3h4v1H0z M8 3h1v1H8z M12 3h1v1H12z M14 3h1v1H14z M16 3h1v1H16z M18 3h1v1H18z M20 3h3v1H20z M24 3h4v1H24z M30 3h5v1H30z M36 3h1v1H36z M38 3h3v1H38z M42 3h5v1H42z
+      M0 4h1v1H0z M8 4h1v1H8z M12 4h1v1H12z M15 4h2v1H15z M18 4h1v1H18z M22 4h1v1H22z M24 4h1v1H24z M26 4h1v1H26z M30 4h1v1H30z M34 4h1v1H34z M36 4h1v1H36z M40 4h1v1H40z M42 4h1v1H42z M46 4h1v1H46z
+      M0 5h1v1H0z M8 5h1v1H8z M12 5h1v1H12z M15 5h2v1H15z M18 5h1v1H18z M22 5h1v1H22z M24 5h1v1H24z M27 5h1v1H27z M30 5h1v1H30z M34 5h1v1H34z M36 5h1v1H36z M40 5h1v1H40z M42 5h1v1H42z M46 5h1v1H46z
+      M0 6h1v1H0z M6 6h5v1H6z M12 6h1v1H12z M16 6h1v1H16z M19 6h4v1H19z M24 6h1v1H24z M28 6h1v1H28z M30 6h1v1H30z M34 6h1v1H34z M37 6h4v1H37z M42 6h1v1H42z M46 6h1v1H46z"/>
+    <path fill="#ebcf96" transform="translate(794 91) scale(14 15)" d="
+      M1 0h3v1H1z M7 0h4v1H7z M12 0h5v1H12z M18 0h1v1H18z M22 0h1v1H22z M24 0h5v1H24z
+      M0 1h1v1H0z M4 1h1v1H4z M6 1h1v1H6z M12 1h1v1H12z M18 1h2v1H18z M22 1h1v1H22z M26 1h1v1H26z
+      M0 2h1v1H0z M4 2h1v1H4z M6 2h1v1H6z M12 2h1v1H12z M18 2h2v1H18z M22 2h1v1H22z M26 2h1v1H26z
+      M0 3h5v1H0z M6 3h1v1H6z M8 3h3v1H8z M12 3h4v1H12z M18 3h1v1H18z M20 3h1v1H20z M22 3h1v1H22z M26 3h1v1H26z
+      M0 4h1v1H0z M4 4h1v1H4z M6 4h1v1H6z M10 4h1v1H10z M12 4h1v1H12z M18 4h1v1H18z M21 4h2v1H21z M26 4h1v1H26z
+      M0 5h1v1H0z M4 5h1v1H4z M6 5h1v1H6z M10 5h1v1H10z M12 5h1v1H12z M18 5h1v1H18z M21 5h2v1H21z M26 5h1v1H26z
+      M0 6h1v1H0z M4 6h1v1H4z M7 6h4v1H7z M12 6h5v1H12z M18 6h1v1H18z M22 6h1v1H22z M26 6h1v1H26z"/>
+  </g>
+  <path d="M102 253h107v-10h132v6h139v-16h156v8h126v-13h143v-8h114v-9h159" fill="none" stroke="#706443" stroke-width="2"/>
+  <path d="M338 246h6v6h-6zM633 238h6v6h-6zM902 217h6v6h-6zM1171 208h6v6h-6z" fill="#a4b591"/>
+</svg>

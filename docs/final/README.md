@@ -1,11 +1,11 @@
 # FinGragh Agent 期末材料
 
-- [期末汇报](FinGragh-期末汇报.pdf)
+- [期末汇报（像素版）](FinGragh-期末汇报-像素版.pdf) · [Beamer 源码](slides-pixel.tex)
+- [期末汇报（原版）](FinGragh-期末汇报.pdf) · [配套讲稿与答辩](TALK.md)
 - [技术报告](FinGragh-技术报告.pdf)
-- [展示讲稿与答辩](TALK.md)
 - [历史回放录屏](assets/replay-demo.mp4)
 
-`slides.tex` 沿用本仓库的复旦 Beamer 模板。`report.tex` 是技术报告，`results.tex` 记录两份材料引用的完整研究流程对照结果。浏览器截图来自 2026 年 1 月 6 日的历史回放。[对照题和证据](../../data/final_benchmark/)
+两版汇报均基于复旦 Beamer 模板。像素版使用 2026 年 10 月 19 日的历史回放，原版与录屏使用同年 1 月 6 日的回放。`report.tex` 是技术报告，`results.tex` 记录完整的研究流程对照结果。[对照题和证据](../../data/final_benchmark/)
 
 ## 在终端提问
 
@@ -37,9 +37,11 @@ python -m venv .fingraph/quant-env
 
 ## 编译 PDF
 
-在本目录下用 XeLaTeX 各编译两遍。
+在本目录下用 XeLaTeX 各编译两遍。像素版生成 `slides-pixel.pdf`。
 
 ```powershell
+xelatex -halt-on-error slides-pixel.tex
+xelatex -halt-on-error slides-pixel.tex
 xelatex -halt-on-error slides.tex
 xelatex -halt-on-error slides.tex
 xelatex -halt-on-error report.tex

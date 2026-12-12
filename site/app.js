@@ -2,18 +2,33 @@
   "use strict";
 
   const CASES = {
+    "2026-10-12": {
+      label: "2026-10-12 · AI 加速芯片", note: "AI 加速芯片 · 寒武纪 vs 海光信息",
+      product: "AI 加速芯片", keyword: "芯片", target: "ai-chip",
+      symbols: ["688256.SH", "688041.SH"],
+    },
+    "2026-10-26": {
+      label: "2026-10-26 · AI 服务器", note: "AI 服务器 · 浪潮信息 vs 中科曙光",
+      product: "AI 服务器", keyword: "服务器", target: "ai-server",
+      symbols: ["000977.SZ", "603019.SH"],
+    },
+    "2026-11-02": {
+      label: "2026-11-02 · 大模型", note: "大模型及服务 · 科大讯飞 vs 昆仑万维",
+      product: "大模型及服务", keyword: "大模型", target: "llm",
+      symbols: ["002230.SZ", "300418.SZ"],
+    },
     "2026-10-19": {
       label: "2026-10-19 · 液冷",
       note: "液冷设备与系统 · 高澜股份 vs 中科曙光",
       product: "液冷设备与系统",
-      keyword: "液冷",
+      keyword: "液冷", target: "liquid-cooling",
       symbols: ["300499.SZ", "603019.SH"],
     },
     "2026-08-24": {
       label: "2026-08-24 · 光模块",
       note: "光模块 · 天孚通信 vs 新易盛",
       product: "光模块",
-      keyword: "光模块",
+      keyword: "光模块", target: "transceiver",
       symbols: ["300394.SZ", "300502.SZ"],
     },
   };
@@ -22,8 +37,8 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
   const state = {
-    caseKey: "2026-10-19",
-    selected: "300499.SZ",
+    caseKey: "2026-10-12",
+    selected: "688256.SH",
     revealed: false,
     baseline: false,
     forecast: null,
@@ -209,7 +224,7 @@
       button.className = `ranking-item${symbol === state.selected ? " active" : ""}`;
       button.dataset.symbol = symbol;
       button.innerHTML = `
-        <span class="ranking-index">${String(prediction.rank ?? "—").padStart(2, "0")}</span>
+        <span class="ranking-index">${String(Number.isInteger(prediction.rank) ? prediction.rank : "—").padStart(2, "0")}</span>
         <span class="ranking-name"><strong>${escapeHTML(prediction.name)}</strong><small>${escapeHTML(prediction.symbol)}</small></span>
         <span class="ranking-value">
           <b>${formatPct(prediction.forecast_pct?.[h - 1])}</b><small>预测</small>
@@ -277,17 +292,17 @@
       .map((edge) => edge.target))];
     const products = productIds
       .map((id) => nodes.get(id))
-      .filter((node) => node && node.type === "Product");
-    const fallbackLabel = caseDef.product;
+      .filter((node) => node && node.type === "Product" && node.id === caseDef.target);
+    const fallbackLabel = "无共同业务证据";
     const productLabel = products.length ? products.map((node) => node.label).join(" / ") : fallbackLabel;
     const productIdSet = new Set(products.map((node) => node.id));
     const cards = companies.map((company) => {
       const companyEdges = edges.filter((edge) => edge.source === company.id);
-      const edge = companyEdges.find((candidate) => productIdSet.has(candidate.target)) ?? companyEdges[0];
+      const edge = companyEdges.find((candidate) => productIdSet.has(candidate.target));
       const source = edge ? sources.get(edge.source_ids?.[0]) : null;
       const name = company.node?.label ?? company.symbol;
       const quote = pickQuote(edge, source, caseDef.keyword);
-      const href = source?.url ?? "";
+      const href = window.FinView.sourceURL(source, state.caseKey);
       return `
         <article class="peer-card${company.symbol === state.selected ? " is-current" : ""}">
           <div class="peer-card-head">
@@ -295,7 +310,7 @@
             <span>${escapeHTML(company.symbol)}</span>
           </div>
           <blockquote>“${escapeHTML(quote || "暂无原文摘录")}”</blockquote>
-          ${source ? `<a href="${escapeHTML(href)}" target="_blank" rel="noreferrer">${escapeHTML(source.title || "财报原文")} · 第 ${escapeHTML(source.page ?? "—")} 页 ↗</a>` : ""}
+          ${href ? `<a href="${escapeHTML(href)}" target="_blank" rel="noreferrer">${escapeHTML(source.title || "财报原文")} · 第 ${escapeHTML(source.page ?? "—")} 页 ↗</a>` : ""}
         </article>`;
     }).join("");
     els.peers.innerHTML = `<div class="peer-product">${escapeHTML(productLabel)}</div>${cards}`;
@@ -510,12 +525,19 @@
       els.caseNote.textContent = caseDef.note;
       els.predicted.textContent = formatPct(prediction.forecast_pct?.[h - 1]);
     }
+    else {
+      els.symbol.textContent = "";
+      els.title.textContent = state.loading ? "读取中" : "暂无预测";
+      els.caseNote.textContent = caseDef.note;
+      els.predicted.textContent = "—";
+    }
     renderRanking();
     renderCandidateComparison();
     renderEvidence();
     renderChart();
     updateReveal();
     updateWorkbench();
+    document.dispatchEvent(new CustomEvent("fin:case", { detail: { state, info: caseDef } }));
     if (state.loading) {
       setStatus("正在读取归档…");
       setBadge("Loading");
@@ -554,6 +576,8 @@
         getJSON(`/api/stocks/business-context?as_of=${date}&symbols=${symbols}`),
       ]);
       if (requestId !== state.requestId) return;
+      if (forecast?.as_of !== state.caseKey || graph?.as_of !== state.caseKey ||
+          !Array.isArray(forecast.predictions) || !Array.isArray(graph.edges)) throw new Error("档案与研究日不匹配");
       state.forecast = forecast;
       state.graph = graph;
       if (!caseDef.symbols.includes(state.selected)) state.selected = caseDef.symbols[0];
@@ -573,7 +597,7 @@
   }
 
   function selectCase(key) {
-    if (!CASES[key]) return;
+    if (!Object.hasOwn(CASES, key)) return;
     state.caseKey = key;
     state.selected = CASES[key].symbols[0];
     loadCase();
@@ -767,7 +791,10 @@
   function init() {
     const params = new URLSearchParams(window.location.search);
     const requestedDate = params.get("date");
-    if (requestedDate && CASES[requestedDate]) state.caseKey = requestedDate;
+    if (Object.hasOwn(CASES, requestedDate)) {
+      state.caseKey = requestedDate;
+      state.selected = CASES[requestedDate].symbols[0];
+    }
     const requestedSymbol = params.get("symbol");
     if (requestedSymbol && CASES[state.caseKey].symbols.includes(requestedSymbol)) state.selected = requestedSymbol;
     if (els.caseSelect) els.caseSelect.value = state.caseKey;

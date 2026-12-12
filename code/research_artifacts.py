@@ -1,0 +1,171 @@
+"""Deterministic, display-only views built from allowed tool results, never model prose."""
+from __future__ import annotations
+
+
+def table(title, fields, rows, source):
+    columns = [{"key": key, "label": label, **({"unit": unit[0]} if unit else {})}
+               for key, label, *unit in fields]
+    return {"type": "table", "title": title, "source": source, "columns": columns,
+            "rows": [{col["key"]: row.get(col["key"]) for col in columns} for row in rows]}
+
+
+def chart(kind, title, labels, series, unit, source):
+    return {"type": kind, "title": title, "labels": labels, "unit": unit, "source": source,
+            "series": [{"name": name, "values": values} for name, values in series]}
+
+
+def business_graph(rows):
+    nodes, edges = {}, {}
+    for row in rows:
+        company = "company:" + row["symbol"]
+        nodes[company] = {"id": company, "label": row["name"], "kind": "company"}
+        for item in row["sources"]:
+            business = "business:" + item["business"]
+            nodes[business] = {"id": business, "label": item["business"], "kind": "business"}
+            edges[company, business] = {"source": company, "target": business,
+                                        "label": f"第 {item['source']['page']} 页"}
+    return {"type": "graph", "title": "财报披露的业务关系", "source": "研究日可见的财报业务摘录",
+            "nodes": list(nodes.values()), "edges": list(edges.values())}
+
+
+def views(name, args, data):
+    """Yield a compact set of typed views. Never fill missing values with zero."""
+    company = ("name", "公司")
+    trailing = ("five_day_change_pct", "过去五日", "%")
+    if name == "compare_forecast":
+        rows = data["rows"]
+        if not rows:
+            return
+        yield chart("bar", "第五日累计预测 · 收盘后归档", [r["name"] for r in rows],
+                    [("图谱与量价", [r["graph_5d_pct"] for r in rows]),
+                     ("仅量价", [r["price_volume_5d_pct"] for r in rows])], "%", "归档预测 · 非实际收益")
+        yield table("相同股票的模型分歧", [company, ("graph_5d_pct", "图谱与量价", "%"),
+                    ("price_volume_5d_pct", "仅量价", "%"), ("delta", "差值", "百分点")],
+                    [{**row, "delta": round(row["graph_5d_pct"] - row["price_volume_5d_pct"], 6)
+                      if None not in (row["graph_5d_pct"], row["price_volume_5d_pct"]) else None}
+                     for row in rows], "图谱与量价预测减去仅量价预测")
+    elif name == "research_scope":
+        yield table("研究范围 · 固定样本而非全市场", [("pool_size", "样本公司", "家"),
+                    ("covered", "有可见业务证据", "家"), ("forecast_days", "归档预测日", "天"),
+                    ("evidence_days", "证据回看", "天")], [data], "只统计不晚于研究日的记录")
+        if data["businesses"]:
+            yield table("可查细分业务", [("business", "业务"), ("count", "公司数"), ("names", "公司")],
+                        [{**group, "names": "、".join(group["companies"])} for group in data["businesses"]],
+                        "同一公司可出现在多个业务，数量不可相加")
+    elif name == "business_graph":
+        yield business_graph(data["rows"])
+        facts = [{"name": r["name"], "business": i["business"], "page": i["source"]["page"],
+                  "available": i["source"]["available_at"]} for r in data["rows"] for i in r["sources"]]
+        if facts:
+            yield table("公司与业务 · 逐条出处", [company, ("business", "业务"), ("available", "可用日"),
+                        ("page", "页码")], facts, "同一业务不能证明彼此有供货或交易关系")
+    elif name == "market_history":
+        dates, stocks = data["dates"], data["stocks"]
+        source = f"归档前复权快照 · {dates[0]} 至 {dates[-1]} · 首日为基准"
+        yield chart("line", "区间累计涨跌", dates,
+                    [(r["name"], r["change_pct"]) for r in stocks], "%", source)
+        yield table(f"回看 {data['lookback']} 个交易日", [company, ("window_return_pct", "区间涨跌", "%"),
+                    ("max_drawdown_pct", "最大回撤", "%")], stocks, source)
+    elif name == "peer_evidence" and data:
+        yield business_graph([{"symbol": row["source"]["symbol"], "name": row["name"],
+                               "sources": [{"source": row["source"], "business": args["business"]}]} for row in data])
+        yield table("业务证据与过去五日表现", [company, ("past_5d_pct", "过去五日", "%"),
+                    ("available", "可用日"), ("page", "页码")],
+                    [{**r, "available": r["source"]["available_at"], "page": r["source"]["page"]} for r in data],
+                    "归档收盘价与业务图谱 · 不是预测")
+    elif name == "peer_financials":
+        rows = [{"name": r["name"], "revenue": r["revenue"]["amount_cny"],
+                 "profit": r["parent_net_profit"]["amount_cny"], "parent_margin_pct": r["parent_margin_pct"],
+                 "five_day_change_pct": r["five_day_change_pct"]} for r in data["ranked"]]
+        rows.extend({"name": r["name"], "five_day_change_pct": r["five_day_change_pct"]}
+                    for r in data["without_financials"])
+        if rows:
+            yield table(f"{data['business']} · {data['period_end']} 合并报表",
+                        [company, ("parent_margin_pct", "归母净利率", "%"),
+                         ("revenue", "营业收入", "元"), ("profit", "归母净利润", "元"), trailing], rows,
+                        f"归母净利润 ÷ 营业收入 · 行情 {data['start_date']} 至 {data['end_date']}")
+    elif name == "filing_metrics" and data:
+        yield table("最近可见的合并报表", [("symbol", "证券代码"), ("period", "报告期"), ("metric", "指标"),
+                    ("amount_cny", "金额", "元"), ("page", "页码")],
+                    [{**r, "symbol": r["source"]["symbol"], "page": r["source"]["page"]} for r in data],
+                    "各公司披露进度可能不同，比较时须核对报告期")
+    elif name == "benchmark":
+        studies = data["studies"]
+        peer = studies.get("peer_financial")
+        if peer:
+            matched = peer["same_quality"]
+            yield table("同业财务题 · 准确率与核查量", [("method", "方法"), ("correct", "整题答对"),
+                        ("pages", f"共同答对 {matched['questions']} 题", "页")],
+                        [{"method": title, "correct": f"{peer['correct'][key]}/{peer['questions']}",
+                          "pages": matched["pages"][key]}
+                         for key, title in (("graph", "图谱与报表"), ("bm25", "BM25 与原表"))],
+                        "首轮评测 · 核查页按 PDF 去重，不是 token 或耗时")
+        workflow = studies.get("workflow")
+        if workflow:
+            yield table("历史同行筛选 · 独立题组", [("method", "方法"), ("correct", "整题答对")],
+                        [{"method": title, "correct": f"{workflow['correct'][key]}/{workflow['questions']}"}
+                         for key, title in (("graph", "图谱与行情"), ("rag", "BM25 RAG"), ("codex", "直接查档"))],
+                        "归档实验 · 此处的 RAG 包含模型生成")
+        if audit := data.get("audit"):
+            rows = [{"name": label, "correct": f"{audit['summary'][key]['complete']}/{audit['tasks']}",
+                     "verified": f"{audit['summary'][key]['verified_correct']}/{audit['expected_count']}"}
+                    for key, label in (("rag", "归档 RAG"), ("graph", "首版图谱"), ("union", "两份结果取并集"))]
+            yield table("事后补漏 · 复用固定答卷", [("name", "方法"), ("correct", "整题答对"),
+                        ("verified", "有出处的正确入选")], rows, "不是新模型运行，不是独立测试，不能据此推断节约模型开销")
+    elif name == "backtest":
+        windows = data["closed_windows"]
+        if windows:
+            yield table("已结束区间 · 扣费后模拟表现", [("window", "模拟区间"), ("label", "组合"),
+                        ("net_return_pct", "净收益", "%"), ("max_drawdown_pct", "最大回撤", "%")],
+                        [{**row, "window": f"{w['start']} 至 {w['end']}"} for w in windows for row in w["rows"]],
+                        "时序图谱回测 · 分段展示，不是实盘或年化收益")
+
+        if audit := data.get("audit"):
+            rows = [{"fee_bps": g["fee_bps"], "tie": "代码顺序" if g["tie"] == "code" else "平分权重",
+                     "median": g["graph_median_pct"], "positive": f"{g['positive']}/{g['offset_count']}",
+                     "ahead": f"{g['ahead_of_price']}/{g['offset_count']}"} for g in audit["groups"]]
+            yield table("独立压力测试 · 首版图谱换仓起点", [("fee_bps", "单边费用", "bp"), ("tie", "并列处理"),
+                        ("median", "净收益中位数", "%"), ("positive", "正收益"), ("ahead", "胜量价")], rows,
+                        f"{audit['first_signal']} 至 {audit['exit']} · 非上表原组合，重叠起点不是独立样本")
+
+
+def warnings(name, data):
+    if name in {"backtest", "benchmark"}:
+        if data.get("audit_error"):
+            yield data["audit_error"]
+        if audit := data.get("audit"):
+            yield from audit["limitations"]
+    if name == "compare_forecast":
+        if data["missing"]:
+            yield "缺少当日预测：" + "、".join(data["missing"])
+        if any(not r["sources"] for r in data["rows"]):
+            yield "部分股票没有当前可用的业务披露，不能据此断定是同行。"
+    elif name == "research_scope" and not data["forecast_available"]:
+        recent = "、".join(data["recent_visible_dates"])
+        yield "研究日无预测。" + (f"此前可查：{recent}。" if recent else "此前也无可用预测。")
+    elif name == "business_graph":
+        if data["without_evidence"]:
+            yield "未查到该研究日的有效披露：" + "、".join(data["without_evidence"])
+        if len(data["rows"]) > 1 and not data["common_business"]:
+            yield "在当前图谱内未验证所有候选共有的业务，这不代表实际业务一定不同。"
+    elif name == "market_history":
+        if data["price_as_of"] != data["as_of"]:
+            yield "研究日无完整行情，最近可见交易日为 " + data["price_as_of"] + "。"
+        if not data["full_calendar"]:
+            yield "可用交易日不足指定窗口，仅展示已有走势。"
+        if any(None in row["close"] for row in data["stocks"]):
+            yield "部分交易日缺失，未填补价格，相关最大回撤留空。"
+    elif name == "peer_financials":
+        if data["without_financials"]:
+            yield "缺少指定期间可用的财务指标：" + "、".join(r["name"] for r in data["without_financials"])
+        if data["without_evidence"]:
+            yield "未找到该业务的可见证据：" + "、".join(data["without_evidence"])
+        if data["truncated"]:
+            yield "每组最多展示六家，请缩小候选范围查看其余公司。"
+    elif name == "backtest":
+        yield ("历史模拟不代表未来收益。样本池固定，不能据此证明稳定超额收益。" if data["closed_windows"]
+               else "研究日及之前尚无完整回测窗口。")
+    elif name == "benchmark" and not data["studies"]:
+        yield "研究日及之前尚无完整评测题组。"
+    elif not data:
+        yield "当前研究日未检索到匹配记录。"

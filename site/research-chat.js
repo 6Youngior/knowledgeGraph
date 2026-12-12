@@ -87,7 +87,7 @@
     }
     empty.hidden = true;
     log.append(block);
-    log.scrollTop = log.scrollHeight;
+    id("chat-viewport").scrollTop = id("chat-viewport").scrollHeight;
     return block;
   }
 
@@ -98,7 +98,11 @@
       const config = await response.json();
       enabled = config.available === true;
       status.textContent = enabled ? "对话已配置" : "仅归档回放可用";
-      if (!enabled) feedback.textContent = config.reason || "未配置模型服务，可使用离线回放。";
+      status.dataset.mode = enabled ? "live" : "archive";
+      if (!enabled) {
+        feedback.textContent = "当前不调用模型。选择上方问题，直接查看归档依据。";
+        status.title = config.reason || "";
+      }
     } catch {
       status.textContent = "对话服务未连接";
       feedback.textContent = "可先用下方离线回放。";
@@ -157,6 +161,13 @@
   });
   clear.addEventListener("click", () => { reset(); question.value = ""; buttons(); question.focus(); });
   prompts.forEach((button) => button.addEventListener("click", () => {
+    if (!enabled) {
+      const target = { "2026-08-24":"cutoff-title", "2026-11-12":"backtest-title" }[button.dataset.chatDate];
+      if (!target) id("folio-case").value = button.dataset.chatDate;
+      if (!target) id("folio-case").dispatchEvent(new Event("change"));
+      id(target || "dossier").scrollIntoView({ block:"center" });
+      return;
+    }
     const prior = date.value;
     date.value = button.dataset.chatDate;
     if (date.value !== prior) reset();

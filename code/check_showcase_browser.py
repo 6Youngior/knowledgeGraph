@@ -50,6 +50,13 @@ def main() -> int:
         assert "FinGragh Agent" in page.title()
         heading = page.locator("h1").inner_text()
         assert "FinGragh" in heading and "Agent" in heading, heading
+        assert page.locator("#stock-symbol").inner_text() == "688256.SH"
+        assert page.locator("#source-path a").count() == 2
+        assert "海光信息" in page.locator("#plot-key").inner_text()
+        assert page.locator("#plotter svg").count() == 1
+        assert page.locator("#actual-value").inner_text() == "—"
+        page.screenshot(path=str(out / "research-desk.png"))
+        page.goto(f"{args.base}/?date=2026-10-19", wait_until="networkidle", timeout=90000)
         assert page.locator("#stock-symbol").inner_text() == "300499.SZ"
         assert page.locator("#predicted-value").inner_text() != "—"
         assert page.locator("#chart svg path.forecast-line").count() == 1

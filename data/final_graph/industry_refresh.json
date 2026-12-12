@@ -1,0 +1,69 @@
+{
+  "base_graph_sha256": "1e4c8fa6fbb73af5db4deb5832cad4c350f5fce0759b189f24e6028cb70acc4f",
+  "reports": [
+    {
+      "id": "src:filing-7f89a5730d74cf782efd4939",
+      "symbol": "000034.SZ",
+      "title": "2026年半年度报告",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225531857.PDF",
+      "published_at": "2026-08-29",
+      "available_at": "2026-08-29",
+      "version_status": "original_filing",
+      "pdf_sha256": "7f89a5730d74cf782efd4939f2bf62e0e349e11d6ca81aa659ecd4d0ea065d1b",
+      "text_sha256": "de348809a5eeefc1c33ff8e182a3a5cc21bccb67773c43fbf2c9dd3bc7a0acf3"
+    },
+    {
+      "id": "src:filing-34d02741f6651eba443de0b3",
+      "symbol": "601138.SH",
+      "title": "富士康工业互联网股份有限公司2026年半年度报告",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-12/1225468066.PDF",
+      "published_at": "2026-08-12",
+      "available_at": "2026-08-12",
+      "version_status": "original_filing",
+      "pdf_sha256": "34d02741f6651eba443de0b3ec16562a43d22b31c12d548e4f17004ed618ba2d",
+      "text_sha256": "4badb4d890c189c37047baae3490f811cf0839cf71995f8aaa6cf650241e2cf1"
+    }
+  ],
+  "observations": [
+    {
+      "symbol": "000034.SZ",
+      "category_id": "ai-server",
+      "available_at": "2026-08-29",
+      "source_id": "src:filing-7f89a5730d74cf782efd4939",
+      "page": 11,
+      "quote": "建设银行超节点服务器等超节点项目",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225531857.PDF#page=11",
+      "method": "reviewed_original_filing"
+    },
+    {
+      "symbol": "000034.SZ",
+      "category_id": "server",
+      "available_at": "2026-08-29",
+      "source_id": "src:filing-7f89a5730d74cf782efd4939",
+      "page": 11,
+      "quote": "建设银行超节点服务器等超节点项目",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225531857.PDF#page=11",
+      "method": "reviewed_original_filing"
+    },
+    {
+      "symbol": "601138.SH",
+      "category_id": "ai-server",
+      "available_at": "2026-08-12",
+      "source_id": "src:filing-34d02741f6651eba443de0b3",
+      "page": 9,
+      "quote": "公司AI 服务器产品出货实现大幅上升",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-12/1225468066.PDF#page=9",
+      "method": "reviewed_original_filing"
+    },
+    {
+      "symbol": "601138.SH",
+      "category_id": "server",
+      "available_at": "2026-08-12",
+      "source_id": "src:filing-34d02741f6651eba443de0b3",
+      "page": 9,
+      "quote": "公司AI 服务器产品出货实现大幅上升",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-12/1225468066.PDF#page=9",
+      "method": "reviewed_original_filing"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from audit_filing_financials import audit as audit_filing_financials
 from expand_business_graph import expanded_payload
 from final_benchmark import archive, load_json, sha256
-from final_graph import PEER_DISCLOSURES, peer_graph_payload
+from final_graph import INDUSTRY_REFRESH, PEER_DISCLOSURES, peer_graph_payload
 from final_graph_extract import ROOT, checked_pages, cleaned_path
 from filing_archive import normalized
 from filing_financials import FILE as FILING_FINANCIALS_FILE
@@ -249,11 +249,23 @@ def verify():
     if (ROOT / NEW_DISCLOSURES).is_file():
         print("核对同业查询新增的业务披露", flush=True)
         checked = expanded_payload(financials_graph, ROOT / NEW_DISCLOSURES, ROOT / CORPUS)
-        actual = peer_graph_payload(ROOT / "data")
+        actual = peer_graph_payload(ROOT / "data", include_refresh=False)
         if (sorted(actual["reports"], key=lambda row: (row["available_at"], row["id"])) != checked["reports"] or
             sorted(actual["observations"], key=lambda row: (row["available_at"], row["source_id"], row["category_id"])) != checked["observations"]):
             raise ValueError("同业查询的新披露和原始财报不一致。")
         research_hash["peer_disclosures_sha256"] = sha256(ROOT / NEW_DISCLOSURES)
+    refresh_path = ROOT / GRAPH.with_name(INDUSTRY_REFRESH)
+    if refresh_path.is_file():
+        refreshed = expanded_payload(financials_graph, refresh_path, ROOT / CORPUS)
+        refresh_ids = {row["id"] for row in load_json(refresh_path)["reports"]}
+        actual = peer_graph_payload(ROOT / "data")
+        for kind, key in (("reports", "id"), ("observations", "source_id")):
+            def selected(payload):
+                return sorted((row for row in payload[kind] if row[key] in refresh_ids),
+                              key=lambda row: (row[key], row.get("category_id", "")))
+            if selected(actual) != selected(refreshed):
+                raise ValueError("产业补录披露与原始财报不一致。")
+        research_hash["industry_refresh_sha256"] = sha256(refresh_path)
     if (ROOT / FILING_FINANCIALS).is_file():
         financials_output = work / FILING_FINANCIALS.name
         run_local(work, "从原始合并报表重建财务观察", "extract_filing_financials.py", "--corpus", ROOT / CORPUS,

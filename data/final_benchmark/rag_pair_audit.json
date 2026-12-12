@@ -1,0 +1,427 @@
+{
+  "schema": "fingragh-rag-pair-v1",
+  "kind": "retrospective_frozen_answer_union",
+  "inputs_sha256_lf": {
+    "final_benchmark/workflow_results.json": "4bd71edae19feacf571892d3f35541015ceaa60dfe2150fa69e4854eadbe4d53",
+    "final_benchmark/tasks.json": "44bdfe7152eb0f95b73e434ed0fa78cd9e761f5da43488ca8a90f1dc0ffb5276",
+    "final_graph/graph.json": "26a0bfacc9daae15ab08263fa9fe13021b54914ef3581854c8056b4fc3e5fba6",
+    "final_forecast/history.json": "f7c8955ed45666c6b82f35df03b9b0388fb59a97d31c2f0bfb4e46e94ac3df72",
+    "corpus/documents.jsonl": "9bd3c3ac70beb82e6c98c75f7590c469a9291f61e4452f7c4ae1b3e747473b13",
+    "final_benchmark/peer_financial_results.json": "892d75f792dc6d035abde181e616be6f362db6dcb170e5fc94353a5b7af647b7"
+  },
+  "model": "gpt-6.2-sol",
+  "tasks": 12,
+  "expected_count": 44,
+  "summary": {
+    "rag": {
+      "complete": 10,
+      "verified_correct": 42
+    },
+    "graph": {
+      "complete": 8,
+      "verified_correct": 35
+    },
+    "union": {
+      "complete": 11,
+      "verified_correct": 43
+    }
+  },
+  "rag_archived_usage": {
+    "input_tokens": 143113,
+    "output_tokens": 4827
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "business": "光模块",
+      "as_of": "2023-06-30",
+      "start": "2023-06-21",
+      "expected_count": 3,
+      "results": {
+        "rag": {
+          "complete": false,
+          "verified_correct": 2,
+          "missing": [
+            "300570.SZ"
+          ],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": [
+        {
+          "symbol": "300570.SZ",
+          "page": 9,
+          "url": "https://static.cninfo.com.cn/finalpage/2022-08-10/1214260255.PDF#page=9",
+          "quote": "有源产品主要包括实现光电信号转换的有源光缆和光模块及其重要\n\n组件",
+          "available_at": "2022-08-10",
+          "change_pct": -4.2604
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "business": "光模块",
+      "as_of": "2026-09-30",
+      "start": "2026-09-22",
+      "expected_count": 3,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": false,
+          "verified_correct": 2,
+          "missing": [
+            "300570.SZ"
+          ],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T03",
+      "business": "服务器",
+      "as_of": "2024-06-28",
+      "start": "2024-06-21",
+      "expected_count": 4,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T04",
+      "business": "服务器",
+      "as_of": "2026-09-30",
+      "start": "2026-09-22",
+      "expected_count": 4,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": false,
+          "verified_correct": 3,
+          "missing": [
+            "603019.SH"
+          ],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T05",
+      "business": "通用处理器",
+      "as_of": "2023-06-30",
+      "start": "2023-06-21",
+      "expected_count": 3,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T06",
+      "business": "通用处理器",
+      "as_of": "2026-06-30",
+      "start": "2026-06-23",
+      "expected_count": 3,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T07",
+      "business": "晶圆代工",
+      "as_of": "2024-06-28",
+      "start": "2024-06-21",
+      "expected_count": 3,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T08",
+      "business": "晶圆代工",
+      "as_of": "2026-06-30",
+      "start": "2026-06-23",
+      "expected_count": 3,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 3,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T09",
+      "business": "芯片封装与测试",
+      "as_of": "2023-06-30",
+      "start": "2023-06-21",
+      "expected_count": 4,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T10",
+      "business": "芯片封装与测试",
+      "as_of": "2026-09-30",
+      "start": "2026-09-22",
+      "expected_count": 4,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 4,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T11",
+      "business": "液冷设备与系统",
+      "as_of": "2024-06-28",
+      "start": "2024-06-21",
+      "expected_count": 5,
+      "results": {
+        "rag": {
+          "complete": false,
+          "verified_correct": 4,
+          "missing": [
+            "603912.SH"
+          ],
+          "extra": []
+        },
+        "graph": {
+          "complete": false,
+          "verified_correct": 2,
+          "missing": [
+            "002335.SZ",
+            "603019.SH",
+            "603912.SH"
+          ],
+          "extra": []
+        },
+        "union": {
+          "complete": false,
+          "verified_correct": 4,
+          "missing": [
+            "603912.SH"
+          ],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    },
+    {
+      "id": "T12",
+      "business": "液冷设备与系统",
+      "as_of": "2026-09-30",
+      "start": "2026-09-22",
+      "expected_count": 5,
+      "results": {
+        "rag": {
+          "complete": true,
+          "verified_correct": 5,
+          "missing": [],
+          "extra": []
+        },
+        "graph": {
+          "complete": false,
+          "verified_correct": 1,
+          "missing": [
+            "002335.SZ",
+            "301018.SZ",
+            "603019.SH",
+            "603912.SH"
+          ],
+          "extra": []
+        },
+        "union": {
+          "complete": true,
+          "verified_correct": 5,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "graph_additions": []
+    }
+  ],
+  "separate_financial_task": {
+    "kind": "separate_rule_based_financial_retrieval",
+    "tasks": 9,
+    "both_correct_ids": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F06",
+      "F07",
+      "F09"
+    ],
+    "graph": {
+      "complete": 7,
+      "pages_all": 83,
+      "pages_both_correct": 65
+    },
+    "bm25": {
+      "complete": 8,
+      "pages_all": 185,
+      "pages_both_correct": 118
+    }
+  },
+  "limitations": [
+    "复用已公开答卷，事后并集回放，非新增模型运行或独立测试。",
+    "原文匹配沿用归档核验，复查披露日、原件目录、页码范围与行情。",
+    "并集可能引入误选，索引构建及维护成本未计。未证明降低模型开销。"
+  ]
+}

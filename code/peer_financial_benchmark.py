@@ -213,7 +213,7 @@ def benchmark(data_dir, corpus, task_path, review_path, output, queue_path=None)
                   "cases": graded}
     updates = graph_path.with_name(PEER_DISCLOSURES)
     if updates.is_file():
-        current = GraphHistory.for_peer_research(data_dir)
+        current = GraphHistory.for_peer_research(data_dir, include_refresh=False)
         regression = {}
         for case, (_, prices, _) in zip(cases, answers, strict=True):
             symbols = [row["symbol"] for row in case["candidates"]]

@@ -1095,6 +1095,14 @@ tr.is-best td { color: var(--teal); font-weight: 500; }
 .unconfirmed i::before,.unconfirmed i::after { border:1px solid var(--muted); background:var(--paper); }
 .unconfirmed > span:nth-child(3) { color:var(--muted); }
 #evidence-cutoff-quote { font:16px/1.72 var(--cn-serif); }
+#profit-case { align-items:start; }
+#profit-reveal { background:none; border:0; padding:8px 0; cursor:pointer; font-weight:600; }
+#profit-reveal:disabled { opacity:.55; cursor:wait; }
+#profit-receipt summary { cursor:pointer; padding:8px 0; color:var(--red-2); }
+#profit-receipt strong { font:600 20px/1.55 var(--cn-serif); }
+#profit-receipt tbody tr:first-child td { font-weight:400; }
+#profit-receipt tr.case-row > * { color:var(--red-2); font-weight:600; }
+#profit-receipt td { white-space:nowrap; }
 #event-case { align-items:start; }
 #event-proof { font-weight:600; }
 .event-sources details { border-bottom:1px solid var(--line); }
@@ -1114,3 +1122,22 @@ tr.is-best td { color: var(--teal); font-weight: 500; }
   .week-link { grid-template-columns:4.2em 1fr 3.2em; gap:6px; }
   .week-link > :last-child { grid-column:1/-1; justify-self:start; }
 }
+
+#ai-atlas summary { cursor:pointer; }
+.atlas-controls {
+  display:grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);
+  gap: 12px 20px;
+  margin: 18px 0 8px;
+}
+#ai-atlas label { display:block; color:var(--muted); }
+#ai-atlas input, #ai-atlas select { display:block; width:100%; min-height:42px; margin:5px 0 12px; font-size:16px; }
+#atlas-company { max-width: 34rem; }
+#atlas-record { max-width: 54rem; overflow-wrap:anywhere; }
+#atlas-record h4 { font:600 25px/1.4 var(--cn-serif); margin-bottom:12px; }
+#atlas-record small { padding-left:12px; color:var(--muted); font:13px/1.6 var(--mono); }
+#atlas-record h5 { font:600 16px/1.6 var(--cn-serif); margin:12px 0 4px; }
+#atlas-record article { border-top:1px solid var(--line); padding-bottom:8px; }
+#atlas-record blockquote { margin:6px 0; }
+.atlas-source { color:var(--muted); font:14px/1.7 var(--sans); }
+@media(max-width:680px) { .atlas-controls { grid-template-columns:minmax(0,1fr); gap:2px; } }

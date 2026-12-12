@@ -20,7 +20,7 @@ ARCHIVE = (
 ASSET = (
     "site/index.html", "site/style.css", "site/desk.css", "site/results.css",
     "site/ink.js", "site/desk.js", "site/results.js", "site/research-chat.js",
-    "site/ledger.js", "site/app.js", "site/optical.js", "site/optical.css",
+    "site/ledger.js", "site/app.js", "site/profit-case.js", "site/ai-atlas.js", "site/optical.js", "site/optical.css",
     "site/fonts/fraunces.woff2", "site/fonts/fraunces-italic.woff2",
     "site/fonts/research-serif-sc.woff2", "site/fonts/plex-mono.woff2",
 )
@@ -30,6 +30,7 @@ RESEARCH = (
     "data/final_graph/industry_refresh.json", "data/final_forecast/filing_forecast_experiment.json",
     # Homepage ledger: event path, archived shadow study and the RAG audit with its inputs.
     "data/knowledge_graph.json", "data/sources.json", "data/universe.json",
+    "data/ai_atlas/references.json", "code/ai_atlas.py", "code/profit_case.py",
     "data/shadow_trial/frozen_model.json", "data/shadow_trial/public_signals.json",
     "data/shadow_trial/public_result.json", "data/final_benchmark/rag_pair_audit.json",
     "data/final_benchmark/workflow_results.json", "data/final_benchmark/tasks.json",

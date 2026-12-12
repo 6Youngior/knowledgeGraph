@@ -1,0 +1,306 @@
+[
+  {
+    "name": "比亚迪",
+    "symbol": "002594.SZ",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225531835.PDF#page=6",
+    "relation": "应用",
+    "target": "天神之眼辅助驾驶",
+    "quote": "天神之眼辅助驾驶每日生成数据超过2.1亿公里",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225531835.PDF#page=10",
+    "available_at": "2026-08-29",
+    "security_date": "2026-08-29"
+  },
+  {
+    "name": "海康威视",
+    "symbol": "002415.SZ",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-07-25/1225440236.PDF#page=6",
+    "relation": "集成",
+    "target": "观澜大模型",
+    "quote": "公司持续推进观澜大模型与软硬件产品深度融合",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-07-25/1225440236.PDF#page=9",
+    "available_at": "2026-07-25",
+    "security_date": "2026-07-25"
+  },
+  {
+    "name": "美的集团",
+    "symbol": "000333.SZ",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225533135.PDF#page=8",
+    "relation": "建设",
+    "target": "Factory Agent 2.0",
+    "quote": "Factory Agent 2.0 与工厂大脑建设取得阶段性突破",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225533135.PDF#page=27",
+    "available_at": "2026-08-28",
+    "security_date": "2026-08-28"
+  },
+  {
+    "name": "海尔智家",
+    "symbol": "600690.SH",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225522691.PDF#page=1",
+    "relation": "应用",
+    "target": "智小能",
+    "quote": "公司以自研的企业侧垂域大模型为底座，以超级智能体“智小能”为统一入口",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225522691.PDF#page=14",
+    "available_at": "2026-08-28",
+    "security_date": "2026-08-28"
+  },
+  {
+    "name": "中国移动",
+    "symbol": "600941.SH",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225036280.PDF#page=1",
+    "relation": "升级",
+    "target": "九天基础大模型 3.0",
+    "quote": "升级九天基础大模型 3.0，推出超 100 款 AI+产品及应用解决方案",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225036280.PDF#page=17",
+    "available_at": "2026-03-27",
+    "security_date": "2026-03-27"
+  },
+  {
+    "name": "中国联通",
+    "symbol": "600050.SH",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480058.PDF#page=1",
+    "relation": "建设",
+    "target": "元景 MaaS",
+    "quote": "打造元景 MaaS 一站式 Token 运营平台",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480058.PDF#page=11",
+    "available_at": "2026-08-19",
+    "security_date": "2026-08-19"
+  },
+  {
+    "name": "中国电信",
+    "symbol": "601728.SH",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225484688.PDF#page=1",
+    "relation": "建设",
+    "target": "智传网 AI Flow",
+    "quote": "推动AI与通信技术深度融合，创新构建智传网体系（AI Flow）",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225484688.PDF#page=5",
+    "available_at": "2026-08-21",
+    "security_date": "2026-08-21"
+  },
+  {
+    "name": "中兴通讯",
+    "symbol": "000063.SZ",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-03-07/1225000300.PDF#page=1",
+    "relation": "自研",
+    "target": "中兴星云大模型",
+    "quote": "本集團自研中興星雲大模型，包括基礎大模型和研發大模型",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-03-26/1225033823.PDF#page=22",
+    "available_at": "2026-03-26",
+    "security_date": "2026-03-07"
+  },
+  {
+    "name": "三六零",
+    "symbol": "601360.SH",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225483359.PDF#page=1",
+    "relation": "应用",
+    "target": "360智脑",
+    "quote": "大量高频深度用户的反馈为产品底层的大模型——“360智脑”提供了多元的训练语料",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225483359.PDF#page=20",
+    "available_at": "2026-08-20",
+    "security_date": "2026-08-20"
+  },
+  {
+    "name": "大华股份",
+    "symbol": "002236.SZ",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-04-18/1225122377.PDF#page=1",
+    "relation": "研发",
+    "target": "星汉大模型",
+    "quote": "深耕行业智能体核心技术，构建星汉大模型差异化竞争能力优势",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-04-18/1225122377.PDF#page=19",
+    "available_at": "2026-04-18",
+    "security_date": "2026-04-18"
+  },
+  {
+    "name": "用友网络",
+    "symbol": "600588.SH",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-04-18/1225120765.PDF#page=1",
+    "relation": "披露",
+    "target": "YonGPT",
+    "quote": "用友企业服务大模型 YonGPT 形成了包括垂类技术大模型、多模态大模型",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-04-18/1225120765.PDF#page=20",
+    "available_at": "2026-04-18",
+    "security_date": "2026-04-18"
+  },
+  {
+    "name": "云从科技",
+    "symbol": "688327.SH",
+    "security_url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225493522.PDF#page=1",
+    "relation": "自研",
+    "target": "从容大模型",
+    "quote": "从容大模型 | 指 | 公司自主研发的大模型，具备文本、图像、语音等多模态信息处理能力",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225493522.PDF#page=6",
+    "available_at": "2026-08-22",
+    "security_date": "2026-08-22"
+  },
+  {
+    "name": "小米集团",
+    "symbol": "01810.HK",
+    "security_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0324/2026032400609_c.pdf#page=1",
+    "relation": "发布",
+    "target": "MiMo-V2-Pro",
+    "quote": "我們正式發布小米面向Agent時代的旗艦基座模型Xiaomi MiMo-V2-Pro",
+    "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0324/2026032400609_c.pdf#page=3",
+    "available_at": "2026-03-24",
+    "security_date": "2026-03-24"
+  },
+  {
+    "name": "腾讯控股",
+    "symbol": "00700.HK",
+    "security_url": "src:hkex-tencent",
+    "relation": "自研",
+    "target": "混元大模型",
+    "quote": "我們投入大量研發資源深耕人工智能核心能力及自研混元大模型",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800680_c.pdf#page=59",
+    "available_at": "2025-04-08"
+  },
+  {
+    "name": "美团",
+    "symbol": "03690.HK",
+    "security_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400180_c.pdf#page=4",
+    "relation": "自研",
+    "target": "龙猫 LongCat",
+    "quote": "自2023年初啟動自研大語言模型「龍貓」(LongCat)以來",
+    "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400180_c.pdf#page=172",
+    "available_at": "2026-04-24",
+    "security_date": "2026-04-24"
+  },
+  {
+    "name": "快手",
+    "symbol": "01024.HK",
+    "security_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1119/2025111900308_c.pdf#page=1",
+    "relation": "迭代",
+    "target": "可灵 AI",
+    "quote": "在可靈AI方面，我們不斷提升基礎模型質量",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1119/2025111900308_c.pdf#page=5",
+    "available_at": "2025-11-19",
+    "security_date": "2025-11-19"
+  },
+  {
+    "name": "京东集团",
+    "symbol": "09618.HK",
+    "security_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0516/2024051600876_c.pdf#page=1",
+    "relation": "应用",
+    "target": "AI 数字人直播",
+    "quote": "劉強東先生以AI數字人的形式加入京東超市、家電家居採銷直播間",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0516/2024051600876_c.pdf#page=4",
+    "available_at": "2024-05-16",
+    "security_date": "2024-05-16"
+  },
+  {
+    "name": "商汤集团",
+    "symbol": "00020.HK",
+    "security_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0424/2025042401052_c.pdf#page=1",
+    "relation": "推出",
+    "target": "日日新 SenseNova V6.5",
+    "quote": "日日新SenseNova V6.5於2025年7月推出",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042700723_c.pdf#page=7",
+    "available_at": "2026-04-27",
+    "security_date": "2025-04-24"
+  },
+  {
+    "name": "联想集团",
+    "symbol": "00992.HK",
+    "security_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0522/2026052200046_c.pdf#page=1",
+    "relation": "推出",
+    "target": "AI PC",
+    "quote": "在個人智能領域，聯想的里程碑式產品AI PC已將個人計算",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0620/2025062000635_c.pdf#page=12",
+    "available_at": "2025-06-20",
+    "security_date": "2026-05-22"
+  },
+  {
+    "name": "优必选",
+    "symbol": "09880.HK",
+    "security_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0912/2025091200471_c.pdf#page=1",
+    "relation": "研制",
+    "target": "Walker S2",
+    "quote": "在整機方面我們研製了第三代工業具身智能人形機器人Walker S2",
+    "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0912/2025091200471_c.pdf#page=10",
+    "available_at": "2025-09-12",
+    "security_date": "2025-09-12"
+  },
+  {
+    "name": "智谱",
+    "symbol": "02513.HK",
+    "security_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0107/2026010701799_c.pdf#page=3",
+    "security_date": "2026-01-08",
+    "relation": "发布",
+    "target": "GLM-5",
+    "quote": "We are launching GLM-5, targeting complex systems engineering and long-horizon agentic tasks.",
+    "url": "src:zai-glm5"
+  },
+  {
+    "name": "MiniMax",
+    "symbol": "00100.HK",
+    "security_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0108/2026010801343_c.pdf#page=3",
+    "security_date": "2026-01-09",
+    "relation": "发布",
+    "target": "MiniMax-M2.5",
+    "quote": "今天我们来介绍 MiniMax-M2.5。",
+    "url": "src:minimax-m25-cn"
+  },
+  {
+    "name": "阿里巴巴",
+    "symbol": "09988.HK",
+    "security_url": "src:alibaba-hkex-listing",
+    "relation": "发布",
+    "target": "Qwen3",
+    "quote": "阿里巴巴集團發佈開源大語言模型家族最新成員 Qwen3",
+    "url": "src:qwen3-alibaba-press"
+  },
+  {
+    "name": "百度集团",
+    "symbol": "09888.HK",
+    "security_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0115/2024011501019_c.pdf#page=1",
+    "relation": "千帆上架",
+    "target": "DeepSeek-R1",
+    "quote": "百度智能云千帆平台已正式上架 DeepSeek-R1和 DeepSeek-V3模型",
+    "url": "src:baidu-qianfan",
+    "security_date": "2024-01-15"
+  },
+  {
+    "name": "摩尔线程",
+    "symbol": "688795.SH",
+    "security_url": "src:sse-mthreads-ipo",
+    "security_date": "2025-12-05",
+    "relation": "MTT S5000 适配",
+    "target": "GLM-5",
+    "quote": "2月12日，智谱正式发布新一代大模型GLM-5。摩尔线程基于SGLang推理框架，在旗舰级AI训推一体全功能GPU MTT S5000上，Day-0完成了全流程适配与验证。",
+    "url": "src:mthreads-glm5"
+  },
+  {
+    "name": "DeepSeek",
+    "symbol": null,
+    "relation": "发布",
+    "target": "DeepSeek-R1",
+    "quote": "DeepSeek-R1 Release",
+    "url": "src:deepseek-r1-api"
+  },
+  {
+    "name": "华为云",
+    "symbol": null,
+    "relation": "发布",
+    "target": "盘古大模型5.0",
+    "quote": "华为云CEO张平安重磅发布盘古大模型5.0",
+    "url": "https://www.huaweicloud.com/intl/zh-cn/news/20240621000945888.html",
+    "available_at": "2024-06-21"
+  },
+  {
+    "name": "字节跳动 Seed",
+    "symbol": null,
+    "relation": "发布",
+    "target": "Seedance 1.5 pro",
+    "quote": "今天，我们正式发布新一代音视频创作模型 Seedance 1.5 pro。",
+    "url": "https://seed.bytedance.com/zh/blog/%E5%A3%B0%E7%94%BB%E4%BF%B1%E5%85%A8-%E4%B8%80%E9%95%9C%E5%85%A5%E6%88%8F-seedance-1-5-pro-%E9%9F%B3%E8%A7%86%E9%A2%91%E5%88%9B%E4%BD%9C%E6%A8%A1%E5%9E%8B%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83",
+    "available_at": "2025-12-16"
+  },
+  {
+    "name": "月之暗面 Moonshot AI",
+    "symbol": null,
+    "relation": "开源",
+    "target": "Kimi K2.5",
+    "quote": "Kimi K2.5 is an open-source, native multimodal agentic model",
+    "url": "https://huggingface.co/moonshotai/Kimi-K2.5",
+    "available_at": "2026-01-29",
+    "date_basis": "模型卡更新日志日期，并非首发日"
+  }
+]

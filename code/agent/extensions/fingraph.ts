@@ -110,7 +110,31 @@ export default function fingraphExtension(pi: ExtensionAPI) {
   let peerSelection: { date: string; business: string; symbols?: string } | undefined;
   const offline = process.env.FINGRAPH_OFFLINE === "1";
   const demoDate = process.env.FINGRAPH_DEMO_DATE;
+  let historical = false;
+  pi.on("tool_call", async (event, ctx) => {
+    if (!event.toolName.startsWith("mcp__fingraph__")) return;
+    const { as_of, query } = event.input as Record<string, unknown>;
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+    if (event.toolName !== "mcp__fingraph__web_search") {
+      if ((as_of && as_of !== today) || /__(?:stock_outlook|five_day_forecast|quant_research|optical_event_research)$/.test(event.toolName)) {
+        historical = true;
+      }
+      return;
+    }
+    if (offline || demoDate || historical || forecastDate || peerSelection || ctx.mode !== "tui" ||
+        process.env.FINGRAPH_WEB_SEARCH !== "open-websearch" || process.env.FINGRAPH_PINNED_AS_OF === "1" ||
+        getResearchDate() !== today || as_of !== today || typeof query !== "string" ||
+        !/^[a-zA-Z0-9.\u4e00-\u9fff]{1,20}(?: [a-zA-Z0-9.\u4e00-\u9fff]{1,20}){0,3}$/u.test(query)) {
+      return { block: true, reason: "仅允许当日独立交互研究。历史回放、预测、离线或非交互会话不联网。" };
+    }
+    let approved = false;
+    try {
+      approved = await ctx.ui.confirm("向 Bing 发送这次公开检索词？", today + "（北京时间） · " + query);
+    } catch { /* A closed UI never grants permission. */ }
+    if (!approved) return { block: true, reason: "未获本次搜索许可，请勿重试。" };
+  });
   pi.on("session_start", async (event, ctx) => {
+    historical = event.reason !== "startup" && event.reason !== "new";
     currentEvent = undefined;
     researchView = undefined;
     businessQuery = undefined;
@@ -140,6 +164,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
 
   function allowResearchDate(date: string, ctx: ExtensionContext) {
     const ceiling = getResearchDate();
+    if (date !== ceiling) historical = true;
     if (date === "latest" || !/^\d{4}-\d{2}-\d{2}$/.test(ceiling) || date <= ceiling) return true;
     ctx.ui.notify(`当前会话只查截至 ${ceiling} 的资料。`, "warning");
     return false;

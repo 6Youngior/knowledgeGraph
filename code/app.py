@@ -20,6 +20,8 @@ from market import MarketData
 from research import ResearchService
 from research_chat import chat_router, local_request
 import optical_archive
+import profit_case
+import ai_atlas
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
@@ -186,6 +188,21 @@ def create_app(data_dir: Path | None = None, persist=True):
         local_request(request)
         now = datetime.now(CHINA).date()
         return min(now, date.fromisoformat(os.getenv("FINGRAPH_AS_OF") or now.isoformat())).isoformat()
+
+    @application.get("/api/ai-atlas")
+    def product_atlas(request: Request, as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+        ceiling = optical_ceiling(request)
+        if as_of and as_of > ceiling:
+            raise ValueError("图谱日期超过当前研究范围")
+        return ai_atlas.atlas(store.data_dir, as_of or ceiling)
+
+    @application.get("/api/profit-case")
+    def historical_example(request: Request, reveal: bool = False):
+        ceiling = optical_ceiling(request)
+        try:
+            return profit_case.dossier(store.data_dir, ceiling, reveal=reveal)
+        except OSError:
+            raise HTTPException(status_code=503, detail="案例归档不可用。") from None
 
     @application.get("/api/optical-events")
     def optical_catalog(request: Request):

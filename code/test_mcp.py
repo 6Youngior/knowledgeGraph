@@ -87,8 +87,8 @@ def new_extraction():
 
 @unittest.skipUnless(MCP_AVAILABLE, "install code/requirements-agent.txt for MCP integration checks")
 class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
-    async def exercise(self, as_of, callback, data_dir=None):
-        env = {"PYTHONUTF8": "1", "FINGRAPH_AS_OF": as_of}
+    async def exercise(self, as_of, callback, data_dir=None, **options):
+        env = {"PYTHONUTF8": "1", "FINGRAPH_AS_OF": as_of, **options}
         if data_dir is not None:
             env["FINGRAPH_DATA_DIR"] = str(data_dir)
         params = StdioServerParameters(
@@ -99,6 +99,28 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 await callback(session)
+
+    async def test_web_search_requires_opt_in_unpinned_current_session(self):
+        from public_search import now
+        today = now().date().isoformat()
+
+        async def check(session):
+            tools = await session.list_tools()
+            schema = next(t.inputSchema for t in tools.tools if t.name == "web_search")
+            self.assertEqual(set(schema["required"]), {"query", "as_of"})
+            for day, query, status in [("2020-01-01", "海光信息 最新 公告", "disabled"), (today, "private", "invalid")]:
+                response = await session.call_tool("web_search", {"as_of": day, "query": query})
+                self.assertFalse(response.isError)
+                self.assertEqual(tool_value(response)["status"], status)
+
+        async def absent(session):
+            self.assertNotIn("web_search", {t.name for t in (await session.list_tools()).tools})
+
+        await self.exercise(today, check, FINGRAPH_WEB_SEARCH="open-websearch")
+        await self.exercise(today, absent, FINGRAPH_WEB_SEARCH="open-websearch", FINGRAPH_PINNED_AS_OF="1")
+        await self.exercise(today, absent, FINGRAPH_WEB_SEARCH="open-websearch", FINGRAPH_OFFLINE="1")
+        await self.exercise("2020-01-01", absent, FINGRAPH_WEB_SEARCH="open-websearch")
+        await self.exercise(today, absent)
 
     async def test_optical_event_tool_reads_prior_session_only(self):
         async def check(session):

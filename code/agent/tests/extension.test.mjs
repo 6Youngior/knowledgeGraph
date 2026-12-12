@@ -383,3 +383,38 @@ test("URL and argument validation", async () => {
   assert.equal(notices.at(-1).type, "error");
   assert.match(notices.at(-1).message, /FINGRAPH_WEB_URL/);
 });
+
+test("public search requires exact interactive approval; historical work blocks the rest of the session", async () => {
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  const previous = { ...process.env };
+  try {
+    process.env.FINGRAPH_WEB_SEARCH = "open-websearch";
+    process.env.FINGRAPH_AS_OF = today;
+    process.env.FINGRAPH_PINNED_AS_OF = "0";
+    makeContext();
+    await startSession();
+    const gate = state.events.tool_call[0];
+    const call = { toolName: "mcp__fingraph__web_search", input: { as_of: today, query: "海光信息 最新 公告" } };
+    let prompts = 0;
+    ctx.ui.confirm = async (title, text) => {
+      assert.match(title, /Bing/);
+      assert.ok(text.includes(today) && text.includes(call.input.query));
+      return ++prompts === 1;
+    };
+    assert.equal(await gate(call, ctx), undefined);
+    assert.equal((await gate(call, ctx)).block, true);
+    assert.equal((await gate(call, { ...ctx, mode: "print" })).block, true);
+    process.env.FINGRAPH_PINNED_AS_OF = "1";
+    assert.equal((await gate(call, ctx)).block, true);
+    process.env.FINGRAPH_PINNED_AS_OF = "0";
+    assert.equal((await gate({ ...call, input: { ...call.input, as_of: "2020-01-01" } }, ctx)).block, true);
+    await gate({ toolName: "mcp__fingraph__historical_business_context", input: { as_of: "2020-01-01" } }, ctx);
+    assert.equal((await gate(call, ctx)).block, true);
+    assert.equal(prompts, 2);
+  } finally {
+    for (const key of ["FINGRAPH_AS_OF", "FINGRAPH_WEB_SEARCH", "FINGRAPH_PINNED_AS_OF"]) {
+      if (previous[key] == null) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  }
+});

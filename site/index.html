@@ -262,6 +262,27 @@
       </div>
 
       <p class="method-note reveal">另有 2,280 条合并报表观察，覆盖 49,814 条股票日线。预测与检索共用同一套披露日期约束。</p>
+
+      <details class="review-proof reveal" id="ai-atlas">
+        <summary>从 DeepSeek 到寒武纪，展开看产业图谱</summary>
+        <div class="atlas-controls">
+          <label for="atlas-date">披露截止日 <input id="atlas-date" type="date"></label>
+          <label for="atlas-scope">公司范围
+            <select id="atlas-scope">
+              <option value="">全部有证据的公司</option>
+              <option value="a_pool">A 股研究池</option>
+              <option value="a_reference">其他 A 股</option>
+              <option value="hk_reference">港股参考</option>
+              <option value="unmapped">未映射证券</option>
+            </select>
+          </label>
+          <label for="atlas-filter">按公司或产品查找 <input id="atlas-filter" type="search" placeholder="例如：DeepSeek-R1"></label>
+        </div>
+        <p id="atlas-status" role="status"></p>
+        <label for="atlas-company">选择公司 <select id="atlas-company" disabled></select></label>
+        <div id="atlas-record"></div>
+        <p class="figure-note">池外公司只查业务，不参与五日排序。未映射证券不代表没有上市。共同涉及一个产品，也不代表两家公司有供货或交易关系。</p>
+      </details>
     </section>
 
     <section class="section wrap" id="evidence">
@@ -439,6 +460,17 @@
         <p id="backtest-terms" class="figure-note"></p>
       </section>
 
+      <section class="review-proof reveal proof-spread" id="profit-case" aria-labelledby="profit-title">
+        <div>
+          <h3 id="profit-title">浪潮信息：看对涨跌，能赚多少？</h3>
+          <p id="profit-forecast">正在核对历史预测…</p>
+          <p>按归档前复权价模拟 100 股。第 1 个交易日收盘买，第 5 个交易日收盘卖，只持有 4 个交易日间隔。买卖各收 0.1%，每笔至少 5 元。</p>
+          <button type="button" id="profit-reveal" aria-expanded="false" aria-controls="profit-receipt" disabled>揭晓走势与扣费账单</button>
+        </div>
+        <div id="profit-receipt" role="status" aria-atomic="true"></div>
+        <p class="figure-note">这是看过结果后挑选的历史案例。预测由模型事后重建，未在当日发布。模拟未计滑点或成交限制，不能说明图谱能稳定赚钱，不构成投资建议。</p>
+      </section>
+
       <section class="review-proof reveal proof-spread" aria-labelledby="shadow-title">
         <div>
           <h3 id="shadow-title">换到后来的交易日，还能赚吗？</h3>
@@ -587,6 +619,8 @@
   <script src="/static/results.js" defer></script>
   <script src="/static/research-chat.js" defer></script>
   <script src="/static/ledger.js" defer></script>
+  <script src="/static/profit-case.js" defer></script>
+  <script src="/static/ai-atlas.js" defer></script>
   <script src="/static/optical.js" defer></script>
   <script src="/static/app.js" defer></script>
 </body>

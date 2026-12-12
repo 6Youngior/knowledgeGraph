@@ -69,7 +69,7 @@ class StartCheckTests(unittest.TestCase):
     def test_cli_detects_unloadable_dependency_and_missing_zone_database(self):
         root = self.snapshot()
         script = root / "code/check_demo_install.py"
-        script.parent.mkdir()
+        script.parent.mkdir(exist_ok=True)
         script.write_bytes((ROOT / "code/check_demo_install.py").read_bytes())
         # Simulate both a partial install and a host without system or packaged IANA data.
         (script.parent / "fastapi.py").write_text("import missing_fixture_dependency\n", encoding="utf-8")
@@ -86,7 +86,7 @@ class StartCheckTests(unittest.TestCase):
     def test_cli_reports_all_broken_files_without_traceback(self):
         root = self.snapshot()
         script = root / "code/check_demo_install.py"
-        script.parent.mkdir()
+        script.parent.mkdir(exist_ok=True)
         script.write_bytes((ROOT / "code/check_demo_install.py").read_bytes())
         (root / ARCHIVE[0]).write_bytes(b"null")
         (root / ARCHIVE[1]).write_bytes(b"{")

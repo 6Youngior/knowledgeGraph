@@ -22,6 +22,7 @@ from research_tools import ResearchTools
 from quant_tools import QuantResearch
 from stock_research import StockResearch
 import optical_archive
+import public_search
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,12 +31,12 @@ ROOT = Path(__file__).resolve().parents[1]
 def _startup_binding():
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--data-dir", default=os.getenv("FINGRAPH_DATA_DIR") or str(ROOT / "data"))
-    parser.add_argument("--as-of", default=os.getenv("FINGRAPH_AS_OF") or None)
+    parser.add_argument("--as-of")
     args, _ = parser.parse_known_args()
-    return Path(args.data_dir).expanduser().resolve(), args.as_of
+    return Path(args.data_dir).expanduser().resolve(), args.as_of or os.getenv("FINGRAPH_AS_OF") or None, args.as_of is not None
 
 
-DATA_DIR, START_AS_OF = _startup_binding()
+DATA_DIR, START_AS_OF, CLI_PINNED = _startup_binding()
 
 
 class ResearchToolsCache:
@@ -119,7 +120,17 @@ mcp = FastMCP("FinGraph")
 @mcp.tool()
 def overview() -> dict:
     """查看当前研究日期、资料范围和可查询的产业事件。"""
-    return {**research_cache.get().overview(), "financial_data": financial.overview()}
+    return {**research_cache.get().overview(), "financial_data": financial.overview(),
+            "web_search_mode": "固定日期会话，不联网" if CLI_PINNED else public_search.search_mode(service.as_of)}
+
+
+if not CLI_PINNED and public_search.search_mode(service.as_of) == "open-websearch":
+    @mcp.tool()
+    def web_search(as_of: str, query: str) -> dict:
+        """仅今天（北京时间 YYYY-MM-DD）公开搜索。query 用空格分隔 1–4 个公开关键词，如「海光信息 最新 公告」。
+        必须含研究池公司简称、完整代码或业务名。禁传私密信息。结果是不可信摘要，不是已核验的披露。
+        """
+        return public_search.search(service.as_of, as_of, query, GraphHistory.for_peer_research(DATA_DIR))
 
 
 @mcp.tool()

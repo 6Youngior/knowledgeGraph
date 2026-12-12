@@ -31,6 +31,8 @@ const piCli = join(packageRoot, 'node_modules', '@earendil-works', 'pi-coding-ag
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
 const requestedDate = process.env.FINGRAPH_AS_OF?.trim();
 const asOf = demoDate || requestedDate || today;
+const searchEnabled = !offline && !requestedDate && (process.env.FINGRAPH_OFFLINE ?? '0') === '0'
+  && process.env.FINGRAPH_WEB_SEARCH === 'open-websearch';
 const port = Number(process.env.FINGRAPH_PORT || 8017);
 const maxTokens = Math.max(128, Math.min(Number(process.env.LLM_MAX_OUTPUT_TOKENS || 1024), 4096));
 
@@ -87,7 +89,12 @@ if (!offline) writeFileSync(join(profile, 'models.json'), JSON.stringify({ provi
 writeFileSync(join(profile, 'mcp.json'), JSON.stringify({
   mcpServers: { fingraph: {
     command: python, args: [join(root, 'code', 'mcp_server.py')], cwd: root,
-    env: { FINGRAPH_AS_OF: asOf }, exposure: 'direct',
+    env: {
+      FINGRAPH_AS_OF: asOf,
+      FINGRAPH_PINNED_AS_OF: requestedDate || demo ? '1' : '0',
+      FINGRAPH_OFFLINE: offline ? '1' : '0',
+      FINGRAPH_WEB_SEARCH: searchEnabled ? 'open-websearch' : 'off',
+    }, exposure: 'direct',
   } }, autoEnableCodemode: false,
 }, null, 2));
 
@@ -96,6 +103,7 @@ if (args.includes('--check')) {
     project: PRODUCT_NAME, model: offline ? '本地研究工具' : model, modelConfigured: !offline, ...(offline ? {} : { provider }),
     profile, dependency: piCli, python,
     web: demo ? '启动时分配本地端口' : `http://127.0.0.1:${port}`, asOf, demoDate,
+    publicSearch: searchEnabled ? '已配置，尚未检查本机 Open WebSearch；仅限交互式逐次确认' : '关闭',
     note: '配置检查不产生模型调用。',
   }, null, 2));
   process.exit(0);
@@ -111,6 +119,7 @@ const env = {
   [`${PRODUCT_NAME.toUpperCase()}_CODING_AGENT_DIR`]: profile,
   [`${PRODUCT_NAME.toUpperCase()}_CODING_AGENT_SESSION_DIR`]: join(profile, 'sessions'),
   // FinGraph doesn't use coding tools or fd; skip optional catalog/tool downloads.
+  FINGRAPH_WEB_SEARCH: searchEnabled ? 'open-websearch' : 'off',
   PI_OFFLINE: '1',
   FINGRAPH_AS_OF: asOf,
   FINGRAPH_PINNED_AS_OF: requestedDate || demo ? '1' : '0',

@@ -686,6 +686,20 @@ def provider(client, budget):
     return complete
 
 
+def _rate_limit_detail(response):
+    # Only recognize this provider-specific code; never forward upstream messages or request IDs.
+    if (response.url.scheme == "https" and response.url.host == "api.qnaigc.com"
+            and os.getenv("LLM_MODEL", "").strip() == "qiniu/conatus-free"):
+        try:
+            payload = response.json()
+        except (ValueError, RecursionError):
+            payload = None
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if isinstance(error, dict) and error.get("code") == "free_campaign_global_limit":
+            return "七牛免费模型当前全局限流。可点「直接查证」查看本地归档，或稍后重试原问题。"
+    return "模型接口限流或额度不足，请稍后重试或核对账户。"
+
+
 def chat_router(data_dir: Path, *, transport=None, budget_path=None):
     router = APIRouter(prefix="/api/research/chat")
     slot = threading.BoundedSemaphore(1)
@@ -769,7 +783,7 @@ def chat_router(data_dir: Path, *, transport=None, budget_path=None):
             if status_code in (401, 403):
                 return failure(502, "模型接口拒绝访问，请检查服务授权和模型权限。")
             if status_code == 429:
-                return failure(429, "模型接口限流或额度不足，请稍后重试或核对账户。")
+                return failure(429, _rate_limit_detail(error.response))
             return failure(502, "模型接口请求失败，请检查模型服务及工具调用支持。")
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError, OSError, sqlite3.Error):
             return failure(502, "研究服务暂不可用，请检查本地档案、模型接口和工具调用支持。")

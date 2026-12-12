@@ -33,10 +33,12 @@ class WebResearchTests(unittest.TestCase):
         self.responses = []
 
         def model(req):
-            self.assertEqual(str(req.url), CONFIG["LLM_BASE_URL"] + "/chat/completions")
+            self.assertEqual(str(req.url), os.environ["LLM_BASE_URL"] + "/chat/completions")
             self.assertNotIn(b"test-secret", req.content)
             self.requests.append(json.loads(req.content))
             message = self.responses.pop(0)
+            if isinstance(message, httpx.Response):
+                return message
             if isinstance(message, Exception):
                 raise message
             if isinstance(message, tuple):
@@ -378,6 +380,32 @@ class WebResearchTests(unittest.TestCase):
             self.assertEqual(partial["research_context"]["stocks"], ["300499.SZ", "603019.SH"])
         self.responses = [429]
         self.assertNotIn("partial", self.client.post(CHAT, json=self.body).json())
+
+    def test_qiniu_free_campaign_throttle_is_specific_and_keeps_proof(self):
+        base, model = "https://api.qnaigc.com/v1", "qiniu/conatus-free"
+        error = {"code": "free_campaign_global_limit", "message": "request_id=test-secret"}
+        with patch.dict(os.environ, {"LLM_BASE_URL": base, "LLM_MODEL": model}):
+            self.responses = [call("business_graph", stocks=["高澜股份", "中科曙光"]),
+                              httpx.Response(429, json={"error": error})]
+            response = self.client.post(CHAT, json=self.body)
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(len(self.requests), 2)
+        self.assertNotIn("test-secret", response.text)
+        result = response.json()
+        self.assertIn("全局限流", result["detail"])
+        self.assertIn("直接查证", result["detail"])
+        self.assertNotIn("账户", result["detail"])
+        self.assertTrue(result["partial"]["evidence"])
+        self.assertNotIn("answer", result["partial"])
+        self.assertGreater(TokenBudget(self.budget).snapshot()["reserved_tokens"], 0)
+
+        for url, name, detail in ((base, "other", error), ("https://api.qnaigc.com.invalid/v1", model, error),
+                                  (base, model, {"code": "other"}), (base, model, ["test-secret"])):
+            with self.subTest(url=url, name=name), patch.dict(os.environ, {"LLM_BASE_URL": url, "LLM_MODEL": name}):
+                self.responses = [httpx.Response(429, json={"error": detail})]
+                response = self.client.post(CHAT, json=self.body)
+                self.assertEqual(response.status_code, 429)
+                self.assertEqual(response.json(), {"detail": "模型接口限流或额度不足，请稍后重试或核对账户。"})
 
     def test_invalid_tool_arguments_can_be_repaired_without_leaking_metadata(self):
         first = call("compare_forecast", stocks=["未知公司"])

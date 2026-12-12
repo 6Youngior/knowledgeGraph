@@ -44,21 +44,21 @@
     <section class="hero wrap" id="top">
       <div class="hero-copy">
         <h1><span class="brand-fin">FinGragh</span><em>Agent</em></h1>
-        <p class="hero-cn">沿着业务找同行，用五日回测检验判断</p>
-        <p class="lede">选一天，问两家公司。FinGraghAgent 从知识图谱找到财报出处，再用量化工具算出五日预测。</p>
+        <p class="hero-cn">寒武纪未来五天会涨吗？</p>
+        <p class="lede">查财报、找同行、跑预测。有疑问，接着问。</p>
 
         <div class="glance">
           <div>
-            <span>任务</span>
-            <p>在 38 只 AI 相关 A 股里，按财报披露的业务找真正可比的同行，再给出五日预测。</p>
+            <span>财报</span>
+            <p>在 <b>38 家公司</b>的 <b>299 份财报</b>中，找到产品、营收和利润的原文页码。</p>
           </div>
           <div>
-            <span>方法</span>
-            <p><b>知识图谱</b>只读当天已披露的业务。<b>量化工具</b>按同一规则买卖，扣掉交易费再比收益。</p>
+            <span>同行</span>
+            <p>沿着<b>知识图谱</b>找做同一门生意的公司。拨动研究日，只看当时已披露的业务。</p>
           </div>
           <div>
-            <span>结论</span>
-            <p>共同答对的 7 题，核查页数从 <b>118</b> 降到 <b>65</b>。回测扣费后两个区间都盈利，只有 2026 年跑赢量价组。</p>
+            <span>策略</span>
+            <p>用<b>量化工具</b>对照五日预测和真实走势，再看扣除交易费后的收益与回撤。</p>
           </div>
         </div>
       </div>
@@ -107,6 +107,7 @@
                 <option value="compare_forecast">五日预测</option>
                 <option value="market_history">历史走势与回撤</option>
                 <option value="filing_metrics">财报指标</option>
+                <option value="filing_trend">同口径同比</option>
                 <option value="peer_evidence">细分业务同行</option>
                 <option value="peer_financials">同行净利率</option>
                 <option value="backtest">扣费回测</option>
@@ -135,6 +136,10 @@
               <p id="tool-hint"></p>
               <label id="business-field">细分业务<select id="tool-business"></select></label>
               <label id="period-field">共同报告期<select id="tool-period"></select></label>
+              <label id="path-field">预测图<select id="tool-path">
+                <option value="end">第五日对比</option>
+                <option value="daily">五日预测曲线</option>
+              </select></label>
               <label id="lookback-field">回看交易日<input type="number" min="5" max="60" step="1" value="20" id="tool-days"></label>
               <div id="stocks-field">
                 <label for="stock-filter" class="sr-only">按公司名或证券代码筛选</label>
@@ -302,18 +307,29 @@
         <p>18 道历史同业题，直接查档 17/18，加图谱线索 18/18。两组都答对的 12 题，全文工具调用 107 → 88 次。这里比较的是直接查档与图谱辅助查档。</p>
       </details>
 
-      <section class="review-proof reveal" aria-labelledby="cutoff-title">
-        <h3 id="cutoff-title">同一家公司，为什么昨天不入选？</h3>
-        <p>对照光模块组，包含整件代工。只切换研究日，候选公司与业务口径都不变。</p>
-        <label for="evidence-cutoff">研究日</label>
-        <select id="evidence-cutoff">
-          <option value="2026-08-18">2026-08-18 · 披露前</option>
-          <option value="2026-08-19">2026-08-19 · 披露日</option>
-        </select>
-        <p id="evidence-cutoff-result" role="status" aria-live="polite">正在读取归档…</p>
-        <blockquote id="evidence-cutoff-quote" hidden></blockquote>
-        <a id="evidence-cutoff-source" target="_blank" rel="noopener noreferrer" hidden></a>
-        <p class="figure-note">未入选表示归档中没有满足业务口径的当时可见证据，不等于公司没有这项业务。</p>
+      <section class="review-proof reveal proof-spread" id="disclosure-week" aria-labelledby="cutoff-title">
+        <div>
+          <h3 id="cutoff-title">把时间往回拨，谁还算同行？</h3>
+          <p>新易盛和天孚通信，谁在做光模块？只认整件产品或整件代工。拖动研究日，只看当天已经公开的财报。</p>
+          <div class="week-caption">
+            <label for="evidence-cutoff">研究日</label>
+            <select id="evidence-cutoff">
+              <option>2026-08-17</option><option selected>2026-08-18</option>
+              <option>2026-08-19</option><option>2026-08-20</option><option>2026-08-21</option>
+            </select>
+          </div>
+          <div class="week-scale">
+            <input type="range" min="0" max="4" step="1" value="1" id="evidence-slider"
+                   aria-label="拨动研究日" aria-valuetext="2026年8月18日" aria-controls="cutoff-links">
+            <div id="week-dates" role="group" aria-label="选择本周交易日"></div>
+          </div>
+        </div>
+        <div class="week-proof">
+          <p id="evidence-cutoff-result" role="status" aria-live="polite">正在读取归档…</p>
+          <div id="cutoff-links"></div>
+          <blockquote id="evidence-cutoff-quote" hidden></blockquote>
+        </div>
+        <p class="figure-note">当天没有连线，说明当时可见的财报不足以确认这项业务。这里回放的是补录后的图谱，补录内容也只能从原报告披露日开始使用。</p>
       </section>
 
       <section class="review-proof reveal" aria-labelledby="backtest-title">

@@ -24,6 +24,7 @@ def _day(value: date | str) -> str:
 
 
 def peer_graph_payload(data_dir: Path, *, include_refresh: bool = True) -> dict:
+    from graph_lineage import merged_course, read_overlay
     folder = data_dir / "final_graph"
     research = folder / "research_graph.json"
     encoded = (research if research.is_file() else folder / "graph.json").read_bytes()
@@ -37,7 +38,7 @@ def peer_graph_payload(data_dir: Path, *, include_refresh: bool = True) -> dict:
         update_path = folder / overlay
         if not update_path.is_file():
             continue
-        new = json.loads(update_path.read_bytes())
+        new = read_overlay(update_path, base)
         if base_sha != new["base_graph_sha256"]:
             raise ValueError("新披露与研究图谱版本不一致。")
         reports.extend(new["reports"])
@@ -45,7 +46,7 @@ def peer_graph_payload(data_dir: Path, *, include_refresh: bool = True) -> dict:
     if (len({row["id"] for row in reports}) != len(reports) or
             len({(row["source_id"], row["category_id"]) for row in observations}) != len(observations)):
         raise ValueError("新披露包含重复的报告或业务观察。")
-    return {**base, "reports": reports, "observations": observations}
+    return merged_course(base, reports, observations)
 
 class GraphHistory:
     """Business memberships estimated from filings available at each cutoff.

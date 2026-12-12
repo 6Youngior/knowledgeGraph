@@ -8,21 +8,32 @@
   const submit=id("chat-send"), stop=id("chat-stop"), toggle=id("change-mode"), feedback=id("chat-feedback");
   const choice=id("tool-choice"), edit=id("edit-args"), dialog=id("tool-options");
   const prompts=[...document.querySelectorAll("[data-chat-question]")];
+  // In chat mode these fill an editable prompt; they never send a model request on click.
+  const examples=[
+    {date:"2026-10-12", label:"寒武纪未来五天会涨吗？",
+      question:"寒武纪未来五天会涨吗？请画出未来五个交易日的预测曲线，与只看量价的结果对照，并说明预测有哪些不确定性。"},
+    {date:"2026-08-24", label:"哪些公司在做光模块？",
+      question:"样本里哪些公司已经披露了光模块业务？请列出同行和财报页码，区分整件产品、整件代工和只提供零部件的公司。没有证据的地方留空。"}
+  ];
+  const original = prompts.map(b=>b.lastChild.textContent);
   const toolNames = Object.fromEntries([...choice.options].map(opt=>[opt.value,opt.textContent]));
-  toolNames.filing_trend="同口径同比";
   const lookup = name => Object.hasOwn(toolNames,name) ? toolNames[name] : "研究工具";
-  const stockTools=["business_graph","compare_forecast","market_history","filing_metrics","shadow_signal"];
+  const stockTools=["business_graph","compare_forecast","market_history","filing_metrics","filing_trend","shadow_signal"];
   const noArgs=["benchmark","backtest","research_scope","shadow_review"];
   let currentDay=day.value, companies=[], businesses=[], selected=[], history=[], context, running;
-  let business="", period="", days=20, live=false, ready=false, offline=true;
+  let business="", period="", days=20, daily=false, live=false, ready=false, offline=true;
   const names=stocks=>stocks.map(symbol=>companies.find(c=>c.symbol===symbol)?.name || symbol).join("、");
-  let workingSelection=[];
+  let workingSelection=[], lastCaseRequest;
+  const limitFor=tool=>tool==="filing_trend"?3:6;
+  const usePeriod=tool=>["filing_trend","peer_financials"].includes(tool);
   const uiDate=()=>day.value && iso(day.value) && day.validity.valid;
   function optionsLabel() {
     const tool=choice.value;
     if (noArgs.includes(tool)) return "按研究日筛选";
     if (tool==="peer_evidence") return business || "选择业务";
     if (tool==="peer_financials") return [business,period].filter(Boolean).join(" · ") || "选择报告期";
+    if (tool==="filing_trend") return [names(selected)||"选择公司",period].filter(Boolean).join(" · ");
+    if (tool==="compare_forecast" && daily) return (names(selected)||"选择公司")+" · 逐日";
     return (names(selected)||"选择公司") + (tool==="market_history" ? " · "+days+" 日" : "");
   }
   function sync() {
@@ -47,7 +58,11 @@
     edit.textContent=optionsLabel() + " ▾";
     edit.title=optionsLabel();
     id("args-note").hidden=!noArgs.includes(tool);
-    prompts.forEach(b=>b.disabled=!ready||working);
+    prompts.forEach((b,i)=>{
+      b.disabled=!ready||working;
+      const label=!offline && examples[i] ? examples[i].label : original[i];
+      if (b.lastChild.textContent!==label) b.lastChild.textContent=label;
+    });
     document.querySelectorAll("[data-case],#folio-case,#case-select").forEach(b=>b.disabled=working);
     id("jump-compose").textContent=offline?"查证 ↓":"提问 ↓";
   }
@@ -69,7 +84,9 @@
   }
   const mobile=()=>window.matchMedia("(max-width:960px)").matches;
   document.addEventListener("fin:case",({detail:{state,info}})=>{
-    if (state.loading || state.error || !info) return;
+    // Repainting a chart should not overwrite a manual company choice.
+    if (state.loading || state.error || !info || state.requestId===lastCaseRequest) return;
+    lastCaseRequest=state.requestId;
     if (empty.hidden || question.value || running) return;
     selected=info.symbols.slice();
     business=info.product;
@@ -77,12 +94,13 @@
   });
   function showStocks() {
     const search=id("stock-filter").value.toLowerCase().trim();
-    const field=id("stock-options");
+    const field=id("stock-options"), limit=limitFor(choice.value);
     field.replaceChildren();
     const refresh=()=>{
-      id("selected-stock-names").textContent = "已选 "+workingSelection.length+" / 6　"+names(workingSelection);
-      id("apply-settings").disabled = workingSelection.length===0;
-      field.querySelectorAll("input").forEach(input=>input.disabled=!input.checked && workingSelection.length>=6);
+      id("selected-stock-names").textContent = "已选 "+workingSelection.length+" / "+limit+"　"+names(workingSelection);
+      id("apply-settings").disabled = !workingSelection.length || workingSelection.length>limit ||
+        (usePeriod(choice.value) && !id("tool-period").value);
+      field.querySelectorAll("input").forEach(input=>input.disabled=!input.checked && workingSelection.length>=limit);
     };
     companies.filter(c=>(c.name+c.symbol).toLowerCase().includes(search)).forEach(c=>{
       const label=el("label");
@@ -114,18 +132,20 @@
       return;
     }
     id("tool-query-title").textContent=lookup(tool);
-    id("tool-hint").textContent=day.value+" · "+(wantStocks ? "选 1 至 6 家公司。研究日之后的披露不参与查证。" : "按当天已披露的信息确定同行，未披露的财务指标留空。");
+    id("tool-hint").textContent=day.value+" · "+(wantStocks ? "选 1 至 "+limitFor(tool)+" 家公司。研究日之后的披露不参与查证。" : "按当天已披露的信息确定同行，未披露的财务指标留空。");
     id("lookback-field").hidden=tool!=="market_history";
+    id("path-field").hidden=tool!=="compare_forecast";
+    id("tool-path").value=daily?"daily":"end";
     id("tool-days").disabled=tool!=="market_history"; id("tool-days").value=days;
     id("stocks-field").hidden=id("empty-stocks").hidden=!wantStocks;
     id("business-field").hidden=!wantSector;
-    id("period-field").hidden=tool!=="peer_financials";
+    id("period-field").hidden=!usePeriod(tool);
+    if (usePeriod(tool)) id("tool-period").replaceChildren(...periods().map(p=>new Option(p,p,false,p===period)));
     id("stock-filter").value="";
     if (wantStocks) {
       workingSelection=selected.slice(); showStocks();
     } else {
       id("tool-business").replaceChildren(...businesses.map(b=>new Option(b,b,false,b===business)));
-      id("tool-period").replaceChildren(...periods().map(p=>new Option(p,p,false,p===period)));
       id("apply-settings").disabled=tool==="peer_financials" && !id("tool-period").value;
     }
     dialog.showModal();
@@ -136,14 +156,20 @@
   id("dismiss-options").onclick=()=>dialog.close();
   id("tool-settings").onsubmit=event=>{
     event.preventDefault();
-    if (stockTools.includes(choice.value)) selected=workingSelection.slice(0,6);
-    else { business=id("tool-business").value; period=id("tool-period").value; }
+    if (stockTools.includes(choice.value)) {
+      if (!workingSelection.length || workingSelection.length>limitFor(choice.value)) return;
+      selected=workingSelection.slice();
+    } else business=id("tool-business").value;
+    if (usePeriod(choice.value)) period=id("tool-period").value;
     if (choice.value==="market_history") days=Number(id("tool-days").value);
+    if (choice.value==="compare_forecast") daily=id("tool-path").value==="daily";
     dialog.close(); sync(); submit.focus();
   };
   function argumentsFor(tool) {
     if (stockTools.includes(tool)) {
-      if (!selected.length) return null;
+      if (!selected.length || selected.length>limitFor(tool)) return null;
+      if (tool==="filing_trend") return period && period<=day.value ? {stocks:selected,period_end:period} : null;
+      if (tool==="compare_forecast" && daily) return {stocks:selected,include_path:true};
       return tool==="market_history" ? {stocks:selected,lookback:days} : {stocks:selected};
     }
     if (tool==="peer_evidence") return business ? {business} : null;
@@ -229,7 +255,7 @@
   }
   function modelRequest(text) {
     const recent=history.slice(-8);
-    while (recent.reduce((sum,item)=>sum+item.content.length,text.length)>15500) recent.splice(0,2);
+    while (recent.length && recent.reduce((sum,item)=>sum+item.content.length,text.length)>15500) recent.splice(0,2);
     const messages=[...recent,{role:"user",content:text}];
     const body={as_of:day.value,messages};
     if (context?.as_of===day.value) body.research_context=context;
@@ -318,7 +344,7 @@
   });
   day.oninput=sync;
   choice.onchange=()=>{
-    if (choice.value==="peer_financials" && !period) period=periods()[0] || "";
+    if (usePeriod(choice.value) && !period) period=periods()[0] || "";
     sync();
     feedback.textContent=choice.value.startsWith("shadow_")
       ? "独立影子实验，非原 Alpha158。请将研究日设在 2026-11-13 至 12-11，预测只支持交易日。" : "";
@@ -332,10 +358,16 @@
   toggle.onclick=()=>{ offline=!offline; hint(); sync(); focusInput(); };
   id("jump-compose").onclick=focusInput;
   prompts.forEach((b,index)=>b.onclick=()=>{
-    day.value=b.dataset.chatDate;
+    if (!offline && question.value.trim() && !prompts.some((item,i)=>
+      (examples[i]?.question ?? item.dataset.chatQuestion)===question.value)) {
+      feedback.textContent="输入框中有未发送的草稿。先发送或清空，再切换问题。";
+      focusInput(); return;
+    }
+    const example=offline ? null : examples[index];
+    day.value=example?.date ?? b.dataset.chatDate;
     day.dispatchEvent(new Event("change"));
     if (!offline) {
-      question.value=b.dataset.chatQuestion;
+      question.value=example?.question ?? b.dataset.chatQuestion;
       sync(); focusInput();
       return;
     }

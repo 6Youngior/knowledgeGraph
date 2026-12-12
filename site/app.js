@@ -655,48 +655,90 @@
     if (!select) return;
     const result = $("#evidence-cutoff-result");
     const quote = $("#evidence-cutoff-quote");
-    const link = $("#evidence-cutoff-source");
+    const slider = $("#evidence-slider");
+    const ticks = $("#week-dates");
+    const links = $("#cutoff-links");
+    const dates = Array.from(select.options, option => option.value);
     const cache = new Map();
+    const { el, iso, sourceURL } = window.FinView;
+    const firms = [["issuer:300502.SZ", "新易盛"], ["issuer:300394.SZ", "天孚通信"]];
     let requestId = 0;
-    async function update() {
+    function evidence(graph, date, source, name) {
+      const eligible = graph.edges.filter(edge => edge.target === "transceiver" &&
+        edge.source === source && iso(edge.available_at) && edge.available_at <= date);
+      if (!eligible.length) return { name };
+      const edge = eligible.sort((a,b) => b.available_at.localeCompare(a.available_at))[0];
+      const record = graph.sources.find(item => edge.source_ids.includes(item.id) &&
+        sourceURL(item,date) && iso(item.published_at) && item.published_at <= date);
+      if (!record) throw Error("无法核对来源日期");
+      return { name, edge, record };
+    }
+    function draw(graph, date) {
+      const rows = firms.map(([source, name]) => evidence(graph,date,source,name));
+      const included = rows.filter(r => r.record);
+      result.textContent = date.slice(5).replace("-"," 月 ")+" 日 · "+
+        (included.length ? included.map(r=>r.name).join("、")+"入选" : "暂无可核验的同行");
+      for (const {name, edge, record} of rows) {
+        const line = el("div", "week-link");
+        line.append(el("b","",name),el("i"),el("span","","光模块"));
+        if (record) {
+          const link = el("a","",record.title+" · 第 "+record.page+" 页 ↗");
+          link.href = sourceURL(record,date);
+          link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.setAttribute("aria-label",name+"，"+record.published_at+" 披露，"+link.textContent);
+          if (name === "天孚通信") {
+            link.id = "evidence-cutoff-source";
+            quote.textContent = pickQuote(edge, record, "光模块");
+            quote.hidden = !quote.textContent;
+          }
+          line.append(link);
+        } else {
+          line.classList.add("unconfirmed");
+          line.append(el("span","","证据不足，暂不入选"));
+        }
+        links.append(line);
+      }
+    }
+    async function update(index) {
+      const date = dates[index];
+      if (!date) return;
+      select.selectedIndex = index;
+      slider.value = String(index);
+      slider.setAttribute("aria-valuetext", date.slice(0,4)+"年8月"+date.slice(-2)+"日");
+      Array.from(ticks.children).forEach((button, i)=>button.setAttribute("aria-pressed", String(i===index)));
       const id = ++requestId;
-      const date = select.value;
-      quote.hidden = link.hidden = true;
+      // Clear the later evidence synchronously, before an earlier day's response arrives.
+      links.replaceChildren();
+      quote.hidden = true;
+      quote.textContent = "";
       result.textContent = "正在读取该日的业务证据…";
       try {
         if (!cache.has(date)) {
           const params = new URLSearchParams({ as_of: date, symbols: "300394.SZ,300502.SZ" });
           const graph = await getJSON(`/api/stocks/business-context?${params}`);
-          if (graph.as_of !== date) throw new Error("证据日期不匹配");
+          if (graph.as_of !== date) throw Error("证据日期不匹配");
           cache.set(date, graph);
         }
-        if (id !== requestId) return;
-        const graph = cache.get(date);
-        const peers = graph.edges.filter((edge) => edge.target === "transceiver" && edge.available_at <= date);
-        const peer = peers.find((edge) => edge.source === "issuer:300394.SZ");
-        const names = peers.map((edge) => ({"issuer:300394.SZ":"天孚通信","issuer:300502.SZ":"新易盛"})[edge.source]).filter(Boolean);
-        if (!peer) {
-          result.textContent = `当日入选：${names.join("、") || "无"}。天孚通信未入选。`;
-          return;
-        }
-        const source = graph.sources.find((item) => peer.source_ids.includes(item.id));
-        result.textContent = `当日入选：${names.join("、")}。天孚通信当日披露的证据已可见。`;
-        quote.textContent = pickQuote(peer, source, "光模块");
-        quote.hidden = !quote.textContent;
-        if (source?.url) {
-          const url = new URL(source.url);
-          if (url.protocol === "https:" && url.hostname === "static.cninfo.com.cn") {
-            link.href = url.href;
-            link.textContent = `${source.title} · 第 ${source.page} 页 · ${source.published_at} ↗`;
-            link.hidden = false;
-          }
-        }
+        if (id === requestId) draw(cache.get(date), date);
       } catch {
-        if (id === requestId) result.textContent = "业务证据归档未能加载。";
+        if (id !== requestId) return;
+        cache.delete(date);
+        links.replaceChildren();
+        quote.hidden = true;
+        quote.textContent = "";
+        result.textContent = "暂时无法核对这一天。点日期重试。";
       }
     }
-    select.addEventListener("change", update);
-    await update();
+    dates.forEach((date, i) => {
+      const button = el("button","",date.slice(5).replace("-","/"));
+      button.type = "button";
+      button.addEventListener("click", () => update(i));
+      ticks.append(button);
+    });
+    slider.max = String(dates.length-1);
+    slider.addEventListener("input", () => update(slider.valueAsNumber));
+    select.addEventListener("change", () => update(select.selectedIndex));
+    await update(select.selectedIndex);
   }
 
   async function bindBacktestProof() {
@@ -769,15 +811,31 @@
 
   function initNav() {
     const links = $$(".nav a");
-    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
-    if (!("IntersectionObserver" in window) || sections.length === 0) return;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        links.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`));
+    const sections = links.map(link => document.querySelector(link.getAttribute("href")));
+    let scheduled = false;
+    function sync() {
+      scheduled = false;
+      const mark = Math.min(215, innerHeight * .28);
+      let active = -1;
+      sections.forEach((section, index) => {
+        if (!section) return;
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= mark && (rect.bottom > mark || section.id === "backtest-title")) active = index;
       });
-    }, { rootMargin: "-26% 0px -64% 0px" });
-    sections.forEach((section) => observer.observe(section));
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = sections.length - 1;
+      links.forEach((link,index) => {
+        link.classList.toggle("active", index === active);
+        if (index === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    function queue() {
+      if (!scheduled) { scheduled = true; requestAnimationFrame(sync); }
+    }
+    window.addEventListener("scroll",queue,{passive:true});
+    window.addEventListener("resize",queue);
+    if ("ResizeObserver" in window) new ResizeObserver(queue).observe(document.body);
+    sync();
   }
 
   function init() {

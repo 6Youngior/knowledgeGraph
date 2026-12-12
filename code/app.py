@@ -57,7 +57,7 @@ class PortfolioRequest(BaseModel):
 
 
 def create_app(data_dir: Path | None = None, persist=True):
-    application = FastAPI(title="FinGragh Agent", version="0.2.0",
+    application = FastAPI(title="FinGraghAgent", version="0.2.0",
                           description="人工智能产业股票的金融分析、知识图谱与量化研究。")
     store = GraphStore(data_dir or ROOT / "data", persist=persist)
     market = MarketData(store.data_dir)

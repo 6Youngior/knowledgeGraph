@@ -62,13 +62,36 @@ def views(name, args, data):
             yield table("逐窗结算 · 第 1 至 5 日收盘", [("signal", "信号日"), ("entry", "建仓日"), ("exit", "结算日"),
                         ("coverage", "股票数"), ("with_graph", "含图谱", "%"), ("price_only", "仅收盘价", "%"),
                         ("equal_weight", "同池等权", "%")], data["windows"], "独立历史模拟，非累计收益。")
+    elif name == "screen_forecast":
+        rows = data["rows"]
+        label = f"{data['business']} · 同业 {data['eligible_count']} 家，双模型覆盖 {data['covered_count']} 家"
+        if rows:
+            yield table(label, [("rank", "名次"), company, ("graph_5d_pct", "图谱与量价", "%"),
+                        ("price_volume_5d_pct", "仅量价", "%"), ("baseline_rank", "仅量价名次"), ("page", "原文页")],
+                        [{**r, "page": r["source"]["page"]} for r in rows], data["basis"])
+            yield chart("bar", "第五日累计预测 · 业务内排序", [r["name"] for r in rows],
+                        [("图谱与量价", [r["graph_5d_pct"] for r in rows]),
+                         ("仅量价", [r["price_volume_5d_pct"] for r in rows])], "%", data["basis"])
+        else:
+            yield table(label, [("pool_size", "固定样本", "家"), ("eligible_count", "已核实业务", "家"),
+                        ("covered_count", "可排名", "家")], [data], data["basis"])
     elif name == "compare_forecast":
         rows = data["rows"]
         if not rows:
             return
-        yield chart("bar", "第五日累计预测 · 收盘后归档", [r["name"] for r in rows],
-                    [("图谱与量价", [r["graph_5d_pct"] for r in rows]),
-                     ("仅量价", [r["price_volume_5d_pct"] for r in rows])], "%", data["basis"])
+        if args.get("include_path"):
+            # Group pairs to keep the legend readable, using only the five stored estimates.
+            for i in range(0, len(rows), 2):
+                series = []
+                for row in rows[i:i + 2]:
+                    series += [(row["name"] + " · 图谱与量价", row["graph_path_pct"]),
+                               (row["name"] + " · 仅量价", row["price_volume_path_pct"])]
+                yield chart("line", "五日累计预测 · 相对研究日收盘", ["T+1", "T+2", "T+3", "T+4", "T+5"],
+                            series, "%", data["basis"])
+        else:
+            yield chart("bar", "第五日累计预测 · 收盘后归档", [r["name"] for r in rows],
+                        [("图谱与量价", [r["graph_5d_pct"] for r in rows]),
+                         ("仅量价", [r["price_volume_5d_pct"] for r in rows])], "%", data["basis"])
         yield table("相同股票的模型分歧", [company, ("graph_5d_pct", "图谱与量价", "%"),
                     ("price_volume_5d_pct", "仅量价", "%"), ("delta", "差值", "百分点")],
                     [{**row, "delta": round(row["graph_5d_pct"] - row["price_volume_5d_pct"], 6)
@@ -229,7 +252,19 @@ def warnings(name, data):
             yield data["audit_error"]
         if audit := data.get("audit"):
             yield from audit["limitations"]
+    if name == "screen_forecast":
+        if not data["eligible_count"]:
+            yield "固定样本内暂无该业务的可见财报证据，未作排名。"
+        if not data["forecast_available"]:
+            recent = "、".join(data["recent_visible_dates"])
+            yield "研究日无原模型预测，未改用其他日期。" + (f"此前可查：{recent}。" if recent else "")
+        elif data["missing"]:
+            yield "因缺少完整预测未参与排名：" + "、".join(r["name"] for r in data["missing"])
+        if data["omitted_ties"]:
+            yield "与末位展示公司预测并列、按代码顺序未展开：" + "、".join(data["omitted_ties"])
     if name == "compare_forecast":
+        if any(None in r.get(k, []) for r in data["rows"] for k in ("graph_path_pct", "price_volume_path_pct")):
+            yield "部分预测路径不完整，缺失点不插值、不按零处理。"
         if data["missing"]:
             yield "缺少当日预测：" + "、".join(data["missing"])
         if any(not r["sources"] for r in data["rows"]):

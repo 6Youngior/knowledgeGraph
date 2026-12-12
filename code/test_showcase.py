@@ -25,7 +25,7 @@ class ShowcaseTests(unittest.TestCase):
         self.assertIn('<span class="brand-fin">FinGragh</span><em>Agent</em>', html)
         self.assertIn("FinGraghAgent", html)
         self.assertIn("人工智能行业股票", html)
-        self.assertIn("沿着业务找同行，用五日回测检验判断", html)
+        self.assertIn("寒武纪未来五天会涨吗？", html)
         self.assertNotIn("Paper Trail", html)
         self.assertIn("从财报证据到五日预测", html)
         self.assertIn("ARCHIVE", html)

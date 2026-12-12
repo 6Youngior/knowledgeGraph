@@ -1056,3 +1056,27 @@ tr.is-best td { color: var(--teal); font-weight: 500; }
 .proof-spread tbody tr:first-child td, #rag-data tbody tr:last-child td { font-weight: 600; }
 #rag-data tbody tr:first-child td { font-weight: 400; }
 @media(max-width: 820px) { .proof-spread { grid-template-columns: 1fr; } }
+
+/* A trading week. The two company rows only link to reports visible at that stop. */
+.week-caption { display:flex; align-items:center; gap:12px; margin-block:16px 8px; }
+.week-scale { margin-inline:14px; }
+#evidence-slider { width:100%; height:32px; margin:0; accent-color:var(--red); cursor:ew-resize; display:block; }
+#week-dates { display:flex; justify-content:space-between; margin-inline:-14px; }
+#week-dates button { border:none; padding:5px 2px 8px; font:13px/1.5 var(--mono); background:none; color:var(--muted); text-decoration:none; }
+#week-dates button:is([aria-pressed=true],:hover) { color:var(--red-2); text-decoration:underline; text-underline-offset:5px; }
+.week-proof { font-size:15px; }
+#evidence-cutoff-result { font:600 18px/1.45 var(--cn-serif); }
+.week-link { display:grid; grid-template-columns:4.5em minmax(22px,1fr) 3.5em minmax(190px,auto); gap:8px; align-items:center; padding:11px 0; border-top:1px solid var(--line); }
+.week-link i { height:1px; background:var(--red); position:relative; }
+.week-link i::before,.week-link i::after { content:""; position:absolute; inset-block-start:-2px; width:5px; height:5px; background:var(--red); border-radius:50%; }
+.week-link i::after { right:0; }
+.week-link > :last-child { justify-self:end; font-size:14px; }
+.unconfirmed > :last-child { color:var(--muted); }
+.unconfirmed i { background:none; }
+.unconfirmed i::before,.unconfirmed i::after { border:1px solid var(--muted); background:var(--paper); }
+.unconfirmed > span:nth-child(3) { color:var(--muted); }
+#evidence-cutoff-quote { font:16px/1.72 var(--cn-serif); }
+@media (max-width:1040px) and (min-width:821px), (max-width:480px) {
+  .week-link { grid-template-columns:4.2em 1fr 3.2em; gap:6px; }
+  .week-link > :last-child { grid-column:1/-1; justify-self:start; }
+}

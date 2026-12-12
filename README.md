@@ -1,6 +1,6 @@
 # FinGraghAgent
 
-**人工智能行业股票 Lab。** 给 FinGraghAgent 一个日期，问「寒武纪和海光信息为什么可比？」它从当日已披露的财报找证据，调用量化工具比较五日预测和纯量价基线。点击引文可以回到财报原页。
+**人工智能行业股票 Lab。** 「寒武纪未来五天会涨吗？」「AI 加速芯片里，哪些公司值得关注？」查财报、找同行、跑预测。有疑问，接着问。每条业务关系都可以点回当时已披露的财报原页。
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
@@ -27,10 +27,10 @@ python -m pip install -r code/requirements-lock.txt
 打开终端打印的本机地址。**不用打开 Pi，也不需要模型密钥，就能展示归档研究。** 可先用 `.\start.ps1 -Check` 检查依赖、归档版本和端口；`-Check` 不启动服务、不调用模型。
 
 1. 选 AI 芯片、服务器、光模块或模型应用案例；比较两种预测曲线，点击财报页核查依据。
-2. 在时序图谱切换披露日前后。同一组候选、同一个业务口径，看看哪些证据在当日可见。
+2. 拖动披露时间轴。同一组候选、同一个业务口径，确认 8 月 19 日新增的证据在拖回 8 月 18 日时同步消失。
 3. 点「揭晓实际走势」再和预测比；浏览器此前不会请求实际结果。
 
-**开启真实对话：** 复制 `.env.example` 到 `.env`，配置支持工具调用的 OpenAI-compatible 接口（`LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`），设 `FINGRAPH_WEB_CHAT=1`，重新运行 `start.ps1`。模型只在提交问题时调用。同一天可以追问；切日期就新开对话。没有配置时只显示离线工具及归档，不生成模拟聊天答案。聊天仅允许本机访问，勿提交 `.env`。
+**开启真实对话：** 复制 `.env.example` 到 `.env`，配置支持工具调用的 OpenAI-compatible 接口（`LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`），设 `FINGRAPH_WEB_CHAT=1`，重新运行 `start.ps1`。模型只在提交问题时调用。同一天可以追问；切日期就新开对话。没有配置时只显示离线工具及归档，不生成模拟聊天答案。聊天仅允许本机访问，勿提交 `.env`。行业筛选先按当日图谱找齐候选，再对整个候选池分别比较图谱和纯量价的五日排名；有缺失会列出。
 
 ## 老师的两个问题
 
@@ -63,7 +63,7 @@ python -m pip install -r code/requirements-lock.txt
 python code/audit_industry_coverage.py --as-of 2026-11-12
 ```
 
-[覆盖审计与缺口](docs/final/INDUSTRY_COVERAGE.md) · [行业参照与扩池候选](docs/final/INDUSTRY_WATCHLIST.md) · [构图与财务抽取](data/final_graph/)
+[覆盖审计与缺口](docs/final/INDUSTRY_COVERAGE.md) · [行业参照与扩池候选](docs/final/INDUSTRY_WATCHLIST.md) · [构图与财务抽取](data/final_graph/) · [逐边溯源与原件核验](data/final_graph/LINEAGE.md)
 
 ## 实现和复现
 

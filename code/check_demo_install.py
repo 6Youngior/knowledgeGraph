@@ -30,7 +30,8 @@ RESEARCH = (
     "data/final_graph/industry_refresh.json", "data/final_forecast/filing_forecast_experiment.json",
     # Homepage ledger: event path, archived shadow study and the RAG audit with its inputs.
     "data/knowledge_graph.json", "data/sources.json", "data/universe.json",
-    "data/ai_atlas/references.json", "code/ai_atlas.py", "code/profit_case.py",
+    "data/ai_atlas/references.json", "data/ai_atlas/disclosures.json",
+    "code/ai_atlas.py", "code/industry_evidence.py", "code/profit_case.py",
     "data/shadow_trial/frozen_model.json", "data/shadow_trial/public_signals.json",
     "data/shadow_trial/public_result.json", "data/final_benchmark/rag_pair_audit.json",
     "data/final_benchmark/workflow_results.json", "data/final_benchmark/tasks.json",

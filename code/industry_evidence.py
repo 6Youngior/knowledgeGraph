@@ -5,14 +5,15 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 from urllib.parse import parse_qs, urlsplit
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ai_atlas import atlas
+from final_graph import GraphHistory
 
 Scope = Literal["all", "a_pool", "a_reference", "hk_reference", "unmapped"]
 SCOPES = ("all", "a_pool", "a_reference", "hk_reference", "unmapped")
@@ -34,6 +35,11 @@ class Evidence(BaseModel):
     url: str
     page: int | None
     source_kind: Literal["exchange_filing", "first_party_page"]
+    published_on: str | None = None
+    report_type: str | None = None
+    claim_scope: Literal["company", "product"] | None = None
+    statement: Literal["reported", "outlook"] | None = None
+    meaning: str | None = None
 
 
 class IndustryResult(BaseModel):
@@ -52,6 +58,62 @@ def _date(value: str) -> str:
     if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
         raise ValueError("必须使用 YYYY-MM-DD")
     return value
+
+
+class Disclosure(BaseModel):
+    """Curated, short, page-level first-party excerpts, not web search output."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    company: str = Field(min_length=1, max_length=48)
+    symbol: str = Field(pattern=r"^(?:6\d{5}\.SH|[03]\d{5}\.SZ)$")
+    target: str = Field(min_length=1, max_length=72)
+    relation: Literal["样品验证", "量产出货", "持续放量", "大规模放量", "取得订单", "在手订单", "预计批量出货"]
+    claim_scope: Literal["company", "product"]
+    statement: Literal["reported", "outlook"]
+    published_on: str
+    document: str = Field(pattern=r"^[0-9]{10}\.[Pp][Dd][Ff]$")
+    page: int = Field(ge=1, le=2000)
+    report_type: Literal["投资者关系记录", "自愿披露公告", "交易所问询回复"]
+    title: str = Field(min_length=1, max_length=120)
+    quote: str = Field(min_length=1, max_length=120)
+    meaning: str = Field(min_length=1, max_length=180)
+
+    @model_validator(mode="after")
+    def check_claim(self):
+        _date(self.published_on)
+        if (self.statement == "outlook") != self.relation.startswith("预计"):
+            raise ValueError("展望不能当作已发生")
+        if self.claim_scope == "company":
+            if self.target != "公司总体订单" or self.relation not in {"取得订单", "在手订单"}:
+                raise ValueError("整体订单不能指向某个产品")
+        elif self.target == "公司总体订单" or self.relation in {"取得订单", "在手订单"}:
+            raise ValueError("本批来源未单独披露产品级订单")
+        return self
+
+    @property
+    def available_at(self):
+        # CNINFO dates alone do not prove disclosure by market close.
+        return (date.fromisoformat(self.published_on) + timedelta(days=1)).isoformat()
+
+    def as_evidence(self, pool):
+        url = f"https://static.cninfo.com.cn/finalpage/{self.published_on}/{self.document}#page={self.page}"
+        key = [self.symbol, self.relation, self.target, self.available_at, url, self.quote]
+        evidence_id = "industry:" + hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()[:24]
+        return Evidence(evidence_id=evidence_id, company=self.company, symbol=self.symbol,
+                        scope="a_pool" if self.symbol in pool else "a_reference",
+                        source_kind="exchange_filing", url=url, available_at=self.available_at,
+                        **self.model_dump(exclude={"symbol", "company", "document"}))
+
+
+def _disclosures(data_dir, cutoff):
+    path = data_dir / "ai_atlas/disclosures.json"
+    if not path.is_file():
+        return []
+    records = [Disclosure.model_validate(raw) for raw in json.loads(path.read_bytes())]
+    pool = GraphHistory.for_peer_research(data_dir).companies
+    for record in records:
+        if record.symbol in pool and record.company != pool[record.symbol]["name"]:
+            raise ValueError("公告证券简称与固定研究池不一致")
+    return [record.as_evidence(pool) for record in records if record.available_at <= cutoff]
 
 
 def _rows(data_dir: Path, cutoff: str) -> list[Evidence] | None:
@@ -74,7 +136,7 @@ def _rows(data_dir: Path, cutoff: str) -> list[Evidence] | None:
                 title=edge.get("title") or company["name"] + (" · 原始披露" if exchange else " · 官方来源"),
                 quote=edge["quote"], url=edge["url"], page=int(page) if re.fullmatch(r"[1-9]\d{0,4}", page) else None,
                 source_kind=kind)
-    return list(rows.values())
+    return list(rows.values()) + _disclosures(data_dir, cutoff)
 
 
 def _result(cutoff, rows, limit):

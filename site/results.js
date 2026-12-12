@@ -147,7 +147,8 @@
       const key=href+"\n"+quote;
       if (!href || keys.has(key)) continue;
       keys.add(key);
-      out.push({url:href,page:row.page,title:string(row.title)||"原始公告",date:row.available_at,symbol:string(row.symbol,16),industry:Boolean(row.evidence_id),quote});
+      out.push({url:href,page:row.page,title:string(row.title)||"原始公告",date:row.available_at,symbol:string(row.symbol,16),industry:Boolean(row.evidence_id),published:iso(row.published_on) ? row.published_on : "",
+        meaning:string(row.meaning,180),kind:string(row.report_type,40),quote});
     }
     return out;
   }
@@ -164,6 +165,9 @@
       src.href=s.url; src.target="_blank"; src.rel="noreferrer noopener";
       item.append(label);
       if (s.quote) item.append(el("blockquote","",s.quote));
+      if (s.meaning) item.append(el("p","origin-note",s.meaning));
+      if (s.published && s.published!==s.date)
+        item.append(el("p","origin-note",s.kind+" · 公告 "+s.published+" · 自 "+s.date+" 起可查"));
       item.append(src);
       block.append(item);
       return item;

@@ -252,7 +252,7 @@ class ResearchTurn:
             raise ValueError("来源链接无效")
         source["symbol"] = symbol
         source["quote"] = str(report.get("quote", ""))[:220]
-        for key in ("evidence_id", "source_kind", "company"):
+        for key in ("evidence_id", "source_kind", "company", "published_on", "report_type", "meaning"):
             if key in report:
                 source[key] = report[key]
         self.evidence[(symbol, source["url"], source["page"], source["quote"])] = source
@@ -602,6 +602,8 @@ class ResearchTurn:
             "path_pct 为各交易日相对研究日收盘的累计预测涨跌幅（%），不是单日收益或已实现行情。"
             "查产业事件、模型/产品发布、适配或公司业务关系，用 industry_evidence，query 只传实体名、产品名、代码或细分业务。"
             "给出有出处的关系与日期。可凭已查到的证据编号用 read_industry_evidence 复核。"
+            "公告记录的 published_on 是文件日期，available_at 是保守可用日。statement=outlook 只表示展望，"
+            "claim_scope=company 的总体订单不能归给某产品；样品验证、量产、订单与确认营收不能互相替代。"
             "只有 DeepSeek-R1 与研究池公司适配的专门历史路径才用 event_path；区分发布日与档案可查日。"
             "只答已查证的适配关系，区分报道和财报；未找到不得猜测公司。不推断订单、受益或事件回报。"
             "按细分业务筛选、排名或问哪些公司值得关注时，调用 screen_forecast，无需用户给代码。"

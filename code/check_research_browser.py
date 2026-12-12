@@ -10,6 +10,7 @@ Use a disposable local server; model endpoints are intercepted before navigation
 The browser receives actual /inspect tool responses and simulated model text.
 """
 import argparse
+import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -293,6 +294,27 @@ def check(browser, base, width, height, out):
     expect(at("#tool-folio .source-book details").first).to_contain_text("公告 2026-12-09")
     expect(at("#tool-folio .source-book details").first).to_contain_text("自 2026-12-10 起可查")
     fits(page)
+    at("#tool-choice").select_option("search_disclosure_pages")
+    at("#edit-args").click()
+    at("#disclosure-symbol").fill("300502.sz")
+    at("#disclosure-query").fill("回购 股数 成交总金额")
+    at("#disclosure-document").fill("1225678180.PDF")
+    at("#apply-settings").click()
+    for date, expected in (("2026-11-18", "no_visible_documents"), ("2026-11-19", "matched")):
+        at("#chat-as-of").fill(date)
+        at("#chat-as-of").dispatch_event("change")
+        with page.expect_response(lambda response: response.url.endswith("/inspect")) as lookup:
+            at("#chat-send").click()
+        payload = lookup.value.json()
+        indexed = os.environ.get("FINGRAPH_TEST_DISCLOSURE_PDFS")
+        assert payload["data"]["status"] == (expected if indexed else "archive_unavailable")
+        if indexed and expected == "matched":
+            expect(at("#tool-folio")).to_contain_text("799,863,809.47")
+            expect(at("#tool-folio .source-book a[href$='1225678180.PDF#page=2']")).to_have_count(1)
+        else:
+            assert not payload["evidence"]
+            expect(at(".assistant").last).to_contain_text("暂无可查归档" if indexed else "未安装公告全文索引")
+        fits(page)
     assert not requests and not unexpected, unexpected
 
     available = True

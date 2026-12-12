@@ -42,6 +42,15 @@
   const noArgs=["benchmark","backtest","research_scope","shadow_review","event_path"];
   let currentDay=day.value, companies=[], businesses=[], selected=[], history=[], context, running;
   let business="", industryQuery="", period="", days=20, daily=false, live=false, ready=false, offline=true;
+  let disclosureArgs=null;
+  const disclosureInput=()=>{
+    const symbol=id("disclosure-symbol").value.trim().toUpperCase();
+    const query=id("disclosure-query").value.trim();
+    const document=id("disclosure-document").value.trim();
+    return /^(?:6[0-9]{5}\.SH|[03][0-9]{5}\.SZ)$/.test(symbol) && query &&
+      (!document || /^[0-9]{10}\.pdf$/i.test(document)) ?
+      {symbol,query,...(document ? {document} : {})} : null;
+  };
   const names=stocks=>stocks.map(symbol=>companies.find(c=>c.symbol===symbol)?.name || symbol).join("、");
   let workingSelection=[], lastCaseRequest;
   const limitFor=tool=>tool==="filing_trend"?3:6;
@@ -51,6 +60,7 @@
     const tool=choice.value;
     if (noArgs.includes(tool)) return "按研究日筛选";
     if (tool==="industry_evidence") return industryQuery || "输入公司或产品";
+    if (tool==="search_disclosure_pages") return disclosureArgs ? disclosureArgs.symbol+" · "+disclosureArgs.query : "输入证券代码与关键词";
     if (["peer_evidence","screen_forecast"].includes(tool)) return business || "选择业务";
     if (tool==="peer_financials") return [business,period].filter(Boolean).join(" · ") || "选择报告期";
     if (tool==="filing_trend") return [names(selected)||"选择公司",period].filter(Boolean).join(" · ");
@@ -154,11 +164,15 @@
       return;
     }
     id("tool-query-title").textContent=lookup(tool);
-    const wantIndustry=tool==="industry_evidence";
-    id("tool-hint").textContent=day.value+" · "+(wantIndustry ? "按名称或代码查阅原始披露，区分发布、上架和业务披露。" : wantStocks ? "选 1 至 "+limitFor(tool)+" 家公司。研究日之后的披露不参与查证。" :
+    const wantIndustry=tool==="industry_evidence", wantDisclosure=tool==="search_disclosure_pages";
+    id("tool-hint").textContent=day.value+" · "+(wantDisclosure ? "只检索研究日可见的精选公告。关键词可用空格分隔；同一份公告可限定 PDF 文件名。" : wantIndustry ? "按名称或代码查阅原始披露，区分发布、上架和业务披露。" : wantStocks ? "选 1 至 "+limitFor(tool)+" 家公司。研究日之后的披露不参与查证。" :
       tool==="screen_forecast" ? "从已披露这项业务且两种模型都有预测的公司中，取图谱与量价模型的前三名。" : "按当天已披露的信息确定同行，未披露的财务指标留空。");
     id("industry-field").hidden=!wantIndustry;
     id("industry-query").value=industryQuery;
+    for (const key of ["symbol","query","document"]) {
+      id("disclosure-"+key+"-field").hidden=!wantDisclosure;
+      id("disclosure-"+key).value=disclosureArgs?.[key] || "";
+    }
     id("lookback-field").hidden=tool!=="market_history";
     id("path-field").hidden=tool!=="compare_forecast";
     id("tool-path").value=daily?"daily":"end";
@@ -172,12 +186,14 @@
       workingSelection=selected.slice(); showStocks();
     } else {
       id("tool-business").replaceChildren(...businesses.map(b=>new Option(b,b,false,b===business)));
-      id("apply-settings").disabled=wantIndustry ? !industryQuery : tool==="peer_financials" && !id("tool-period").value;
+      id("apply-settings").disabled=wantDisclosure ? !disclosureInput() : wantIndustry ? !industryQuery : tool==="peer_financials" && !id("tool-period").value;
     }
     dialog.showModal();
   }
   edit.onclick=configure;
   id("industry-query").oninput=()=>{ id("apply-settings").disabled=!id("industry-query").value.trim(); };
+  for (const key of ["symbol","query","document"])
+    id("disclosure-"+key).oninput=()=>{ id("apply-settings").disabled=!disclosureInput(); };
   id("empty-stocks").onclick=()=>{ workingSelection=[]; showStocks(); };
   id("stock-filter").oninput=showStocks;
   id("dismiss-options").onclick=()=>dialog.close();
@@ -186,6 +202,10 @@
     if (stockTools.includes(choice.value)) {
       if (!workingSelection.length || workingSelection.length>limitFor(choice.value)) return;
       selected=workingSelection.slice();
+    } else if (choice.value==="search_disclosure_pages") {
+      const args=disclosureInput();
+      if (!args) return;
+      disclosureArgs=args;
     } else if (choice.value==="industry_evidence") {
       industryQuery=id("industry-query").value.trim();
     } else business=id("tool-business").value;
@@ -197,6 +217,7 @@
   function argumentsFor(tool) {
     if (tool==="event_path") return {model:"DeepSeek-R1"};
     if (tool==="industry_evidence") return industryQuery ? {query:industryQuery} : null;
+    if (tool==="search_disclosure_pages") return disclosureArgs;
     if (stockTools.includes(tool)) {
       if (!selected.length || selected.length>limitFor(tool)) return null;
       if (tool==="filing_trend") return period && period<=day.value ? {stocks:selected,period_end:period} : null;
@@ -232,6 +253,11 @@
       if (data?.status==="archive_unavailable") return "本地没有安装产业关系归档。";
       return data?.status==="matched" ? "找到 "+data.total+" 条研究日已公开的关系，显示 "+data.rows.length+" 条。" :
         "截至研究日，归档中没有命中的关系。未查到不代表不存在。";
+    }
+    if (tool==="search_disclosure_pages") {
+      if (data?.status==="matched") return "在 "+data.visible_documents+" 份可见公告中找到 "+data.rows.length+" 个原文页。";
+      return {archive_unavailable:"本机未安装公告全文索引。",no_visible_documents:"该证券或指定公告在研究日内暂无可查归档。",
+        not_found:"可见的公告内未找到匹配片段。"}[data?.status] || "暂无补查结果。";
     }
     if (tool==="event_path") return data?.found===true && Array.isArray(data.rows) && data.rows.length===4 ?
       "DeepSeek-R1 于 "+data.rows[0].published_at+" 发布。本地档案从 "+data.available_at+" 起能核实 "+data.product+" 的适配报道和产品归属。技术适配不能证明订单或股价受益。" :

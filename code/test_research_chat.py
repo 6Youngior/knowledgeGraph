@@ -75,6 +75,36 @@ class WebResearchTests(unittest.TestCase):
         self.assertNotIn("forecast", self.requests[-1]["messages"][-1]["content"])
         self.assertEqual(result["research_context"]["stocks"], [])
 
+    def test_mixed_disclosure_turn_keeps_two_provenance_paths(self):
+        import disclosure_search as ds
+
+        self.body["as_of"] = "2026-11-19"
+        self.body["messages"][0]["content"] = "新易盛 1.6T 什么阶段？同一公告已回购多少股、花了多少钱？"
+        self.responses = [
+            call("industry_evidence", query="1.6T 光模块"),
+            call("search_disclosure_pages", symbol="300502.SZ", query="回购 股数 成交总金额",
+                 document="1225678180.PDF", limit=1),
+            {"content": "测试桩：分别核对两项结果。"},
+        ]
+        r = self.client.post(CHAT, json=self.body)
+        self.assertEqual(r.status_code, 200, r.text)
+        result = r.json()
+        self.assertEqual([t["name"] for t in result["tools"]],
+                         ["industry_evidence", "search_disclosure_pages"])
+        self.assertIn("多子问逐个查证", self.requests[0]["messages"][0]["content"])
+        self.assertIn("大规模放量", self.requests[1]["messages"][-1]["content"])
+        filing_result = json.loads(self.requests[-1]["messages"][-1]["content"])
+        sources = {(e["url"].split("/")[-1], e["page"]) for e in result["evidence"]}
+        self.assertIn(("1225678180.PDF#page=1", 1), sources)
+        if (DATA / ds.INDEX).is_file():
+            self.assertEqual(filing_result["status"], "matched")
+            self.assertIn(("1225678180.PDF#page=2", 2), sources)
+            self.assertIn("799,863,809.47", filing_result["rows"][0]["quote"])
+        else:
+            self.assertEqual(filing_result["status"], "archive_unavailable")
+            self.assertNotIn(("1225678180.PDF#page=2", 2), sources)
+            self.assertTrue(any("无法补查" in w for w in result["warnings"]))
+
     def test_compare_then_follow_up(self):
         self.responses = [call("compare_forecast", stocks=["高澜股份", "中科曙光"]),
                           {"content": "图谱预测高澜 +2.32%，中科 +1.07%；量价模型排序相反。"},

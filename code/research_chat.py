@@ -27,6 +27,7 @@ from research_tools import CHINA, ResearchTools
 from research_artifacts import views, warnings
 from research_supplements import supplement
 from research_trends import filing_trend
+import disclosure_search
 import industry_evidence
 import optical_archive
 
@@ -116,6 +117,11 @@ TOOLS = [
          optional=("scope", "relation", "limit")),
     tool("read_industry_evidence", "凭从产业查询得到的证据编号复核同一研究日的原文。",
          evidence_id={"type": "string", "pattern": "^industry:[0-9a-f]{24}$"}),
+    tool("search_disclosure_pages", "按证券代码补查图谱未覆盖的子问（如回购股数与金额），仅查研究日可见的本地公告原文；尽量传检索关键词而不是整句。",
+         symbol={"type": "string", "pattern": "^"+disclosure_search.SYMBOL+"$"},
+         query={"type": "string", "minLength": 1, "maxLength": 80},
+         document={"type": "string", "description": "若用户说同一份公告，使用图谱原文链接的 PDF 文件名。"},
+         limit={"type": "integer", "minimum": 1, "maximum": 5}, optional=("document", "limit")),
     tool("event_path", "仅核实 DeepSeek-R1 发布与样本内产品适配的历史证据路径；不估计收益。",
          model={"type": "string", "enum": ["DeepSeek-R1"]}),
     tool("screen_forecast", "在一个细分业务内筛选并排序，按五日归档预测列出同行与财报依据；无须指定股票。",
@@ -191,7 +197,7 @@ class ResearchTurn:
 
     def remember(self, name, args, data):
         if name in {"benchmark", "backtest", "research_scope", "shadow_review", "optical_event",
-                    "industry_evidence", "read_industry_evidence"}:
+                    "industry_evidence", "read_industry_evidence", "search_disclosure_pages"}:
             return
         # Use canonical names and the same order as the rendered result where available.
         if name == "event_path":
@@ -460,6 +466,8 @@ class ResearchTurn:
     def execute(self, name, args):
         if name == "industry_evidence" and isinstance(args, dict):
             args = {"scope": "all", "relation": "", "limit": 8, **args}
+        if name == "search_disclosure_pages" and isinstance(args, dict):
+            args = {"document": "", "limit": 3, **args}
         if name == "optical_event" and isinstance(args, dict):
             args = {"event_id": "", **args}
         if name == "screen_forecast" and isinstance(args, dict):
@@ -504,6 +512,11 @@ class ResearchTurn:
             result = method(self.data_dir, self.cutoff, self.cutoff, **args).model_dump()
             for row in result["rows"]:
                 self.cite(row["symbol"] or row["company"], row)
+            return result
+        if name == "search_disclosure_pages":
+            result = disclosure_search.search(self.data_dir, self.cutoff, self.cutoff, **args).model_dump()
+            for row in result["rows"]:
+                self.cite(row["symbol"], row)
             return result
         if name == "event_path":
             return self.event_path(args["model"])
@@ -602,6 +615,9 @@ class ResearchTurn:
             "path_pct 为各交易日相对研究日收盘的累计预测涨跌幅（%），不是单日收益或已实现行情。"
             "查产业事件、模型/产品发布、适配或公司业务关系，用 industry_evidence，query 只传实体名、产品名、代码或细分业务。"
             "给出有出处的关系与日期。可凭已查到的证据编号用 read_industry_evidence 复核。"
+            "多子问逐个查证：即使 industry_evidence 已命中某个子问，仍要用 search_disclosure_pages 补查图谱不支持的子问。"
+            "用户限定同一公告时使用图谱原文链接的 PDF 文件名，不拿其他公告补数。"
+            "公告窗口是原文候选，不是已验证事实。区分计划、已发生金额和交易费用；未命中或缺少本地索引时明确哪些子问未获证据。"
             "公告记录的 published_on 是文件日期，available_at 是保守可用日。statement=outlook 只表示展望，"
             "claim_scope=company 的总体订单不能归给某产品；样品验证、量产、订单与确认营收不能互相替代。"
             "只有 DeepSeek-R1 与研究池公司适配的专门历史路径才用 event_path；区分发布日与档案可查日。"

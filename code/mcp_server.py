@@ -23,6 +23,7 @@ from historical_research import historical_peer_review as review_historical_peer
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
 from stock_research import StockResearch
+import disclosure_search
 import industry_evidence
 import optical_archive
 import public_search
@@ -160,6 +161,22 @@ def search_industry_evidence(query: Annotated[str, Field(min_length=1, max_lengt
 def read_industry_evidence(evidence_id: Annotated[str, Field(pattern=r"^industry:[0-9a-f]{24}$")], as_of: str) -> industry_evidence.IndustryResult:
     """用 search_industry_evidence 返回的编号复核出处。证据必须在本次研究日可见。"""
     return industry_evidence.read(DATA_DIR, as_of, service.as_of, evidence_id)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
+                                      idempotentHint=True, openWorldHint=False))
+def search_disclosure_pages(
+    as_of: str,
+    symbol: Annotated[str, Field(pattern=f"^{disclosure_search.SYMBOL}$")],
+    query: Annotated[str, Field(min_length=1, max_length=80)],
+    document: Annotated[str, Field(max_length=14)] = "",
+    limit: Annotated[int, Field(strict=True, ge=1, le=5)] = 3,
+) -> disclosure_search.FilingSearch:
+    """图谱只回答了部分问题时，单独检索未覆盖的子问（如回购股数与实付金额）。
+    明确证券代码；同一份公告可用 document 限定。返回研究日可见的原文窗口、日期和 PDF 页码。
+    只查询预建本地索引，不下载、不看未来。命中不是图谱事实；没有索引或未命中时说明缺口。
+    """
+    return disclosure_search.search(DATA_DIR, as_of, service.as_of, symbol, query, document, limit)
 
 
 @mcp.tool()

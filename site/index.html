@@ -107,6 +107,7 @@
               <select id="tool-choice">
                 <option value="business_graph">业务图谱与原文</option>
                 <option value="industry_evidence">产业关系与出处</option>
+                <option value="search_disclosure_pages">公告正文补查</option>
                 <option value="compare_forecast">五日预测</option>
                 <option value="screen_forecast">业务内五日排序</option>
                 <option value="event_path">DeepSeek-R1 适配查证</option>
@@ -140,6 +141,9 @@
               </div>
               <p id="tool-hint"></p>
               <label id="industry-field" hidden>公司、证券代码或产品<input type="search" id="industry-query" maxlength="80" autocomplete="off" placeholder="例如 DeepSeek-R1、小米集团"></label>
+              <label id="disclosure-symbol-field" hidden>证券代码<input id="disclosure-symbol" maxlength="9" autocomplete="off" placeholder="300502.SZ"></label>
+              <label id="disclosure-query-field" hidden>检索关键词<input type="search" id="disclosure-query" maxlength="80" autocomplete="off" placeholder="回购 股数 成交总金额"></label>
+              <label id="disclosure-document-field" hidden>限定公告（选填）<input id="disclosure-document" maxlength="14" autocomplete="off" placeholder="1225678180.PDF"></label>
               <label id="business-field">细分业务<select id="tool-business"></select></label>
               <label id="period-field">共同报告期<select id="tool-period"></select></label>
               <label id="path-field">预测图<select id="tool-path">

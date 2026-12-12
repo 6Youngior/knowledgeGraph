@@ -42,6 +42,10 @@ def views(name, args, data):
         yield table("研究日可见的产业关系",
                     [("company", "主体"), ("relation", "关系"), ("target", "业务 / 产品"), ("available_at", "可见日")],
                     data["rows"], data["boundary"])
+    elif name == "search_disclosure_pages":
+        if data["rows"]:
+            yield table("公告原文检索", [("company", "主体"), ("page", "PDF 页"),
+                        ("published_on", "披露日"), ("quote", "原文窗口")], data["rows"], data["boundary"])
     elif name == "shadow_signal":
         rows = data["rows"]
         if rows:
@@ -227,6 +231,12 @@ def views(name, args, data):
 
 
 def warnings(name, data):
+    if name == "search_disclosure_pages" and not data["rows"]:
+        yield {
+            "archive_unavailable": "本机尚未建立精选公告全文索引，无法补查这一项。",
+            "no_visible_documents": "研究日与指定证券／公告范围内，没有可见的已索引公告。",
+            "not_found": "可见公告中未找到匹配片段，不能据此断定未披露。",
+        }[data["status"]]
     if name == "shadow_signal":
         yield data["basis"]
         if data["missing"]:

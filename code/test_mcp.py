@@ -5,6 +5,7 @@ only for structural/source checks, never as a fixed answer key.
 """
 import asyncio
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -199,12 +200,50 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue((await session.call_tool(tool.name, {**args, "as_of": "2025-02-06"})).isError)
         await self.exercise("2025-02-05", check)
 
+    async def test_disclosure_search_stdio_web_agree_and_preserve_cutoff(self):
+        import disclosure_search as ds
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from research_chat import chat_router
+
+        data = ROOT / "data"
+        app = FastAPI()
+        app.include_router(chat_router(data))
+        args = {"symbol": "300502.SZ", "query": "回购 股数 成交总金额",
+                "document": "1225678180.PDF", "limit": 1}
+        async def check(session):
+            tools = {tool.name: tool for tool in (await session.list_tools()).tools}
+            tool = tools["search_disclosure_pages"]
+            self.assertTrue(tool.annotations.readOnlyHint)
+            self.assertFalse(tool.annotations.openWorldHint)
+            self.assertEqual(set(tool.inputSchema["required"]), {"as_of", "symbol", "query"})
+            indexed = (data / ds.INDEX).is_file()
+            if os.environ.get("FINGRAPH_TEST_DISCLOSURE_PDFS"):
+                self.assertTrue(indexed, "build project-local index before real-PDF validation")
+            for date, expected in (("2026-11-18", "no_visible_documents"), ("2026-11-19", "matched")):
+                result = await session.call_tool(tool.name, {**args, "as_of": date})
+                self.assertFalse(result.isError)
+                self.assertEqual(result.structuredContent["status"], expected if indexed else "archive_unavailable")
+                with TestClient(app, base_url="http://127.0.0.1:8017", client=("127.0.0.1", 1234)) as client:
+                    web = client.post("/api/research/chat/inspect",
+                                       json={"as_of": date, "tool": tool.name, "arguments": args})
+                    self.assertEqual(web.status_code, 200, web.text)
+                    self.assertEqual(web.json()["data"], result.structuredContent)
+                    if indexed and expected == "matched":
+                        self.assertEqual(web.json()["evidence"][0]["page"], 2)
+                        self.assertIn("799,863,809.47", web.json()["evidence"][0]["quote"])
+                    else:
+                        self.assertEqual(web.json()["evidence"], [])
+                        self.assertTrue(web.json()["warnings"])
+            self.assertTrue((await session.call_tool(tool.name, {**args, "as_of": "2026-11-20"})).isError)
+        await self.exercise("2026-11-19", check)
+
     async def test_current_seed_graph_structure_and_sources(self):
         async def check(session):
             tools = await session.list_tools()
             self.assertEqual({t.name for t in tools.tools}, {
                 "overview", "search_entities", "related_stocks", "read_source",
-                "search_industry_evidence", "read_industry_evidence",
+                "search_industry_evidence", "read_industry_evidence", "search_disclosure_pages",
                 "price_history", "company_financials", "entity_relations", "quant_research",
                 "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",
                 "search_historical_filings", "read_historical_filing", "historical_filing_financials",

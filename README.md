@@ -84,7 +84,7 @@ python code/audit_industry_coverage.py --as-of 2026-11-12
 - [网页](site/) · [对话和工具](code/research_chat.py) · [FastAPI](code/app.py) · [归档数据](data/)
 - [光通信事件研究](docs/final/OPTICAL_EVENTS.md)：用财报拆分产业链角色，先冻结事前对照，再单独揭晓历史收益。
 - [产业图谱](data/ai_atlas/README.md)：网页 Method 区可按公司、产品和披露日查证据。归档快照覆盖 67 个主体；池外 A 股、港股和未映射主体独立展示，不参与 38 只 A 股预测。
-- [产业证据 MCP](docs/industry-mcp.md)：网页与 stdio 查询同一批带日期和出处的关系，可对照发布、上架和业务披露。[同源公告找页测试](data/ai_atlas/disclosure_retrieval_audit.json) 同时记录图谱命中和未收录时的全文检索优势。
+- [产业证据 MCP](docs/industry-mcp.md)：网页与 stdio 查询同一批带日期和出处的关系，可对照发布、上架和业务披露；图谱未覆盖的子问可按证券和原公告补查正文。[同源公告找页测试](data/ai_atlas/disclosure_retrieval_audit.json) 同时记录图谱命中和未收录时的全文检索优势。
 - [浪潮信息历史案例](data/final_forecast/PROFIT_CASE.md) · [桌面实拍](docs/assets/profit-demo.webp) · [手机宽度](docs/assets/profit-demo-mobile.webp)：网页揭晓模拟账单，也能检查全部八笔及亏损反例。
 - [Pi 公开搜索](code/agent/README.md)：可选本机 Open WebSearch，确认关键词后才查今天的公开消息，不向历史回放提供搜索结果；网页搜索不因此开启。
 - [五分钟现场路线](docs/final/WEB_DEMO.md) · [期末材料及离线复现](docs/final/)：技术报告、原始答卷、演示和实验重跑命令。课程现场为 2026-12-23，5 分钟 Demo + 3 分钟提问。

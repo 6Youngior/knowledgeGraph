@@ -30,7 +30,7 @@
   function optionsLabel() {
     const tool=choice.value;
     if (noArgs.includes(tool)) return "按研究日筛选";
-    if (tool==="peer_evidence") return business || "选择业务";
+    if (["peer_evidence","screen_forecast"].includes(tool)) return business || "选择业务";
     if (tool==="peer_financials") return [business,period].filter(Boolean).join(" · ") || "选择报告期";
     if (tool==="filing_trend") return [names(selected)||"选择公司",period].filter(Boolean).join(" · ");
     if (tool==="compare_forecast" && daily) return (names(selected)||"选择公司")+" · 逐日";
@@ -126,13 +126,14 @@
   }
   function configure() {
     const tool=choice.value;
-    const wantStocks=stockTools.includes(tool), wantSector=["peer_evidence","peer_financials"].includes(tool);
+    const wantStocks=stockTools.includes(tool), wantSector=["peer_evidence","peer_financials","screen_forecast"].includes(tool);
     if ((wantStocks && !companies.length) || (wantSector && !businesses.length)) {
       feedback.textContent="未读取到公司目录，请重新载入页面或更换查证工具。";
       return;
     }
     id("tool-query-title").textContent=lookup(tool);
-    id("tool-hint").textContent=day.value+" · "+(wantStocks ? "选 1 至 "+limitFor(tool)+" 家公司。研究日之后的披露不参与查证。" : "按当天已披露的信息确定同行，未披露的财务指标留空。");
+    id("tool-hint").textContent=day.value+" · "+(wantStocks ? "选 1 至 "+limitFor(tool)+" 家公司。研究日之后的披露不参与查证。" :
+      tool==="screen_forecast" ? "从已披露这项业务且两种模型都有预测的公司中，取图谱与量价模型的前三名。" : "按当天已披露的信息确定同行，未披露的财务指标留空。");
     id("lookback-field").hidden=tool!=="market_history";
     id("path-field").hidden=tool!=="compare_forecast";
     id("tool-path").value=daily?"daily":"end";
@@ -172,7 +173,7 @@
       if (tool==="compare_forecast" && daily) return {stocks:selected,include_path:true};
       return tool==="market_history" ? {stocks:selected,lookback:days} : {stocks:selected};
     }
-    if (tool==="peer_evidence") return business ? {business} : null;
+    if (["peer_evidence","screen_forecast"].includes(tool)) return business ? {business} : null;
     if (tool==="peer_financials") return business && period && period<=day.value ? {business,period_end:period,stocks:[]} : null;
     return {};
   }
@@ -194,9 +195,10 @@
     const data=payload.data;
     if (tool==="business_graph" && Array.isArray(data?.common_business) && data.common_business.length &&
         data.common_business.every(x=>typeof x==="string")) return "共同披露的业务："+data.common_business.join("、")+"。";
-    if (["compare_forecast","shadow_signal"].includes(tool) && Array.isArray(data?.rows)) {
+    if (["compare_forecast","shadow_signal","screen_forecast"].includes(tool) && Array.isArray(data?.rows)) {
       const parts=data.rows.filter(r=>Number.isFinite(r?.graph_5d_pct)&&typeof r.name==="string")
         .map(r=>r.name+" "+pct(r.graph_5d_pct));
+      if (tool==="screen_forecast" && parts.length) return data.business+" · 第五日累计预测从高到低："+parts.join("、")+"。";
       if (parts.length) return (tool==="shadow_signal" ? "独立影子预测（非原 Alpha158）：" : "图谱与量价模型的第五日累计预测：")+parts.join("、")+"。";
     }
     if (tool==="backtest" && Array.isArray(data?.closed_windows)) {
@@ -218,6 +220,9 @@
       req.inspect?el("p","research-answer",overview(payload,view,req.body.tool)):prose(payload.answer);
     const row=turn("assistant",title,content);
     const tools=Array.isArray(payload.tools)?payload.tools.slice(0,24):[];
+    // Lead with the chart when a single screening tool produced both views.
+    if (tools.length===1 && tools[0]?.name==="screen_forecast" && view.artifacts.length===2 &&
+        view.artifacts[0].type==="table" && view.artifacts[1].type==="bar") view.artifacts.reverse();
     if (tools.length) {
       const trace=el("details","research-tools");
       const succeeded=tools.filter(t=>t?.ok===true).length;
@@ -371,9 +376,10 @@
       sync(); focusInput();
       return;
     }
-    choice.value=["compare_forecast","peer_financials","backtest"][index];
+    choice.value=["compare_forecast","peer_financials","backtest","screen_forecast"][index];
     if (index===0) selected=["300499.SZ","603019.SH"];
     if (index===1) { business="光模块"; period="2026-06-30"; }
+    if (index===3) business="AI 加速芯片";
     sync(); form.requestSubmit();
   });
   document.querySelectorAll("[data-case]").forEach(b=>b.addEventListener("click",()=>{

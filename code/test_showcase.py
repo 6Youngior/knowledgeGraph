@@ -5,6 +5,8 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import json
+import re
 import unittest
 
 from fastapi.testclient import TestClient
@@ -39,6 +41,25 @@ class ShowcaseTests(unittest.TestCase):
         self.assertNotIn("fonts.googleapis.com", html)
         self.assertNotIn("/api/extract", html)
         self.assertNotIn("LLM_API_KEY", html)
+
+    def test_f02_page_ledger_matches_reconstructed_receipt(self):
+        proof = ROOT / "data" / "final_benchmark" / "answer_proof.json"
+        case = json.loads(proof.read_text(encoding="utf-8"))["financial"]["F02"]
+        panel = self.client.get("/").text.split('id="f02">', 1)[1].split("</details>", 1)[0]
+        graph = case["graph"]
+        self.assertEqual(case["bm25"]["pages_examined"], 34)
+        self.assertIsNone(case["bm25"]["pages"])
+        self.assertIn("34 页", panel)
+        self.assertEqual(len(graph["pages"]), 9)
+        rows = re.findall(r"<li>(.*?)</li>", panel, re.S)
+        self.assertEqual(len(rows), len(graph["ranked"]))
+        for row, company in zip(rows, graph["ranked"]):
+            self.assertIn(company["name"], row)
+            self.assertIn(f"{company['parent_margin_pct']:.2f}%", row)
+            self.assertCountEqual(re.findall(r'href="([^"]+)"', row),
+                                  [p["url"] for p in graph["pages"] if p["symbol"] == company["symbol"]])
+        self.assertCountEqual(re.findall(r'href="([^"]+)"', panel.split("</ol>")[1]),
+                              [p["reference"]["url"] for p in case["reference_candidates"] if not p["expected"]])
 
     def test_static_assets_are_local(self):
         css = self.client.get("/static/style.css")

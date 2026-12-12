@@ -4,7 +4,7 @@
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
-[查看整页实拍（桌面）](docs/assets/showcase-full.webp) · [查看整页实拍（手机）](docs/assets/showcase-mobile.webp)
+[查看整页实拍（桌面）](docs/assets/showcase-full.webp) · [查看整页实拍（手机）](docs/assets/showcase-mobile.webp) · [芯片同行排序实拍](docs/assets/shortlist.webp)
 
 《知识图谱》课程项目「股票量化情报」。从「向 Agent 提问」进入工作台。
 
@@ -36,12 +36,12 @@ python -m pip install -r code/requirements-lock.txt
 
 ### 同一道题，图谱比 RAG 少翻了几页？
 
-例如光模块同业题，图谱和 BM25 都答对，图谱查 **9 页**，BM25 查 **34 页**。图谱在检索前就把**公司、细分业务、披露时间和财报原页**对齐。财务比例与历史涨跌由确定性工具算，不让模型凭摘要猜；缺少覆盖的候选仍需要查财报。
+例如光模块同业题，图谱和 BM25 都答对，图谱查 **9 页**，BM25 查 **34 页**。网页可展开核对 9 页原文；旧 BM25 归档只保留总数。图谱在检索前就把**公司、细分业务、披露时间和财报原页**对齐。财务比例与历史涨跌由确定性工具算，不让模型凭摘要猜；缺少覆盖的候选仍需要查财报。
 
 - **9 道同业财务题：** 同一批财报、同一披露时点。图谱工具首轮 **7/9**；BM25 检索加核对原表 **8/9**。双方都答对的 7 题，去重核查 **65 vs 118 页**。这是查档效率优势，不是整体准确率优势。
 - **另 12 道生成式 RAG 对照：** 冻结的 BM25+LLM 答卷 **10/12**，首轮图谱工具 **8/12**；保留 RAG 答卷，再用当时可见的图谱候选补漏并重算，得到 **11/12**。这是旧题的事后回放，不是假装又跑了一次独立模型，也不等同 API 费用。
 
-[财务题对照与原页](data/final_benchmark/PEER_FINANCIAL.md) · [生成式 RAG 逐题复核](data/final_benchmark/RAG_PAIR.md)
+[光模块对照实拍](docs/assets/f02-proof.webp) · [21 题逐题证据](data/final_benchmark/ANSWER_PROOF.md) · [财务题对照与原页](data/final_benchmark/PEER_FINANCIAL.md) · [生成式 RAG 逐题复核](data/final_benchmark/RAG_PAIR.md)
 
 ### 能不能投资赚钱？
 

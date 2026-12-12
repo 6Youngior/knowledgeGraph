@@ -64,6 +64,12 @@ def check(browser, base, width, height, out):
     expect(at("#chat-status")).to_have_text("离线查证")
     expect(at("#stock-symbol")).to_have_text("688256.SH")
     expect(at("#actual-value")).to_have_text("—")
+    at("#f02 summary").press("Enter")
+    expect(at("#f02 ol a")).to_have_count(9)
+    expect(at("#f02 .ledger-pages p a")).to_have_count(2)
+    expect(at("#f02 ol li").last).to_contain_text("2023 年报 12")
+    fits(page)
+    at("#f02 summary").press("Enter")
     slider = at("#evidence-slider")
     expect(at("#cutoff-links a")).to_have_count(1)
     expect(at("#evidence-cutoff-quote")).to_have_text("")
@@ -119,6 +125,19 @@ def check(browser, base, width, height, out):
             expect(at(".ink-chart svg path[stroke]")).to_have_count(1)
             at(".ink-legend button").first.click()
 
+    at("#chat-clear").click()
+    with page.expect_response("**/api/research/chat/inspect") as ranking_receipt:
+        at('[data-chat-date="2026-10-12"]').click()
+    ranking = ranking_receipt.value.json()
+    assert [row["name"] for row in ranking["data"]["rows"]] == ["海光信息", "寒武纪", "瑞芯微"]
+    expect(at("#tool-folio")).to_contain_text("图谱与量价")
+    expect(at("#tool-folio")).to_contain_text("瑞芯微")
+    expect(at("#edit-args")).to_contain_text("AI 加速芯片")
+    at("#edit-args").click()
+    expect(at("#tool-business")).to_have_value("AI 加速芯片")
+    at("#apply-settings").click()
+    fits(page)
+    at("#chat-clear").click()
     fixture = inspect("compare_forecast")
     at("#edit-args").click()
     at("#tool-path").select_option("daily")
@@ -167,6 +186,9 @@ def check(browser, base, width, height, out):
     available = True
     page.goto(base + "/?date=2026-10-12#agent", wait_until="networkidle")
     ask = at("#chat-question")
+    at('[data-chat-date="2026-10-12"]').click()
+    assert ask.input_value().startswith("在 AI 加速芯片同行里")
+    assert not requests
     at("[data-chat-question]").nth(1).click()
     expect(ask).to_have_value("样本里哪些公司已经披露了光模块业务？请列出同行和财报页码，区分整件产品、整件代工和只提供零部件的公司。没有证据的地方留空。")
     expect(at("#chat-as-of")).to_have_value("2026-08-24")

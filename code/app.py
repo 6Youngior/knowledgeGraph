@@ -55,7 +55,7 @@ class PortfolioRequest(BaseModel):
 
 
 def create_app(data_dir: Path | None = None, persist=True):
-    application = FastAPI(title="FinGraphAgent", version="0.2.0",
+    application = FastAPI(title="FinGragh Agent", version="0.2.0",
                           description="人工智能产业股票的金融分析、知识图谱与量化研究。")
     store = GraphStore(data_dir or ROOT / "data", persist=persist)
     market = MarketData(store.data_dir)
@@ -232,15 +232,36 @@ def create_app(data_dir: Path | None = None, persist=True):
     def reset():
         return store.reset()
 
-    # Static mount follows API routes, so unknown /api URLs are never swallowed by SPA HTML.
+    # Static mounts follow API routes, so unknown /api URLs are never swallowed by SPA HTML.
     dist = ROOT / "visualization" / "dist"
+    site = ROOT / "site"
+    course = ROOT / "docs" / "final"
     application.mount("/assets", StaticFiles(directory=dist / "assets", check_dir=False), name="assets")
+    application.mount("/static", StaticFiles(directory=site, check_dir=False), name="static")
+    application.mount("/course", StaticFiles(directory=course, check_dir=False), name="course")
+
+    def workbench_page():
+        if not (dist / "index.html").exists():
+            return HTMLResponse(
+                "<h1>FinGragh Agent</h1><p>研究工作台尚未构建，请在 visualization 中执行 npm ci 与 npm run build。</p>",
+                status_code=503,
+            )
+        return FileResponse(dist / "index.html")
+
+    @application.get("/app")
+    def workbench():
+        return workbench_page()
 
     @application.get("/")
     def index():
-        if not (dist / "index.html").exists():
-            return HTMLResponse("<h1>FinGraph</h1><p>前端尚未构建，请在 visualization 中执行 npm ci 与 npm run build。</p>", status_code=503)
-        return FileResponse(dist / "index.html")
+        landing = site / "index.html"
+        if landing.exists():
+            return FileResponse(landing)
+        return workbench_page()
+
+    @application.get("/showcase")
+    def showcase():
+        return FileResponse(site / "index.html") if (site / "index.html").exists() else workbench_page()
 
     return application
 

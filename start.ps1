@@ -6,6 +6,8 @@ if (-not $Python) {
     if (Test-Path -LiteralPath $knownPython) { $Python = $knownPython }
     else { $Python = (Get-Command python -ErrorAction Stop).Source }
 }
-Write-Host 'FinGraph: http://127.0.0.1:8000  (Ctrl+C to stop)'
+Write-Host 'FinGragh Agent showcase: http://127.0.0.1:8000/'
+Write-Host 'Research workbench:      http://127.0.0.1:8000/app?view=forecast'
+Write-Host '(Ctrl+C to stop)'
 & $Python (Join-Path $PSScriptRoot 'code\app.py')
 exit $LASTEXITCODE

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinGragh Agent · 从财报证据到五日预测</title>
+  <meta name="description" content="FinGragh Agent 把财报里的业务关系、行情与五日预测接入 Pi。给一个历史交易日和一句问题，查看可回查的同行证据与真实走势。">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2321241d'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%239e3c2c'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23f4f0e7'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23f4f0e7'/%3E%3Crect x='18' y='18' width='8' height='8' fill='%239e3c2c'/%3E%3C/svg%3E">
+  <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/research-serif-sc.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="FinGragh Agent 首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">FinGragh Agent</span>
+        <span class="brand-cn">知识图谱课程项目</span>
+      </a>
+      <nav class="nav" aria-label="章节导航">
+        <a href="#problem">Problem</a>
+        <a href="#method">Method</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#replay">Replay</a>
+        <a href="#reproduce">Reproduce</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="repo-link" href="https://github.com/6Youngior/knowledgeGraph" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a class="workbench-link" href="/app?view=forecast">研究工作台 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top">
+      <div class="hero-copy">
+        <h1>Paper <em>Trail</em></h1>
+        <p class="hero-cn">从财报证据到五日预测</p>
+        <p class="lede">给 Agent 一个历史交易日和一句自然语言问题。它查图谱、读财报、跑预测，并把每个判断落回原文页码。</p>
+
+        <div class="glance">
+          <div>
+            <span>任务</span>
+            <p>在 38 只 AI 相关 A 股里，按财报披露的业务找真正可比的同行，再给出五日预测。</p>
+          </div>
+          <div>
+            <span>方法</span>
+            <p>Pi Agent 调度行情、图谱与财报工具；<b>时序业务图谱</b>只使用研究日已披露的证据。</p>
+          </div>
+          <div>
+            <span>结论</span>
+            <p>同等答对率下，全文查阅 <b>107 → 88</b> 次；共同答对七题，查档 <b>65 vs 118</b> 页。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <figure class="plate question-plate reveal">
+          <figcaption class="plate-top"><span>01 / 提问</span><span class="mono">2026.10.19</span></figcaption>
+          <blockquote>“高澜股份和中科曙光，未来五天哪只更强？”</blockquote>
+          <div class="question-meta">
+            <span>38 只 AI 相关 A 股</span>
+            <span>5 个交易日</span>
+            <span>收盘后</span>
+          </div>
+          <figcaption class="plate-foot">Agent 先冻结研究日，再决定查什么。</figcaption>
+        </figure>
+
+        <figure class="plate shot-plate reveal">
+          <div class="shot-frame">
+            <img src="/static/img/forecast-workbench.png" alt="FinGragh Agent 研究工作台：高澜股份的五日预测、历史行情与候选排序" loading="eager" width="2672" height="1130">
+          </div>
+          <figcaption class="plate-caption">
+            <span class="panel-index">02</span>
+            <b>研究工作台</b>
+            <span>真实的交易日、候选、预测与行情；界面细节。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="plate evidence-plate reveal">
+          <figcaption class="plate-top"><span>03 / 证据</span><span class="mono">巨潮 · 2026</span></figcaption>
+          <p class="evidence-product">液冷设备与系统</p>
+          <div class="evidence-pair">
+            <div>
+              <div class="evidence-name"><b>高澜股份</b><span>中报 · 第 11 页</span></div>
+              <p>“为客户的大型电力及算力设备提供全生命周期液冷解决方案”</p>
+            </div>
+            <div>
+              <div class="evidence-name"><b>中科曙光</b><span>中报 · 第 8 页</span></div>
+              <p>“曙光数创推出相变浸没液冷基础设施 C8000 V3.0”</p>
+            </div>
+          </div>
+          <figcaption class="plate-foot">同一条业务链，不等于同一家公司；每条关系都能回到原文。</figcaption>
+        </figure>
+      </div>
+
+      <p class="hero-note reveal"><b>看这里：</b>预测在 10 月 19 日收盘后冻结，实际走势 10 月 26 日才揭晓。两条线都来自归档行情。</p>
+    </section>
+
+    <section class="section wrap" id="problem">
+      <div class="section-head reveal">
+        <span class="index">01</span>
+        <h2>Problem</h2>
+        <span class="section-status">行业标签不够</span>
+      </div>
+      <p class="section-lead reveal">财报里的同行，不在行业标签里。</p>
+
+      <div class="split">
+        <div class="prose reveal">
+          <p class="pull">同一行业，不等于同一门生意。</p>
+          <p>行业分类给出宽泛的归属，却无法说明两家公司是否真的做同一类产品、在同一条交付链上。真正的证据往往藏在财报第 8 页、第 11 页的业务描述里。</p>
+          <p>更麻烦的是时间：研究日之后才披露的财报，不能提前出现在图谱里。</p>
+          <ul class="facts">
+            <li><span>Label</span>行业标签只回答“属于哪一类”，不回答“和谁可比”。</li>
+            <li><span>Business</span>同行关系要由产品、交付和经营描述支撑。</li>
+            <li><span>As-of</span>每条证据都带披露日，图谱可以停在研究当天。</li>
+          </ul>
+        </div>
+
+        <figure class="annotated reveal">
+          <div class="filing">
+            <div class="filing-head"><span>2026 年半年度报告</span><span>第 11 页</span></div>
+            <p>“公司自成立以来一直致力于工业热管理系统的研发、设计、生产和销售，为工业热管理整体解决方案提供商，为客户的大型电力及算力设备提供全生命周期液冷解决方案及专业化技术服务”</p>
+            <div class="filing-foot"><span>高澜股份 · 300499.SZ</span><span>2026-08-22</span></div>
+          </div>
+          <span class="callout callout-business">业务披露</span>
+          <span class="callout callout-date">披露日</span>
+          <figcaption>同一条“液冷”业务，让高澜股份与中科曙光成为可比对象；这不是行业标签的推断。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section wrap" id="method">
+      <div class="section-head reveal">
+        <span class="index">02</span>
+        <h2>Method</h2>
+        <span class="section-status">Pi 后端 · 网页展示</span>
+      </div>
+      <p class="section-lead reveal">把财报读成一张带日期的业务图谱，再交给 Agent 使用。</p>
+
+      <div class="flow">
+        <article class="flow-step reveal">
+          <span class="index">01</span>
+          <h3>财报归档</h3>
+          <p>中报、年报按披露日入库，保留原文页码与链接。</p>
+          <div class="flow-num">299<small>份</small></div>
+        </article>
+        <article class="flow-step reveal">
+          <span class="index">02</span>
+          <h3>业务证据</h3>
+          <p>从原文抽取公司、产品与业务关系，逐条回到原页。</p>
+          <div class="flow-num">391<small>条</small></div>
+        </article>
+        <article class="flow-step reveal">
+          <span class="index">03</span>
+          <h3>时序图谱</h3>
+          <p>每条边带披露日；研究日之后的证据暂时隐藏。</p>
+          <div class="flow-num">73<small>组关系</small></div>
+        </article>
+        <article class="flow-step reveal">
+          <span class="index">04</span>
+          <h3>Agent 工具</h3>
+          <p>Pi 调度行情、图谱与财报；数值由工具计算。</p>
+          <div class="flow-num">Pi<small>Agent</small></div>
+        </article>
+      </div>
+
+      <p class="method-note reveal">另有 2,280 条合并报表观察，覆盖 49,814 条股票日线。预测与检索共用同一套披露日期约束。</p>
+    </section>
+
+    <section class="section wrap" id="evidence">
+      <div class="section-head reveal">
+        <span class="index">03</span>
+        <h2>Evidence</h2>
+        <span class="section-status">截至 2026-11-12</span>
+      </div>
+      <p class="section-lead reveal">图谱的价值不是“更会猜”，而是“更少翻页、每条都能回查”。</p>
+      <p class="result-lead reveal">同一批财报、同一个 Codex 模型，一组多给图谱线索。差别不在答案更长，而在先看哪里。</p>
+
+      <div class="setup reveal">
+        <div><span>题目</span><b>18 道跨期同业题</b><p>三个历史交易日，六类业务，要求给出公司、原文与页码。</p></div>
+        <div><span>对照</span><b>同一模型与档案</b><p>直接查档 vs 先读图谱线索；行情和财报完全相同。</p></div>
+        <div><span>口径</span><b>整题答对 + 出处</b><p>按报告日期、公司和页码核对引文，隐藏组别复核。</p></div>
+      </div>
+
+      <div class="metrics reveal">
+        <div class="metric">
+          <span>整题答对</span>
+          <strong>18<small>/18</small></strong>
+          <em>同一模型加图谱线索</em>
+        </div>
+        <div class="metric">
+          <span>全文工具调用</span>
+          <strong>107<small>→ 88</small></strong>
+          <em>两组均答对的 12 题</em>
+        </div>
+        <div class="metric">
+          <span>查档页数</span>
+          <strong>65<small>vs 118</small></strong>
+          <em>共同答对的 7 题</em>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <figure class="result-figure reveal">
+          <figcaption>整题答对</figcaption>
+          <div class="bar-chart" role="img" aria-label="只查首次图谱 2/18；Codex 直接查档 17/18；加图谱线索 18/18">
+            <div class="bar-row"><span>只查首次图谱</span><div class="bar-track"><i style="width:11%"></i></div><b>2/18</b></div>
+            <div class="bar-row"><span>Codex 直接查档</span><div class="bar-track"><i style="width:94%"></i></div><b>17/18</b></div>
+            <div class="bar-row is-best"><span>加图谱线索</span><div class="bar-track"><i style="width:100%"></i></div><b>18/18</b></div>
+          </div>
+          <p class="figure-note">同一 Codex 模型、同一批财报；辅助组额外收到已入图的公司、原文与页码。</p>
+        </figure>
+
+        <figure class="result-figure reveal">
+          <figcaption>同质量下的查档页数</figcaption>
+          <div class="bar-chart bar-chart-pages" role="img" aria-label="图谱与财务工具 65 页；BM25 检索 118 页">
+            <div class="bar-row is-best"><span>图谱与财务工具</span><div class="bar-track"><i style="width:55%"></i></div><b>65 页</b></div>
+            <div class="bar-row"><span>BM25 检索</span><div class="bar-track"><i style="width:100%"></i></div><b>118 页</b></div>
+          </div>
+          <p class="figure-note">只比较两组都答对的 7 题，按实际查阅或核验的 PDF 页去重。首轮图谱 7/9，BM25 8/9。</p>
+        </figure>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th scope="col">方法</th><th scope="col">整题答对</th><th scope="col">正确入选并有出处</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>只查首次图谱与行情</td><td>2/18</td><td>17/41</td></tr>
+            <tr><td>Codex 直接查财报</td><td>17/18</td><td>40/41</td></tr>
+            <tr class="is-best"><td>同一模型加图谱线索</td><td>18/18</td><td>41/41</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="boundary reveal">
+        <span class="index">BOUNDARY</span>
+        <p>五日排序的改善没有重复：2025 年 <b>+0.0192</b>，2026 年 <b>−0.0003</b>，95% 区间都跨零。2026 年模拟净收益 <b>+37.66%</b>，但随机置换同行最高也到 <b>+36.66%</b>；单次回测不能证明可交易 alpha。</p>
+      </div>
+
+      <div class="conclusion reveal">
+        <span>结论</span>
+        <p>图谱帮我们少查财报；五日预测仍需复测。</p>
+      </div>
+    </section>
+
+    <section class="demo" id="replay">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="index">04</span>
+          <h2>Replay</h2>
+          <span class="section-status">ARCHIVE · <span id="live-badge" class="badge">Loading</span></span>
+        </div>
+        <p class="section-lead reveal">选一个历史交易日，切换候选，揭晓真实走势。</p>
+
+        <ol class="demo-steps reveal">
+          <li><b>01</b> 选一个回放案例</li>
+          <li><b>02</b> 切换候选，检查同行证据</li>
+          <li><b>03</b> 揭晓实际走势，对照预测</li>
+        </ol>
+
+        <div class="demo-toolbar reveal">
+          <label class="select-label" for="case-select">回放案例</label>
+          <select id="case-select">
+            <option value="2026-10-19">2026-10-19 · 液冷</option>
+            <option value="2026-08-24">2026-08-24 · 光模块</option>
+          </select>
+          <span class="demo-status" id="demo-status" role="status" aria-live="polite">正在读取归档…</span>
+          <a class="demo-workbench" id="workbench-link" href="/app?view=forecast&date=2026-10-19&symbols=300499.SZ,603019.SH">打开完整工作台 ↗</a>
+        </div>
+
+        <div class="demo-grid">
+          <section class="chart-panel reveal" aria-labelledby="chart-title">
+            <div class="chart-head">
+              <div class="chart-title-block">
+                <h3 id="chart-title"><span id="chart-title-text">高澜股份</span> <span class="mono" id="stock-symbol">300499.SZ</span></h3>
+                <p class="chart-subtitle" id="case-note">液冷设备与系统 · 与中科曙光可比</p>
+              </div>
+              <dl class="chart-stats" aria-live="polite">
+                <div><dt>第 5 日预测</dt><dd id="predicted-value">+2.32%</dd></div>
+                <div><dt>第 5 日实际</dt><dd class="is-hidden" id="actual-value">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="chart" id="chart" role="img" aria-label="加载预测与行情图"></div>
+            <div class="chart-legend" aria-hidden="true">
+              <span class="legend-item legend-history">历史</span>
+              <span class="legend-item legend-forecast">预测</span>
+              <span class="legend-item legend-actual">实际</span>
+              <span class="legend-item legend-baseline">量价基线</span>
+            </div>
+
+            <div class="chart-actions">
+              <button type="button" id="reveal" class="button-primary" disabled>揭晓实际走势</button>
+              <label class="baseline-toggle"><input type="checkbox" id="baseline" disabled> 叠加量价基线</label>
+              <span class="chart-caption">累计涨跌 · 相对研究日收盘</span>
+            </div>
+          </section>
+
+          <aside class="demo-side">
+            <section class="ranking reveal" aria-labelledby="ranking-title">
+              <div class="panel-head"><h3 id="ranking-title">本案例候选</h3><span class="mono" id="ranking-note">2 只</span></div>
+              <div id="ranking-list" class="ranking-list" aria-live="polite"></div>
+            </section>
+
+            <section class="peer-evidence reveal" aria-labelledby="peer-title">
+              <div class="panel-head"><h3 id="peer-title">同行证据</h3><span class="mono">原文页码</span></div>
+              <div id="peer-graph" class="peer-graph" aria-live="polite"></div>
+            </section>
+          </aside>
+        </div>
+
+        <p class="demo-note reveal" id="demo-note">默认案例来自 2026-10-19 收盘后的历史会话；图表与证据均由本地归档 API 读取，本页不调用真实 LLM API。预测是模型输出，不构成投资建议。</p>
+      </div>
+    </section>
+
+    <section class="section wrap" id="reproduce">
+      <div class="section-head reveal">
+        <span class="index">05</span>
+        <h2>Reproduce</h2>
+        <span class="section-status">代码 · 数据 · 论文</span>
+      </div>
+      <p class="section-lead reveal">从一句问题到一张可回查的图谱，整条链路都在仓库里。</p>
+
+      <div class="repro-grid">
+        <div class="repro-item reveal">
+          <h3>Code</h3>
+          <p>Pi Agent + FastAPI + 静态展示页；终端仍可作为后端入口。</p>
+          <a href="https://github.com/6Youngior/knowledgeGraph" target="_blank" rel="noreferrer">GitHub 仓库 ↗</a>
+          <a href="/app?view=forecast">研究工作台 ↗</a>
+          <a href="/course/assets/replay-demo.mp4">演示录屏 MP4 ↗</a>
+        </div>
+        <div class="repro-item reveal">
+          <h3>Data</h3>
+          <p>38 只 A 股 · 299 份财报 · 207 个预测日。</p>
+          <a href="https://github.com/6Youngior/knowledgeGraph/tree/main/data/final_forecast" target="_blank" rel="noreferrer">预测归档 ↗</a>
+          <a href="https://github.com/6Youngior/knowledgeGraph/tree/main/data/final_graph" target="_blank" rel="noreferrer">业务图谱 ↗</a>
+          <a href="/course/FinGragh-%E6%9C%9F%E6%9C%AB%E5%A4%8D%E7%8E%B0%E5%8C%85.zip">期末复现包 ZIP ↗</a>
+        </div>
+        <div class="repro-item reveal">
+          <h3>Paper</h3>
+          <p>技术报告 · 期末汇报 · 复现包。</p>
+          <a href="/course/FinGragh-%E6%8A%80%E6%9C%AF%E6%8A%A5%E5%91%8A.pdf">技术报告 PDF ↗</a>
+          <a href="/course/FinGragh-%E6%9C%9F%E6%9C%AB%E6%B1%87%E6%8A%A5-%E5%83%8F%E7%B4%A0%E7%89%88.pdf">期末汇报 PDF ↗</a>
+        </div>
+      </div>
+
+      <p class="repro-note reveal">本地展示不依赖外部模型 API；回放读取归档结果。完整环境与复现命令见仓库 README。</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand"><span class="brand-mark" aria-hidden="true"></span> FinGragh Agent · 知识图谱课程项目</div>
+      <p>数据截至 2026-11-12 · 本地归档回放 · 非投资建议</p>
+      <a href="https://github.com/6Youngior/knowledgeGraph" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

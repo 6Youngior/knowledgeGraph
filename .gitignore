@@ -18,6 +18,9 @@ node_modules/
 .codex/
 .agents/
 .opencode/
+.refs/
+/handoff.md
+/docs/add/
 **/AGENTS.md
 **/SKILL.md
 **/*subagent*

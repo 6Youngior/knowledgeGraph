@@ -1,12 +1,24 @@
 ![FinGragh Agent](docs/assets/fingragh-agent-cover.svg)
 
-FinGragh Agent 在终端回答 AI 产业的股票研究问题。它把财报里的业务关系、近期行情和五日预测接入 Pi，按问题选用工具。用 `/web` 打开同一次研究，可以查看价格曲线、业务图谱和原始财报。
+FinGragh Agent 是一个带金融知识图谱记忆的研究智能体。它把财报里的业务关系、近期行情和五日预测接入 Pi，按问题选用工具。课程项目的主展示入口是网页：一页讲清问题、方法、证据和回放，也可以进入完整研究工作台查看价格曲线、业务图谱和原始财报。
 
-[终端启动](#在终端做研究) · [离线回放](#离线回放) · [课程展示](#课程展示)
+[网页展示](#网页展示) · [终端 Agent](#终端-agent后端) · [离线回放](#离线回放) · [课程展示](#课程展示)
 
-## 在终端做研究
+![课程项目网页展示](docs/assets/showcase.png)
 
-Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\fingraph.cmd -Setup -Check -Offline`。终端对话使用模型 API。首次配置时，把 `.env.example` 复制为 `.env`，在 `.env` 填写密钥和模型。使用支持工具调用的 OpenAI 兼容服务时，设置 `LLM_PROVIDER=openai-compatible`，并填写对应的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。`.env` 由 Git 忽略。
+## 网页展示
+
+运行 `.\start.ps1`（或 `python code/app.py`），打开 <http://127.0.0.1:8000/>。
+
+- `/`：课程项目展示页。包含研究任务、财报证据、18 道历史同业题的对照、五日预测的边界，以及一个可切换候选、揭晓真实走势的归档回放。
+- `/app?view=forecast`：完整研究工作台，默认进入归档回放。
+- 展示页只读取本地归档，**不调用真实 LLM API**，无需模型密钥。回放使用 2026-10-19（液冷）与 2026-08-24（光模块）两个案例。
+
+页面源码在 [site/](site/)；设计说明见 [site/DESIGN.md](site/DESIGN.md)。
+
+## 终端 Agent（后端）
+
+网页展示是主入口；终端保留为 Agent 后端与调试入口。Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\fingraph.cmd -Setup -Check -Offline`。终端对话使用模型 API；只做课程展示或归档回放时不需要配置。首次配置真实模型时，把 `.env.example` 复制为 `.env`，在 `.env` 填写密钥和模型。使用支持工具调用的 OpenAI 兼容服务时，设置 `LLM_PROVIDER=openai-compatible`，并填写对应的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。`.env` 由 Git 忽略。
 
 ```powershell
 .\fingraph.cmd -Check
@@ -25,7 +37,7 @@ Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\
 .\fingraph.cmd -Setup -Demo
 ```
 
-装好依赖后，运行 `.\fingraph.cmd -Demo`。终端和浏览器会一起打开 2026 年 1 月 6 日的回放。先看排序和财报，点击「揭晓实际走势」对照结果。回放读取已归档的分析结果，无需模型 API。
+装好依赖后，运行 `.\fingraph.cmd -Demo`。浏览器会打开课程展示页，终端保留为 Agent 后端；页面里的回放默认展示 2026-10-19 的液冷案例，可切换候选并点击「揭晓实际走势」。回放读取已归档的分析结果，无需模型 API。
 
 [![观看 FinGragh Agent 的历史回放](docs/final/assets/replay.png)](docs/final/assets/replay-demo.mp4)
 
@@ -66,6 +78,8 @@ Windows 需要 Python 3.11+ 和 Node.js 22.19+。首次安装依赖时运行 `.\
 | [docs/](docs/) | 课程资料与开发说明 |
 
 ## 课程展示
+
+网页展示：运行 `.\start.ps1` 后打开 <http://127.0.0.1:8000/>。
 
 [期末汇报 PDF（像素版）](docs/final/FinGragh-期末汇报-像素版.pdf) · [原版汇报](docs/final/FinGragh-期末汇报.pdf) · [技术报告 PDF](docs/final/FinGragh-技术报告.pdf) · [源码、编译与讲稿](docs/final/)
 

@@ -94,6 +94,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-top: 1px solid var(--line); color: var(--faint); font-size: 12px;
 }
 .side-system > div { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.side-showcase {
+  display: inline-flex; align-items: center; gap: 5px; margin: 8px 9px 0; padding: 5px 0;
+  color: var(--muted); font-size: 12px; text-decoration: none;
+}
+.side-showcase:hover { color: var(--blue); }
 .side-note { display: flex; align-items: center; gap: 5px; padding: 2px 9px; color: var(--faint); font-size: 12px; }
 .status-dot { display: inline-block; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--faint); }
 .status-dot.online { background: var(--green); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }

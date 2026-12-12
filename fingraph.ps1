@@ -101,8 +101,11 @@ try {
         }
         if (-not $healthy) { throw "Web 服务未能及时启动，详见 .fingraph\$logPrefix.stderr.log。" }
     }
-    $launchHint = if ($Demo) { '历史回放' } else { '输入 /web 打开研究页' }
+    $launchHint = if ($Demo) { '网页展示与历史回放' } else { '输入 /web 打开研究页' }
     Write-Host "FinGragh Agent · $webUrl · $launchHint"
+    if ($Demo -and -not $env:FINGRAPH_NO_BROWSER) {
+        Start-Process $webUrl
+    }
     $agentArguments = @((Join-Path $agentRoot 'bin\fingraph.mjs'))
     if ($Demo) { $agentArguments += '--demo' }
     elseif ($Offline) { $agentArguments += '--offline' }

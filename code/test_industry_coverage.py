@@ -53,6 +53,14 @@ class IndustryCoverageTests(unittest.TestCase):
             self.assertTrue(evidence["url"].endswith(f"#page={page}"))
             self.assertNotIn(symbol, archive.business_evidence(after, "ai-server"))
 
+    def test_new_cloud_and_speech_edges_start_on_published_days(self):
+        graph = GraphHistory.for_peer_research(DATA)
+        for symbol, category, before, after, page in [
+                ("002230.SZ", "speech-ai", "2026-08-20", "2026-08-21", 19),
+                ("000034.SZ", "cloud", "2026-08-28", "2026-08-29", 112)]:
+            self.assertNotIn(symbol, graph.business_evidence(before, category))
+            self.assertEqual(graph.business_evidence(after, category)[symbol]["page"], page)
+
     def test_historical_joint_audit_obeys_the_requested_cutoff(self):
         old = audit_coverage(DATA, "2024-10-31")
         new = audit_coverage(DATA, "2026-11-12")

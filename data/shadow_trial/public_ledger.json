@@ -1,0 +1,1009 @@
+{
+  "kind": "retrospective_post_protocol_diagnostic",
+  "dates": [
+    "2026-11-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11"
+  ],
+  "model_digest": "13e0d38364bc8f10247b573ce11649c7c6419bb26a9400703446747e9fba5a2d",
+  "card_digests": [
+    "3dd6fe1693fd4cd48a7bbfb4051f03af02a0cf29aa13d04579d0e955bed940a3",
+    "a1df7d3f9b9cad1d90be5842b7b3128751c37b128ce144e41ee4ac8d99dcfdb8",
+    "b28bb85f656949d1a7966f3299fd81f788e5a7760c37040974edc7029475be4c",
+    "0851bb93c3156add12c82270e689be14ab0e28602d4aea6a2e041f03f89e54a5",
+    "aaacc1801a6d927e581387832bc24898ccaf0685e5ea33b1138d745aa1ef4a8d",
+    "c242e4cc0546b091dee2577b7b76a36fdb22dbb92b000f50692dbe163d01161c",
+    "0f5dae79ece077de23ecf56a48eb4594dcc7f45130542566bf9ce826ed73ec48",
+    "b3c73690d6e51419dfd02f7018444100a605b382dfd6bd05ed79274eccd7ecd6",
+    "aafdba0f36966a39791fbf02eb8c5fb32614a53c540f7082f5b4bc3b4681ab8a",
+    "225c9674a3e3efdb3f758c7c298a5eeafb85d56333321884c0a1a01fdfd0e229",
+    "df80ffd630036d84b98354ea8c86dec76c7c083fa1edc25c5aec3a5a7fdc1523",
+    "7c22756b7e76e6dda383a8dfe975b0553c4d880bcaf0fbb9acdc8fb093736186",
+    "859bd297c2d815ce9be92ab3f2adece239670916785cde9d15b97892865abde6",
+    "087e44a42fbbf0ba7873a288c378ec5ddea3f5287a590356a731359b70601ea9",
+    "eafc584420ff294222ab07b44741e29b2565b1cc9ed3a02b2f8ee865ed9ac425",
+    "64ee703c671536b03fb9e0f834cd269427ae03e6060cec2587c3a24d46edd4f2",
+    "e658c0ad300cfeacd4c48e84cf7dfeb2d5f2df09b4507ef9245c6c0d25a8ed63",
+    "6289155c642a213a922da4025722d0c53f48a6cfa00624d712ff7caa17549789",
+    "b7c7a7d5f9ed14afa31a36f0ef4b1291b852cfa918637f86d8f33277f91c2205",
+    "2fda679752e1417881e4ccb8293b9c53578e7de571ab56fd7bef6d1eddd960c8",
+    "e0dfd52f6f8be753f84aa74939e791a8f38a1354156f132efa2847f63617b112"
+  ],
+  "slippage_bps": [
+    0,
+    10
+  ],
+  "base_bps": 10,
+  "capital_cny": 1000000,
+  "attribution": {
+    "matched": 37,
+    "daily_equal_move_pct": {
+      "2026-11-16": -5.764307,
+      "2026-11-17": -0.382391,
+      "2026-11-18": 1.994752,
+      "2026-11-19": -1.248709,
+      "2026-11-20": -5.769568,
+      "2026-11-23": 2.792867,
+      "2026-11-24": 0.907892,
+      "2026-11-25": -4.699065,
+      "2026-11-26": 0.372686,
+      "2026-11-27": 13.389488,
+      "2026-11-30": 7.17174,
+      "2026-12-01": -2.11407,
+      "2026-12-02": 3.39348,
+      "2026-12-03": -0.177658,
+      "2026-12-04": -3.212378,
+      "2026-12-07": -2.681023,
+      "2026-12-08": 2.631045,
+      "2026-12-09": -0.772835,
+      "2026-12-10": 0.484466,
+      "2026-12-11": -3.794784
+    },
+    "windows_holding_each_move": {
+      "2026-11-17": 1,
+      "2026-11-18": 2,
+      "2026-11-19": 3,
+      "2026-11-20": 4,
+      "2026-11-23": 4,
+      "2026-11-24": 4,
+      "2026-11-25": 4,
+      "2026-11-26": 4,
+      "2026-11-27": 4,
+      "2026-11-30": 4,
+      "2026-12-01": 4,
+      "2026-12-02": 4,
+      "2026-12-03": 4,
+      "2026-12-04": 4,
+      "2026-12-07": 4,
+      "2026-12-08": 4,
+      "2026-12-09": 3,
+      "2026-12-10": 2,
+      "2026-12-11": 1
+    },
+    "windows": [
+      {
+        "signal": "2026-11-13",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.201025,
+        "realised_mean_pct": -10.796153,
+        "predicted_mean_pct": 1.255415,
+        "ic": {
+          "with_graph": -0.312945,
+          "price_only": -0.289948
+        }
+      },
+      {
+        "signal": "2026-11-16",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.21024,
+        "realised_mean_pct": -2.86413,
+        "predicted_mean_pct": 1.320686,
+        "ic": {
+          "with_graph": 0.270744,
+          "price_only": 0.325747
+        }
+      },
+      {
+        "signal": "2026-11-17",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.205547,
+        "realised_mean_pct": -1.538825,
+        "predicted_mean_pct": 1.712306,
+        "ic": {
+          "with_graph": 0.457326,
+          "price_only": 0.534139
+        }
+      },
+      {
+        "signal": "2026-11-18",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.213765,
+        "realised_mean_pct": -7.922045,
+        "predicted_mean_pct": 1.911733,
+        "ic": {
+          "with_graph": 0.247748,
+          "price_only": 0.302039
+        }
+      },
+      {
+        "signal": "2026-11-19",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.219033,
+        "realised_mean_pct": -6.446148,
+        "predicted_mean_pct": 1.746118,
+        "ic": {
+          "with_graph": 0.041726,
+          "price_only": 0.115932
+        }
+      },
+      {
+        "signal": "2026-11-20",
+        "shared_top_names": 6,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.206593,
+        "realised_mean_pct": 12.63749,
+        "predicted_mean_pct": 1.628311,
+        "ic": {
+          "with_graph": 0.56899,
+          "price_only": 0.660503
+        }
+      },
+      {
+        "signal": "2026-11-23",
+        "shared_top_names": 6,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.19201,
+        "realised_mean_pct": 17.277882,
+        "predicted_mean_pct": 2.008676,
+        "ic": {
+          "with_graph": 0.584163,
+          "price_only": 0.623518
+        }
+      },
+      {
+        "signal": "2026-11-24",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.209333,
+        "realised_mean_pct": 13.792384,
+        "predicted_mean_pct": 1.796123,
+        "ic": {
+          "with_graph": 0.551209,
+          "price_only": 0.529398
+        }
+      },
+      {
+        "signal": "2026-11-25",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.22702,
+        "realised_mean_pct": 23.690878,
+        "predicted_mean_pct": 1.648723,
+        "ic": {
+          "with_graph": 0.567093,
+          "price_only": 0.519203
+        }
+      },
+      {
+        "signal": "2026-11-26",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.237511,
+        "realised_mean_pct": 23.015333,
+        "predicted_mean_pct": 1.847626,
+        "ic": {
+          "with_graph": 0.434803,
+          "price_only": 0.4367
+        }
+      },
+      {
+        "signal": "2026-11-27",
+        "shared_top_names": 8,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.218259,
+        "realised_mean_pct": 5.120691,
+        "predicted_mean_pct": 2.418513,
+        "ic": {
+          "with_graph": -0.055002,
+          "price_only": -0.041489
+        }
+      },
+      {
+        "signal": "2026-11-30",
+        "shared_top_names": 6,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.20294,
+        "realised_mean_pct": -4.533243,
+        "predicted_mean_pct": 1.97826,
+        "ic": {
+          "with_graph": -0.22404,
+          "price_only": -0.243006
+        }
+      },
+      {
+        "signal": "2026-12-01",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.225457,
+        "realised_mean_pct": -0.178226,
+        "predicted_mean_pct": 1.404499,
+        "ic": {
+          "with_graph": -0.263869,
+          "price_only": -0.232812
+        }
+      },
+      {
+        "signal": "2026-12-02",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.205097,
+        "realised_mean_pct": -4.251065,
+        "predicted_mean_pct": 1.504472,
+        "ic": {
+          "with_graph": -0.437885,
+          "price_only": -0.47487
+        }
+      },
+      {
+        "signal": "2026-12-03",
+        "shared_top_names": 7,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.212568,
+        "realised_mean_pct": -3.684797,
+        "predicted_mean_pct": 1.304043,
+        "ic": {
+          "with_graph": -0.364865,
+          "price_only": -0.426505
+        }
+      },
+      {
+        "signal": "2026-12-04",
+        "shared_top_names": 8,
+        "n": 37,
+        "with_peers": 27,
+        "avg_graph_minus_price_abs_pp": 0.239991,
+        "realised_mean_pct": -4.28061,
+        "predicted_mean_pct": 1.448142,
+        "ic": {
+          "with_graph": -0.05761,
+          "price_only": -0.114272
+        }
+      }
+    ],
+    "mean_ic": {
+      "with_graph": 0.125474,
+      "price_only": 0.139017
+    },
+    "shared_names": 111,
+    "rows_with_peer": 432,
+    "rows": 592
+  },
+  "paths": {
+    "with_graph": [
+      {
+        "signals": [
+          "2026-11-13",
+          "2026-11-20",
+          "2026-11-27",
+          "2026-12-04"
+        ],
+        "net_nav_pct": 3.382394,
+        "max_drawdown_pct": 6.612769,
+        "end_cash_cny": 1033823.94,
+        "cost_cny": 6516.95,
+        "traded_cny": 6516958.75,
+        "buy_fills": 28,
+        "sell_fills": 28,
+        "nav_cny": [
+          1000000.0,
+          999283.96,
+          991340.56,
+          1007150.67,
+          1019226.18,
+          973292.65,
+          972479.68,
+          973639.48,
+          953755.68,
+          971112.28,
+          1107029.22,
+          1106095.74,
+          1059628.36,
+          1085738.24,
+          1090967.74,
+          1038471.05,
+          1037695.23,
+          1061722.89,
+          1058403.57,
+          1065142.47,
+          1033823.94
+        ],
+        "stress_net_nav_pct": 2.303506,
+        "largest_pool_days_contribution_pp": 13.498346,
+        "other_days_contribution_pp": -10.115952,
+        "blocked_counts": {
+          "below_lot": 4
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-16",
+          "2026-11-23",
+          "2026-11-30"
+        ],
+        "net_nav_pct": 22.719614,
+        "max_drawdown_pct": 5.723939,
+        "end_cash_cny": 1227196.14,
+        "cost_cny": 5220.27,
+        "traded_cny": 5220251.27,
+        "buy_fills": 21,
+        "sell_fills": 21,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          999237.9,
+          1023818.79,
+          1040839.26,
+          992481.27,
+          1036040.84,
+          1035121.79,
+          1005600.55,
+          1020834.57,
+          1183862.04,
+          1270351.54,
+          1269538.76,
+          1292122.41,
+          1301704.93,
+          1257209.81,
+          1227196.14,
+          1227196.14,
+          1227196.14,
+          1227196.14,
+          1227196.14
+        ],
+        "stress_net_nav_pct": 22.194842,
+        "largest_pool_days_contribution_pp": 24.951697,
+        "other_days_contribution_pp": -2.232083,
+        "blocked_counts": {
+          "below_lot": 2,
+          "upper_close": 1
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-17",
+          "2026-11-24",
+          "2026-12-01"
+        ],
+        "net_nav_pct": 20.143314,
+        "max_drawdown_pct": 8.499856,
+        "end_cash_cny": 1201433.14,
+        "cost_cny": 5435.26,
+        "traded_cny": 5435264.64,
+        "buy_fills": 21,
+        "sell_fills": 21,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999156.75,
+          1015978.62,
+          964794.23,
+          1013888.26,
+          1028171.97,
+          1027291.07,
+          1045411.09,
+          1209996.47,
+          1297013.88,
+          1260879.71,
+          1259989.67,
+          1268495.87,
+          1219285.67,
+          1186769.57,
+          1201433.14,
+          1201433.14,
+          1201433.14,
+          1201433.14
+        ],
+        "stress_net_nav_pct": 19.593834,
+        "largest_pool_days_contribution_pp": 25.160279,
+        "other_days_contribution_pp": -5.016965,
+        "blocked_counts": {
+          "below_lot": 2,
+          "upper_close": 1
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-18",
+          "2026-11-25",
+          "2026-12-02"
+        ],
+        "net_nav_pct": 14.878431,
+        "max_drawdown_pct": 8.131861,
+        "end_cash_cny": 1148784.31,
+        "cost_cny": 5398.41,
+        "traded_cny": 5398409.62,
+        "buy_fills": 22,
+        "sell_fills": 22,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999225.54,
+          956929.01,
+          1000621.62,
+          1010685.27,
+          986068.52,
+          985180.49,
+          1136800.23,
+          1228455.81,
+          1205398.27,
+          1235985.85,
+          1235026.22,
+          1172472.94,
+          1135477.2,
+          1150331.86,
+          1148784.31,
+          1148784.31,
+          1148784.31
+        ],
+        "stress_net_nav_pct": 14.312925,
+        "largest_pool_days_contribution_pp": 24.327532,
+        "other_days_contribution_pp": -9.449101,
+        "blocked_counts": {
+          "below_lot": 2
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-19",
+          "2026-11-26",
+          "2026-12-03"
+        ],
+        "net_nav_pct": 4.825406,
+        "max_drawdown_pct": 3.339547,
+        "end_cash_cny": 1048254.06,
+        "cost_cny": 3755.18,
+        "traded_cny": 3755160.72,
+        "buy_fills": 17,
+        "sell_fills": 17,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999276.97,
+          1043577.13,
+          1056868.69,
+          1027306.87,
+          1041673.79,
+          1041291.55,
+          1057090.55,
+          1036720.55,
+          1042545.55,
+          1054237.97,
+          1053491.67,
+          1021788.51,
+          1034820.95,
+          1032992.09,
+          1048254.06,
+          1048254.06
+        ],
+        "stress_net_nav_pct": 4.450067,
+        "largest_pool_days_contribution_pp": 1.541676,
+        "other_days_contribution_pp": 3.28373,
+        "blocked_counts": {
+          "below_lot": 2,
+          "upper_close": 5
+        },
+        "unliquidated_count": 0
+      }
+    ],
+    "price_only": [
+      {
+        "signals": [
+          "2026-11-13",
+          "2026-11-20",
+          "2026-11-27",
+          "2026-12-04"
+        ],
+        "net_nav_pct": 2.643512,
+        "max_drawdown_pct": 6.640989,
+        "end_cash_cny": 1026435.12,
+        "cost_cny": 6213.64,
+        "traded_cny": 6213638.72,
+        "buy_fills": 27,
+        "sell_fills": 27,
+        "nav_cny": [
+          1000000.0,
+          999288.04,
+          988624.04,
+          1008494.43,
+          1015239.58,
+          972407.15,
+          971733.55,
+          972444.55,
+          964896.55,
+          979376.55,
+          1099449.44,
+          1098517.85,
+          1052154.93,
+          1078199.87,
+          1083449.33,
+          1031041.06,
+          1030267.71,
+          1054164.99,
+          1050862.45,
+          1057632.85,
+          1026435.12
+        ],
+        "stress_net_nav_pct": 2.030332,
+        "largest_pool_days_contribution_pp": 11.91413,
+        "other_days_contribution_pp": -9.270618,
+        "blocked_counts": {
+          "below_lot": 4,
+          "upper_close": 1
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-16",
+          "2026-11-23",
+          "2026-11-30"
+        ],
+        "net_nav_pct": 21.293172,
+        "max_drawdown_pct": 7.408338,
+        "end_cash_cny": 1212931.72,
+        "cost_cny": 5484.82,
+        "traded_cny": 5484811.7,
+        "buy_fills": 22,
+        "sell_fills": 22,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          999244.27,
+          1028336.27,
+          1039445.67,
+          994393.87,
+          1038080.11,
+          1037152.98,
+          1009024.18,
+          1019469.98,
+          1182003.88,
+          1274393.49,
+          1273443.15,
+          1301005.3,
+          1309979.42,
+          1249332.7,
+          1212931.72,
+          1212931.72,
+          1212931.72,
+          1212931.72,
+          1212931.72
+        ],
+        "stress_net_nav_pct": 20.745237,
+        "largest_pool_days_contribution_pp": 25.492351,
+        "other_days_contribution_pp": -4.199179,
+        "blocked_counts": {
+          "below_lot": 2
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-17",
+          "2026-11-24",
+          "2026-12-01"
+        ],
+        "net_nav_pct": 18.846425,
+        "max_drawdown_pct": 10.264124,
+        "end_cash_cny": 1188464.25,
+        "cost_cny": 5381.55,
+        "traded_cny": 5381539.44,
+        "buy_fills": 21,
+        "sell_fills": 21,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999152.92,
+          1009824.24,
+          961461.2,
+          1010830.68,
+          1023925.16,
+          1023053.66,
+          1039203.9,
+          1212487.26,
+          1309790.98,
+          1257744.75,
+          1256869.49,
+          1263691.85,
+          1209338.69,
+          1175352.41,
+          1188464.25,
+          1188464.25,
+          1188464.25,
+          1188464.25
+        ],
+        "stress_net_nav_pct": 18.088472,
+        "largest_pool_days_contribution_pp": 27.058708,
+        "other_days_contribution_pp": -8.212283,
+        "blocked_counts": {
+          "below_lot": 2,
+          "upper_close": 1
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-18",
+          "2026-11-25",
+          "2026-12-02"
+        ],
+        "net_nav_pct": 18.509901,
+        "max_drawdown_pct": 7.39945,
+        "end_cash_cny": 1185099.01,
+        "cost_cny": 5511.83,
+        "traded_cny": 5511827.1,
+        "buy_fills": 22,
+        "sell_fills": 22,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999241.71,
+          953526.71,
+          1000224.71,
+          999852.71,
+          986118.8,
+          985233.1,
+          1147051.84,
+          1250595.42,
+          1223783.88,
+          1259156.66,
+          1258140.04,
+          1199391.69,
+          1165985.99,
+          1182808.68,
+          1185099.01,
+          1185099.01,
+          1185099.01
+        ],
+        "stress_net_nav_pct": 17.932846,
+        "largest_pool_days_contribution_pp": 26.536232,
+        "other_days_contribution_pp": -8.026331,
+        "blocked_counts": {
+          "below_lot": 2
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-19",
+          "2026-11-26",
+          "2026-12-03"
+        ],
+        "net_nav_pct": 9.567581,
+        "max_drawdown_pct": 2.696231,
+        "end_cash_cny": 1095675.81,
+        "cost_cny": 4217.56,
+        "traded_cny": 4217543.03,
+        "buy_fills": 18,
+        "sell_fills": 18,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999275.48,
+          1043879.22,
+          1056013.32,
+          1031428.86,
+          1043459.19,
+          1042929.45,
+          1085528.45,
+          1063308.45,
+          1080883.45,
+          1093965.09,
+          1093160.52,
+          1064469.26,
+          1080064.98,
+          1081655.71,
+          1095675.81,
+          1095675.81
+        ],
+        "stress_net_nav_pct": 8.994484,
+        "largest_pool_days_contribution_pp": 4.206926,
+        "other_days_contribution_pp": 5.360655,
+        "blocked_counts": {
+          "below_lot": 2,
+          "upper_close": 4
+        },
+        "unliquidated_count": 0
+      }
+    ],
+    "equal_weight": [
+      {
+        "signals": [
+          "2026-11-13",
+          "2026-11-20",
+          "2026-11-27",
+          "2026-12-04"
+        ],
+        "net_nav_pct": -7.874753,
+        "max_drawdown_pct": 8.783104,
+        "end_cash_cny": 901085.47,
+        "cost_cny": 3628.14,
+        "traded_cny": 3628110.61,
+        "buy_fills": 83,
+        "sell_fills": 82,
+        "nav_cny": [
+          1000000.0,
+          999301.63,
+          996680.14,
+          1009958.14,
+          996321.09,
+          954111.01,
+          954335.93,
+          954335.93,
+          954335.93,
+          954335.93,
+          954335.93,
+          953804.14,
+          936351.01,
+          952857.61,
+          952129.1,
+          933697.37,
+          933065.8,
+          950836.52,
+          942570.06,
+          946576.77,
+          921252.47
+        ],
+        "stress_net_nav_pct": -8.238188,
+        "largest_pool_days_contribution_pp": -0.053179,
+        "other_days_contribution_pp": -7.821574,
+        "blocked_counts": {
+          "below_lot": 20,
+          "lower_close": 2,
+          "previous_book_pending": 1,
+          "upper_close": 7,
+          "one_price": 1
+        },
+        "unliquidated_count": 1
+      },
+      {
+        "signals": [
+          "2026-11-16",
+          "2026-11-23",
+          "2026-11-30"
+        ],
+        "net_nav_pct": 8.562088,
+        "max_drawdown_pct": 7.448774,
+        "end_cash_cny": 1085620.88,
+        "cost_cny": 3008.85,
+        "traded_cny": 3008779.05,
+        "buy_fills": 62,
+        "sell_fills": 62,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          999269.18,
+          1013481.52,
+          999535.31,
+          955626.91,
+          972970.26,
+          972240.97,
+          937989.57,
+          938861.05,
+          1026594.4,
+          1082606.37,
+          1085620.88,
+          1085620.88,
+          1085620.88,
+          1085620.88,
+          1085620.88,
+          1085620.88,
+          1085620.88,
+          1085620.88,
+          1085620.88
+        ],
+        "stress_net_nav_pct": 8.253292,
+        "largest_pool_days_contribution_pp": 14.374532,
+        "other_days_contribution_pp": -5.812444,
+        "blocked_counts": {
+          "below_lot": 12,
+          "one_price": 1,
+          "previous_book_pending": 1
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-17",
+          "2026-11-24",
+          "2026-12-01"
+        ],
+        "net_nav_pct": 6.07168,
+        "max_drawdown_pct": 5.981213,
+        "end_cash_cny": 1060716.8,
+        "cost_cny": 4362.52,
+        "traded_cny": 4362415.9,
+        "buy_fills": 89,
+        "sell_fills": 89,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999249.12,
+          984397.98,
+          940187.87,
+          958933.25,
+          963474.96,
+          962818.8,
+          964923.17,
+          1047474.32,
+          1103247.44,
+          1090169.02,
+          1089427.32,
+          1085420.53,
+          1061222.84,
+          1041918.85,
+          1060716.8,
+          1060716.8,
+          1060716.8,
+          1060716.8
+        ],
+        "stress_net_nav_pct": 5.634368,
+        "largest_pool_days_contribution_pp": 13.832427,
+        "other_days_contribution_pp": -7.760747,
+        "blocked_counts": {
+          "below_lot": 19,
+          "upper_close": 3
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-18",
+          "2026-11-25",
+          "2026-12-02"
+        ],
+        "net_nav_pct": 6.050301,
+        "max_drawdown_pct": 5.426578,
+        "end_cash_cny": 1060503.01,
+        "cost_cny": 4363.78,
+        "traded_cny": 4363695.97,
+        "buy_fills": 91,
+        "sell_fills": 91,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999284.35,
+          956186.33,
+          974510.72,
+          979691.79,
+          946370.77,
+          945734.22,
+          1025677.57,
+          1080295.62,
+          1065368.65,
+          1093030.57,
+          1092233.32,
+          1068352.04,
+          1049525.21,
+          1068816.51,
+          1060503.01,
+          1060503.01,
+          1060503.01
+        ],
+        "stress_net_nav_pct": 5.608851,
+        "largest_pool_days_contribution_pp": 13.45614,
+        "other_days_contribution_pp": -7.405839,
+        "blocked_counts": {
+          "below_lot": 19,
+          "upper_close": 1
+        },
+        "unliquidated_count": 0
+      },
+      {
+        "signals": [
+          "2026-11-19",
+          "2026-11-26",
+          "2026-12-03"
+        ],
+        "net_nav_pct": 0.258113,
+        "max_drawdown_pct": 3.377156,
+        "end_cash_cny": 1002581.13,
+        "cost_cny": 3444.25,
+        "traded_cny": 3444194.5,
+        "buy_fills": 74,
+        "sell_fills": 74,
+        "nav_cny": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          999307.12,
+          1018596.62,
+          1023836.46,
+          990310.06,
+          990178.01,
+          989834.53,
+          1009534.02,
+          997923.71,
+          1006766.23,
+          1007436.56,
+          1006753.82,
+          989259.91,
+          1007848.1,
+          999553.46,
+          1002581.13,
+          1002581.13
+        ],
+        "stress_net_nav_pct": -0.085312,
+        "largest_pool_days_contribution_pp": 1.935601,
+        "other_days_contribution_pp": -1.677488,
+        "blocked_counts": {
+          "below_lot": 19,
+          "upper_close": 18
+        },
+        "unliquidated_count": 0
+      }
+    ]
+  },
+  "largest_pool_rises": [
+    "2026-11-27",
+    "2026-11-30"
+  ]
+}

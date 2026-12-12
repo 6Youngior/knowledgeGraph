@@ -1,71 +1,34 @@
-# 课程展示页
+# FinGraghAgent 网页研究台
 
-FinGragh Agent 的课程项目网页展示端：静态叙事 + 本地归档回放。
+在仓库根目录运行 `.\start.ps1`，按控制台打印的本机地址打开。默认端口 8000，可用 `.\start.ps1 -Port 8017` 指定。项目的 Python 依赖、环境变量和模型配置见[根目录说明](../README.md)。
 
-## 运行
+| 入口 | 能做什么 |
+| --- | --- |
+| [首页](http://127.0.0.1:8000/) | 阅读项目问题、方法、检索实验与模拟策略边界 |
+| [研究台](http://127.0.0.1:8000/#agent) | 默认案例为寒武纪与海光信息；切换行业、对照量价、打开原文 |
+| [液冷案例](http://127.0.0.1:8000/?date=2026-10-19#agent) | 高澜股份与中科曙光，同一研究日比较两条预测 |
+| [行情回放](http://127.0.0.1:8000/#replay) | 按公司看历史和预测，主动揭晓实际走势 |
+| [扩展工作台](http://127.0.0.1:8000/app?view=forecast) | 独立的行情、图谱和量化工具；保留原 React 工作台 |
 
-在仓库根目录：
+## 现场演示
 
-```powershell
-.\start.ps1
-```
+先看输入框下的状态。**离线查证**按研究日直接查询本地工具，不会向语言模型发送问题。**模型对话**支持自由提问与追问；点击「发送问题」会调用已配置的服务，可能产生费用。切换研究日会清空当前会话。切回「直接查证」可独立核验工具结果。
 
-脚本会打印实际端口。默认是 8000；如果 `.env` 里设置了 `FINGRAPH_PORT`（本机为 8017），或使用 `.\start.ps1 -Port 8000`，以输出为准。
+1. 问「寒武纪和海光信息，未来五个交易日的排序与只看量价有什么不同？」读完预测再点「揭晓实际」。两家公司报告页和同类业务可以分别核对；共同产品不是涨跌原因的证明。
+2. 继续问「第一家最近披露的营收？」「把两家画成图，标明报告期和单位。」检查是否同一报告期。未配置模型时，选择「财报指标」查两家公司。
+3. 将研究日设为 **2026-11-12**，分别查询检索对照和回测。区分答题质量、查档页数、扣费后净收益和最大回撤。前一阶段的历史成绩不能解释成未来收益率。
+4. 改到 **2026-12-11**，查询「独立影子预测」和「影子窗口复核」。这是另一套收盘价模型，按已结算窗口单独展示，不能接在前面的收益曲线上。切换至 11 月 19 日、20 日，可对照第一笔到期前后的变化。
 
-- 展示页：`http://127.0.0.1:<端口>/`
-- 完整研究工作台：`http://127.0.0.1:<端口>/app?view=forecast`
-- API 健康检查：`http://127.0.0.1:<端口>/api/health`
+## 架构与验证
 
-展示页只读取本地归档，**不调用真实 LLM API**，不需要模型密钥。`/app` 的实时抽取等能力需要另行配置，课程演示不依赖它。
+首页直接用 HTML、CSS、JavaScript，无需前端构建。API 路径均为同源。图形由浏览器根据服务器的结构化记录绘制；阅读 [DESIGN.md](DESIGN.md) 了解控件和验收范围。更改案例时同步更新 `app.js` 的 `CASES` 与 `index.html` 的两个选择器和行业按钮。
 
-## 文件
-
-| 文件 | 内容 |
-|---|---|
-| `index.html` | 页面结构：Hero、Problem、Method、Evidence、Replay、Reproduce |
-| `style.css` | 暖纸/墨线/红笔视觉系统与响应式 |
-| `app.js` | 回放案例、预测/实际 SVG 图、候选与同行证据切换 |
-| `img/` | 真实工作台截图 |
-| `fonts/` | Fraunces、Research Serif、IBM Plex Mono |
-| `licenses/` | 字体 OFL 许可证 |
-| `DESIGN.md` | 视觉方向、结构、交互与数据口径 |
-
-## 数据接口
-
-- `GET /api/forecast/dates`
-- `GET /api/forecast/{date}`
-- `GET /api/forecast/{date}/outcome`
-- `GET /api/stocks/business-context?as_of={date}&symbols={symbols}`
-
-默认案例：`2026-10-19`，高澜股份（300499.SZ）与中科曙光（603019.SH），共同业务为液冷设备与系统。第二个案例：`2026-08-24`，天孚通信（300394.SZ）与新易盛（300502.SZ），共同业务为光模块。
-
-## 修改
-
-- 文案与静态数字：`index.html`、`DESIGN.md`。
-- 案例：`app.js` 顶部的 `CASES`；每个案例需要 `date`、两只股票、共享业务与关键词。
-- 颜色与字号：`style.css` 顶部的 CSS 变量。
-- 截图：替换 `img/forecast-workbench.png`，保持真实界面，不使用 mock。
-
-## 验证
+另开终端，保持本机服务运行，以下脚本均在仓库根目录执行。将端口改为实际值。第一项使用本机 Edge 或 Playwright Chromium；第二、三项只用本地查证和模拟模型回包，不能证明真实模型推理质量。
 
 ```powershell
-python -m unittest discover -s code -p 'test_showcase.py' -v
+python -m pip install playwright
+python -m playwright install chromium firefox
+python code/check_showcase_browser.py --base http://127.0.0.1:8000
+python code/check_research_browser.py --base http://127.0.0.1:8000 --browser chromium
+python code/check_research_browser.py --base http://127.0.0.1:8000 --browser firefox
 ```
-
-浏览器检查（先启动服务，需要 Playwright 与 Edge/Chromium）：
-
-```powershell
-python code/check_showcase_browser.py
-```
-
-检查项：1440/390 宽度无横向溢出、无控制台错误、预测/实际切换、两个案例切换、静态资源与 PDF 可访问。
-
-答辩的两个证据面板都读取本地归档。光模块面板用同一候选切换
-2026-08-18 / 2026-08-19，展示披露时间如何改变入选名单；回测面板来自
-`data/final_forecast/filing_forecast_experiment.json`，可在 2025、2026 窗口间切换。
-回放区只在点击「揭晓实际走势」后请求实际值。外部财报原文链接需要联网，
-但面板内的引文、页码和回放不需要外网。
-
-现场只需要网页：回放中的候选栏并排给出同一研究日的「仅量价」与「量价 + 同业图谱」第五日预测排序，并可在网页内查看证据与揭晓实际走势。无需打开 Pi 终端。
-
-「向 Agent 提问」经本机 FastAPI 调用配置的模型，再由模型选择只读的财报、图谱、预测和量化工具。可以在同一研究日追问；切日期清空对话。没有配置时明确显示仅归档回放可用，不生成假答案。主对照是同业财务题的图谱工具与 BM25；同模型加图谱线索的结果放在补充对照。

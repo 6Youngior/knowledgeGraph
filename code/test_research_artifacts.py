@@ -183,8 +183,9 @@ class ArtifactTests(unittest.TestCase):
             graph = self.inspect("business_graph", args, day)
             self.assertEqual(len(graph["data"]["without_evidence"]), missing)
             self.assertEqual(bool(graph["data"]["common_business"]), not missing)
-        self.assertEqual({(r["page"], r["available_at"]) for r in graph["evidence"]},
-                         {(9, "2026-08-12"), (11, "2026-08-29")})
+        refs = {(r["page"], r["available_at"]) for r in graph["evidence"]}
+        self.assertTrue({(9, "2026-08-12"), (11, "2026-08-29")} <= refs)
+        self.assertTrue(all(available <= "2026-08-29" for _, available in refs))
         h1 = self.inspect("peer_financials", {**args, "business": "AI 服务器", "period_end": "2026-06-30"},
                           "2026-08-29")
         self.assertEqual([r["parent_margin_pct"] for r in h1["data"]["ranked"]], [4.255625, 0.570716])
@@ -278,3 +279,84 @@ class ArtifactTests(unittest.TestCase):
     def test_dates_underflowing_the_evidence_window_are_rejected(self):
         response = self.client.post(PATH, json={"as_of": "0001-01-01", "tool": "research_scope", "arguments": {}})
         self.assertEqual(response.status_code, 422)
+
+    def test_shadow_signal_is_separate_verified_and_not_a_settlement(self):
+        args = {"stocks": ["高澜股份", "中科曙光"]}
+        raw = Path.read_bytes
+
+        def only_inputs(path):
+            self.assertNotIn(path.name, {"replay.json", "outcomes.json", "public_result.json"})
+            return raw(path)
+
+        with patch.object(Path, "read_bytes", only_inputs):
+            result = self.inspect("shadow_signal", args, "2026-12-11")
+            self.assertEqual(result["data"]["coverage"], 38)
+            self.assertEqual(result["artifacts"][0]["series"][0]["values"], [1.7081034, 0.5274658])
+            self.assertEqual(result["artifacts"][0]["series"][1]["values"], [1.8178712, 0.8165521])
+            self.assertIn("非原 Alpha158", result["data"]["basis"])
+            self.assertNotIn("net_return", str(result))
+            first = self.inspect("shadow_signal", {"stocks": ["688008.SH", "高澜股份"]}, "2026-11-13")
+            self.assertEqual(first["data"]["coverage"], 37)
+            self.assertEqual(first["data"]["missing"], ["688008.SH"])
+            self.assertEqual(first["data"]["rows"][0]["graph_5d_pct"], 0.9057405)
+            self.assertNotIn("2026-12-11", str(first))
+        for day in ("2026-11-12", "2026-11-14"):
+            response = self.client.post(PATH, json={"tool": "shadow_signal", "as_of": day, "arguments": args})
+            self.assertEqual(response.status_code, 422)
+            self.assertNotIn("2026-12-11", response.text)
+
+    def test_shadow_review_only_includes_completed_windows_and_keeps_latest_pending(self):
+        before = self.inspect("shadow_review", {}, "2026-11-19")
+        self.assertFalse(before["data"]["windows"])
+        self.assertNotIn("2026-11-20", str(before))
+        first = self.inspect("shadow_review", {}, "2026-11-20")
+        self.assertEqual(len(first["data"]["windows"]), 1)
+        self.assertEqual(first["data"]["windows"][0]["with_graph"], -3.873401)
+        self.assertEqual(first["data"]["windows"][0]["price_only"], -4.02423)
+        weekend = self.inspect("shadow_review", {}, "2026-11-21")
+        self.assertEqual(weekend["data"]["through"], "2026-11-20")
+        last = self.inspect("shadow_review", {}, "2026-12-11")
+        info = last["data"]["summary"]
+        self.assertEqual((info["scored"], info["pending"], info["graph_ahead_of_price"]), (16, 5, 6))
+        self.assertEqual(info["with_graph"]["mean_independent_return_pct"], 4.700781)
+        self.assertEqual(info["price_only"]["mean_independent_return_pct"], 4.761763)
+        self.assertTrue(all(w["signal"] < w["entry"] < w["exit"] <= "2026-12-11" for w in last["data"]["windows"]))
+        self.assertNotIn("2026-12-11", [w["signal"] for w in last["data"]["windows"]])
+
+    def test_shadow_archive_is_sufficient_without_local_exchange_files(self):
+        # Even on machines with private inputs, exercise the exact public checkout.
+        import tempfile
+        from shutil import copyfile
+        import research_shadow
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            folder = data / "shadow_trial"
+            folder.mkdir(parents=True)
+            for file in ("public_signals.json", "public_result.json", "frozen_model.json"):
+                copyfile(DATA / "shadow_trial" / file, folder / file)
+            card = research_shadow.signal(data, "2026-12-11", ["300499.SZ"])
+            self.assertEqual(card["rows"][0]["graph_5d_pct"], 1.7081034)
+            report = research_shadow.review(data, "2026-11-20")
+            self.assertEqual(report["summary"]["scored"], 1)
+            for result in (card, report):
+                self.assertEqual(result["retrieval_mode"], "archived_derived")
+                self.assertIn("档案", result["basis"])
+                self.assertNotIn("ledger", str(result))
+                self.assertNotIn("target", str(result))
+            (folder / "public_result.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                research_shadow.review(data, "2026-12-11")
+            # An unavailable settlement must not block a signal-only query.
+            self.assertEqual(research_shadow.signal(data, "2026-12-11", ["300499.SZ"]), card)
+
+    def test_shadow_fails_closed_on_model_mismatch(self):
+        raw = Path.read_bytes
+
+        def tamper(path):
+            return b"{}" if path.name == "frozen_model.json" else raw(path)
+
+        with patch.object(Path, "read_bytes", tamper):
+            for tool, args in [("shadow_signal", {"stocks": ["高澜股份"]}), ("shadow_review", {})]:
+                response = self.client.post(PATH, json={"tool": tool, "as_of": "2026-12-11", "arguments": args})
+                self.assertEqual(response.status_code, 422)
+                self.assertNotIn("frozen_model", response.text)

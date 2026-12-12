@@ -22,6 +22,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://127.0.0.1:8000")
     parser.add_argument("--out", default=".fingraph/showcase-check")
+    parser.add_argument("--executable", help="optional Chromium path instead of local Edge")
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -30,7 +31,9 @@ def main() -> int:
     errors: list[str] = []
     with sync_playwright() as p:
         try:
-            browser = p.chromium.launch(channel="msedge", headless=True)
+            browser = p.chromium.launch(
+                executable_path=args.executable, channel=None if args.executable else "msedge", headless=True
+            )
         except Exception:
             browser = p.chromium.launch(headless=True)
 
@@ -47,7 +50,7 @@ def main() -> int:
             "() => document.querySelector('#demo-status')?.textContent?.includes('已载入')",
             timeout=30000,
         )
-        assert "FinGragh Agent" in page.title()
+        assert "FinGraghAgent" in page.title()
         heading = page.locator("h1").inner_text()
         assert "FinGragh" in heading and "Agent" in heading, heading
         assert page.locator("#stock-symbol").inner_text() == "688256.SH"
@@ -55,6 +58,27 @@ def main() -> int:
         assert "海光信息" in page.locator("#plot-key").inner_text()
         assert page.locator("#plotter svg").count() == 1
         assert page.locator("#actual-value").inner_text() == "—"
+        page.screenshot(path=str(out / "cover.png"), clip={
+            "x": 0, "y": 0, "width": 1440, "height": page.locator(".hero").evaluate(
+                "hero => Math.ceil(hero.getBoundingClientRect().bottom)"
+            ),
+        })
+        page.wait_for_selector("#rag-data table")
+        page.wait_for_selector("#shadow-data table")
+        page.wait_for_selector("#backtest-rows tr")
+        page.evaluate("""async () => {
+          await document.fonts.ready;
+          const frame = () => new Promise(r => requestAnimationFrame(r));
+          for (let y = 0; y < document.body.scrollHeight; y += innerHeight * .75) {
+            window.scrollTo({top:y,behavior:'instant'});
+            await frame(); await frame();
+          }
+          window.scrollTo({top:0,behavior:'instant'});
+          await frame(); await frame();
+        }""")
+        page.screenshot(path=str(out / "showcase-full.png"), full_page=True)
+        page.locator(".workbench-link").click()
+        page.mouse.move(1, 1)
         page.screenshot(path=str(out / "research-desk.png"))
         page.goto(f"{args.base}/?date=2026-10-19", wait_until="networkidle", timeout=90000)
         assert page.locator("#stock-symbol").inner_text() == "300499.SZ"

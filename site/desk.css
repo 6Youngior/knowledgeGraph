@@ -2,14 +2,14 @@
 [hidden] { display:none !important; }
 .desk-width { width:min(1460px,calc(100% - clamp(52px,8vw,140px))); margin-inline:auto; }
 .topbar-inner { height:68px }
-.desk { --field:#172b28; --gold:#f1cd85; --mint:#97d5c7; --paper-light:#fbf9f2; font-family:var(--sans); }
+.desk { --paper-light:#fbf9f2; font-family:var(--sans); }
 .desk-title,.desk-index,.taskbar,.research-submit,.plot-heading,.source-title,.plot-footer,.desk-rail,.compare-tabs,.plot-key { display:flex; align-items:center; }
 .desk-title { gap:18px; margin:clamp(18px,3vh,42px) 0 18px; }
 .desk-title h2 { margin:0; font:600 clamp(24px,2.1vw,34px)/1.35 var(--cn-serif) }
 .desk-title>span { font:15px var(--cn-serif); color:var(--muted); border-left:1px solid var(--line-strong); padding-left:18px }
 .desk-index { margin-left:auto; gap:10px; font:13px var(--mono); color:var(--muted) }
 .desk-index span { color:var(--line-strong) }
-.desk-body { display:grid; grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr); border-block:1px solid var(--ink); }
+.desk-body { display:grid; grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr); border-block:1px solid var(--ink); padding-block:6px; }
 .desk-thread,.folio { min-width:0 }
 .desk-thread { display:flex; flex-direction:column; padding-right:clamp(22px,3vw,50px); }
 .taskbar { gap:12px; font-size:14px; padding:12px 0; border-bottom:1px solid var(--line) }
@@ -179,3 +179,20 @@ summary { cursor:pointer }
  .industry button { padding:10px 0; font-size:14px }
 }
 @media (max-width:640px) { .archive-brief h3 span { display:inline } }
+
+/* Keep the active cue visible when the case list is horizontally scrollable. */
+#backtest-title { scroll-margin-top:86px }
+#chart-data summary,.source-detail summary { min-height:24px }
+@media (max-width:960px) {
+  .taskbar input { font-size:16px }
+  .taskbar button,.industry button,.compare-tabs button,.quick-asks button,#chat-send,#jump-compose { min-height:44px }
+  .taskbar,.taskbar input { align-content:center }
+  .source-detail summary { min-height:35px; padding-block:5px }
+  .industry { scrollbar-width:thin }
+  #chat-question { scroll-margin-block:76px 16px }
+}
+.desk-title h2 em { font-family:var(--serif); color:var(--red); font-weight:400; }
+.hero h1 em { margin-inline-start:.065em; }
+#chat-feedback:empty { min-height:0; padding:0; }
+.desk-rail { justify-content:space-between; }
+@media(max-width:530px) { .hero-cn { letter-spacing:.05em; font-size:clamp(14px,4.1vw,18px); } }

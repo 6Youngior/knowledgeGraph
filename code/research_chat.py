@@ -12,6 +12,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 import httpx
+import research_shadow
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -102,6 +103,8 @@ TOOLS = [
     tool("market_history", "给定股票的历史行情、累计涨跌及最大回撤，不查询未来价格。缺省回看20个交易日。",
          stocks=STOCKS, lookback={"type": "integer", "minimum": 5, "maximum": 60}),
     tool("business_graph", "按简称或代码核查公司共同业务、各自业务及逐页证据；无须预测日期。", stocks=STOCKS),
+    tool("shadow_signal", "按指定证券查研究日收盘后独立影子模型的五日估计。非原模型，不查结算。", stocks=STOCKS),
+    tool("shadow_review", "独立影子实验截至研究日已结算的重叠窗口、待结算数和成交风险，不与原回测拼接。"),
     tool("compare_forecast", "按公司简称或代码对比五日预测、量价基线和财报业务证据。", stocks=STOCKS),
     tool("peer_financials", "按同一中报或年报比较同行的归母净利率、行情及原文。未指定公司时 stocks 传空数组。",
          business={"type": "string"}, period_end={"type": "string", "description": "YYYY-06-30 或 YYYY-12-31"},
@@ -168,7 +171,7 @@ class ResearchTurn:
         self.context = context.model_dump(exclude_none=True)
 
     def remember(self, name, args, data):
-        if name in {"benchmark", "backtest", "research_scope"}:
+        if name in {"benchmark", "backtest", "research_scope", "shadow_review"}:
             return
         # Use canonical names and the same order as the rendered result where available.
         if name == "peer_financials":
@@ -265,7 +268,8 @@ class ResearchTurn:
 
     def unavailable(self, name):
         try:
-            dates = (self.market.dates()["dates"] if name == "compare_forecast"
+            dates = (research_shadow.visible_dates(self.cutoff) if name in {"shadow_signal", "shadow_review"}
+                     else self.market.dates()["dates"] if name == "compare_forecast"
                      else self.market.comparison_dates() if name in {"peer_financials", "peer_evidence"} else [])
         except (ValueError, TypeError, KeyError, OSError):
             # The archive itself may be unavailable; a secondary date lookup must not mask that error.
@@ -347,7 +351,10 @@ class ResearchTurn:
                     "scope": "固定 AI 相关 A 股样本，非全市场。公司可出现在多个细分业务，未命中不等于未经营。",
                     "coverage": self.coverage(memberships, self.cutoff in dates),
                     "evidence_days": EVIDENCE_DAYS, "businesses": groups, "forecast_days": len(dates),
+                    "recent_shadow_dates": research_shadow.visible_dates(self.cutoff)[-5:],
                     "forecast_available": self.cutoff in dates, "recent_visible_dates": dates[-5:]}
+        if name == "shadow_review":
+            return research_shadow.review(self.data_dir, self.cutoff)
         if name == "backtest":
             windows = course_backtest(self.data_dir)["windows"]
             return {"simulation_only": True, "closed_windows": [w for w in windows if w["end"] <= self.cutoff]}
@@ -370,6 +377,8 @@ class ResearchTurn:
                 isinstance(s, str) and 1 <= len(s) <= 30 for s in stocks):
             raise ValueError("证券简称或代码无效")
         symbols = self.graph.resolve_symbols(stocks) if stocks else []
+        if name == "shadow_signal":
+            return research_shadow.signal(self.data_dir, self.cutoff, symbols)
         if name == "market_history":
             return self.history(symbols, args["lookback"])
         if name == "business_graph":
@@ -439,6 +448,14 @@ class ResearchTurn:
             "问 RAG 价值时先说同业财务题：完整正确率和共同答对题的核查页数分开报告；"
             "BM25加原表不等于生成式RAG。工具不可用时不得编造。"
         )
+        shadow_days = research_shadow.visible_dates(self.cutoff)
+        if shadow_days:
+            instruction += (
+                f"原预测档案截至 2026-11-12。独立影子实验可查至 {shadow_days[-1]}。"
+                "若研究日可查独立预测，用 shadow_signal；核验结算用 shadow_review。按工具标明读取预测档案或本地重算，均非实时行情。"
+                "须标明独立的收盘价岭回归、原版图谱、非原 Alpha158，不串接收益，研究日信号无当日结算。"
+                "如明确指原模型不替代。平均窗口净收益与预测误差是不同口径，胜负按净收益统计。"
+            )
         if self.context["stocks"] or self.context.get("business"):
             # No arbitrary history strings are promoted into instructions.
             context = {**self.context, "stocks": [self.graph.companies[s] for s in self.context["stocks"]]}

@@ -38,7 +38,31 @@ def views(name, args, data):
     """Yield a compact set of typed views. Never fill missing values with zero."""
     company = ("name", "公司")
     trailing = ("five_day_change_pct", "过去五日", "%")
-    if name == "compare_forecast":
+    if name == "shadow_signal":
+        rows = data["rows"]
+        if rows:
+            yield chart("bar", "独立影子模型 · 第五日预测", [r["name"] for r in rows],
+                        [("收盘价与原版图谱", [r["graph_5d_pct"] for r in rows]),
+                         ("仅收盘价", [r["close_5d_pct"] for r in rows])], "%", data["basis"])
+            yield table(f"收盘后 · 全池可推算 {data['coverage']}/{data['universe']} 家",
+                        [company, ("graph_5d_pct", "含图谱", "%"), ("close_5d_pct", "仅收盘价", "%"),
+                         ("peers", "原图谱同行", "家")],
+                        [{**r, "peers": len(r["frozen_graph_peers"])} for r in rows], data["note"])
+    elif name == "shadow_review":
+        info = data["summary"]
+        yield table(f"独立影子窗口 · 截至 {data['through']}", [("all_signals", "信号日"),
+                    ("scored", "已结算"), ("pending", "未到期"), ("graph_ahead_of_price", "含图谱胜仅价格")],
+                    [info], data["basis"])
+        if data["windows"]:
+            stats = [{"name": label, **info[key]} for key, label in (
+                ("with_graph", "收盘价与原图谱"), ("price_only", "仅收盘价"), ("equal_weight", "同池等权"))]
+            yield table("各窗口扣费后净收益 · 不连乘", [("name", "策略"),
+                        ("mean_independent_return_pct", "窗口均值", "%"), ("positive_windows", "盈利窗口"),
+                        ("execution_review_windows", "成交待复核")], stats, data["note"])
+            yield table("逐窗结算 · 第 1 至 5 日收盘", [("signal", "信号日"), ("entry", "建仓日"), ("exit", "结算日"),
+                        ("coverage", "股票数"), ("with_graph", "含图谱", "%"), ("price_only", "仅收盘价", "%"),
+                        ("equal_weight", "同池等权", "%")], data["windows"], "独立历史模拟，非累计收益。")
+    elif name == "compare_forecast":
         rows = data["rows"]
         if not rows:
             return
@@ -162,6 +186,18 @@ def views(name, args, data):
 
 
 def warnings(name, data):
+    if name == "shadow_signal":
+        yield data["basis"]
+        if data["missing"]:
+            yield "行情衔接或覆盖不足，未出分：" + "、".join(data["missing"])
+        for row in data["rows"]:
+            if row["review_flag"]:
+                yield row["name"] + "：当日交易状态或公司行为需复核。"
+    if name == "shadow_review":
+        if not data["windows"]:
+            yield "截至 " + data["through"] + " 尚无可结算的完整影子窗口。"
+        else:
+            yield "存在重叠持仓，不能将窗口收益连乘或解释为稳定超额收益。"
     if name == "filing_metrics":
         if data["mixed_periods"]:
             yield "各公司的最新可查报告期不同，不能直接比较或排名。"
@@ -200,7 +236,10 @@ def warnings(name, data):
             yield "部分股票没有当前可用的业务披露，不能据此断定是同行。"
     elif name == "research_scope" and not data["forecast_available"]:
         recent = "、".join(data["recent_visible_dates"])
-        yield "研究日无预测。" + (f"此前可查：{recent}。" if recent else "此前也无可用预测。")
+        yield "研究日无原模型预测。" + (f"此前可查：{recent}。" if recent else "此前也无可用预测。")
+        if data["recent_shadow_dates"]:
+            yield "独立影子实验最近可查日期：" + "、".join(data["recent_shadow_dates"]) + "，与原模型分开。"
+
     elif name == "business_graph":
         if data["without_evidence"]:
             yield "未查到该研究日的有效披露：" + "、".join(data["without_evidence"])

@@ -41,10 +41,10 @@
 .turn-warning,.pending-note { font:14px/1.6 var(--sans); margin:8px 0 0; color:var(--red-2); overflow-wrap:anywhere }
 .pending-note { color:var(--teal) }
 .tool-folio { display:flex; flex-direction:column; min-width:0; min-height:clamp(578px,72vh,860px); background:var(--paper-light); border-inline:1px solid var(--line) }
-.folio-bar { display:flex; align-items:center; justify-content:space-between; padding:13px clamp(14px,2vw,28px); gap:12px; background:var(--field); color:var(--paper); font:14px var(--mono) }
+.folio-bar { display:flex; align-items:center; justify-content:space-between; padding:13px clamp(14px,2vw,28px); gap:12px; border-bottom:1px solid var(--line-strong); color:var(--ink); font:14px var(--mono) }
 .folio-bar b { font-weight:400 }
-.folio-bar button { color:var(--paper); text-decoration:none }
-.folio-bar button:focus-visible { outline-color:var(--gold) }
+.folio-bar button { color:var(--red-2); text-decoration:none }
+.folio-bar button:focus-visible { outline-color:var(--ink) }
 .folio-scroll { flex:1 1 0; min-height:0; padding:0 clamp(14px,2vw,28px) 20px; overflow:auto; overflow-wrap:anywhere; }
 .folio-question { color:var(--muted); font:14px/1.55 var(--sans); margin:16px 0 0; white-space:pre-wrap }
 .artifact { margin:0; padding:18px 0; border-bottom:1px solid var(--line) }

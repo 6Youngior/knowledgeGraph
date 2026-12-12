@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FinGragh Agent · 从财报证据到五日预测</title>
-  <meta name="description" content="FinGragh Agent 把财报里的业务关系、行情与五日预测接入 Pi。给一个历史交易日和一句问题，查看可回查的同行证据与真实走势。">
+  <title>FinGraghAgent · 从财报证据到五日预测</title>
+  <meta name="description" content="FinGraghAgent 把财报里的业务关系、行情与五日预测放在同一张研究桌上。给一个历史交易日和一句问题，查看可回查的同行证据与真实走势。">
   <meta name="theme-color" content="#f4f0e7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2321241d'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%239e3c2c'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23f4f0e7'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23f4f0e7'/%3E%3Crect x='18' y='18' width='8' height='8' fill='%239e3c2c'/%3E%3C/svg%3E">
   <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,9 +20,9 @@
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="#top" aria-label="FinGragh Agent 知识图谱课程项目首页">
+      <a class="brand" href="#top" aria-label="FinGraghAgent 知识图谱课程项目首页">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="brand-name">FinGragh Agent</span>
+        <span class="brand-name">FinGraghAgent</span>
         <span class="brand-cn">知识图谱课程项目</span>
       </a>
       <nav class="nav" aria-label="章节导航">
@@ -43,9 +43,9 @@
   <main id="main">
     <section class="hero wrap" id="top">
       <div class="hero-copy">
-        <h1><span class="brand-fin">FinGragh</span> <em>Agent</em></h1>
-        <p class="hero-cn">从财报证据到五日预测</p>
-        <p class="lede">给 Agent 一个历史交易日和一句自然语言问题。它查图谱、读财报、跑预测，并把证据标到原文页码。</p>
+        <h1><span class="brand-fin">FinGragh</span><em>Agent</em></h1>
+        <p class="hero-cn">沿着业务找同行，用五日回测检验判断</p>
+        <p class="lede">选一天，问两家公司。FinGraghAgent 从知识图谱找到财报出处，再用量化工具算出五日预测。</p>
 
         <div class="glance">
           <div>
@@ -54,19 +54,19 @@
           </div>
           <div>
             <span>方法</span>
-            <p>Agent 调度行情、图谱与财报工具；<b>时序业务图谱</b>只使用研究日已披露的证据。</p>
+            <p><b>知识图谱</b>只读当天已披露的业务。<b>量化工具</b>按同一规则买卖，扣掉交易费再比收益。</p>
           </div>
           <div>
             <span>结论</span>
-            <p>同业财务题与 BM25 查档对照，两组都答对的 7 题：图谱工具查 <b>65 页</b>，BM25 查 <b>118 页</b>。</p>
+            <p>共同答对的 7 题，核查页数从 <b>118</b> 降到 <b>65</b>。回测扣费后两个区间都盈利，只有 2026 年跑赢量价组。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="desk desk-width" id="agent" aria-label="中国 AI 产业研究台">
+    <section class="desk desk-width" id="agent" aria-label="FinGraghAgent 人工智能行业股票 Lab">
       <div class="desk-title">
-        <h2>中国 AI 产业研究台</h2>
+        <h2>人工智能行业股票 <em>Lab</em></h2>
         <div class="industry" role="group" aria-label="产业案例，切换会同步归档图表">
           <button type="button" data-case="2026-10-12">寒武纪 · 芯片</button>
           <button type="button" data-case="2026-10-26">浪潮信息 · 服务器</button>
@@ -111,6 +111,8 @@
                 <option value="peer_financials">同行净利率</option>
                 <option value="backtest">扣费回测</option>
                 <option value="benchmark">图谱与 RAG 对照</option>
+                <option value="shadow_signal">独立影子预测</option>
+                <option value="shadow_review">影子窗口复核</option>
                 <option value="research_scope">研究范围</option>
               </select>
               <button type="button" id="edit-args" aria-haspopup="dialog">选择公司…</button>
@@ -184,24 +186,22 @@
         </section>
       </div>
       <div class="desk-rail">
-        <span>历史研究 · 模拟结果不构成投资建议</span>
-        <a href="#evidence">图谱比检索少翻多少页？ ↓</a>
-        <a href="#backtest-title">策略的收益能重复吗？ ↓</a>
+        <a href="#evidence">图谱能补上 RAG 漏掉的同行吗？ ↓</a>
+        <a href="#backtest-title">扣完费用，还赚钱吗？ ↓</a>
       </div>
     </section>
 
 
     <section class="section wrap" id="problem">
       <div class="section-head reveal">
-        <span class="index">01</span>
         <h2>Problem</h2>
         <span class="section-status">行业标签不够</span>
       </div>
-      <p class="section-lead reveal">财报里的同行，不在行业标签里。</p>
+      <p class="section-lead reveal">哪些公司在做同一门生意？</p>
 
       <div class="split">
         <div class="prose reveal">
-          <p class="pull">同一行业，不等于同一门生意。</p>
+          <p class="pull">从产品找到同行。</p>
           <p>行业分类给出宽泛的归属，却无法说明两家公司是否真的做同一类产品、在同一条交付链上。真正的证据往往藏在财报第 8 页、第 11 页的业务描述里。</p>
           <p>更麻烦的是时间：研究日之后才披露的财报，不能提前出现在图谱里。</p>
           <ul class="facts">
@@ -217,40 +217,35 @@
             <p>“公司自成立以来一直致力于工业热管理系统的研发、设计、生产和销售，为工业热管理整体解决方案提供商，为客户的大型电力及算力设备提供全生命周期液冷解决方案及专业化技术服务”</p>
             <div class="filing-foot"><span>高澜股份 · 300499.SZ</span><span>2026-08-22</span></div>
           </div>
-          <figcaption>同一条“液冷”业务，让高澜股份与中科曙光成为可比对象；这不是行业标签的推断。</figcaption>
+          <figcaption>高澜披露液冷解决方案，中科曙光披露相变浸没液冷系统。两者可按液冷业务比较，并非整体业务相同。</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="section wrap" id="method">
       <div class="section-head reveal">
-        <span class="index">02</span>
         <h2>Method</h2>
         <span class="section-status">财报 → 图谱 → 量化工具</span>
       </div>
-      <p class="section-lead reveal">把财报读成一张带日期的业务图谱，再交给 Agent 使用。</p>
+      <p class="section-lead reveal">知识图谱帮 FinGraghAgent 找同行，量化工具算收益。</p>
 
       <div class="flow">
         <article class="flow-step reveal">
-          <span class="index">01</span>
           <h3>财报归档</h3>
           <p>中报、年报按披露日入库，保留原文页码与链接。</p>
           <div class="flow-num">299<small>份</small></div>
         </article>
         <article class="flow-step reveal">
-          <span class="index">02</span>
           <h3>业务证据</h3>
           <p>从原文抽取公司、产品与业务关系，逐条回到原页。</p>
           <div class="flow-num">391<small>条</small></div>
         </article>
         <article class="flow-step reveal">
-          <span class="index">03</span>
           <h3>时序图谱</h3>
           <p>每条边带披露日；研究日之后的证据暂时隐藏。</p>
           <div class="flow-num">73<small>组关系</small></div>
         </article>
         <article class="flow-step reveal">
-          <span class="index">04</span>
           <h3>Agent 工具</h3>
           <p>按问题选择图谱、财报和行情工具；数值由代码计算。</p>
           <div class="flow-num">Agent</div>
@@ -262,16 +257,15 @@
 
     <section class="section wrap" id="evidence">
       <div class="section-head reveal">
-        <span class="index">03</span>
         <h2>Evidence</h2>
-        <span class="section-status">截至 2026-11-12</span>
+        <span class="section-status">财报与原回测 · 截至 2026-11-12</span>
       </div>
-      <p class="section-lead reveal">图谱的价值不是“更会猜”，而是“更少翻页、每条都能回查”。</p>
-      <p class="result-lead reveal">主对照使用同一批财报和披露日期：一条路线用 BM25 检索全文，另一条直接查询已对齐公司的业务关系与原表数据。</p>
+      <p class="section-lead reveal">在共同答对的七题中，图谱少查了 53 页财报。</p>
+      <p class="result-lead reveal">先看同一道题。2024 年 9 月 2 日，五家候选中，谁生产完整光模块？按中报归母净利率排，答案依次是新易盛、中际旭创、光迅科技。两种方法都答对了，图谱工具核对了 9 页，关键词检索核对了 34 页。</p>
 
       <div class="setup reveal">
         <div><span>题目</span><b>9 道同业财务题</b><p>三类业务，各三个研究日。核对名单、净利率、过去五日行情及来源。</p></div>
-        <div><span>对照</span><b>图谱工具 / BM25</b><p>同一批财报、同一披露时点、同一数值计算规则。</p></div>
+        <div><span>对照</span><b>图谱工具 / BM25</b><p>两边都读中报原表。图谱直达业务出处，BM25 先检索相关段落。两边都不调用生成模型。</p></div>
         <div><span>口径</span><b>先看准确性，再看查档量</b><p>首轮图谱 7/9、BM25 8/9；只在共同答对的 7 题比较去重页数。</p></div>
       </div>
 
@@ -290,12 +284,22 @@
             <div class="bar-row is-best"><span>图谱与财务工具</span><div class="bar-track"><i style="width:55%"></i></div><b>65 页</b></div>
             <div class="bar-row"><span>BM25 检索</span><div class="bar-track"><i style="width:100%"></i></div><b>118 页</b></div>
           </div>
-          <p class="figure-note">按实际查阅或核验的 PDF 页去重，少查 53 页。不是 API 费率或耗时对照。</p>
+          <p class="figure-note">每题内按财报与页码去重，合计少查 53 页（44.9%）。未测量费用或耗时。</p>
         </figure>
       </div>
+      <section class="review-proof reveal proof-spread" aria-labelledby="rag-title">
+        <div>
+          <h3 id="rag-title">图谱能找回 RAG 漏掉的公司吗？</h3>
+          <p>另取 12 道同行题，把首次图谱找到的公司补到原来的 BM25 + GPT 答卷上。只补缺，不替换原答案。</p>
+          <p id="rag-proof" role="status">正在核对答卷…</p>
+        </div>
+        <div id="rag-data"></div>
+        <p class="figure-note">2023-06-30 的光模块题，图谱凭<a href="https://static.cninfo.com.cn/finalpage/2022-08-10/1214260255.PDF#page=9" target="_blank" rel="noopener noreferrer">太辰光中报第 9 页 ↗</a>补回一家。2024-06-28 的液冷题，两边都漏了佳力图。事后合并未重跑模型，也未计建图成本。</p>
+      </section>
+
       <details class="review-proof reveal">
         <summary>补充对照：同一个模型加入图谱线索后</summary>
-        <p>18 道历史同业题，直接查档 17/18，加图谱线索 18/18。两组都答对的 12 题，全文工具调用 107 → 88 次。这与上面的 BM25 财务题是两项实验。</p>
+        <p>18 道历史同业题，直接查档 17/18，加图谱线索 18/18。两组都答对的 12 题，全文工具调用 107 → 88 次。这里比较的是直接查档与图谱辅助查档。</p>
       </details>
 
       <section class="review-proof reveal" aria-labelledby="cutoff-title">
@@ -313,7 +317,7 @@
       </section>
 
       <section class="review-proof reveal" aria-labelledby="backtest-title">
-        <h3 id="backtest-title">图谱加入预测之后，模拟收益怎么样？</h3>
+        <h3 id="backtest-title">按同一规则买卖，扣掉费用还赚钱吗？</h3>
         <p>同一股票池，按同一交易规则比较。这里是扣费后的历史模拟，不是模型预测收益。</p>
         <label for="backtest-window">回测窗口</label>
         <select id="backtest-window" disabled></select>
@@ -327,21 +331,34 @@
         <p id="backtest-terms" class="figure-note"></p>
       </section>
 
+      <section class="review-proof reveal proof-spread" aria-labelledby="shadow-title">
+        <div>
+          <h3 id="shadow-title">换到后来的交易日，还能赚吗？</h3>
+          <p>11 月 13 日起的独立影子实验。用收盘价模型重新做历史模拟，从第 1 日收盘持有至第 5 日收盘。只统计截止日已结算的窗口。</p>
+          <label for="shadow-date">查看至</label>
+          <select id="shadow-date">
+            <option>2026-11-19</option><option>2026-11-20</option><option selected>2026-12-11</option>
+          </select>
+          <p id="shadow-proof" role="status">正在核对结算记录…</p>
+        </div>
+        <div id="shadow-data"></div>
+        <p class="figure-note">这是事后模拟，未事前发布预测。这里比较各窗口扣费后的平均收益。各期持仓时间重叠，不能连乘、年化，或与上面的原策略拼接。存在成交限制的窗口仍须复核。</p>
+      </section>
+
       <div class="boundary reveal">
         <span class="index">BOUNDARY</span>
-        <p>五日排序的改善没有重复：2025 年 <b>+0.0192</b>，2026 年 <b>−0.0003</b>，95% 区间都跨零。2026 年模拟净收益 <b>+37.66%</b>，但随机置换同行最高也到 <b>+36.66%</b>；单次回测不能证明可交易 alpha。本页用于课程研究，不构成投资建议。</p>
+        <p>2026 年图谱组模拟净赚 <b>37.66%</b>。把同行关系随机打乱，最好的那次也赚了 <b>36.66%</b>。赚了钱不代表收益来自图谱。回测用于课程研究，不构成投资建议。</p>
       </div>
 
       <div class="conclusion reveal">
         <span>结论</span>
-        <p>图谱帮我们少查财报；五日预测仍需复测。</p>
+        <p>图谱能让查证更省事。扣费后有盈利，但还看不出它能稳定跑赢单看行情的策略。</p>
       </div>
     </section>
 
     <section class="demo" id="replay">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="index">04</span>
           <h2>Replay</h2>
           <span class="section-status">ARCHIVE · <span id="live-badge" class="badge">Loading</span></span>
         </div>
@@ -363,7 +380,7 @@
             <option value="2026-08-24">2026-08-24 · 光模块</option>
           </select>
           <span class="demo-status" id="demo-status" role="status" aria-live="polite">正在读取归档…</span>
-          <a class="demo-workbench" id="workbench-link" href="/app?view=forecast">打开完整工作台 ↗</a>
+          <a class="demo-workbench" id="workbench-link" href="/app?view=forecast">打开行情工作台 ↗</a>
         </div>
 
         <div class="demo-grid">
@@ -417,7 +434,6 @@
 
     <section class="section wrap" id="reproduce">
       <div class="section-head reveal">
-        <span class="index">05</span>
         <h2>Reproduce</h2>
         <span class="section-status">代码 · 数据 · 论文</span>
       </div>
@@ -436,11 +452,11 @@
           <p>38 只 A 股 · 299 份财报 · 207 个预测日。</p>
           <a href="https://github.com/6Youngior/knowledgeGraph/tree/main/data/final_forecast" target="_blank" rel="noreferrer">预测归档 ↗</a>
           <a href="https://github.com/6Youngior/knowledgeGraph/tree/main/data/final_graph" target="_blank" rel="noreferrer">业务图谱 ↗</a>
-          <a href="/course/FinGragh-%E6%9C%9F%E6%9C%AB%E5%A4%8D%E7%8E%B0%E5%8C%85.zip">期末复现包 ZIP ↗</a>
+          <a href="/course/README.md">期末复现说明 ↗</a>
         </div>
         <div class="repro-item reveal">
           <h3>Paper</h3>
-          <p>技术报告 · 期末汇报 · 复现包。</p>
+          <p>技术报告 · 期末汇报。</p>
           <a href="/course/FinGragh-%E6%8A%80%E6%9C%AF%E6%8A%A5%E5%91%8A.pdf">技术报告 PDF ↗</a>
           <a href="/course/FinGragh-%E6%9C%9F%E6%9C%AB%E6%B1%87%E6%8A%A5-%E5%83%8F%E7%B4%A0%E7%89%88.pdf">期末汇报 PDF ↗</a>
         </div>
@@ -452,8 +468,8 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <div class="footer-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FinGragh Agent · 知识图谱课程项目</div>
-      <p>数据截至 2026-11-12 · 本地归档回放</p>
+      <div class="footer-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FinGraghAgent · 知识图谱课程项目</div>
+      <p>原回测至 2026-11-12 · 独立影子实验至 2026-12-11</p>
       <a href="https://github.com/6Youngior/knowledgeGraph" target="_blank" rel="noreferrer">GitHub ↗</a>
     </div>
   </footer>
@@ -462,6 +478,7 @@
   <script src="/static/desk.js" defer></script>
   <script src="/static/results.js" defer></script>
   <script src="/static/research-chat.js" defer></script>
+  <script src="/static/ledger.js" defer></script>
   <script src="/static/app.js" defer></script>
 </body>
 </html>

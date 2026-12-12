@@ -257,14 +257,22 @@ def verify():
     refresh_path = ROOT / GRAPH.with_name(INDUSTRY_REFRESH)
     if refresh_path.is_file():
         refreshed = expanded_payload(financials_graph, refresh_path, ROOT / CORPUS)
-        refresh_ids = {row["id"] for row in load_json(refresh_path)["reports"]}
+        refresh_review = load_json(refresh_path)
+        refresh_keys = {(row["source_id"], row["category_id"]) for row in refresh_review["observations"]}
+        refresh_ids = {item[0] for item in refresh_keys}
         actual = peer_graph_payload(ROOT / "data")
-        for kind, key in (("reports", "id"), ("observations", "source_id")):
-            def selected(payload):
-                return sorted((row for row in payload[kind] if row[key] in refresh_ids),
-                              key=lambda row: (row[key], row.get("category_id", "")))
-            if selected(actual) != selected(refreshed):
-                raise ValueError("产业补录披露与原始财报不一致。")
+
+        def selected_reports(payload):
+            return sorted((row for row in payload["reports"] if row["id"] in refresh_ids),
+                          key=lambda row: row["id"])
+
+        def selected_edges(payload):
+            return sorted((row for row in payload["observations"]
+                           if (row["source_id"], row["category_id"]) in refresh_keys),
+                          key=lambda row: (row["source_id"], row["category_id"]))
+
+        if selected_reports(actual) != selected_reports(refreshed) or selected_edges(actual) != selected_edges(refreshed):
+            raise ValueError("产业补录披露与原始财报不一致。")
         research_hash["industry_refresh_sha256"] = sha256(refresh_path)
     if (ROOT / FILING_FINANCIALS).is_file():
         financials_output = work / FILING_FINANCIALS.name

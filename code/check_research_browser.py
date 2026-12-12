@@ -1,0 +1,192 @@
+"""Browser check against a local FinGragh server. No model traffic or write actions.
+
+    pip install playwright
+    playwright install chromium firefox
+    python code/check_research_browser.py --browser chromium
+    python code/check_research_browser.py --browser firefox
+    python code/check_research_browser.py --browser msedge
+
+Use a disposable local server; model endpoints are intercepted before navigation.
+The browser receives actual /inspect tool responses and simulated model text.
+"""
+import argparse
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def fits(page):
+    spills = page.evaluate("""() => Array.from(document.querySelectorAll(
+        'html,.research-turn,.folio-scroll,.desk-body,.plot-board,.tool-folio,.ink-chart,.artifact'
+        )).filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 2)
+        .map(n => [n.id || n.className, n.scrollWidth, n.clientWidth])""")
+    assert not spills, spills
+
+
+def check(browser, base, width, height, out):
+    page = browser.new_page(viewport={"width": width, "height": height}, locale="zh-CN",
+                            reduced_motion="reduce", service_workers="block")
+    page.set_default_timeout(12500)
+    at = page.locator
+    errors, requests, unexpected = [], [], []
+    available, failure = False, False
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    def route_handler(route):
+        req, url = route.request, urlsplit(route.request.url)
+        if url.netloc != urlsplit(base).netloc:
+            return route.abort()
+        if url.path == "/api/research/chat/status":
+            return route.fulfill(json={"available": available})
+        if url.path == "/api/research/chat" and available:
+            requests.append(req.post_data_json)
+            if failure:
+                return route.fulfill(status=502, json={"detail": "离线故障演练", "partial": fixture})
+            return route.fulfill(json={
+                **fixture,
+                "answer": "### 离线协议测试\n\n|字段|内容|\n|---|---|\n|公司|寒武纪|\n\n"
+                          "<img src=x onerror=alert(1)> [无效链接](javascript:alert(1))",
+                "evidence": [*fixture.get("evidence", []),
+                             {"url": "javascript:alert(1)", "page": 1, "available_at": "2025-01-01"},
+                             {"url": "https://static.cninfo.com.cn/unseen.pdf",
+                              "page": 999, "available_at": "2030-01-01"}],
+                "artifacts": [*fixture["artifacts"], {"type": "graph", "nodes": None},
+                              {**fixture["artifacts"][0], "as_of": "2030-01-01"}],
+            })
+        if req.method != "GET" and url.path != "/api/research/chat/inspect":
+            unexpected.append((req.method, url.path))
+            return route.abort()
+        return route.continue_()
+
+    page.route("**/*", route_handler)
+    page.goto(base + "/", wait_until="networkidle")
+    expect(at("#chat-status")).to_have_text("离线查证")
+    expect(at("#stock-symbol")).to_have_text("688256.SH")
+    expect(at("#actual-value")).to_have_text("—")
+    expect(at("#rag-data tbody tr")).to_have_count(3)
+    expect(at("#rag-data")).to_contain_text("11 / 12")
+    expect(at("#shadow-data")).to_contain_text("4.70%")
+    at("#shadow-date").select_option("2026-11-19")
+    expect(at("#shadow-proof")).to_contain_text("0 期已结算")
+    expect(at("#shadow-data table")).to_have_count(0)
+    at("#shadow-date").select_option("2026-11-20")
+    expect(at("#shadow-proof")).to_contain_text("1 期已结算")
+    expect(at("#shadow-data tbody tr")).to_have_count(3)
+    fits(page)
+    at(".workbench-link").click()
+    at("#plotter").press("Home")
+    expect(at("#plotter")).to_have_attribute("aria-valuenow", "1")
+    at("#plotter").press("End")
+    at("#plotter").press("Escape")
+    at("#chart-data summary").click()
+    expect(at("#daily-data tbody tr")).to_have_count(6)
+    fits(page)
+    at("#chart-data summary").click()
+
+    def inspect(tool):
+        at("#tool-choice").select_option(tool)
+        with page.expect_response("**/api/research/chat/inspect") as receipt:
+            at("#chat-send").click()
+        assert receipt.value.ok, (tool, receipt.value.status)
+        expect(at("#chat-send")).to_be_visible()
+        expect(at(".failure")).to_have_count(0)
+        expect(at(".artifact").first).to_be_visible()
+        fits(page)
+        return receipt.value.json()
+
+    for tool in ("business_graph", "market_history", "filing_metrics", "peer_financials",
+                 "peer_evidence", "research_scope", "benchmark", "backtest"):
+        inspect(tool)
+        if tool == "market_history":
+            at(".ink-legend button").first.click()
+            expect(at(".ink-chart svg path[stroke]")).to_have_count(1)
+            at(".ink-legend button").first.click()
+
+    fixture = inspect("compare_forecast")
+    at("#chat-clear").click()
+    at("#tool-choice").select_option("market_history")
+    at("#edit-args").click()
+    at("#empty-stocks").click()
+    expect(at("#apply-settings")).to_be_disabled()
+    at("#stock-filter").fill("科大讯飞")
+    at("#stock-options label").first.click()
+    at("#tool-days").fill("40")
+    at("#apply-settings").click()
+    expect(at("#edit-args")).to_contain_text("科大讯飞")
+    inspect("market_history")
+    at("#chat-clear").click()
+    at('[data-chat-date="2026-11-12"]').click()
+    expect(at("#tool-folio")).to_contain_text("37.66")
+    expect(at("#chat-as-of")).to_have_value("2026-11-12")
+    fits(page)
+    at("#chat-as-of").fill("2026-12-11")
+    at("#chat-as-of").blur()
+    assert inspect("shadow_signal")["data"]["rows"]
+    assert inspect("shadow_review")["data"]["summary"]["scored"] == 16
+    assert not requests and not unexpected, unexpected
+
+    available = True
+    page.goto(base + "/?date=2026-10-12#agent", wait_until="networkidle")
+    ask = at("#chat-question")
+    ask.fill("比较这两家公司。")
+    ask.press("Shift+Enter")
+    assert not requests
+    ask.press("Enter")
+    expect(at(".assistant")).to_have_count(1)
+    expect(at(".research-answer table")).to_have_count(1)
+    expect(at(".research-answer img,.research-answer a")).to_have_count(0)
+    expect(at("#tool-folio .artifact")).to_have_count(len(fixture["artifacts"]))
+    expect(at('#tool-folio a[href^="javascript:"], #tool-folio a[href*="unseen"]')).to_have_count(0)
+    fits(page)
+    ask.fill("把两家画成图。")
+    ask.press("Enter")
+    expect(at(".assistant")).to_have_count(2)
+    assert len(requests[1]["messages"]) == 3
+    assert requests[1]["research_context"]["as_of"] == "2026-10-12"
+    failure = True
+    ask.fill("重试演练")
+    ask.press("Enter")
+    expect(at(".failure")).to_have_count(1)
+    expect(ask).to_have_value("重试演练")
+    expect(at("#tool-folio")).to_contain_text("已查证部分")
+    failure = False
+    at(".retry-request").last.click()
+    expect(at(".assistant")).to_have_count(4)
+    assert len(requests[3]["messages"]) == 5
+    at("#chat-as-of").fill("2026-08-24")
+    at("#chat-as-of").dispatch_event("change")
+    expect(at(".assistant")).to_have_count(0)
+    fits(page)
+    assert not errors and not unexpected, (errors, unexpected)
+    if out:
+        out.mkdir(parents=True, exist_ok=True)
+        page.goto(base + "/#agent", wait_until="networkidle")
+        page.screenshot(path=out / f"fixture-chat-layout-{width}.png")
+    page.close()
+    print(f"OK {width}×{height}: archive, local tools, simulated model responses, retry, date boundary")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--base", default="http://127.0.0.1:8000")
+    parser.add_argument("--browser", choices=["chromium", "firefox", "msedge", "webkit"], default="chromium")
+    parser.add_argument("--executable", help="custom browser executable if installed outside Playwright")
+    parser.add_argument("--out", type=Path)
+    opts = parser.parse_args()
+    if urlsplit(opts.base).hostname not in ("127.0.0.1", "localhost", "::1"):
+        parser.error("本检查只用于本机服务。")
+    with sync_playwright() as pw:
+        engine = pw.chromium if opts.browser == "msedge" else getattr(pw, opts.browser)
+        browser = engine.launch(channel="msedge" if opts.browser == "msedge" else None,
+                                executable_path=opts.executable)
+        try:
+            print(opts.browser, browser.version)
+            for width, height in ((1440, 900), (390, 844), (320, 640)):
+                check(browser, opts.base.rstrip("/"), width, height, opts.out)
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

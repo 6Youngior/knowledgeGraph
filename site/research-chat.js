@@ -11,8 +11,8 @@
   const toolNames = Object.fromEntries([...choice.options].map(opt=>[opt.value,opt.textContent]));
   toolNames.filing_trend="同口径同比";
   const lookup = name => Object.hasOwn(toolNames,name) ? toolNames[name] : "研究工具";
-  const stockTools=["business_graph","compare_forecast","market_history","filing_metrics"];
-  const noArgs=["benchmark","backtest","research_scope"];
+  const stockTools=["business_graph","compare_forecast","market_history","filing_metrics","shadow_signal"];
+  const noArgs=["benchmark","backtest","research_scope","shadow_review"];
   let currentDay=day.value, companies=[], businesses=[], selected=[], history=[], context, running;
   let business="", period="", days=20, live=false, ready=false, offline=true;
   const names=stocks=>stocks.map(symbol=>companies.find(c=>c.symbol===symbol)?.name || symbol).join("、");
@@ -52,7 +52,7 @@
     id("jump-compose").textContent=offline?"查证 ↓":"提问 ↓";
   }
   function hint() {
-    feedback.textContent = offline ? "只读本地归档，不调用语言模型。" : "Enter 发送，Shift + Enter 换行。发送会调用已配置的模型。";
+    feedback.textContent = "";
   }
   function reset() {
     currentDay=day.value;
@@ -69,7 +69,7 @@
   }
   const mobile=()=>window.matchMedia("(max-width:960px)").matches;
   document.addEventListener("fin:case",({detail:{state,info}})=>{
-    if (state.loading || state.error) return;
+    if (state.loading || state.error || !info) return;
     if (empty.hidden || question.value || running) return;
     selected=info.symbols.slice();
     business=info.product;
@@ -168,10 +168,10 @@
     const data=payload.data;
     if (tool==="business_graph" && Array.isArray(data?.common_business) && data.common_business.length &&
         data.common_business.every(x=>typeof x==="string")) return "共同披露的业务："+data.common_business.join("、")+"。";
-    if (tool==="compare_forecast" && Array.isArray(data?.rows)) {
+    if (["compare_forecast","shadow_signal"].includes(tool) && Array.isArray(data?.rows)) {
       const parts=data.rows.filter(r=>Number.isFinite(r?.graph_5d_pct)&&typeof r.name==="string")
         .map(r=>r.name+" "+pct(r.graph_5d_pct));
-      if (parts.length) return "图谱与量价模型的第五日累计预测："+parts.join("、")+"。";
+      if (parts.length) return (tool==="shadow_signal" ? "独立影子预测（非原 Alpha158）：" : "图谱与量价模型的第五日累计预测：")+parts.join("、")+"。";
     }
     if (tool==="backtest" && Array.isArray(data?.closed_windows)) {
       const parts=data.closed_windows.map(w=>{
@@ -187,7 +187,7 @@
   }
   function render(payload,req,partial=false) {
     const view=snapshot(payload,req.body.as_of);
-    const title=partial?"已查证部分 · 模型中断":req.inspect?"离线查证":"FinGragh Agent";
+    const title=partial?"已查证部分 · 模型中断":req.inspect?"离线查证":"FinGraghAgent";
     const content=partial?el("p","research-answer","模型没有完成回答。下列数据来自已成功的工具。"):
       req.inspect?el("p","research-answer",overview(payload,view,req.body.tool)):prose(payload.answer);
     const row=turn("assistant",title,content);
@@ -317,7 +317,12 @@
     sync();
   });
   day.oninput=sync;
-  choice.onchange=()=>{ if (choice.value==="peer_financials" && !period) period=periods()[0] || ""; sync(); };
+  choice.onchange=()=>{
+    if (choice.value==="peer_financials" && !period) period=periods()[0] || "";
+    sync();
+    feedback.textContent=choice.value.startsWith("shadow_")
+      ? "独立影子实验，非原 Alpha158。请将研究日设在 2026-11-13 至 12-11，预测只支持交易日。" : "";
+  };
   question.oninput=sync;
   question.onkeydown=e=>{
     if (e.key!=="Enter" || e.shiftKey || e.isComposing || e.keyCode===229) return;
@@ -358,7 +363,8 @@
     sync();
     const [config,options]=await Promise.all([read("/api/research/chat/status"),read("/api/stocks/peers/options")]);
     live=config?.available===true;
-    companies=Array.isArray(options?.companies)?options.companies.filter(c=>typeof c?.name==="string" && typeof c.symbol==="string"):[];
+    const directory=Array.isArray(config?.universe)&&config.universe.length?config.universe:options?.companies;
+    companies=Array.isArray(directory)?directory.filter(c=>typeof c?.name==="string" && typeof c.symbol==="string"):[];
     businesses=Array.isArray(options?.categories)?options.categories.map(c=>c?.label).filter(s=>typeof s==="string"):[];
     ready=true; offline=!live;
     if (typeof config?.reason==="string") status.title=config.reason;

@@ -64,6 +64,26 @@
       "quote": "公司AI 服务器产品出货实现大幅上升",
       "url": "https://static.cninfo.com.cn/finalpage/2026-08-12/1225468066.PDF#page=9",
       "method": "reviewed_original_filing"
+    },
+    {
+      "symbol": "000034.SZ",
+      "category_id": "cloud",
+      "available_at": "2026-08-29",
+      "source_id": "src:filing-7f89a5730d74cf782efd4939",
+      "page": 112,
+      "quote": "数云服务及软件收入包括：云管理服务、技术数字化解决方案。",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225531857.PDF#page=112",
+      "method": "reviewed_original_filing"
+    },
+    {
+      "symbol": "002230.SZ",
+      "category_id": "speech-ai",
+      "available_at": "2026-08-21",
+      "source_id": "src:filing-58d056ca7b2d22e9f7bcad8e",
+      "page": 19,
+      "quote": "VoiceWise 智能语音套件持续升级，支持全双工、多语种、多方言交互。",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225485550.PDF#page=19",
+      "method": "reviewed_original_filing"
     }
   ]
 }

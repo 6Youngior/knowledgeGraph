@@ -456,13 +456,13 @@
     const historyPath = chartLinePath(historyPoints, x, y);
     if (historyPath) svg.appendChild(svgEl("path", { class: "history-line", d: historyPath }));
     if (baselinePoints.length) {
-      const baselinePath = chartLinePath(baselinePoints, x, y);
+      const baselinePath = chartLinePath([{x:0,value:0}, ...baselinePoints], x, y);
       if (baselinePath) svg.appendChild(svgEl("path", { class: "baseline-line", d: baselinePath }));
     }
-    const forecastPath = chartLinePath(forecastPoints, x, y);
+    const forecastPath = chartLinePath([{x:0,value:0}, ...forecastPoints], x, y);
     if (forecastPath) svg.appendChild(svgEl("path", { class: "forecast-line", d: forecastPath }));
     if (actualPoints.length) {
-      const actualPath = chartLinePath(actualPoints, x, y);
+      const actualPath = chartLinePath([{x:0,value:0}, ...actualPoints], x, y);
       if (actualPath) svg.appendChild(svgEl("path", { class: "actual-line", d: actualPath }));
     }
 
@@ -477,9 +477,9 @@
       label.textContent = dateLabel(text);
       svg.appendChild(label);
     });
-    const showEveryForecast = width >= 560;
+    const showEveryForecast = x(1) - t0X >= 38;
     forecastPoints.forEach((point, index) => {
-      if (!showEveryForecast && index !== 0 && index !== forecastPoints.length - 1) return;
+      if (!showEveryForecast && index !== forecastPoints.length - 1) return;
       const label = svgEl("text", { x: x(point.x), y: height - 16, "text-anchor": "middle" });
       label.textContent = `第${index + 1}日`;
       svg.appendChild(label);
@@ -500,7 +500,9 @@
       svg.appendChild(text);
     }
     addEndpoint(forecastPoints, "forecast-line", "forecast");
-    addEndpoint(actualPoints, "actual-line", "actual", actualPoints.length && forecastPoints.length ? 12 : 0);
+    const delta = y(actualPoints.at(-1)?.value) - y(forecastPoints.at(-1)?.value);
+    const offset = Math.abs(delta) < 17 ? (delta < 0 ? -17 : 17) - delta : 0;
+    addEndpoint(actualPoints, "actual-line", "actual", offset);
 
     host.appendChild(svg);
   }
@@ -722,6 +724,10 @@
         const direction = gap > 0 ? "高" : gap < 0 ? "低" : "相同";
         result.textContent = gap === 0 ? "图谱组与仅量价组的模拟净收益相同。" :
           `图谱组比仅量价组${direction} ${Math.abs(gap).toFixed(2)} 个百分点。`;
+        const graph = window.rows.find(row => row.id === "with_graph");
+        if (Number.isFinite(graph?.net_return_pct)) {
+          result.textContent = "图谱组扣费后净收益 " + formatPct(graph.net_return_pct) + "。" + result.textContent;
+        }
         const rows = window.rows.map((row) => {
           const line = document.createElement("tr");
           for (const value of [row.label, formatPct(row.net_return_pct), formatPct(row.max_drawdown_pct)]) {
@@ -761,20 +767,6 @@
     reveal.forEach((element) => observer.observe(element));
   }
 
-  function initTopbarTone() {
-    const replay = document.querySelector("#replay");
-    const topbar = document.querySelector(".topbar");
-    if (!replay || !topbar) return;
-    const update = () => {
-      const rect = replay.getBoundingClientRect();
-      const height = topbar.offsetHeight || 58;
-      document.body.classList.toggle("dark-topbar", rect.top <= height + 12 && rect.bottom > height);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-  }
-
   function initNav() {
     const links = $$(".nav a");
     const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
@@ -803,7 +795,6 @@
     bindBacktestProof();
     initReveal();
     initNav();
-    initTopbarTone();
     loadCase();
   }
 

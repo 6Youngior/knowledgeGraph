@@ -9,6 +9,16 @@
       content="回放 AI 行业股票的五日预测，查看历史行情、业务图谱与财报原文。"
     />
     <title>FinGragh Agent · AI 股票五日预测</title>
+    <style>
+      /* At 320px the search field must yield to the refresh control, not widen the document. */
+      @media (max-width: 720px) {
+        .research-shell .topbar-right, .research-shell .global-search { min-width: 0; }
+        .research-shell .global-search { flex: 1 1 0; }
+        .research-shell .global-search input { font-size: 16px; }
+        .research-shell .refresh-button { flex-shrink: 0; }
+        .research-shell .search-popover { left: 0; right: auto; }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

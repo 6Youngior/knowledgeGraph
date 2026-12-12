@@ -143,6 +143,25 @@ def check(browser, base, width, height, out):
             expect(at(".ink-chart svg path[stroke]")).to_have_count(1)
             at(".ink-legend button").first.click()
 
+    def compare_leaders(result):
+        pair = result["data"]["rows"][:2]
+        button = page.get_by_role("button", name="本地对比前两家五日曲线")
+        with page.expect_response("**/api/research/chat/inspect") as comparison:
+            button.press("Enter")
+        assert comparison.value.request.post_data_json == {
+            "as_of": result["as_of"], "tool": "compare_forecast",
+            "arguments": {"stocks": [r["symbol"] for r in pair], "include_path": True},
+        }
+        chart = comparison.value.json()["artifacts"][0]
+        assert chart["type"] == "line" and chart["as_of"] == result["as_of"]
+        assert [s["name"] for s in chart["series"]] == [
+            r["name"] + " · " + model for r in pair for model in ("图谱与量价", "仅量价")]
+        assert all(len(s["values"]) == 5 for s in chart["series"])
+        expect(at("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
+        expect(at("#tool-folio .folio-scroll")).to_be_focused()
+        expect(at("#tool-choice")).to_have_value("screen_forecast")
+        fits(page)
+
     at("#chat-clear").click()
     with page.expect_response("**/api/research/chat/inspect") as ranking_receipt:
         at('[data-chat-date="2026-10-12"]').click()
@@ -150,11 +169,18 @@ def check(browser, base, width, height, out):
     assert [row["name"] for row in ranking["data"]["rows"]] == ["海光信息", "寒武纪", "瑞芯微"]
     expect(at("#tool-folio")).to_contain_text("图谱与量价")
     expect(at("#tool-folio")).to_contain_text("瑞芯微")
+    compare_leaders(ranking)
     expect(at("#edit-args")).to_contain_text("AI 加速芯片")
     at("#edit-args").click()
     expect(at("#tool-business")).to_have_value("AI 加速芯片")
     at("#apply-settings").click()
     fits(page)
+    at("#chat-clear").click()
+    at("#edit-args").click()
+    at("#tool-business").select_option("办公软件")
+    at("#apply-settings").click()
+    assert len(inspect("screen_forecast")["data"]["rows"]) == 1
+    expect(at(".compare-leaders")).to_have_count(0)
     at("#chat-clear").click()
     fixture = inspect("compare_forecast")
     at("#edit-args").click()
@@ -251,14 +277,15 @@ def check(browser, base, width, height, out):
     at("#change-mode").click()
     at("#tool-choice").select_option("screen_forecast")
     at("#edit-args").click()
-    at("#tool-business").select_option("AI 加速芯片")
+    at("#tool-business").select_option("服务器")
     at("#apply-settings").click()
     with page.expect_response("**/api/research/chat/inspect") as offline_lookup:
         at("#chat-send").click()
     assert offline_lookup.value.json()["research_context"] != requests[4]["research_context"]
-    expect(at("#tool-folio")).to_contain_text("瑞芯微")
-    evidence = at(".assistant").filter(has_text="离线查证").last.locator(".open-results")
+    expect(at("#tool-folio")).to_contain_text("神州数码")
+    evidence = at(".assistant").filter(has_text="神州数码").locator(".open-results")
     expect(evidence).to_be_visible()
+    compare_leaders(offline_lookup.value.json())
     assert len(requests) == 5
     at("#change-mode").click()
     expect(ask).to_have_value("画出刚才两家的曲线。")
@@ -267,7 +294,7 @@ def check(browser, base, width, height, out):
     expect(at("#chat-send")).to_be_visible()
     assert requests[5] == requests[4], (requests[4]["research_context"], requests[5]["research_context"])
     evidence.click()
-    expect(at("#tool-folio")).to_contain_text("瑞芯微")
+    expect(at("#tool-folio")).to_contain_text("神州数码")
     at("#chat-as-of").fill("2026-08-24")
     at("#chat-as-of").dispatch_event("change")
     expect(at(".assistant")).to_have_count(0)

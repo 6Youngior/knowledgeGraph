@@ -52,6 +52,7 @@
     toggle.hidden=!live;
     toggle.disabled=working;
     toggle.textContent=offline?"切回对话":"直接查证";
+    transcript.querySelectorAll(".compare-leaders").forEach(b=>b.disabled=working);
     choice.disabled=working;
     edit.disabled=working;
     edit.hidden=!offline || noArgs.includes(tool);
@@ -217,6 +218,27 @@
     if (view.artifacts.length) return view.artifacts.map(x=>x.title).join("；")+"。";
     return view.entries.length ? "找到 "+view.entries.length+" 条原文。" : "这个研究日没有匹配的查证结果。";
   }
+  function compareLeaders(payload,asOf) {
+    const {data,research_context:ctx}=payload;
+    if (payload.as_of!==asOf || data?.as_of!==asOf || ctx?.as_of!==asOf ||
+        !data.forecast_available || !Array.isArray(data.rows) || data.rows.length<2 || !Array.isArray(ctx.stocks)) return;
+    const pair=data.rows.slice(0,2);
+    if (!pair.every((r,i)=>Number.isFinite(r?.graph_5d_pct) && Number.isFinite(r.price_volume_5d_pct) &&
+        r.symbol===ctx.stocks[i] && companies.some(c=>c.symbol===r.symbol && c.name===r.name)) ||
+        pair[0].symbol===pair[1].symbol || pair[0].rank!==1 || pair[0].graph_5d_pct<pair[1].graph_5d_pct ||
+        pair[1].rank!==(pair[0].graph_5d_pct===pair[1].graph_5d_pct?1:2)) return;
+    // Keep the displayed order, including ties. Do not change the user's tool settings or draft.
+    const stocks=pair.map(r=>r.symbol);
+    return button("compare-leaders","本地对比前两家五日曲线",()=>run({
+      inspect:true,focusChart:true,label:"本地五日预测对比 · "+names(stocks)+" · "+asOf,
+      body:{as_of:asOf,tool:"compare_forecast",arguments:{stocks,include_path:true}}
+    }));
+  }
+  function focusFolio() {
+    const folio=id("tool-folio");
+    folio.querySelector(".folio-scroll")?.focus({preventScroll:true});
+    folio.scrollIntoView({block:"nearest"});
+  }
   function render(payload,req,partial=false) {
     const view=snapshot(payload,req.body.as_of);
     const title=partial?"已查证部分 · 模型中断":req.inspect?"离线查证":"FinGraghAgent";
@@ -242,9 +264,12 @@
       const show=()=>open(view,req.label,partial);
       const openButton=button("open-results","查看底稿 · "+view.artifacts.length+" 图表 / "+view.entries.length+" 条原文",()=>{
         show();
-        id("tool-folio").querySelector(".folio-scroll").focus({preventScroll:true});
-        id("tool-folio").scrollIntoView({block:"nearest"});
+        focusFolio();
       });
+      if (req.inspect && !partial && req.body.tool==="screen_forecast") {
+        const compare=compareLeaders(payload,req.body.as_of);
+        if (compare) actions.append(compare);
+      }
       actions.append(openButton);
       show();
     } else clear();
@@ -260,6 +285,7 @@
     }
     row.append(actions);
     moveTo(row);
+    if (req.focusChart && view.artifacts.length) requestAnimationFrame(()=>{ if (row.isConnected) focusFolio(); });
     return row;
   }
   function modelRequest(text) {

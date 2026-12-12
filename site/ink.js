@@ -42,7 +42,9 @@
     const min = Math.floor(lo / step), max = Math.ceil((hi || (lo ? 0 : 1)) / step);
     return Array.from({ length: max - min + 1 }, (_, i) => +(step * (min + i)).toPrecision(10));
   }
-  function plot(host, { labels, series, title, unit = "", type = "line", format, dark = false }) {
+  function plot(host, { labels, series, title, unit = "", type = "line", format, editorial = false }) {
+    for (const key of ["onpointermove","onpointerdown","onpointerleave","onblur","onfocus","onkeydown"]) host[key] = null;
+    for (const attr of ["tabindex","role","aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext"]) host.removeAttribute(attr);
     const values = series.flatMap(s => s.values).filter(finite);
     if (!labels.length || !values.length) {
       host.textContent = "该时段没有数值记录。";
@@ -54,17 +56,17 @@
     const axis = value => (Math.abs(value) >= 10000 ? Number(value.toPrecision(3)).toExponential(1) :
       value.toLocaleString("zh-CN", { maximumFractionDigits: 6 })) + unit;
     const left = Math.min(w / 3, Math.max(...scale.map(a => axis(a).length)) * 7 + 14);
-    const right = w - (compact ? 17 : 27), top = 14, floor = h - 30;
+    const right = w - (editorial ? (compact ? 78 : 103) : compact ? 17 : 27), top = editorial ? 22 : 14, floor = h - 30;
     const x = i => type === "bar" ? left + (right - left) * (i + 0.5) / n :
       left + (right - left) * (n === 1 ? .5 : i / (n - 1));
     const y = value => floor - (floor - top) * (value - scale[0]) / (scale.at(-1) - scale[0]);
     const root = svg("svg", { viewBox: "0 0 " + w + " " + h, "aria-hidden": "true" });
-    const colors = dark ? ["#f1cd85","#97d5c7","#e5a59a","#d2cae8"] : ["#98402a","#176654","#7c5d19","#4c5889"];
+    const colors = editorial ? ["#9f3825","#252820"] : ["#98402a","#176654","#7c5d19","#4c5889","#793e77","#12647b"];
     for (const v of scale) {
       root.append(svg("path", { class: v === 0 ? "axis-zero" : "axis-grid", d: "M" + left + " " + y(v) + "H" + right }),
         svg("text", {x:left - 10, y:y(v) + 4, "text-anchor":"end"}, axis(v)));
     }
-    const maxLabels = Math.max(2, Math.floor((right - left) / (labels.some(s => s.length > 5) ? 85 : 44)) + 1);
+    const maxLabels = Math.max(2, Math.floor((right - left) / (labels.some(s => s.length > 5) ? 85 : editorial && labels[0].length === 5 ? 76 : 44)) + 1);
     const shown = Math.min(n, maxLabels);
     for (let j = 0; j < shown; j++) {
       const i = Math.round(j * (n - 1) / Math.max(1, shown - 1));
@@ -73,7 +75,7 @@
       root.append(svg("text", {x:x(i), y:h - 6, "text-anchor":anchor}, text));
     }
     series.forEach((s, k) => {
-      const color = colors[k % colors.length];
+      const color = colors[(s.ink ?? k) % colors.length];
       let path = "", start = true;
       for (let i = 0; i < n; i++) {
         const a = s.values[i];
@@ -84,15 +86,30 @@
             y:Math.min(y(0),y(a)), width:Math.max(.2,stride * .87), height:Math.abs(y(a)-y(0)), fill:color }));
         } else {
           path += (start ? "M" : "L") + x(i) + " " + y(a);
-          if (n <= 14 || (start && !finite(s.values[i + 1]))) {
-            root.append(svg("circle",{cx:x(i),cy:y(a),r:i === n-1 ? 4.6 : 3.1,fill:color}));
+          if (editorial ? i===n-1 : n <= 14 || (start && !finite(s.values[i + 1]))) {
+            root.append(svg("circle",{cx:x(i),cy:y(a),r:editorial ? 3.3 : i === n-1 ? 4.6 : 3.1,fill:color}));
           }
           start = false;
         }
       }
-      if (path) root.prepend(svg("path",{d:path,fill:"none",stroke:color,"stroke-width":2.4,
-        "stroke-linejoin":"round","stroke-dasharray":["none","7 4","2 3","10 3 2 3"][k%4]}));
+      if (path) root.append(svg("path",{d:path,fill:"none",stroke:color,"stroke-width":editorial ? 2.1 : 2.4,
+        "stroke-linejoin":"round","stroke-dasharray":["none","7 4","2 3","10 3 2 3","none","3 4"][(s.ink ?? k)%6]}));
     });
+    // Two type-set end labels replace a detached legend. Keep nearly tied returns legible.
+    if (editorial) {
+      const ends = series.map((s,k)=>({name:s.name, v:s.values.at(-1), color:colors[k]}))
+        .filter(s=>finite(s.v)).sort((a,b)=>b.v-a.v);
+      let previous = -50;
+      for (const [i,end] of ends.entries()) {
+        const ideal = y(end.v);
+        const line = Math.max(previous+42,Math.min(ideal,floor-42*(ends.length-1-i)));
+        previous = line;
+        const x1 = right+(compact ? 12 : 22);
+        root.append(svg("line",{x1:right+3,x2:x1-4,y1:ideal,y2:line,stroke:end.color,opacity:.5}),
+          svg("text",{x:x1, y:line-3, class:"direct-name", color:end.color},end.name),
+          svg("text",{x:x1, y:line+15, class:"direct-value", color:end.color},format(end.v)));
+      }
+    }
     const guide = svg("line",{y1:top,y2:floor,class:"axis-guide"});
     const tooltip = el("div","ink-tooltip");
     tooltip.setAttribute("aria-hidden","true");

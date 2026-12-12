@@ -1,0 +1,10 @@
+# Archive fingerprints are captured with LF. Preserve them on Windows.
+data/** text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp4 binary
+*.zip binary
+*.woff2 binary

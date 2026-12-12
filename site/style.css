@@ -185,6 +185,85 @@ body.dark-topbar .repo-link { color: var(--paper); border-bottom-color: var(--pa
 body.dark-topbar .workbench-link { background: var(--paper); border-color: var(--paper); color: var(--ink); }
 body.dark-topbar .workbench-link:hover { background: var(--red); border-color: var(--red); color: var(--paper); }
 
+/* ---------- hero ---------- */
+.hero {
+  padding-top: 76px;
+  padding-bottom: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.hero-copy { max-width: none; }
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(64px, 8vw, 112px);
+  font-weight: 400;
+  line-height: .94;
+  letter-spacing: -.072em;
+  text-wrap: balance;
+}
+.brand-fin { color: var(--ochre); }
+.hero h1 em { color: var(--red); font-style: italic; font-weight: 400; }
+.hero-cn {
+  margin: 14px 0 20px;
+  font-family: var(--cn-serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+.lede {
+  max-width: 920px;
+  margin: 0;
+  font-family: var(--cn-serif);
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.glance {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 1060px;
+  margin: 28px 0 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.glance > div { padding: 14px 22px 14px 0; border-right: 1px solid var(--line); }
+.glance > div + div { padding-left: 22px; }
+.glance > div:last-child { padding-right: 0; border-right: 0; }
+.glance span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.glance p {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--cn-serif);
+  font-size: 16px;
+  line-height: 1.72;
+}
+.glance b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 1150px) {
+  .nav { display: none; }
+}
+@media (max-width: 900px) {
+  .glance { grid-template-columns: 1fr; }
+  .glance > div, .glance > div + div { padding: 12px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .glance > div:last-child { border-bottom: 0; }
+}
+@media (max-width: 720px) {
+  .hero { padding-top: 44px; padding-bottom: 36px; }
+  .hero h1 { font-size: clamp(41px, 13.35vw, 82px); }
+  .hero-cn { font-size: 15px; letter-spacing: .1em; }
+  .lede { font-size: 16px; }
+}
+
+
 /* ---------- sections ---------- */
 .section { padding-top: 76px; padding-bottom: 76px; border-bottom: 1px solid var(--line); }
 .section-head {

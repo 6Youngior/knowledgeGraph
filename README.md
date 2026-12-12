@@ -6,6 +6,13 @@
 
 《知识图谱》课程选题 5「股票量化情报」。封面保留研究手记风格；从「向 Agent 提问」进入真实工作台。归档不构成投资建议。
 
+<details>
+<summary>看研究台截图：寒武纪、海光信息和财报证据</summary>
+
+![暖纸底研究台：可切换预测与量价，各曲线末端直接标注公司和数值](docs/assets/workspace-paper.png)
+
+</details>
+
 ## 在 Windows 打开网页
 
 Python 3.11+。从项目根目录运行：
@@ -15,7 +22,7 @@ python -m pip install -r code/requirements-lock.txt
 .\start.ps1
 ```
 
-打开终端打印的本机地址。**不用打开 Pi，也不需要模型密钥，就能展示归档研究。**
+打开终端打印的本机地址。**不用打开 Pi，也不需要模型密钥，就能展示归档研究。** 可先用 `.\start.ps1 -Check` 检查依赖、归档版本和端口；`-Check` 不启动服务、不调用模型。
 
 1. 选 AI 芯片、服务器、光模块或模型应用案例；比较两种预测曲线，点击财报页核查依据。
 2. 在时序图谱切换披露日前后。同一组候选、同一个业务口径，看看哪些证据在当日可见。
@@ -52,7 +59,7 @@ python -m pip install -r code/requirements-lock.txt
 python code/audit_industry_coverage.py --as-of 2026-11-12
 ```
 
-[覆盖审计与缺口](docs/final/INDUSTRY_COVERAGE.md) · [构图与财务抽取](data/final_graph/)
+[覆盖审计与缺口](docs/final/INDUSTRY_COVERAGE.md) · [行业参照与扩池候选](docs/final/INDUSTRY_WATCHLIST.md) · [构图与财务抽取](data/final_graph/)
 
 ## 实现和复现
 
@@ -64,7 +71,7 @@ python code/audit_industry_coverage.py --as-of 2026-11-12
 ```
 
 - [网页](site/) · [对话和工具](code/research_chat.py) · [FastAPI](code/app.py) · [归档数据](data/)
-- [期末材料及离线复现](docs/final/)：技术报告、原始答卷、演示和实验重跑命令。课程现场为 2026-12-23，5 分钟 Demo + 3 分钟提问。
+- [五分钟现场路线](docs/final/WEB_DEMO.md) · [期末材料及离线复现](docs/final/)：技术报告、原始答卷、演示和实验重跑命令。课程现场为 2026-12-23，5 分钟 Demo + 3 分钟提问。
 - [设计说明](site/DESIGN.md) · [来源与授权](ATTRIBUTIONS.md)
 
 ### 在终端做研究

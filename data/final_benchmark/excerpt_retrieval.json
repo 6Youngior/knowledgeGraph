@@ -1,0 +1,1209 @@
+{
+  "schema": "fingragh-excerpt-retrieval-v1",
+  "kind": "retrospective_page_ranking",
+  "sha256_lf": {
+    "graph.json": "26a0bfacc9daae15ab08263fa9fe13021b54914ef3581854c8056b4fc3e5fba6",
+    "tasks.json": "44bdfe7152eb0f95b73e434ed0fa78cd9e761f5da43488ca8a90f1dc0ffb5276",
+    "holdout_tasks.json": "f4a455bfe261cb1adde20bcf2c67dc54985ea55817c0fbd2d4d3961a3514a8b3"
+  },
+  "observations": 336,
+  "overall": {
+    "tasks": 30,
+    "candidate_decisions": 150,
+    "gold_pages": 85,
+    "available_gold_pages": 29,
+    "methods": {
+      "literal_bm25": [
+        {
+          "k": 1,
+          "pages_shown": 30,
+          "hits": 8,
+          "all_found": 0
+        },
+        {
+          "k": 3,
+          "pages_shown": 90,
+          "hits": 17,
+          "all_found": 0
+        },
+        {
+          "k": 5,
+          "pages_shown": 147,
+          "hits": 20,
+          "all_found": 1
+        },
+        {
+          "k": 10,
+          "pages_shown": 263,
+          "hits": 28,
+          "all_found": 2
+        }
+      ],
+      "alias_bm25": [
+        {
+          "k": 1,
+          "pages_shown": 30,
+          "hits": 3,
+          "all_found": 0
+        },
+        {
+          "k": 3,
+          "pages_shown": 90,
+          "hits": 15,
+          "all_found": 1
+        },
+        {
+          "k": 5,
+          "pages_shown": 147,
+          "hits": 22,
+          "all_found": 1
+        },
+        {
+          "k": 10,
+          "pages_shown": 263,
+          "hits": 29,
+          "all_found": 2
+        }
+      ],
+      "graph_first": [
+        {
+          "k": 1,
+          "pages_shown": 30,
+          "hits": 9,
+          "all_found": 0
+        },
+        {
+          "k": 3,
+          "pages_shown": 90,
+          "hits": 19,
+          "all_found": 1
+        },
+        {
+          "k": 5,
+          "pages_shown": 147,
+          "hits": 28,
+          "all_found": 2
+        },
+        {
+          "k": 10,
+          "pages_shown": 263,
+          "hits": 28,
+          "all_found": 2
+        }
+      ]
+    }
+  },
+  "by_set": {
+    "initial": {
+      "tasks": 12,
+      "candidate_decisions": 60,
+      "gold_pages": 44,
+      "available_gold_pages": 22,
+      "methods": {
+        "literal_bm25": [
+          {
+            "k": 1,
+            "pages_shown": 12,
+            "hits": 6,
+            "all_found": 0
+          },
+          {
+            "k": 3,
+            "pages_shown": 36,
+            "hits": 13,
+            "all_found": 0
+          },
+          {
+            "k": 5,
+            "pages_shown": 59,
+            "hits": 16,
+            "all_found": 1
+          },
+          {
+            "k": 10,
+            "pages_shown": 110,
+            "hits": 22,
+            "all_found": 2
+          }
+        ],
+        "alias_bm25": [
+          {
+            "k": 1,
+            "pages_shown": 12,
+            "hits": 3,
+            "all_found": 0
+          },
+          {
+            "k": 3,
+            "pages_shown": 36,
+            "hits": 12,
+            "all_found": 1
+          },
+          {
+            "k": 5,
+            "pages_shown": 59,
+            "hits": 18,
+            "all_found": 1
+          },
+          {
+            "k": 10,
+            "pages_shown": 110,
+            "hits": 22,
+            "all_found": 2
+          }
+        ],
+        "graph_first": [
+          {
+            "k": 1,
+            "pages_shown": 12,
+            "hits": 5,
+            "all_found": 0
+          },
+          {
+            "k": 3,
+            "pages_shown": 36,
+            "hits": 15,
+            "all_found": 1
+          },
+          {
+            "k": 5,
+            "pages_shown": 59,
+            "hits": 21,
+            "all_found": 2
+          },
+          {
+            "k": 10,
+            "pages_shown": 110,
+            "hits": 21,
+            "all_found": 2
+          }
+        ]
+      }
+    },
+    "later": {
+      "tasks": 18,
+      "candidate_decisions": 90,
+      "gold_pages": 41,
+      "available_gold_pages": 7,
+      "methods": {
+        "literal_bm25": [
+          {
+            "k": 1,
+            "pages_shown": 18,
+            "hits": 2,
+            "all_found": 0
+          },
+          {
+            "k": 3,
+            "pages_shown": 54,
+            "hits": 4,
+            "all_found": 0
+          },
+          {
+            "k": 5,
+            "pages_shown": 88,
+            "hits": 4,
+            "all_found": 0
+          },
+          {
+            "k": 10,
+            "pages_shown": 153,
+            "hits": 6,
+            "all_found": 0
+          }
+        ],
+        "alias_bm25": [
+          {
+            "k": 1,
+            "pages_shown": 18,
+            "hits": 0,
+            "all_found": 0
+          },
+          {
+            "k": 3,
+            "pages_shown": 54,
+            "hits": 3,
+            "all_found": 0
+          },
+          {
+            "k": 5,
+            "pages_shown": 88,
+            "hits": 4,
+            "all_found": 0
+          },
+          {
+            "k": 10,
+            "pages_shown": 153,
+            "hits": 7,
+            "all_found": 0
+          }
+        ],
+        "graph_first": [
+          {
+            "k": 1,
+            "pages_shown": 18,
+            "hits": 4,
+            "all_found": 0
+          },
+          {
+            "k": 3,
+            "pages_shown": 54,
+            "hits": 4,
+            "all_found": 0
+          },
+          {
+            "k": 5,
+            "pages_shown": 88,
+            "hits": 7,
+            "all_found": 0
+          },
+          {
+            "k": 10,
+            "pages_shown": 153,
+            "hits": 7,
+            "all_found": 0
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "set": "initial",
+      "as_of": "2023-06-30",
+      "business": "光模块",
+      "candidates": 5,
+      "pool_pages": 16,
+      "gold_pages": 3,
+      "available_gold_pages": 2,
+      "page_trace": [
+        {
+          "symbol": "300308.SZ",
+          "source_id": "src:filing-f24b7dd4ccb4d9a98ab972ba",
+          "page": 20,
+          "rank": {
+            "literal_bm25": 9,
+            "alias_bm25": 9,
+            "graph_first": 12
+          }
+        },
+        {
+          "symbol": "300502.SZ",
+          "source_id": "src:filing-32c6e0754af6f641689cdbd4",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 2,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1,
+          9
+        ],
+        "alias_bm25": [
+          2,
+          9
+        ],
+        "graph_first": [
+          1,
+          12
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "set": "initial",
+      "as_of": "2026-09-30",
+      "business": "光模块",
+      "candidates": 5,
+      "pool_pages": 11,
+      "gold_pages": 3,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "300502.SZ",
+          "source_id": "src:filing-bc164fb2026947ef377e0f24",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 2,
+            "alias_bm25": 2,
+            "graph_first": 2
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          2
+        ],
+        "alias_bm25": [
+          2
+        ],
+        "graph_first": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "set": "initial",
+      "as_of": "2024-06-28",
+      "business": "服务器",
+      "candidates": 5,
+      "pool_pages": 14,
+      "gold_pages": 4,
+      "available_gold_pages": 2,
+      "page_trace": [
+        {
+          "symbol": "000938.SZ",
+          "source_id": "src:filing-b792615deaf10a71a0606cdc",
+          "page": 11,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 2,
+            "graph_first": 2
+          }
+        },
+        {
+          "symbol": "603019.SH",
+          "source_id": "src:filing-4e038ac91c58e40c5fdb0505",
+          "page": 16,
+          "rank": {
+            "literal_bm25": 7,
+            "alias_bm25": 4,
+            "graph_first": 4
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1,
+          7
+        ],
+        "alias_bm25": [
+          2,
+          4
+        ],
+        "graph_first": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "T04",
+      "set": "initial",
+      "as_of": "2026-09-30",
+      "business": "服务器",
+      "candidates": 5,
+      "pool_pages": 16,
+      "gold_pages": 4,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "000938.SZ",
+          "source_id": "src:filing-42d0dec3e163249587eba5ca",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 3,
+            "alias_bm25": 2,
+            "graph_first": 2
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          3
+        ],
+        "alias_bm25": [
+          2
+        ],
+        "graph_first": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "set": "initial",
+      "as_of": "2023-06-30",
+      "business": "通用处理器",
+      "candidates": 5,
+      "pool_pages": 12,
+      "gold_pages": 3,
+      "available_gold_pages": 2,
+      "page_trace": [
+        {
+          "symbol": "688041.SH",
+          "source_id": "src:filing-0da135b6e8db10b74fb4b144",
+          "page": 14,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 5,
+            "graph_first": 2
+          }
+        },
+        {
+          "symbol": "688047.SH",
+          "source_id": "src:filing-7a90fcd9ed072b6c77082a77",
+          "page": 15,
+          "rank": {
+            "literal_bm25": 3,
+            "alias_bm25": 1,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1,
+          3
+        ],
+        "alias_bm25": [
+          1,
+          5
+        ],
+        "graph_first": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "T06",
+      "set": "initial",
+      "as_of": "2026-06-30",
+      "business": "通用处理器",
+      "candidates": 5,
+      "pool_pages": 9,
+      "gold_pages": 3,
+      "available_gold_pages": 3,
+      "page_trace": [
+        {
+          "symbol": "688008.SH",
+          "source_id": "src:filing-f443d9e6b46c8b9136a59527",
+          "page": 18,
+          "rank": {
+            "literal_bm25": 8,
+            "alias_bm25": 8,
+            "graph_first": 5
+          }
+        },
+        {
+          "symbol": "688041.SH",
+          "source_id": "src:filing-abe3c5f80e80e2b6a56d243c",
+          "page": 13,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 3,
+            "graph_first": 2
+          }
+        },
+        {
+          "symbol": "688047.SH",
+          "source_id": "src:filing-eb8cf423ee31b77589b431ab",
+          "page": 16,
+          "rank": {
+            "literal_bm25": 4,
+            "alias_bm25": 1,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1,
+          4,
+          8
+        ],
+        "alias_bm25": [
+          1,
+          3,
+          8
+        ],
+        "graph_first": [
+          1,
+          2,
+          5
+        ]
+      }
+    },
+    {
+      "id": "T07",
+      "set": "initial",
+      "as_of": "2024-06-28",
+      "business": "晶圆代工",
+      "candidates": 5,
+      "pool_pages": 13,
+      "gold_pages": 3,
+      "available_gold_pages": 2,
+      "page_trace": [
+        {
+          "symbol": "688347.SH",
+          "source_id": "src:filing-77ddb35e2a024dbcabe3f859",
+          "page": 17,
+          "rank": {
+            "literal_bm25": 3,
+            "alias_bm25": 4,
+            "graph_first": 2
+          }
+        },
+        {
+          "symbol": "688981.SH",
+          "source_id": "src:filing-c26951660ae179cd1880b509",
+          "page": 13,
+          "rank": {
+            "literal_bm25": 5,
+            "alias_bm25": 6,
+            "graph_first": 4
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          3,
+          5
+        ],
+        "alias_bm25": [
+          4,
+          6
+        ],
+        "graph_first": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "set": "initial",
+      "as_of": "2026-06-30",
+      "business": "晶圆代工",
+      "candidates": 5,
+      "pool_pages": 7,
+      "gold_pages": 3,
+      "available_gold_pages": 3,
+      "page_trace": [
+        {
+          "symbol": "688249.SH",
+          "source_id": "src:filing-e670646db30465a17ab7072c",
+          "page": 13,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 1,
+            "graph_first": 1
+          }
+        },
+        {
+          "symbol": "688347.SH",
+          "source_id": "src:filing-cfa3a9f72f185f97896f3d04",
+          "page": 11,
+          "rank": {
+            "literal_bm25": 2,
+            "alias_bm25": 2,
+            "graph_first": 2
+          }
+        },
+        {
+          "symbol": "688981.SH",
+          "source_id": "src:filing-c022cf9323967f66a239ce4f",
+          "page": 13,
+          "rank": {
+            "literal_bm25": 5,
+            "alias_bm25": 3,
+            "graph_first": 3
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1,
+          2,
+          5
+        ],
+        "alias_bm25": [
+          1,
+          2,
+          3
+        ],
+        "graph_first": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "T09",
+      "set": "initial",
+      "as_of": "2023-06-30",
+      "business": "芯片封装与测试",
+      "candidates": 5,
+      "pool_pages": 11,
+      "gold_pages": 4,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "002185.SZ",
+          "source_id": "src:filing-7e1246dd8674564460b5bdfc",
+          "page": 13,
+          "rank": {
+            "literal_bm25": 6,
+            "alias_bm25": 4,
+            "graph_first": 4
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          6
+        ],
+        "alias_bm25": [
+          4
+        ],
+        "graph_first": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "T10",
+      "set": "initial",
+      "as_of": "2026-09-30",
+      "business": "芯片封装与测试",
+      "candidates": 5,
+      "pool_pages": 11,
+      "gold_pages": 4,
+      "available_gold_pages": 3,
+      "page_trace": [
+        {
+          "symbol": "002156.SZ",
+          "source_id": "src:filing-f1c668983e4f9137e40ed045",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 6,
+            "alias_bm25": 4,
+            "graph_first": 3
+          }
+        },
+        {
+          "symbol": "002185.SZ",
+          "source_id": "src:filing-26b800f3abed815c52f3521e",
+          "page": 10,
+          "rank": {
+            "literal_bm25": 9,
+            "alias_bm25": 5,
+            "graph_first": 4
+          }
+        },
+        {
+          "symbol": "688362.SH",
+          "source_id": "src:filing-b51a2338fe8e38338b6bede5",
+          "page": 11,
+          "rank": {
+            "literal_bm25": 2,
+            "alias_bm25": 2,
+            "graph_first": 2
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          2,
+          6,
+          9
+        ],
+        "alias_bm25": [
+          2,
+          4,
+          5
+        ],
+        "graph_first": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "set": "initial",
+      "as_of": "2024-06-28",
+      "business": "液冷设备与系统",
+      "candidates": 5,
+      "pool_pages": 15,
+      "gold_pages": 5,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "002837.SZ",
+          "source_id": "src:filing-49c875154c7181f805be0eeb",
+          "page": 12,
+          "rank": {
+            "literal_bm25": 2,
+            "alias_bm25": 6,
+            "graph_first": 4
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          2
+        ],
+        "alias_bm25": [
+          6
+        ],
+        "graph_first": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "set": "initial",
+      "as_of": "2026-09-30",
+      "business": "液冷设备与系统",
+      "candidates": 5,
+      "pool_pages": 4,
+      "gold_pages": 5,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "002837.SZ",
+          "source_id": "src:filing-7b807ec8fe7ee24edc63807f",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 2,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1
+        ],
+        "alias_bm25": [
+          2
+        ],
+        "graph_first": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "H01",
+      "set": "later",
+      "as_of": "2024-10-31",
+      "business": "AI 加速芯片",
+      "candidates": 5,
+      "pool_pages": 14,
+      "gold_pages": 2,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "688041.SH",
+          "source_id": "src:filing-4ff36a419616c166c43c1f75",
+          "page": 10,
+          "rank": {
+            "literal_bm25": 12,
+            "alias_bm25": 7,
+            "graph_first": 4
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          12
+        ],
+        "alias_bm25": [
+          7
+        ],
+        "graph_first": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "H02",
+      "set": "later",
+      "as_of": "2024-10-31",
+      "business": "AI 服务器",
+      "candidates": 5,
+      "pool_pages": 11,
+      "gold_pages": 3,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H03",
+      "set": "later",
+      "as_of": "2024-10-31",
+      "business": "存储设备与系统",
+      "candidates": 5,
+      "pool_pages": 16,
+      "gold_pages": 3,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "000938.SZ",
+          "source_id": "src:filing-19699f6792213f20a14fcc2f",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 4,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1
+        ],
+        "alias_bm25": [
+          4
+        ],
+        "graph_first": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "H04",
+      "set": "later",
+      "as_of": "2024-10-31",
+      "business": "光芯片",
+      "candidates": 5,
+      "pool_pages": 14,
+      "gold_pages": 2,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H05",
+      "set": "later",
+      "as_of": "2024-10-31",
+      "business": "不间断电源",
+      "candidates": 5,
+      "pool_pages": 13,
+      "gold_pages": 1,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H06",
+      "set": "later",
+      "as_of": "2024-10-31",
+      "business": "大模型及服务",
+      "candidates": 5,
+      "pool_pages": 5,
+      "gold_pages": 2,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H07",
+      "set": "later",
+      "as_of": "2025-09-30",
+      "business": "AI 加速芯片",
+      "candidates": 5,
+      "pool_pages": 12,
+      "gold_pages": 2,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "688041.SH",
+          "source_id": "src:filing-e8534aa3ad4e20e37c023e8a",
+          "page": 13,
+          "rank": {
+            "literal_bm25": 9,
+            "alias_bm25": 6,
+            "graph_first": 5
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          9
+        ],
+        "alias_bm25": [
+          6
+        ],
+        "graph_first": [
+          5
+        ]
+      }
+    },
+    {
+      "id": "H08",
+      "set": "later",
+      "as_of": "2025-09-30",
+      "business": "AI 服务器",
+      "candidates": 5,
+      "pool_pages": 10,
+      "gold_pages": 3,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H09",
+      "set": "later",
+      "as_of": "2025-09-30",
+      "business": "存储设备与系统",
+      "candidates": 5,
+      "pool_pages": 18,
+      "gold_pages": 3,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "000938.SZ",
+          "source_id": "src:filing-ee06a4d23553ac12d6582701",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 3,
+            "alias_bm25": 3,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          3
+        ],
+        "alias_bm25": [
+          3
+        ],
+        "graph_first": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "H10",
+      "set": "later",
+      "as_of": "2025-09-30",
+      "business": "光芯片",
+      "candidates": 5,
+      "pool_pages": 9,
+      "gold_pages": 2,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H11",
+      "set": "later",
+      "as_of": "2025-09-30",
+      "business": "不间断电源",
+      "candidates": 5,
+      "pool_pages": 8,
+      "gold_pages": 1,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H12",
+      "set": "later",
+      "as_of": "2025-09-30",
+      "business": "大模型及服务",
+      "candidates": 5,
+      "pool_pages": 3,
+      "gold_pages": 2,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H13",
+      "set": "later",
+      "as_of": "2026-10-30",
+      "business": "AI 加速芯片",
+      "candidates": 5,
+      "pool_pages": 11,
+      "gold_pages": 3,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "688041.SH",
+          "source_id": "src:filing-38e0177906a207432512a988",
+          "page": 14,
+          "rank": {
+            "literal_bm25": 9,
+            "alias_bm25": 7,
+            "graph_first": 4
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          9
+        ],
+        "alias_bm25": [
+          7
+        ],
+        "graph_first": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "H14",
+      "set": "later",
+      "as_of": "2026-10-30",
+      "business": "AI 服务器",
+      "candidates": 5,
+      "pool_pages": 7,
+      "gold_pages": 4,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H15",
+      "set": "later",
+      "as_of": "2026-10-30",
+      "business": "存储设备与系统",
+      "candidates": 5,
+      "pool_pages": 15,
+      "gold_pages": 3,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "000938.SZ",
+          "source_id": "src:filing-42d0dec3e163249587eba5ca",
+          "page": 9,
+          "rank": {
+            "literal_bm25": 2,
+            "alias_bm25": 2,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          2
+        ],
+        "alias_bm25": [
+          2
+        ],
+        "graph_first": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "H16",
+      "set": "later",
+      "as_of": "2026-10-30",
+      "business": "光芯片",
+      "candidates": 5,
+      "pool_pages": 9,
+      "gold_pages": 2,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H17",
+      "set": "later",
+      "as_of": "2026-10-30",
+      "business": "不间断电源",
+      "candidates": 5,
+      "pool_pages": 6,
+      "gold_pages": 1,
+      "available_gold_pages": 0,
+      "page_trace": [],
+      "ranks": {
+        "literal_bm25": [],
+        "alias_bm25": [],
+        "graph_first": []
+      }
+    },
+    {
+      "id": "H18",
+      "set": "later",
+      "as_of": "2026-10-30",
+      "business": "大模型及服务",
+      "candidates": 5,
+      "pool_pages": 6,
+      "gold_pages": 2,
+      "available_gold_pages": 1,
+      "page_trace": [
+        {
+          "symbol": "002230.SZ",
+          "source_id": "src:filing-58d056ca7b2d22e9f7bcad8e",
+          "page": 5,
+          "rank": {
+            "literal_bm25": 1,
+            "alias_bm25": 3,
+            "graph_first": 1
+          }
+        }
+      ],
+      "ranks": {
+        "literal_bm25": [
+          1
+        ],
+        "alias_bm25": [
+          3
+        ],
+        "graph_first": [
+          1
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "仅比较初版图谱摘录的参考页排序，不比较全文答案。",
+    "目标页由原题库指定；其他有效出处不加分。题库已公开，属于事后诊断。"
+  ]
+}

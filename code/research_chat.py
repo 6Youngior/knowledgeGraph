@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from course_backtest import course_backtest
@@ -24,6 +25,7 @@ from llm_budget import TokenBudget
 from research_tools import CHINA
 from research_artifacts import views, warnings
 from research_supplements import supplement
+from research_trends import filing_trend
 
 
 class Message(BaseModel):
@@ -42,9 +44,13 @@ class Inspect(DatedRequest):
     arguments: dict
 
 
+DISCOVERY_LIMIT = 12
+
+
 class ResearchContext(DatedRequest):
     """Carried by the browser, validated against the archive before use; never a source of facts."""
-    stocks: list[str] = Field(max_length=6)
+    stocks: list[str] = Field(max_length=DISCOVERY_LIMIT)
+    comparison: list[str] | None = Field(default=None, min_length=2, max_length=DISCOVERY_LIMIT)
     business: str | None = Field(default=None, max_length=80)
     period_end: str | None = Field(default=None, pattern=r"^\d{4}-(?:06-30|12-31)$")
 
@@ -100,6 +106,8 @@ TOOLS = [
     tool("peer_financials", "按同一中报或年报比较同行的归母净利率、行情及原文。未指定公司时 stocks 传空数组。",
          business={"type": "string"}, period_end={"type": "string", "description": "YYYY-06-30 或 YYYY-12-31"},
          stocks={**STOCKS, "minItems": 0}),
+    tool("filing_trend", "查指定一至三家公司的同比营收、归母利润与归母净利率变化，只对比同一类型报告。",
+         stocks={**STOCKS, "maxItems": 3}, period_end={"type": "string", "description": "YYYY-06-30 或 YYYY-12-31"}),
     tool("filing_metrics", "按公司简称或代码查最近披露的合并报表营收、归母净利润和证据。", stocks=STOCKS),
     tool("backtest", "查看研究日之前已结束的模拟回测、成本、净收益和最大回撤。"),
     tool("benchmark", "查课程评测归档：Codex、RAG、图谱的准确率和同质量查档成本。"),
@@ -151,7 +159,9 @@ class ResearchTurn:
             return
         if context.as_of != self.cutoff:
             raise HTTPException(422, "研究日期不同，请清空旧的对话上下文。")
-        if (any(s not in self.graph.companies for s in context.stocks)
+        if (any(s not in self.graph.companies for s in context.stocks + (context.comparison or []))
+                or (context.comparison and (not set(context.stocks) <= set(context.comparison)
+                                            or len(set(context.comparison)) != len(context.comparison)))
                 or context.business not in {None, *(r["label"] for r in self.graph.categories.values())}
                 or (context.period_end and context.period_end > self.cutoff)):
             raise HTTPException(422, "上轮研究对象或报告期不在可查询范围。")
@@ -169,7 +179,10 @@ class ResearchTurn:
             stocks = [r["symbol"] for r in data["rows"]]
         else:
             stocks = self.graph.resolve_symbols(args["stocks"])
-        self.context = {"as_of": self.cutoff, "stocks": stocks[:6]}
+        previous = self.context.get("comparison", self.context["stocks"])
+        self.context = {"as_of": self.cutoff, "stocks": stocks[:DISCOVERY_LIMIT]}
+        if len(stocks) == 1 and len(previous) > 1 and stocks[0] in previous:
+            self.context["comparison"] = previous
         if "business" in args:
             value = args["business"].strip()
             self.context["business"] = self.graph.categories.get(value, {}).get("label", value)
@@ -216,17 +229,24 @@ class ResearchTurn:
         self.evidence[(symbol, source["url"], source["page"], source["quote"])] = source
         return source
 
+    def price_window_available(self):
+        # Weekends within the archive use the most recent trading date (explicit in the response).
+        # Outside the archive, show dated reports but do not recycle the last quote.
+        return self.cutoff <= (self.market.forecast.get("market_as_of") or "") and bool(self.market.comparison_dates())
+
     def peer_financials(self, business, period_end, symbols):
         if not isinstance(period_end, str) or period_end > self.cutoff:
             raise ValueError("报告期超过研究日")
         data = historical_peer_financial_review(
-            self.data_dir, self.cutoff, business, self.cutoff, period_end, symbols or None, graph=self.graph)
+            self.data_dir, self.cutoff, business, self.cutoff, period_end, symbols or None, graph=self.graph,
+            include_prices=self.price_window_available())
         output = {k: data[k] for k in ("as_of", "business", "period_end", "start_date", "end_date")}
+        output["price_window_available"] = data["end_date"] is not None
         output["metric"] = "整家公司合并报表归母净利润 / 营业收入 × 100%，非某业务利润率"
         output["without_evidence"] = data["without_evidence"] if symbols else []
         for group in ("ranked", "without_financials"):
             output[group] = []
-            for row in data[group][:6]:
+            for row in data[group][:DISCOVERY_LIMIT]:
                 symbol = row["symbol"]
                 item = {k: row[k] for k in ("name", "symbol", "five_day_change_pct")}
                 item["business_source"] = self.cite(symbol, row["evidence"])
@@ -239,12 +259,17 @@ class ResearchTurn:
                 else:
                     item["reason"] = row["reason"]
                 output[group].append(item)
-        output["truncated"] = any(len(data[k]) > 6 for k in ("ranked", "without_financials"))
+        output["eligible_count"] = len(data["ranked"]) + len(data["without_financials"])
+        output["truncated"] = any(len(data[k]) > DISCOVERY_LIMIT for k in ("ranked", "without_financials"))
         return output
 
     def unavailable(self, name):
-        dates = (self.market.dates()["dates"] if name == "compare_forecast"
-                 else self.market.comparison_dates() if name in {"peer_financials", "peer_evidence"} else [])
+        try:
+            dates = (self.market.dates()["dates"] if name == "compare_forecast"
+                     else self.market.comparison_dates() if name in {"peer_financials", "peer_evidence"} else [])
+        except (ValueError, TypeError, KeyError, OSError):
+            # The archive itself may be unavailable; a secondary date lookup must not mask that error.
+            dates = []
         return {"error": "参数不合法或无归档，不得更改研究日。核对业务全称、股票简称与报告期。",
                 "as_of": self.cutoff, "recent_visible_dates": dates[-5:]}
 
@@ -279,6 +304,33 @@ class ResearchTurn:
                 row["max_drawdown_pct"] = round(100 * worst, 6)
         return {**values, "lookback": lookback, "full_calendar": complete}
 
+    def coverage(self, memberships, forecast_available):
+        # These denominators answer different questions despite sharing a fixed universe.
+        pool = self.graph.companies
+
+        def coverage_row(title, present):
+            missing = sorted(row["name"] for symbol, row in pool.items() if symbol not in present)
+            return {"dimension": title, "count": len(pool) - len(missing), "missing": missing}
+
+        rows = [coverage_row("业务披露", memberships)]
+        if forecast_available:
+            predictions = self.market.predict(self.cutoff, include_context=False)["predictions"]
+            paired = {r["symbol"] for r in predictions if all(
+                r.get(k, [None])[-1] is not None for k in ("forecast_pct", "price_volume_forecast_pct"))}
+            rows.append(coverage_row("两种五日预测均有值", paired))
+        periods = {}
+        for symbol in pool:
+            filings = filing_financials(self.data_dir, symbol, self.cutoff, 1, latest=self.cutoff)["reports"]
+            if filings:
+                report = filings[0]
+                complete = periods.setdefault(report["period_end"], set())
+                if {"revenue", "parent_net_profit"} <= {fact["metric"] for fact in report["values"]}:
+                    complete.add(symbol)
+        if periods:
+            period = max(periods)
+            rows.append(coverage_row(period + " 营收及归母净利润", periods[period]))
+        return rows
+
     def execute(self, name, args):
         if not isinstance(args, dict) or name not in SCHEMA or set(args) != SCHEMA[name]:
             raise ValueError("工具参数不合法")
@@ -293,6 +345,7 @@ class ResearchTurn:
             groups.sort(key=lambda row: (-row["count"], row["business"]))
             return {"as_of": self.cutoff, "pool_size": len(self.graph.companies), "covered": len(memberships),
                     "scope": "固定 AI 相关 A 股样本，非全市场。公司可出现在多个细分业务，未命中不等于未经营。",
+                    "coverage": self.coverage(memberships, self.cutoff in dates),
                     "evidence_days": EVIDENCE_DAYS, "businesses": groups, "forecast_days": len(dates),
                     "forecast_available": self.cutoff in dates, "recent_visible_dates": dates[-5:]}
         if name == "backtest":
@@ -305,9 +358,12 @@ class ResearchTurn:
             if not isinstance(business, str) or not 1 <= len(business) <= 80:
                 raise ValueError("业务名称无效")
         if name == "peer_evidence":
-            result = historical_peer_review(self.graph, self.market, business, self.cutoff)
+            result = historical_peer_review(self.graph, self.market, business, self.cutoff,
+                                            include_prices=self.price_window_available())
             return [{"name": row["name"], "past_5d_pct": row["five_day_change_pct"],
-                     "source": self.cite(row["symbol"], row["evidence"])} for row in result["ranked"][:12]]
+                     "price_window_available": result["end_date"] is not None,
+                     "start_date": result["start_date"], "end_date": result["end_date"],
+                     "source": self.cite(row["symbol"], row["evidence"])} for row in result["ranked"][:DISCOVERY_LIMIT]]
         stocks = args["stocks"]
         minimum = 0 if name == "peer_financials" else 1
         if not isinstance(stocks, list) or not minimum <= len(stocks) <= 6 or not all(
@@ -324,16 +380,29 @@ class ResearchTurn:
                     "without_evidence": [r["name"] for r in rows if not r["sources"]]}
         if name == "peer_financials":
             return self.peer_financials(business, args["period_end"], symbols)
+        if name == "filing_trend":
+            if len(stocks) > 3:
+                raise ValueError("最多三家")
+            return filing_trend(self.data_dir, self.cutoff, self.graph.companies, symbols, args["period_end"], self.cite)
         if name == "filing_metrics":
-            result = []
+            rows = []
             for symbol in symbols:
-                reports = filing_financials(self.data_dir, symbol, self.cutoff, 1, latest=self.cutoff)["reports"]
-                for report in reports:
-                    for fact in report["values"]:
+                reports = filing_financials(self.data_dir, symbol, self.cutoff, 8, latest=self.cutoff)["reports"]
+                latest = reports[0] if reports else None
+                row = {"symbol": symbol, "name": self.graph.companies[symbol]["name"],
+                       "period": latest["period_end"] if latest else None,
+                       "available_at": latest["available_at"] if latest else None,
+                       "available_periods": [r["period_end"] for r in reports],
+                       "revenue": None, "parent_net_profit": None}
+                if latest:
+                    for fact in latest["values"]:
                         if fact["metric"] in ("revenue", "parent_net_profit"):
-                            result.append({"period": report["period_end"], "metric": fact["label"],
-                                           "amount_cny": fact["amount_cny"], "source": self.cite(symbol, {**report, **fact})})
-            return result
+                            row[fact["metric"]] = {"amount_cny": fact["amount_cny"],
+                                                  "source": self.cite(symbol, {**latest, **fact})}
+                rows.append(row)
+            periods = {r["period"] for r in rows if r["period"]}
+            return {"rows": rows, "mixed_periods": len(periods) > 1,
+                    "basis": "各公司最新可查中报或年报。未命中仅指档案缺项，不代表该公司未披露。"}
         if name != "compare_forecast":
             raise ValueError("工具未注册")
         forecast = self.market.predict(self.cutoff, symbols=symbols, include_context=False)
@@ -345,7 +414,8 @@ class ResearchTurn:
             sources = self.businesses(symbol)
             rows.append({"name": item["name"], "symbol": symbol, "graph_5d_pct": item.get("forecast_pct", [None])[-1],
                          "price_volume_5d_pct": item.get("price_volume_forecast_pct", [None])[-1], "sources": sources})
-        return {"archived_forecast_only": True, "as_of": self.cutoff, "rows": rows, "missing": forecast["without_forecast"]}
+        return {"archived_forecast_only": True, "as_of": self.cutoff, "rows": rows, "missing": forecast["without_forecast"],
+                "basis": "历史重建的五日预测，当前前复权、固定样本。所附财报供查证业务，不代表原模型采用了这些具体条目。"}
 
     def respond(self, history, complete):
         categories = "、".join(row["label"] for row in self.graph.categories.values())
@@ -358,7 +428,10 @@ class ResearchTurn:
             "先用中文直接回答，再列可核实证据，标明公司、财报名和页码。未覆盖或没有证据须明确说。"
             "五日预测为当日收盘归档模拟，不是实时预测或涨跌概率。并列给出图谱模型与量价模型，说明排名分歧。"
             "查公司共同业务用 business_graph，严禁把同业关系解读为供货、交易或因果关系。"
+            "同行工具 price_window_available 为假时只解读财报，不得将缺少行情解读为零涨幅。所附业务证据不是预测归因。"
             "查过去行情用 market_history；基于归档前复权快照，注明实际区间。缺失项不可按零计算。"
+            "最近披露营收或归母净利润用 filing_metrics；比较或作图时把涉及的公司合在一次查询，注明报告期不一致时不能排名。"
+            "同比增长用 filing_trend，只比较同报告期的两年，不用相邻半年代替，缺失的数值不可自行估算。"
             "同业利润率必须调用 peer_financials，直接用工具给的归母净利率。缺报表与无业务证据分列，"
             "不要把公司利润率说成业务利润率。如果档案缺失，告知研究日及可查日期。"
             "回测只报告已结束的模拟区间，比较扣费净收益、回撤和同池等权，不保证盈利。"
@@ -369,11 +442,16 @@ class ResearchTurn:
         if self.context["stocks"] or self.context.get("business"):
             # No arbitrary history strings are promoted into instructions.
             context = {**self.context, "stocks": [self.graph.companies[s] for s in self.context["stocks"]]}
-            instruction += "上轮研究对象按展示顺序如下，仅用于消解指代、仍须查证：" + json.dumps(context, ensure_ascii=False)
+            if self.context.get("comparison"):
+                context["comparison"] = [self.graph.companies[s] for s in self.context["comparison"]]
+            instruction += "上轮研究对象 stocks 按展示顺序排列；若另有 comparison 则它保存之前比较的多家公司顺序。仅用于消解指代、仍须查证：" + json.dumps(context, ensure_ascii=False)
         messages = [{"role": "system", "content": instruction}, *[m.model_dump() for m in history]]
+        attempted = set()
         for step in range(MAX_STEPS):
             message = complete(messages, step == MAX_STEPS - 1 or len(self.tools) >= MAX_CALLS)
             calls = message.get("tool_calls") or []
+            if not isinstance(calls, list):
+                raise HTTPException(502, "模型工具格式有误，请检查接口兼容性。")
             if not calls:
                 answer = message.get("content")
                 if not isinstance(answer, str) or not answer.strip():
@@ -387,17 +465,36 @@ class ResearchTurn:
             if len(calls) + len(self.tools) > MAX_CALLS or step == MAX_STEPS - 1:
                 break
             # Retain only the assistant tool protocol, never provider-specific metadata.
-            messages.append({"role": "assistant", "content": message.get("content") or None, "tool_calls": calls})
+            clean = []
+            ids = set()
             for call in calls:
                 fn = call["function"]
-                name = fn["name"]
-                if name not in SCHEMA:
+                name, raw, key = fn["name"], fn["arguments"], call["id"]
+                if call.get("type") != "function" or name not in SCHEMA:
                     raise HTTPException(502, "模型请求了未开放的工具。")
+                if (not isinstance(key, str) or not key.strip() or len(key) > 256 or key in ids
+                        or not isinstance(raw, str) or len(raw) > 1000):
+                    raise HTTPException(502, "模型工具编号或参数格式有误。")
+                ids.add(key)
+                clean.append({"type": "function", "id": key, "function": {"name": name, "arguments": raw}})
+            messages.append({"role": "assistant", "content": None, "tool_calls": clean})
+            for call in clean:
+                fn = call["function"]
+                name = fn["name"]
                 try:
-                    payload = self.run(name, json.loads(fn["arguments"]))
+                    args = json.loads(fn["arguments"])
+                    lookup = (name, json.dumps(args, sort_keys=True))
+                    if lookup in attempted:
+                        raise HTTPException(502, "模型重复请求同一份资料，已停止重复查询。")
+                    attempted.add(lookup)
+                    payload = self.run(name, args)
                     ok = True
                 except (ValueError, TypeError, KeyError, OSError):
                     payload = self.unavailable(name)
+                    if name == "compare_forecast":
+                        note = f"{self.cutoff} 未取得所请求的预测，其他查证结果不能替代该日预测。"
+                        if note not in self.warnings:
+                            self.warnings.append(note)
                     ok = False
                 self.tools.append({"name": name, "ok": ok})
                 messages.append({"role": "tool", "tool_call_id": call["id"],
@@ -436,7 +533,10 @@ def provider(client, budget):
         except Exception:
             budget.uncertain(key)
             raise
-        return result["choices"][0]["message"]
+        choice = result["choices"][0]
+        if choice.get("finish_reason") == "length":
+            raise HTTPException(502, "模型输出已截断，请缩小问题范围或提高 LLM_MAX_OUTPUT_TOKENS。")
+        return choice["message"]
 
     return complete
 
@@ -448,14 +548,20 @@ def chat_router(data_dir: Path, *, transport=None, budget_path=None):
     @router.get("/status")
     def readiness(request: Request):
         local_request(request)
-        return status()
+        try:
+            companies = GraphHistory.for_peer_research(data_dir).companies
+            universe = [{"symbol": s, "name": companies[s]["name"]} for s in sorted(companies)]
+        except (KeyError, ValueError, TypeError, OSError):
+            return {"available": False, "reason": "无法读取本地研究图谱，请核对归档版本。", "universe": []}
+        return {**status(), "universe": universe}
 
     def checked_date(body: DatedRequest):
         cutoff = body.as_of
         try:
             today = datetime.now(CHINA).date()
             ceiling = min(today, date.fromisoformat(os.getenv("FINGRAPH_AS_OF") or today.isoformat()))
-            if date.fromisoformat(cutoff) > ceiling:
+            day = date.fromisoformat(cutoff)
+            if day > ceiling or (day - date.min).days < EVIDENCE_DAYS:
                 raise ValueError
         except ValueError:
             raise HTTPException(422, "研究日无效或超过当前研究时点。") from None
@@ -468,7 +574,10 @@ def chat_router(data_dir: Path, *, transport=None, budget_path=None):
         cutoff = checked_date(body)
         if body.tool not in SCHEMA or len(json.dumps(body.arguments, ensure_ascii=False)) > 1000:
             raise HTTPException(422, "请选择已开放的工具并提供简短的查询参数。")
-        turn = ResearchTurn(data_dir, cutoff)
+        try:
+            turn = ResearchTurn(data_dir, cutoff)
+        except (KeyError, TypeError, ValueError, OSError):
+            raise HTTPException(503, "研究档案读取失败，请核对本地数据文件与图谱版本。") from None
         try:
             data = turn.run(body.tool, body.arguments)
         except (KeyError, TypeError, ValueError, OSError):
@@ -492,15 +601,33 @@ def chat_router(data_dir: Path, *, transport=None, budget_path=None):
             raise HTTPException(422, "请从用户消息开始并交替提供简短历史，最后一条必须是用户问题。")
         if not slot.acquire(blocking=False):
             raise HTTPException(429, "已有研究请求在执行，请稍后重试。")
+        turn = None
+
+        def failure(code, detail):
+            # Only deterministic results may survive a failed synthesis, never unfinished model prose.
+            body = {"detail": detail}
+            if turn is not None and any(t["ok"] for t in turn.tools):
+                body["partial"] = turn.result()
+            return JSONResponse(status_code=code, content=body)
+
         try:
             turn = ResearchTurn(data_dir, cutoff)
             turn.restore_context(body.research_context)
             with httpx.Client(timeout=httpx.Timeout(60, connect=8), trust_env=False, transport=transport) as client:
                 return turn.respond(body.messages, provider(client, TokenBudget(budget_path)))
+        except HTTPException as error:
+            return failure(error.status_code, error.detail)
         except httpx.TimeoutException:
-            raise HTTPException(504, "模型服务超时，请稍后重试。") from None
+            return failure(504, "模型服务超时，请稍后重试。")
+        except httpx.HTTPStatusError as error:
+            status_code = error.response.status_code
+            if status_code in (401, 403):
+                return failure(502, "模型接口拒绝访问，请检查服务授权和模型权限。")
+            if status_code == 429:
+                return failure(429, "模型接口限流或额度不足，请稍后重试或核对账户。")
+            return failure(502, "模型接口请求失败，请检查模型服务及工具调用支持。")
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError, OSError, sqlite3.Error):
-            raise HTTPException(502, "研究服务暂不可用，请检查本地档案、模型接口和工具调用支持。") from None
+            return failure(502, "研究服务暂不可用，请检查本地档案、模型接口和工具调用支持。")
         finally:
             slot.release()
 

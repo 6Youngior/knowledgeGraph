@@ -23,7 +23,7 @@ def historical_business_snapshot(data_dir: Path, ceiling: str, as_of: str, symbo
 
 def historical_peer_review(graph: GraphHistory, market: ForecastReplay, category: str,
                            as_of: str, candidates: list[str] | None = None,
-                           filing_evidence: dict[str, dict] | None = None) -> dict:
+                           filing_evidence: dict[str, dict] | None = None, *, include_prices: bool = True) -> dict:
     category = category.strip()
     if category not in graph.categories:
         category = next((entry["id"] for entry in graph.categories.values() if entry["label"] == category), "")
@@ -32,7 +32,10 @@ def historical_peer_review(graph: GraphHistory, market: ForecastReplay, category
     symbols = list(graph.companies) if candidates is None else list(dict.fromkeys(candidates))
     if not symbols or any(symbol not in graph.companies for symbol in symbols):
         raise ValueError("请提供研究池内的证券代码。")
-    market_window = market.closing_prices(as_of, symbols)
+    # A research client can request the document-only join outside the price calendar.
+    # Keep the requested date; never silently substitute a different market window.
+    market_window = (market.closing_prices(as_of, symbols) if include_prices else
+                     {"start_date": None, "end_date": None, "closes": dict.fromkeys(symbols)})
     evidence = graph.business_evidence(as_of, category, symbols)
     if filing_evidence:
         if not set(filing_evidence) <= set(symbols):
@@ -77,10 +80,11 @@ def join_peer_financials(peers, period_end, find_report):
 
 def historical_peer_financial_review(data_dir: Path, ceiling: str, business: str, as_of: str,
                                      period_end: str, candidates: list[str] | None = None,
-                                     *, graph: GraphHistory | None = None) -> dict:
+                                     *, graph: GraphHistory | None = None, include_prices: bool = True) -> dict:
     period_end = reporting_period(period_end)
     graph = graph if graph is not None else GraphHistory.for_peer_research(data_dir)
-    peers = historical_peer_review(graph, ForecastReplay(data_dir, ceiling), business, as_of, candidates)
+    peers = historical_peer_review(graph, ForecastReplay(data_dir, ceiling), business, as_of, candidates,
+                                   include_prices=include_prices)
 
     def find_report(symbol):
         result = filing_financials(data_dir, symbol, as_of, 1, latest=ceiling, period_end=period_end)

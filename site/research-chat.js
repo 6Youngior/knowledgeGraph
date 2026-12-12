@@ -1,179 +1,368 @@
 (() => {
   "use strict";
-  const id = (name) => document.getElementById(name);
-  const form = id("chat-form");
-  if (!form) return;
-  const status = id("chat-status"), date = id("chat-as-of"), question = id("chat-question");
-  const send = id("chat-send"), clear = id("chat-clear"), log = id("chat-transcript");
-  const empty = id("chat-empty"), feedback = id("chat-feedback");
-  const prompts = [...document.querySelectorAll("[data-chat-question]")];
-  const toolLabels = {
-    historical_peer_review: "历史同业", historical_peer_financial_review: "同业财务",
-    five_day_forecast: "五日预测", course_backtest: "扣费回测", course_evidence: "课程对照",
-    peer_evidence: "历史同业", compare_forecast: "预测与量价基线", filing_metrics: "财务指标",
-    peer_financials: "同业财务", backtest: "扣费回测", benchmark: "课程对照",
-  };
-  let enabled = false, busy = false, history = [], researchDay = date.value;
-
-  function buttons() {
-    send.disabled = !enabled || busy || !date.value || !question.value.trim();
-    question.disabled = busy;
-    date.disabled = busy;
-    clear.disabled = busy;
-    prompts.forEach((button) => { button.disabled = busy; });
+  const { el, iso, pct } = window.FinView;
+  const { prose, open, clear, snapshot, button } = window.FinResults;
+  const id = name => document.getElementById(name);
+  const form=id("chat-form"), day=id("chat-as-of"), status=id("chat-status"), question=id("chat-question");
+  const transcript=id("chat-transcript"), viewport=id("chat-viewport"), empty=id("chat-empty");
+  const submit=id("chat-send"), stop=id("chat-stop"), toggle=id("change-mode"), feedback=id("chat-feedback");
+  const choice=id("tool-choice"), edit=id("edit-args"), dialog=id("tool-options");
+  const prompts=[...document.querySelectorAll("[data-chat-question]")];
+  const toolNames = Object.fromEntries([...choice.options].map(opt=>[opt.value,opt.textContent]));
+  toolNames.filing_trend="同口径同比";
+  const lookup = name => Object.hasOwn(toolNames,name) ? toolNames[name] : "研究工具";
+  const stockTools=["business_graph","compare_forecast","market_history","filing_metrics"];
+  const noArgs=["benchmark","backtest","research_scope"];
+  let currentDay=day.value, companies=[], businesses=[], selected=[], history=[], context, running;
+  let business="", period="", days=20, live=false, ready=false, offline=true;
+  const names=stocks=>stocks.map(symbol=>companies.find(c=>c.symbol===symbol)?.name || symbol).join("、");
+  let workingSelection=[];
+  const uiDate=()=>day.value && iso(day.value) && day.validity.valid;
+  function optionsLabel() {
+    const tool=choice.value;
+    if (noArgs.includes(tool)) return "按研究日筛选";
+    if (tool==="peer_evidence") return business || "选择业务";
+    if (tool==="peer_financials") return [business,period].filter(Boolean).join(" · ") || "选择报告期";
+    return (names(selected)||"选择公司") + (tool==="market_history" ? " · "+days+" 日" : "");
   }
-
+  function sync() {
+    const working=Boolean(running), tool=choice.value;
+    day.disabled=working;
+    id("chat-clear").disabled=working;
+    submit.disabled=working || !ready || !uiDate() || (!offline && (!live || !question.value.trim()));
+    question.disabled=working || offline;
+    id("model-compose").hidden=offline;
+    id("inspect-compose").hidden=!offline;
+    stop.hidden=!working;
+    submit.hidden=working;
+    submit.textContent=offline ? "查证 ↑" : "发送问题 ↑";
+    status.textContent=!ready ? "检查连接…" : offline ? "离线查证" : "模型对话";
+    status.dataset.mode=offline ? "archive" : "live";
+    toggle.hidden=!live;
+    toggle.disabled=working;
+    toggle.textContent=offline?"切回对话":"直接查证";
+    choice.disabled=working;
+    edit.disabled=working;
+    edit.hidden=!offline || noArgs.includes(tool);
+    edit.textContent=optionsLabel() + " ▾";
+    edit.title=optionsLabel();
+    id("args-note").hidden=!noArgs.includes(tool);
+    prompts.forEach(b=>b.disabled=!ready||working);
+    document.querySelectorAll("[data-case],#folio-case,#case-select").forEach(b=>b.disabled=working);
+    id("jump-compose").textContent=offline?"查证 ↓":"提问 ↓";
+  }
+  function hint() {
+    feedback.textContent = offline ? "只读本地归档，不调用语言模型。" : "Enter 发送，Shift + Enter 换行。发送会调用已配置的模型。";
+  }
   function reset() {
-    history = [];
-    log.replaceChildren();
-    empty.hidden = false;
-    researchDay = date.value;
-    feedback.textContent = "";
-    buttons();
+    currentDay=day.value;
+    history=[]; context=undefined;
+    empty.hidden=false;
+    transcript.replaceChildren();
+    clear();
+    hint(); sync();
   }
-
-  function row(role, text, payload = {}) {
-    const block = document.createElement("article");
-    block.className = "research-turn " + role;
-    const label = document.createElement("h3");
-    label.textContent = role === "user" ? "你的问题" : "FinGragh Agent";
-    const body = document.createElement("p");
-    body.className = "research-answer";
-    body.textContent = text;
-    block.append(label, body);
-    const toolNames = [...new Set((Array.isArray(payload.tools) ? payload.tools : [])
-      .map((tool) => tool?.name)
-      .filter((name) => typeof name === "string" && /^[a-z_]{2,64}$/.test(name)))];
-    if (toolNames.length) {
-      const tools = document.createElement("p");
-      tools.className = "research-tools";
-      tools.textContent = "本轮调用：" + toolNames.map((name) => toolLabels[name] || name).join(" · ");
-      block.append(tools);
-    }
-    if (Array.isArray(payload.evidence) && payload.evidence.length) {
-      const details = document.createElement("details");
-      const summary = document.createElement("summary");
-      summary.textContent = "财报出处";
-      details.append(summary);
-      const sources = document.createElement("ul");
-      const seen = new Set();
-      for (const item of payload.evidence) {
-        let url;
-        try { url = new URL(item?.url); } catch { continue; }
-        if (url.protocol !== "https:" || url.hostname !== "static.cninfo.com.cn" ||
-          !Number.isInteger(item.page) || item.page < 1 ||
-          typeof item.available_at !== "string" || item.available_at > researchDay) continue;
-        url.hash = "page=" + item.page;
-        if (seen.has(url.href)) continue;
-        seen.add(url.href);
-        const source = document.createElement("li"), link = document.createElement("a");
-        link.href = url.href;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = `${item.symbol ? item.symbol + " · " : ""}${item.title || "财报"} · 第 ${item.page} 页 · ${item.available_at} ↗`;
-        source.append(link);
-        if (typeof item.quote === "string" && item.quote.trim()) {
-          const excerpt = document.createElement("p");
-          excerpt.className = "research-source-quote";
-          excerpt.textContent = item.quote.replace(/\s+/g, " ").trim();
-          source.append(excerpt);
-        }
-        sources.append(source);
-      }
-      if (seen.size) {
-        details.append(sources);
-        block.append(details);
-      }
-    }
-    empty.hidden = true;
-    log.append(block);
-    id("chat-viewport").scrollTop = id("chat-viewport").scrollHeight;
-    return block;
+  function focusInput() {
+    const control=offline ? choice : question;
+    control.focus({preventScroll:true});
+    form.scrollIntoView({block:"nearest"});
   }
-
-  async function check() {
-    try {
-      const response = await fetch("/api/research/chat/status", { cache: "no-store" });
-      if (!response.ok) throw Error();
-      const config = await response.json();
-      enabled = config.available === true;
-      status.textContent = enabled ? "对话已配置" : "仅归档回放可用";
-      status.dataset.mode = enabled ? "live" : "archive";
-      if (!enabled) {
-        feedback.textContent = "当前不调用模型。选择上方问题，直接查看归档依据。";
-        status.title = config.reason || "";
-      }
-    } catch {
-      status.textContent = "对话服务未连接";
-      feedback.textContent = "可先用下方离线回放。";
-    }
-    buttons();
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!enabled || busy || !form.reportValidity()) return;
-    if (date.value !== researchDay) reset();
-    const text = question.value.trim();
-    if (!text) return;
-    const user = { role: "user", content: text };
-    // Keep recent complete turns only. The server owns tool permissions and date limits.
-    const recent = history.slice(-8);
-    while (recent.reduce((length, item) => length + item.content.length, text.length) > 15000) {
-      recent.splice(0, 2);
-    }
-    const messages = [...recent, user];
-    const pending = row("user", text);
-    busy = true;
-    feedback.textContent = "正在研究，Agent 会按问题选择工具…";
-    question.value = "";
-    buttons();
-    try {
-      const response = await fetch("/api/research/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ as_of: researchDay, messages }),
-        signal: AbortSignal.timeout(180000),
-      });
-      const payload = await response.json();
-      if (!response.ok || typeof payload.answer !== "string" || !payload.answer.trim()) {
-        throw Error(typeof payload.detail === "string" ? payload.detail : "未收到答案，请重试。");
-      }
-      history = [...messages, { role: "assistant", content: payload.answer.slice(0, 4000) }];
-      row("assistant", payload.answer, payload);
-      feedback.textContent = "可以按同一个研究日继续追问。";
-    } catch (error) {
-      pending.remove();
-      empty.hidden = Boolean(history.length);
-      question.value = text;
-      feedback.textContent = error.name === "TimeoutError" ? "本轮超时，问题已保留。" :
-        "本轮未完成，问题已保留。" + (error.message || "");
-    } finally {
-      busy = false;
-      buttons();
-    }
+  const mobile=()=>window.matchMedia("(max-width:960px)").matches;
+  document.addEventListener("fin:case",({detail:{state,info}})=>{
+    if (state.loading || state.error) return;
+    if (empty.hidden || question.value || running) return;
+    selected=info.symbols.slice();
+    business=info.product;
+    sync();
   });
-  question.addEventListener("input", buttons);
-  date.addEventListener("change", () => {
-    const hadHistory = history.length > 0;
-    reset();
-    if (hadHistory) feedback.textContent = "已切换研究日，开始新对话，避免混入别的日期的证据。";
-  });
-  clear.addEventListener("click", () => { reset(); question.value = ""; buttons(); question.focus(); });
-  prompts.forEach((button) => button.addEventListener("click", () => {
-    if (!enabled) {
-      const target = { "2026-08-24":"cutoff-title", "2026-11-12":"backtest-title" }[button.dataset.chatDate];
-      if (!target) id("folio-case").value = button.dataset.chatDate;
-      if (!target) id("folio-case").dispatchEvent(new Event("change"));
-      id(target || "dossier").scrollIntoView({ block:"center" });
+  function showStocks() {
+    const search=id("stock-filter").value.toLowerCase().trim();
+    const field=id("stock-options");
+    field.replaceChildren();
+    const refresh=()=>{
+      id("selected-stock-names").textContent = "已选 "+workingSelection.length+" / 6　"+names(workingSelection);
+      id("apply-settings").disabled = workingSelection.length===0;
+      field.querySelectorAll("input").forEach(input=>input.disabled=!input.checked && workingSelection.length>=6);
+    };
+    companies.filter(c=>(c.name+c.symbol).toLowerCase().includes(search)).forEach(c=>{
+      const label=el("label");
+      const box=el("input");
+      box.type="checkbox"; box.value=c.symbol; box.checked=workingSelection.includes(c.symbol);
+      box.onchange=()=>{
+        if (box.checked && !workingSelection.includes(c.symbol)) workingSelection.push(c.symbol);
+        if (!box.checked) workingSelection=workingSelection.filter(x=>x!==c.symbol);
+        refresh();
+      };
+      label.append(box,el("span","",c.name),el("small","",c.symbol)); field.append(label);
+    });
+    if (!field.childElementCount) field.append(el("p","","未找到匹配的样本公司。"));
+    refresh();
+  }
+  function periods() {
+    if (!uiDate()) return [];
+    const year=Number(day.value.slice(0,4)), values=[];
+    for(let y=year;y>=Math.max(year-5,2021);y--) {
+      for(const month of ["12-31","06-30"]) if (y+"-"+month<=day.value) values.push(y+"-"+month);
+    }
+    return values;
+  }
+  function configure() {
+    const tool=choice.value;
+    const wantStocks=stockTools.includes(tool), wantSector=["peer_evidence","peer_financials"].includes(tool);
+    if ((wantStocks && !companies.length) || (wantSector && !businesses.length)) {
+      feedback.textContent="未读取到公司目录，请重新载入页面或更换查证工具。";
       return;
     }
-    const prior = date.value;
-    date.value = button.dataset.chatDate;
-    if (date.value !== prior) reset();
-    question.value = button.dataset.chatQuestion;
-    buttons();
-    question.focus();
+    id("tool-query-title").textContent=lookup(tool);
+    id("tool-hint").textContent=day.value+" · "+(wantStocks ? "选 1 至 6 家公司。研究日之后的披露不参与查证。" : "按当天已披露的信息确定同行，未披露的财务指标留空。");
+    id("lookback-field").hidden=tool!=="market_history";
+    id("tool-days").disabled=tool!=="market_history"; id("tool-days").value=days;
+    id("stocks-field").hidden=id("empty-stocks").hidden=!wantStocks;
+    id("business-field").hidden=!wantSector;
+    id("period-field").hidden=tool!=="peer_financials";
+    id("stock-filter").value="";
+    if (wantStocks) {
+      workingSelection=selected.slice(); showStocks();
+    } else {
+      id("tool-business").replaceChildren(...businesses.map(b=>new Option(b,b,false,b===business)));
+      id("tool-period").replaceChildren(...periods().map(p=>new Option(p,p,false,p===period)));
+      id("apply-settings").disabled=tool==="peer_financials" && !id("tool-period").value;
+    }
+    dialog.showModal();
+  }
+  edit.onclick=configure;
+  id("empty-stocks").onclick=()=>{ workingSelection=[]; showStocks(); };
+  id("stock-filter").oninput=showStocks;
+  id("dismiss-options").onclick=()=>dialog.close();
+  id("tool-settings").onsubmit=event=>{
+    event.preventDefault();
+    if (stockTools.includes(choice.value)) selected=workingSelection.slice(0,6);
+    else { business=id("tool-business").value; period=id("tool-period").value; }
+    if (choice.value==="market_history") days=Number(id("tool-days").value);
+    dialog.close(); sync(); submit.focus();
+  };
+  function argumentsFor(tool) {
+    if (stockTools.includes(tool)) {
+      if (!selected.length) return null;
+      return tool==="market_history" ? {stocks:selected,lookback:days} : {stocks:selected};
+    }
+    if (tool==="peer_evidence") return business ? {business} : null;
+    if (tool==="peer_financials") return business && period && period<=day.value ? {business,period_end:period,stocks:[]} : null;
+    return {};
+  }
+  function moveTo(row) {
+    requestAnimationFrame(()=>{
+      if (!row.isConnected) return;
+      viewport.scrollTop+=row.getBoundingClientRect().top-viewport.getBoundingClientRect().top;
+      if (mobile()) viewport.scrollIntoView({block:"nearest"});
+    });
+  }
+  function turn(role,title,content) {
+    const node=el("article","research-turn "+role);
+    node.append(el("h3","",title),content);
+    empty.hidden=true;
+    transcript.append(node);
+    return node;
+  }
+  function overview(payload,view,tool) {
+    const data=payload.data;
+    if (tool==="business_graph" && Array.isArray(data?.common_business) && data.common_business.length &&
+        data.common_business.every(x=>typeof x==="string")) return "共同披露的业务："+data.common_business.join("、")+"。";
+    if (tool==="compare_forecast" && Array.isArray(data?.rows)) {
+      const parts=data.rows.filter(r=>Number.isFinite(r?.graph_5d_pct)&&typeof r.name==="string")
+        .map(r=>r.name+" "+pct(r.graph_5d_pct));
+      if (parts.length) return "图谱与量价模型的第五日累计预测："+parts.join("、")+"。";
+    }
+    if (tool==="backtest" && Array.isArray(data?.closed_windows)) {
+      const parts=data.closed_windows.map(w=>{
+        const row=w?.rows?.find(r=>r?.id==="with_graph");
+        return row ? w.year+" 年模拟区间："+pct(row.net_return_pct)+"，最大回撤 "+pct(row.max_drawdown_pct) : "";
+      }).filter(Boolean);
+      if (parts.length) return "图谱组合扣费后表现\n"+parts.join("\n");
+    }
+    const graph=view.artifacts.find(x=>x.type==="graph");
+    if (graph) return "查到 "+graph.nodes.filter(n=>n.kind==="company").length+" 家公司、"+graph.edges.length+" 条业务关系。";
+    if (view.artifacts.length) return view.artifacts.map(x=>x.title).join("；")+"。";
+    return view.entries.length ? "找到 "+view.entries.length+" 条原文。" : "这个研究日没有匹配的查证结果。";
+  }
+  function render(payload,req,partial=false) {
+    const view=snapshot(payload,req.body.as_of);
+    const title=partial?"已查证部分 · 模型中断":req.inspect?"离线查证":"FinGragh Agent";
+    const content=partial?el("p","research-answer","模型没有完成回答。下列数据来自已成功的工具。"):
+      req.inspect?el("p","research-answer",overview(payload,view,req.body.tool)):prose(payload.answer);
+    const row=turn("assistant",title,content);
+    const tools=Array.isArray(payload.tools)?payload.tools.slice(0,24):[];
+    if (tools.length) {
+      const trace=el("details","research-tools");
+      const succeeded=tools.filter(t=>t?.ok===true).length;
+      trace.append(el("summary","","工具调用 "+succeeded+"/"+tools.length+" 成功 · "+req.body.as_of));
+      const steps=el("ol");
+      tools.forEach(t=>steps.append(el("li","",lookup(t?.name)+(t?.ok===true?" · 成功":" · 未完成"))));
+      trace.append(steps);
+      row.append(trace);
+    }
+    view.warnings.forEach(text=>row.append(el("p","turn-warning",text)));
+    const actions=el("div","turn-actions");
+    if (view.entries.length || view.artifacts.length) {
+      const show=()=>open(view,req.label,partial);
+      const openButton=button("open-results","查看底稿 · "+view.artifacts.length+" 图表 / "+view.entries.length+" 条原文",()=>{
+        show();
+        id("tool-folio").querySelector(".folio-scroll").focus({preventScroll:true});
+        id("tool-folio").scrollIntoView({block:"nearest"});
+      });
+      actions.append(openButton);
+      show();
+    } else clear();
+    if (!partial && !req.inspect) {
+      const copy=button("copy-turn","复制回答",async()=>{
+        try {
+          await navigator.clipboard.writeText(payload.answer);
+          copy.textContent="已复制";
+          setTimeout(()=>copy.textContent="复制回答",1800);
+        } catch { feedback.textContent="浏览器未允许复制。可选中回答后手动复制。"; }
+      });
+      actions.append(copy);
+    }
+    row.append(actions);
+    moveTo(row);
+    return row;
+  }
+  function modelRequest(text) {
+    const recent=history.slice(-8);
+    while (recent.reduce((sum,item)=>sum+item.content.length,text.length)>15500) recent.splice(0,2);
+    const messages=[...recent,{role:"user",content:text}];
+    const body={as_of:day.value,messages};
+    if (context?.as_of===day.value) body.research_context=context;
+    return {inspect:false,body,label:text};
+  }
+  async function run(req) {
+    if (running || req.body.as_of!==day.value) return;
+    const controller=new AbortController();
+    const started=Date.now();
+    running=controller;
+    const user=turn("user",req.inspect?"本地查询":"你的问题",el("p","research-answer",req.label));
+    const working=el("p","pending-note",req.inspect?"正在读取本地归档…":"正在研究…");
+    user.append(working);
+    moveTo(user);
+    if (!req.inspect) question.value="";
+    feedback.textContent=req.inspect ? "只查询研究日可见的本地记录。" : "停止等待不会撤销已发送的请求。";
+    sync();
+    const interval=setInterval(()=>{
+      const elapsed=Math.floor((Date.now()-started)/1000);
+      working.textContent=(req.inspect?"正在读取归档":"等待模型与工具返回")+" · "+elapsed+" 秒";
+    },1000);
+    const timer=setTimeout(()=>controller.abort("timeout"),req.inspect?45000:180000);
+    try {
+      const response=await fetch("/api/research/chat"+(req.inspect?"/inspect":""),{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req.body),signal:controller.signal,
+      });
+      const data=await response.json().catch(()=>null);
+      if (controller.signal.aborted) throw Error();
+      if (!response.ok) {
+        if (!req.inspect && data?.partial?.as_of===req.body.as_of) render(data.partial,req,true);
+        const detail=typeof data?.detail==="string"?data.detail.slice(0,520):"研究请求未完成（"+response.status+"）。";
+        throw new Error(detail,{cause:"display"});
+      }
+      if (!data || (data.as_of!=null && data.as_of!==req.body.as_of) ||
+          (!req.inspect && (typeof data.answer!=="string" || !data.answer.trim()))) {
+        throw new Error("未收到当前研究日的有效结果。",{cause:"display"});
+      }
+      render(data,req);
+      if (!req.inspect) {
+        history=[...req.body.messages,{role:"assistant",content:data.answer.slice(0,5900)}];
+      }
+      if (data.research_context?.as_of===req.body.as_of) context=data.research_context;
+      feedback.textContent=req.inspect ? "查证完成。可切换工具或修改研究对象。" : "按相同研究日追问。切换日期会清空当前对话。";
+    } catch (error) {
+      if (!req.inspect) question.value=req.label;
+      const warning=controller.signal.aborted ? (controller.signal.reason==="timeout"?"请求等待超时。":"已停止等待。") :
+        error.cause==="display" ? error.message : "未能读取研究结果，请检查服务是否连接。";
+      const row=turn("failure","本轮未完成",el("p","turn-warning",warning));
+      const retry=button("retry-request",req.inspect?"再次查证":"重试原问题",()=>{
+        if (running) return;
+        // Never resubmit a stale multi-turn conversation or silently overwrite a draft.
+        if (!req.inspect) {
+          if (question.value.trim()!==req.label || offline) { feedback.textContent="已保留当前草稿。请切回模型对话并确认要发送的内容。"; return; }
+          form.requestSubmit();
+        } else run(req);
+      });
+      row.append(retry); moveTo(row);
+      feedback.textContent=req.inspect?"可调整参数后再查证。":"问题已保留，未写入模型对话历史。";
+    } finally {
+      clearInterval(interval); clearTimeout(timer); working.remove();
+      running=undefined; sync();
+    }
+  }
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if (running || !ready || !uiDate()) return;
+    if (currentDay!==day.value) reset();
+    if (offline) {
+      const args=argumentsFor(choice.value);
+      if (!args) { configure(); return; }
+      run({inspect:true,body:{as_of:day.value,tool:choice.value,arguments:args},
+        label:lookup(choice.value)+" · "+optionsLabel()+"\n"+day.value});
+    } else if (live && question.value.trim()) run(modelRequest(question.value.trim()));
+  };
+  stop.onclick=()=>running?.abort("cancel");
+  id("chat-clear").onclick=()=>{ question.value=""; reset(); focusInput(); };
+  day.addEventListener("change",()=>{
+    if (!uiDate()) { sync(); return; }
+    if (period>day.value) period="";
+    const hadTurns=transcript.childElementCount>0;
+    if (currentDay!==day.value) {
+      reset();
+      if (hadTurns) feedback.textContent="研究日已切换，对话与上一轮底稿已清空。";
+    }
+    sync();
+  });
+  day.oninput=sync;
+  choice.onchange=()=>{ if (choice.value==="peer_financials" && !period) period=periods()[0] || ""; sync(); };
+  question.oninput=sync;
+  question.onkeydown=e=>{
+    if (e.key!=="Enter" || e.shiftKey || e.isComposing || e.keyCode===229) return;
+    e.preventDefault();
+    if (!submit.disabled) form.requestSubmit();
+  };
+  toggle.onclick=()=>{ offline=!offline; hint(); sync(); focusInput(); };
+  id("jump-compose").onclick=focusInput;
+  prompts.forEach((b,index)=>b.onclick=()=>{
+    day.value=b.dataset.chatDate;
+    day.dispatchEvent(new Event("change"));
+    if (!offline) {
+      question.value=b.dataset.chatQuestion;
+      sync(); focusInput();
+      return;
+    }
+    choice.value=["compare_forecast","peer_financials","backtest"][index];
+    if (index===0) selected=["300499.SZ","603019.SH"];
+    if (index===1) { business="光模块"; period="2026-06-30"; }
+    sync(); form.requestSubmit();
+  });
+  document.querySelectorAll("[data-case]").forEach(b=>b.addEventListener("click",()=>{
+    if (empty.hidden && !running) {
+      day.value=b.dataset.case; reset();
+      const close=id("tool-folio"); if (!close.hidden) clear();
+    }
   }));
+  async function read(url) {
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try {
+      const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+      return response.ok ? await response.json() : {};
+    } catch { return {}; }
+    finally { clearTimeout(timer); }
+  }
+  async function check() {
+    sync();
+    const [config,options]=await Promise.all([read("/api/research/chat/status"),read("/api/stocks/peers/options")]);
+    live=config?.available===true;
+    companies=Array.isArray(options?.companies)?options.companies.filter(c=>typeof c?.name==="string" && typeof c.symbol==="string"):[];
+    businesses=Array.isArray(options?.categories)?options.categories.map(c=>c?.label).filter(s=>typeof s==="string"):[];
+    ready=true; offline=!live;
+    if (typeof config?.reason==="string") status.title=config.reason;
+    hint(); sync();
+  }
   check();
 })();

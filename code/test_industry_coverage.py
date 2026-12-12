@@ -1,3 +1,5 @@
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -21,6 +23,22 @@ class IndustryCoverageTests(unittest.TestCase):
                          [row["business"] for row in businesses if not row["members"]])
         self.assertEqual(report["pool_size"], report["issuers_with_visible_business"] +
                          len(report["issuers_without_current_evidence"]))
+
+    def test_windows_newline_conversion_does_not_invalidate_disclosures(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "final_graph"
+            shutil.copytree(DATA / "final_graph", folder)
+            original = folder / "research_graph.json"
+            if not original.is_file():
+                original = folder / "graph.json"
+            data = original.read_bytes()
+            original.write_bytes(data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+            graph = GraphHistory.for_peer_research(root)
+            self.assertIn("601138.SH", graph.business_evidence("2026-08-12", "ai-server"))
+            original.write_bytes(original.read_bytes().replace(b"688041.SH", b"688001.SH"))
+            with self.assertRaisesRegex(ValueError, "版本不一致"):
+                GraphHistory.for_peer_research(root)
 
     def test_recent_ai_server_evidence_has_correct_disclosure_boundary(self):
         graph = GraphHistory.for_peer_research(DATA)

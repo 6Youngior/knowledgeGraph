@@ -13,21 +13,57 @@
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/desk.css">
+  <link rel="stylesheet" href="/static/results.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
 
-  <header class="topbar" id="top">
-    <div class="desk-width topbar-inner">
-      <h1 class="wordmark"><a href="#agent" aria-label="FinGragh Agent 首页"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 27V6h24M4 17H17L28 6" stroke="currentColor" stroke-width="2"/><circle cx="4" cy="26" r="3.4" fill="currentColor"/><circle cx="17" cy="17" r="3.4" fill="currentColor"/><circle cx="27" cy="6" r="4" fill="#a33925"/></svg><span class="brand-fin">FinGragh</span> <em>Agent</em></a></h1>
-      <nav class="nav" aria-label="页面导航">
-        <a href="#agent">研究台</a><a href="#method">时序图谱</a><a href="#evidence">检索对照</a><a href="#backtest-title">收益与回撤</a><a href="#replay">行情回放</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="FinGragh Agent 知识图谱课程项目首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">FinGragh Agent</span>
+        <span class="brand-cn">知识图谱课程项目</span>
+      </a>
+      <nav class="nav" aria-label="章节导航">
+        <a href="#agent">研究台</a>
+        <a href="#method">时序图谱</a>
+        <a href="#evidence">检索对照</a>
+        <a href="#backtest-title">收益与回撤</a>
+        <a href="#replay">行情回放</a>
+        <a href="#reproduce">复现</a>
       </nav>
-      <a class="archive-link" href="#reproduce">资料与代码 ↗</a>
+      <div class="topbar-actions">
+        <a class="repo-link" href="https://github.com/6Youngior/knowledgeGraph" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a class="workbench-link" href="#agent">向 Agent 提问 ↓</a>
+      </div>
     </div>
   </header>
 
   <main id="main">
+    <section class="hero wrap" id="top">
+      <div class="hero-copy">
+        <h1><span class="brand-fin">FinGragh</span> <em>Agent</em></h1>
+        <p class="hero-cn">从财报证据到五日预测</p>
+        <p class="lede">给 Agent 一个历史交易日和一句自然语言问题。它查图谱、读财报、跑预测，并把证据标到原文页码。</p>
+
+        <div class="glance">
+          <div>
+            <span>任务</span>
+            <p>在 38 只 AI 相关 A 股里，按财报披露的业务找真正可比的同行，再给出五日预测。</p>
+          </div>
+          <div>
+            <span>方法</span>
+            <p>Agent 调度行情、图谱与财报工具；<b>时序业务图谱</b>只使用研究日已披露的证据。</p>
+          </div>
+          <div>
+            <span>结论</span>
+            <p>同业财务题与 BM25 查档对照，两组都答对的 7 题：图谱工具查 <b>65 页</b>，BM25 查 <b>118 页</b>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="desk desk-width" id="agent" aria-label="中国 AI 产业研究台">
       <div class="desk-title">
         <h2>中国 AI 产业研究台</h2>
@@ -46,6 +82,7 @@
             <label for="chat-as-of">研究日</label>
             <input type="date" id="chat-as-of" value="2026-10-12" required>
             <button type="button" id="chat-clear">＋ 新对话</button>
+            <button type="button" id="jump-compose">查证 ↓</button>
           </div>
           <div id="chat-viewport" tabindex="0" aria-label="当前对话">
             <div id="chat-empty">
@@ -59,16 +96,59 @@
             <div id="chat-transcript" class="research-thread" role="log" aria-label="研究对话" aria-live="polite"></div>
           </div>
           <form id="chat-form">
-            <label for="chat-question" class="sr-only">研究问题</label>
-            <textarea id="chat-question" name="question" rows="2" maxlength="1500" required placeholder="输入问题，查同行、读财报或比较预测…"></textarea>
+            <div id="model-compose" hidden>
+              <label for="chat-question" class="sr-only">研究问题</label>
+              <textarea id="chat-question" name="question" rows="2" maxlength="1500" placeholder="输入问题，查同行、读财报或比较预测…"></textarea>
+            </div>
+            <div id="inspect-compose">
+              <label class="sr-only" for="tool-choice">查询工具</label>
+              <select id="tool-choice">
+                <option value="business_graph">业务图谱与原文</option>
+                <option value="compare_forecast">五日预测</option>
+                <option value="market_history">历史走势与回撤</option>
+                <option value="filing_metrics">财报指标</option>
+                <option value="peer_evidence">细分业务同行</option>
+                <option value="peer_financials">同行净利率</option>
+                <option value="backtest">扣费回测</option>
+                <option value="benchmark">图谱与 RAG 对照</option>
+                <option value="research_scope">研究范围</option>
+              </select>
+              <button type="button" id="edit-args" aria-haspopup="dialog">选择公司…</button>
+              <span id="args-note" hidden>按研究日筛选</span>
+            </div>
             <div class="research-submit">
               <span id="chat-status" role="status">连接中…</span>
-              <button type="submit" id="chat-send" disabled>发送问题 ↑</button>
+              <button type="button" id="change-mode" hidden>离线查证</button>
+              <button type="submit" id="chat-send" disabled>查证 ↑</button>
+              <button type="button" id="chat-stop" hidden>停止等待</button>
             </div>
           </form>
           <div id="chat-feedback" role="status"></div>
+          <dialog id="tool-options" aria-labelledby="tool-query-title">
+            <form id="tool-settings">
+              <div class="settings-head">
+                <h3 id="tool-query-title">查证范围</h3>
+                <button type="button" id="dismiss-options" aria-label="关闭查证设置">×</button>
+              </div>
+              <p id="tool-hint"></p>
+              <label id="business-field">细分业务<select id="tool-business"></select></label>
+              <label id="period-field">共同报告期<select id="tool-period"></select></label>
+              <label id="lookback-field">回看交易日<input type="number" min="5" max="60" step="1" value="20" id="tool-days"></label>
+              <div id="stocks-field">
+                <label for="stock-filter" class="sr-only">按公司名或证券代码筛选</label>
+                <input type="search" id="stock-filter" autocomplete="off" placeholder="搜索简称或股票代码">
+                <div id="stock-options" role="group" aria-label="候选公司"></div>
+                <p id="selected-stock-names" role="status"></p>
+              </div>
+              <div class="settings-actions">
+                <button type="button" id="empty-stocks">清空选择</button>
+                <button type="submit" id="apply-settings">应用设置</button>
+              </div>
+            </form>
+          </dialog>
         </section>
 
+        <section id="tool-folio" class="tool-folio" aria-label="本轮研究底稿" hidden></section>
         <section id="dossier" class="folio" aria-label="案例研究底稿">
           <div class="plot-board">
             <div class="plot-heading">
@@ -86,15 +166,19 @@
                 <button type="button" data-compare="actual" aria-pressed="false" disabled>揭晓实际</button>
               </div>
             </div>
-            <div class="plot-key" id="plot-key"></div>
+            <div class="plot-key"><h3 id="plot-title">未来五日累计涨跌</h3>
+              <span class="sr-only" id="plot-key"></span>
+              <span id="plot-note">相对研究日收盘</span>
+            </div>
             <div id="plotter" aria-label="两家公司五日累计涨跌比较"></div>
             <div class="plot-footer">
-              <span id="plot-note">相对研究日收盘 · 累计涨跌</span>
+              <details id="chart-data"><summary>逐日数据</summary><div id="daily-data"></div></details>
+              <span id="series-source">来源：预测归档</span>
               <a href="#replay" class="plot-expand">查看历史行情 ↘</a>
             </div>
           </div>
           <section class="source-strip" aria-labelledby="path-heading">
-            <div class="source-title"><h3 id="path-heading">同行证据</h3><span id="path-caption">按披露日过滤</span></div>
+            <div class="source-title"><h3 id="path-heading">为什么把这两家公司放在一起？</h3><span id="path-caption">财报原文</span></div>
             <div id="source-path" aria-live="polite"></div>
           </section>
         </section>
@@ -376,7 +460,8 @@
 
   <script src="/static/ink.js" defer></script>
   <script src="/static/desk.js" defer></script>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/results.js" defer></script>
   <script src="/static/research-chat.js" defer></script>
+  <script src="/static/app.js" defer></script>
 </body>
 </html>

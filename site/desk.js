@@ -28,7 +28,9 @@
       path.append(which);
       const text = (edge.evidence || record.text || "").replace(/\s+/g," ").trim();
       const hit = Math.max(0,text.indexOf(info.keyword));
-      const start = Math.max(0,Math.min(hit - 18,text.length - 47));
+      const rough = Math.max(0,Math.min(hit - 18,text.length - 47));
+      const clean = text.indexOf("公司自成立以来");
+      const start = clean >= 0 && clean < hit && hit-clean < 30 ? clean : rough;
       const end = Math.min(text.length,start + 47);
       const excerpt = el("blockquote");
       excerpt.append(start ? "…" : "",text.slice(start,hit));
@@ -72,16 +74,26 @@
     const series = candidates.map((p,k) => {
       const values = actual ? state.outcome?.outcomes?.find(r=>r.symbol===p.symbol)?.actual_pct :
         mode === "price" ? p.price_volume_forecast_pct : p.forecast_pct;
-      const entry = el("div","key-stock");
-      const label = el("span","",p.name);
-      label.append(el("small","",p.symbol));
-      entry.append(label,el("strong","",pct(values?.[4])));
-      key.append(entry);
+      key.append(p.name + " " + p.symbol + " " + pct(values?.[4]) + " ");
       return {name:p.name,values:[0,...Array.from({length:5},(_,i)=>values?.[i] ?? null)]};
     });
     const title = actual ? "实际累计涨跌" : mode === "price" ? "仅量价预测" : "量价与图谱预测";
     $("plot-note").textContent = state.outcomeError || (state.outcomeLoading ? "读取归档行情…" : title + " · 相对研究日收盘");
-    plot(host,{labels:["收盘","T+1","T+2","T+3","T+4","T+5"],series,title,unit:"%",format:pct,dark:true});
+    $("plot-title").textContent = actual ? "五日实际涨跌" : "五日累计涨跌预测";
+    $("series-source").textContent = actual ? "来源：归档行情" : "来源：归档预测";
+    const dates = actual ? [state.caseKey,...(state.outcome?.dates || [])] : [];
+    const labels = Array.from({length:6},(_,i)=> /^\d{4}-\d\d-\d\d$/.test(dates[i]) ? dates[i].slice(5).replace("-","/") : i ? "T+"+i : "T");
+    plot(host,{labels,series,title,unit:"%",format:pct,editorial:true});
+    const table=el("table"), heading=table.createTHead().insertRow();
+    for (const label of ["交易日", ...series.map(s=>s.name)]) heading.append(el("th","",label));
+    const body=table.createTBody();
+    labels.forEach((label,i)=>{
+      const row=body.insertRow();
+      row.append(el("th","",label));
+      for (const s of series) row.append(el("td","",pct(s.values[i])));
+    });
+    $("daily-data").replaceChildren(table);
+    $("chart-data").hidden=false;
     tabs.forEach(t => {
       t.setAttribute("aria-pressed",String(t.dataset.compare===mode));
       t.disabled = t.dataset.compare==="actual" ? !state.forecast.outcome_available || state.outcomeLoading :
@@ -91,6 +103,7 @@
   }
   document.addEventListener("fin:case", ({detail:{state,info}}) => {
     const changed = previousDay !== state.caseKey;
+    if (changed) $("chart-data").open = false;
     if (changed || (!state.revealed && mode === "actual")) mode = "graph";
     previousDay = state.caseKey;
     $("folio-case").value = previousDay;
@@ -104,6 +117,10 @@
     const candidates = info.symbols.map(symbol=>state.forecast?.predictions?.find(r=>r.symbol===symbol));
     if (state.loading || state.error || !candidates.every(c=>Array.isArray(c?.forecast_pct))) {
       latest = null;
+      $("chart-data").hidden=true;
+      $("daily-data").replaceChildren();
+      $("plot-title").textContent = "五日累计涨跌预测";
+      $("series-source").textContent = "";
       $("plot-key").replaceChildren();
       $("source-path").replaceChildren();
       tabs.forEach(t=>{ t.disabled=true; });

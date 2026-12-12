@@ -30,7 +30,9 @@ def peer_graph_payload(data_dir: Path, *, include_refresh: bool = True) -> dict:
     base = json.loads(encoded)
     overlays = (PEER_DISCLOSURES, INDUSTRY_REFRESH) if include_refresh else (PEER_DISCLOSURES,)
     reports, observations = list(base["reports"]), list(base["observations"])
-    base_sha = hashlib.sha256(encoded).hexdigest()
+    # Older Windows clones may keep CRLF from before .gitattributes was added.
+    # Accept only newline normalization; any actual archive change must mismatch.
+    base_sha = hashlib.sha256(encoded.replace(b"\r\n", b"\n")).hexdigest()
     for overlay in overlays:
         update_path = folder / overlay
         if not update_path.is_file():

@@ -28,6 +28,12 @@ def business_graph(rows):
             "nodes": list(nodes.values()), "edges": list(edges.values())}
 
 
+def price_caption(window):
+    if not window["price_window_available"]:
+        return "当前研究日缺少五日行情窗口，仅展示可见财报"
+    return f"行情 {window['start_date']} 至 {window['end_date']}"
+
+
 def views(name, args, data):
     """Yield a compact set of typed views. Never fill missing values with zero."""
     company = ("name", "公司")
@@ -38,7 +44,7 @@ def views(name, args, data):
             return
         yield chart("bar", "第五日累计预测 · 收盘后归档", [r["name"] for r in rows],
                     [("图谱与量价", [r["graph_5d_pct"] for r in rows]),
-                     ("仅量价", [r["price_volume_5d_pct"] for r in rows])], "%", "归档预测 · 非实际收益")
+                     ("仅量价", [r["price_volume_5d_pct"] for r in rows])], "%", data["basis"])
         yield table("相同股票的模型分歧", [company, ("graph_5d_pct", "图谱与量价", "%"),
                     ("price_volume_5d_pct", "仅量价", "%"), ("delta", "差值", "百分点")],
                     [{**row, "delta": round(row["graph_5d_pct"] - row["price_volume_5d_pct"], 6)
@@ -48,6 +54,9 @@ def views(name, args, data):
         yield table("研究范围 · 固定样本而非全市场", [("pool_size", "样本公司", "家"),
                     ("covered", "有可见业务证据", "家"), ("forecast_days", "归档预测日", "天"),
                     ("evidence_days", "证据回看", "天")], [data], "只统计不晚于研究日的记录")
+        yield table("分项覆盖 · 研究日可查", [("dimension", "核验项"), ("count", "覆盖", "家"), ("gaps", "缺项")],
+                    [{**r, "gaps": "、".join(r["missing"]) or "无"} for r in data["coverage"]],
+                    "分母为同一固定样本。缺项代表档案中未核实，非公司未经营或未披露。")
         if data["businesses"]:
             yield table("可查细分业务", [("business", "业务"), ("count", "公司数"), ("names", "公司")],
                         [{**group, "names": "、".join(group["companies"])} for group in data["businesses"]],
@@ -72,7 +81,7 @@ def views(name, args, data):
         yield table("业务证据与过去五日表现", [company, ("past_5d_pct", "过去五日", "%"),
                     ("available", "可用日"), ("page", "页码")],
                     [{**r, "available": r["source"]["available_at"], "page": r["source"]["page"]} for r in data],
-                    "归档收盘价与业务图谱 · 不是预测")
+                    price_caption(data[0]) + " · 不是预测")
     elif name == "peer_financials":
         rows = [{"name": r["name"], "revenue": r["revenue"]["amount_cny"],
                  "profit": r["parent_net_profit"]["amount_cny"], "parent_margin_pct": r["parent_margin_pct"],
@@ -83,12 +92,35 @@ def views(name, args, data):
             yield table(f"{data['business']} · {data['period_end']} 合并报表",
                         [company, ("parent_margin_pct", "归母净利率", "%"),
                          ("revenue", "营业收入", "元"), ("profit", "归母净利润", "元"), trailing], rows,
-                        f"归母净利润 ÷ 营业收入 · 行情 {data['start_date']} 至 {data['end_date']}")
-    elif name == "filing_metrics" and data:
-        yield table("最近可见的合并报表", [("symbol", "证券代码"), ("period", "报告期"), ("metric", "指标"),
-                    ("amount_cny", "金额", "元"), ("page", "页码")],
-                    [{**r, "symbol": r["source"]["symbol"], "page": r["source"]["page"]} for r in data],
-                    "各公司披露进度可能不同，比较时须核对报告期")
+                        "归母净利润 ÷ 营业收入 · " + price_caption(data))
+    elif name == "filing_trend":
+        yield table(f"{data['period_end']} 与 {data['prior_period_end']} 同期对比", [company,
+                    ("revenue_yoy_pct", "营收同比", "%"), ("profit_yoy_pct", "归母净利润同比", "%"),
+                    ("margin_delta_pp", "归母净利率变化", "百分点"), ("profit_state", "基数说明")],
+                    data["rows"], data["basis"])
+        detail = [{"name": row["name"], "period": r["period_end"], "available": r["available_at"],
+                   "revenue": r["revenue"]["amount_cny"] if r["revenue"] else None,
+                   "profit": r["parent_net_profit"]["amount_cny"] if r["parent_net_profit"] else None}
+                  for row in data["rows"] for r in row["filings"]]
+        yield table("原始合并报表 · 对应披露日", [company, ("period", "报告期"), ("available", "可见日"),
+                    ("revenue", "营收", "元"), ("profit", "归母净利润", "元")],
+                    detail, "缺失表示在研究日可查档案中未核实，不能按零计算。")
+    elif name == "filing_metrics":
+        rows = data["rows"]
+        if len(rows) > 1 and any(r["revenue"] for r in rows):
+            labels = [r["name"] + " " + (r["period"] or "无可见报告") for r in rows]
+            amounts = [round(float(r["revenue"]["amount_cny"]) / 1e8, 6) if r["revenue"] else None for r in rows]
+            yield chart("bar", "最近可见营业收入" + (" · 报告期不同" if data["mixed_periods"] else ""),
+                        labels, [("营业收入", amounts)], "亿元",
+                        "报告期不同，不能直接比较或排名。" if data["mixed_periods"] else "合并报表 · 原始金额见表")
+        facts = []
+        for row in rows:
+            for key, label in (("revenue", "营业收入"), ("parent_net_profit", "归母净利润")):
+                value = row[key]
+                facts.append({**row, "metric": label, "amount_cny": value["amount_cny"] if value else None,
+                              "page": value["source"]["page"] if value else None})
+        yield table("最近可见的合并报表", [company, ("period", "报告期"), ("available_at", "可见日"),
+                    ("metric", "指标"), ("amount_cny", "金额", "元"), ("page", "页码")], facts, data["basis"])
     elif name == "benchmark":
         studies = data["studies"]
         peer = studies.get("peer_financial")
@@ -130,6 +162,32 @@ def views(name, args, data):
 
 
 def warnings(name, data):
+    if name == "filing_metrics":
+        if data["mixed_periods"]:
+            yield "各公司的最新可查报告期不同，不能直接比较或排名。"
+        for row in data["rows"]:
+            if not row["period"]:
+                yield row["name"] + "：研究日尚无可核验报表。"
+            else:
+                missing = [label for key, label in (("revenue", "营业收入"), ("parent_net_profit", "归母净利润"))
+                           if row[key] is None]
+                if missing:
+                    yield row["name"] + "：缺少可核验的" + "、".join(missing) + "。"
+
+    if name == "filing_trend":
+        for row in data["rows"]:
+            for record in row["filings"]:
+                if not record["revenue"] or not record["parent_net_profit"]:
+                    yield f"{row['name']} {record['period_end']} 合并报表缺少可核验的指标，相关比较留空。"
+    if name in {"peer_evidence", "peer_financials"} and data:
+        window = data[0] if name == "peer_evidence" else data
+        if not window["price_window_available"]:
+            yield price_caption(window) + "。"
+        elif name == "peer_evidence" and any(row["past_5d_pct"] is None for row in data):
+            yield "部分公司的行情端点缺失，五日涨跌留空。"
+        elif name == "peer_financials" and any(row["five_day_change_pct"] is None
+                                                for row in data["ranked"] + data["without_financials"]):
+            yield "部分公司的行情端点缺失，五日涨跌留空。"
     if name in {"backtest", "benchmark"}:
         if data.get("audit_error"):
             yield data["audit_error"]
@@ -161,7 +219,7 @@ def warnings(name, data):
         if data["without_evidence"]:
             yield "未找到该业务的可见证据：" + "、".join(data["without_evidence"])
         if data["truncated"]:
-            yield "每组最多展示六家，请缩小候选范围查看其余公司。"
+            yield f"共匹配 {data['eligible_count']} 家，部分未展示，请缩小候选范围。"
     elif name == "backtest":
         yield ("历史模拟不代表未来收益。样本池固定，不能据此证明稳定超额收益。" if data["closed_windows"]
                else "研究日及之前尚无完整回测窗口。")

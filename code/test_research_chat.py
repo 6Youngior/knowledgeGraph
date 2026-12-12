@@ -37,6 +37,11 @@ class WebResearchTests(unittest.TestCase):
             self.assertNotIn(b"test-secret", req.content)
             self.requests.append(json.loads(req.content))
             message = self.responses.pop(0)
+            if isinstance(message, Exception):
+                raise message
+            if isinstance(message, tuple):
+                return httpx.Response(200, json={"choices": [{"message": message[0], "finish_reason": message[1]}],
+                                                  "usage": {"total_tokens": 123}})
             if isinstance(message, int):
                 return httpx.Response(message, text="test-secret")
             return httpx.Response(200, json={"choices": [{"message": message}], "usage": {"total_tokens": 123}})
@@ -73,6 +78,16 @@ class WebResearchTests(unittest.TestCase):
         self.assertIn("300499.SZ", self.requests[2]["messages"][0]["content"])
         self.assertEqual(followup.json()["research_context"]["stocks"], ["300499.SZ"])
         self.assertEqual(TokenBudget(self.budget).snapshot()["reported_tokens"], 4 * 123)
+        self.body["research_context"] = followup.json()["research_context"]
+        self.assertEqual(self.body["research_context"]["comparison"], ["300499.SZ", "603019.SH"])
+        self.body["messages"] += [{"role": "assistant", "content": followup.json()["answer"]},
+                                 {"role": "user", "content": "把两家画成图。"}]
+        self.responses = [call("filing_metrics", stocks=["高澜股份", "中科曙光"]), {"content": "两份中报已列出。"}]
+        chart = self.client.post(CHAT, json=self.body)
+        self.assertEqual(chart.status_code, 200)
+        self.assertIn("603019.SH", self.requests[4]["messages"][0]["content"])
+        self.assertEqual(chart.json()["artifacts"][0]["series"][0]["values"], [4.936068, 74.658102])
+        self.assertEqual(len(chart.json()["evidence"]), 4)
 
     def test_stale_or_forged_research_context_is_rejected_before_model_request(self):
         for context in ({"as_of": "2026-10-18", "stocks": ["300499.SZ"]},
@@ -142,6 +157,18 @@ class WebResearchTests(unittest.TestCase):
             self.assertEqual(self.client.post(CHAT, json=self.body).status_code, 429)
         self.assertFalse(self.requests)
 
+    def test_missing_forecast_then_valid_report_is_not_a_substitute_prediction(self):
+        self.body["as_of"] = "2026-11-13"
+        self.responses = [call("compare_forecast", stocks=["高澜股份"]), call("filing_metrics", stocks=["高澜股份"]),
+                          {"content": "当日没有预测，查到中报。"}]
+        response = self.client.post(CHAT, json=self.body)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("不能替代", str(response.json()["warnings"]))
+        self.assertEqual([r["ok"] for r in response.json()["tools"]], [False, True])
+        self.assertEqual(response.json()["artifacts"][0]["type"], "table")
+        self.assertEqual(json.loads(self.requests[1]["messages"][-1]["content"])["recent_visible_dates"][-1],
+                         "2026-11-12")
+
     def test_unsupported_tools_and_redacted_provider_error(self):
         self.responses = [call("reveal"), 401]
         for _ in range(2):
@@ -149,6 +176,55 @@ class WebResearchTests(unittest.TestCase):
             self.assertEqual(response.status_code, 502)
             self.assertNotIn("test-secret", response.text)
         self.assertGreater(TokenBudget(self.budget).snapshot()["reserved_tokens"], 0)
+
+    def test_status_exposes_only_fixed_pool_metadata_when_offline(self):
+        with patch.dict(os.environ, {"FINGRAPH_OFFLINE": "1"}):
+            config = self.client.get(CHAT + "/status").json()
+        self.assertFalse(config["available"])
+        self.assertEqual(len(config["universe"]), 38)
+        self.assertIn({"name": "高澜股份", "symbol": "300499.SZ"}, config["universe"])
+        self.assertTrue(all(set(row) == {"name", "symbol"} for row in config["universe"]))
+        self.assertFalse(self.requests)
+
+    def test_timeout_truncation_and_rate_limit_preserve_only_verified_evidence(self):
+        for error, status_code in ((httpx.ReadTimeout("test-secret"), 504), (401, 502), (429, 429),
+                                   (({"content": "test-secret"}, "length"), 502)):
+            self.responses = [call("business_graph", stocks=["高澜股份", "中科曙光"]), error]
+            response = self.client.post(CHAT, json=self.body)
+            self.assertEqual(response.status_code, status_code)
+            self.assertNotIn("test-secret", response.text)
+            partial = response.json()["partial"]
+            self.assertNotIn("answer", partial)
+            self.assertTrue(partial["evidence"])
+            self.assertTrue(partial["artifacts"])
+            self.assertEqual(partial["research_context"]["stocks"], ["300499.SZ", "603019.SH"])
+        self.responses = [429]
+        self.assertNotIn("partial", self.client.post(CHAT, json=self.body).json())
+
+    def test_invalid_tool_arguments_can_be_repaired_without_leaking_metadata(self):
+        first = call("compare_forecast", stocks=["未知公司"])
+        first["reasoning_content"] = "private-metadata"
+        first["tool_calls"][0]["debug"] = "private-metadata"
+        self.responses = [first, call("compare_forecast", stocks=["高澜股份"]), {"content": "查到归档。"}]
+        response = self.client.post(CHAT, json=self.body)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([t["ok"] for t in response.json()["tools"]], [False, True])
+        self.assertNotIn("private-metadata", str(self.requests))
+
+    def test_repeated_or_malformed_tool_protocol_stops_instead_of_looping(self):
+        repeat = call("research_scope")
+        self.responses = [repeat, repeat]
+        response = self.client.post(CHAT, json=self.body)
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("partial", response.json())
+        self.assertEqual(len(self.requests), 2)
+        for field, value in (("id", ""), ("type", "shell")):
+            malformed = call("research_scope")
+            malformed["tool_calls"][0][field] = value
+            self.responses = [malformed]
+            response = self.client.post(CHAT, json=self.body)
+            self.assertEqual(response.status_code, 502)
+            self.assertNotIn("partial", response.json())
 
 
 if __name__ == "__main__":

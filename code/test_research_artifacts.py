@@ -155,3 +155,126 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual([r["correct"] for r in body["artifacts"][-1]["rows"]], ["10/12", "8/12", "11/12"])
         self.assertIn("事后", str(body["warnings"]))
         self.assertEqual(body["data"]["studies"]["peer_financial"]["same_quality"]["questions"], 7)
+
+    def test_peer_disclosures_survive_missing_price_calendar_without_stale_returns(self):
+        args = {"business": "液冷设备与系统"}
+        day = "2026-11-13"
+        peer = self.inspect("peer_evidence", args, day)
+        self.assertTrue(peer["evidence"])
+        self.assertTrue(all(not r["price_window_available"] and r["past_5d_pct"] is None for r in peer["data"]))
+        self.assertIn("仅展示", str(peer["warnings"]))
+        metrics = self.inspect("peer_financials", {**args, "period_end": "2026-06-30",
+                                                  "stocks": ["高澜股份", "中科曙光"]}, day)
+        self.assertFalse(metrics["data"]["price_window_available"])
+        self.assertIsNone(metrics["data"]["end_date"])
+        self.assertTrue(all(r["five_day_change_pct"] is None for r in metrics["data"]["ranked"]))
+        self.assertEqual(len(metrics["data"]["ranked"]), 2)
+        self.assertNotIn("None", str(metrics["artifacts"][0]["source"]))
+        self.assertIn("仅展示", str(metrics["warnings"]))
+        weekend = self.inspect("peer_evidence", args, "2026-10-18")
+        self.assertTrue(weekend["data"][0]["price_window_available"])
+        self.assertEqual(weekend["data"][0]["end_date"], "2026-10-16")
+        self.assertIn("2026-10-16", weekend["artifacts"][-1]["source"])
+
+    @unittest.skipUnless((DATA / "final_graph/industry_refresh.json").is_file(), "optional industry refresh")
+    def test_refreshed_pair_does_not_leak_into_earlier_dates(self):
+        args = {"stocks": ["工业富联", "神州数码"]}
+        for day, missing in (("2026-08-11", 2), ("2026-08-12", 1), ("2026-08-28", 1), ("2026-08-29", 0)):
+            graph = self.inspect("business_graph", args, day)
+            self.assertEqual(len(graph["data"]["without_evidence"]), missing)
+            self.assertEqual(bool(graph["data"]["common_business"]), not missing)
+        self.assertEqual({(r["page"], r["available_at"]) for r in graph["evidence"]},
+                         {(9, "2026-08-12"), (11, "2026-08-29")})
+        h1 = self.inspect("peer_financials", {**args, "business": "AI 服务器", "period_end": "2026-06-30"},
+                          "2026-08-29")
+        self.assertEqual([r["parent_margin_pct"] for r in h1["data"]["ranked"]], [4.255625, 0.570716])
+        self.assertEqual(h1["data"]["end_date"], "2026-08-28")
+
+    def test_same_period_comparison_is_dated_and_does_not_use_neighboring_fiscal_periods(self):
+        args = {"stocks": ["工业富联", "神州数码"], "period_end": "2026-06-30"}
+        early = self.inspect("filing_trend", args, "2026-08-11")
+        self.assertIsNone(early["data"]["rows"][0]["revenue_yoy_pct"])
+        self.assertNotIn("557860645000", str(early))
+        body = self.inspect("filing_trend", args, "2026-08-29")
+        first, second = body["artifacts"][0]["rows"]
+        self.assertEqual((first["revenue_yoy_pct"], first["profit_yoy_pct"], first["margin_delta_pp"]),
+                         (54.634988, 95.985787, 0.897889))
+        self.assertEqual({r["page"] for r in body["evidence"] if r["symbol"] == "601138.SH"}, {78, 79, 85, 86})
+        self.assertIsNone(second["profit_yoy_pct"])
+        self.assertIsNone(second["revenue_yoy_pct"])
+        self.assertIn("神州数码 2025-06-30", str(body["warnings"]))
+        self.assertNotIn("2025-12-31", str(body))
+
+    def test_nonpositive_prior_is_not_a_percentage_growth(self):
+        from research_trends import change, margin, profit_state
+        self.assertIsNone(change(20, -50))
+        self.assertIsNone(change(-20, 0))
+        self.assertIsNone(margin(0, 20))
+        self.assertEqual(profit_state(20, -50), "扭亏为盈")
+        self.assertEqual(profit_state(-20, -50), "亏损收窄")
+        self.assertEqual(profit_state(-50, -20), "亏损扩大")
+        self.assertEqual(profit_state(20, 0), "同期为零")
+        self.assertEqual(change(-20, 50), -140)
+
+    def test_yoy_invalid_period_or_overlong_candidates_rejected(self):
+        for period, symbols in (("2026-12-31", ["高澜股份"]), ("2026-03-31", ["高澜股份"]),
+                                ("2026-06-30", ["高澜股份", "工业富联", "中科曙光", "神州数码"])):
+            body = {"as_of": "2026-10-19", "tool": "filing_trend",
+                    "arguments": {"stocks": symbols, "period_end": period}}
+            self.assertEqual(self.client.post(PATH, json=body).status_code, 422)
+
+    def test_revenue_chart_labels_period_disclosure_and_exact_yuan(self):
+        args = {"stocks": ["高澜股份", "中科曙光"]}
+        body = self.inspect("filing_metrics", args)
+        bars, table = body["artifacts"]
+        self.assertEqual(bars["series"][0]["values"], [4.936068, 74.658102])
+        self.assertEqual(bars["unit"], "亿元")
+        self.assertEqual(table["rows"][0]["amount_cny"], "493606783.96")
+        self.assertEqual([r["available_at"] for r in body["data"]["rows"]], ["2026-08-22", "2026-08-26"])
+        mixed = self.inspect("filing_metrics", args, "2026-08-24")
+        self.assertIn("报告期不同", mixed["artifacts"][0]["title"])
+        self.assertIn("不能直接比较", str(mixed["warnings"]))
+        self.assertNotIn("2026-06-30", mixed["data"]["rows"][1]["available_periods"])
+        self.assertIsNone(mixed["data"]["rows"][1]["parent_net_profit"])
+        early = self.inspect("filing_metrics", args, "2020-01-01")
+        self.assertFalse(early["evidence"])
+        self.assertTrue(all(r["amount_cny"] is None for r in early["artifacts"][0]["rows"]))
+
+    def test_different_coverage_denominators_and_explicit_unknowns(self):
+        first = self.inspect("research_scope", {}, "2026-01-05")["data"]
+        self.assertEqual(first["coverage"][1]["count"], 37)
+        self.assertEqual(first["coverage"][1]["missing"], ["紫光国微"])
+        now = self.inspect("research_scope", {}, "2026-11-12")["data"]
+        for row in now["coverage"]:
+            self.assertEqual(row["count"] + len(row["missing"]), 38)
+        self.assertIn("2026-06-30", now["coverage"][-1]["dimension"])
+        self.assertEqual(set(now["coverage"][-1]["missing"]), {"科华数据", "金山办公"})
+        old = self.inspect("research_scope", {}, "2020-01-01")["data"]
+        self.assertEqual(len(old["coverage"]), 1)
+        self.assertEqual(old["coverage"][0]["count"], 0)
+
+    def test_automatic_peer_lookup_covers_entire_visible_category(self):
+        args = {"business": "服务器", "period_end": "2026-06-30", "stocks": []}
+        body = self.inspect("peer_financials", args, "2026-11-12")
+        peers = self.inspect("peer_evidence", {"business": args["business"]}, "2026-11-12")
+        visible = {r["name"] for r in peers["data"]}
+        rows = body["data"]["ranked"] + body["data"]["without_financials"]
+        self.assertEqual({r["name"] for r in rows}, visible)
+        self.assertFalse(body["data"]["truncated"])
+        self.assertEqual(len(body["research_context"]["stocks"]), len(visible))
+
+    def test_corrupt_archive_is_a_redacted_service_error_not_an_unhandled_exception(self):
+        with patch("research_chat.GraphHistory.for_peer_research", side_effect=ValueError("private/path")):
+            response = self.client.post(PATH, json={"as_of": "2026-10-19", "tool": "research_scope", "arguments": {}})
+            self.assertEqual(response.status_code, 503)
+            self.assertNotIn("private/path", response.text)
+            self.assertFalse(self.client.get("/api/research/chat/status").json()["available"])
+        with patch("research_chat.ForecastReplay.comparison_dates", side_effect=ValueError("private/path")):
+            response = self.client.post(PATH, json={"as_of": "2026-10-19", "tool": "peer_evidence",
+                                                    "arguments": {"business": "光模块"}})
+            self.assertEqual(response.status_code, 422)
+            self.assertNotIn("private/path", response.text)
+
+    def test_dates_underflowing_the_evidence_window_are_rejected(self):
+        response = self.client.post(PATH, json={"as_of": "0001-01-01", "tool": "research_scope", "arguments": {}})
+        self.assertEqual(response.status_code, 422)

@@ -1,0 +1,119 @@
+{
+  "2026-05-06": {
+    "n": 6,
+    "pdf_pages": 1295,
+    "agreed": 6,
+    "known": 5,
+    "disputed": [],
+    "methods": {
+      "search_rules": {
+        "assigned_all": 6,
+        "pages_returned_all": 18,
+        "exact": 4,
+        "known_correct": 4,
+        "assigned_scored": 6,
+        "known_precision": 0.6667,
+        "known_recall": 0.8,
+        "overassigned": 1
+      },
+      "graph_pages_rules": {
+        "assigned_all": 5,
+        "pages_returned_all": 8,
+        "exact": 3,
+        "known_correct": 3,
+        "assigned_scored": 5,
+        "known_precision": 0.6,
+        "known_recall": 0.6,
+        "overassigned": 1
+      },
+      "graph": {
+        "assigned_all": 5,
+        "pages_returned_all": 8,
+        "exact": 6,
+        "known_correct": 5,
+        "assigned_scored": 5,
+        "known_precision": 1.0,
+        "known_recall": 1.0,
+        "overassigned": 0
+      }
+    }
+  },
+  "2026-11-04": {
+    "n": 6,
+    "pdf_pages": 1025,
+    "agreed": 6,
+    "known": 5,
+    "disputed": [],
+    "methods": {
+      "search_rules": {
+        "assigned_all": 6,
+        "pages_returned_all": 18,
+        "exact": 2,
+        "known_correct": 2,
+        "assigned_scored": 6,
+        "known_precision": 0.3333,
+        "known_recall": 0.4,
+        "overassigned": 1
+      },
+      "graph_pages_rules": {
+        "assigned_all": 6,
+        "pages_returned_all": 7,
+        "exact": 4,
+        "known_correct": 4,
+        "assigned_scored": 6,
+        "known_precision": 0.6667,
+        "known_recall": 0.8,
+        "overassigned": 1
+      },
+      "graph": {
+        "assigned_all": 5,
+        "pages_returned_all": 7,
+        "exact": 6,
+        "known_correct": 5,
+        "assigned_scored": 5,
+        "known_precision": 1.0,
+        "known_recall": 1.0,
+        "overassigned": 0
+      }
+    }
+  },
+  "all": {
+    "n": 12,
+    "pdf_pages": 2320,
+    "agreed": 12,
+    "known": 10,
+    "disputed": [],
+    "methods": {
+      "search_rules": {
+        "assigned_all": 12,
+        "pages_returned_all": 36,
+        "exact": 6,
+        "known_correct": 6,
+        "assigned_scored": 12,
+        "known_precision": 0.5,
+        "known_recall": 0.6,
+        "overassigned": 2
+      },
+      "graph_pages_rules": {
+        "assigned_all": 11,
+        "pages_returned_all": 15,
+        "exact": 7,
+        "known_correct": 7,
+        "assigned_scored": 11,
+        "known_precision": 0.6364,
+        "known_recall": 0.7,
+        "overassigned": 2
+      },
+      "graph": {
+        "assigned_all": 10,
+        "pages_returned_all": 15,
+        "exact": 12,
+        "known_correct": 10,
+        "assigned_scored": 10,
+        "known_precision": 1.0,
+        "known_recall": 1.0,
+        "overassigned": 0
+      }
+    }
+  }
+}

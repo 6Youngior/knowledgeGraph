@@ -1,0 +1,383 @@
+{
+  "cap": 3,
+  "rows": [
+    {
+      "symbol": "002281.SZ",
+      "id": "src:filing-8363cd690d29f4d6f913339f",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-23/1225148212.PDF",
+      "pdf_sha256": "8363cd690d29f4d6f913339f9dc7a70b7bc14f260f0140175c5cb45593053869",
+      "text_sha256": "ab8acac52d9395f06397ae0eab9600e08a1a6e80fabdc16cf861e56f996d4b7c",
+      "published_at": "2026-04-23",
+      "available_at": "2026-04-23",
+      "pages": 167,
+      "as_of": "2026-05-06",
+      "graph": {
+        "role": "module",
+        "pages": [
+          10,
+          11
+        ]
+      },
+      "search_rules": {
+        "role": "module",
+        "pages": [
+          10,
+          14,
+          12
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "component",
+        "pages": [
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "symbol": "300308.SZ",
+      "id": "src:filing-0290f380253dde79613d43a1",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225056459.PDF",
+      "pdf_sha256": "0290f380253dde79613d43a1c6203674ae36cb89f849f063668ccde9a8789b5e",
+      "text_sha256": "48866c50bc00afd9e0d124dd255da1543ccb7a50ca533e4aef4009b9d2c8d44f",
+      "published_at": "2026-03-31",
+      "available_at": "2026-03-31",
+      "pages": 229,
+      "as_of": "2026-05-06",
+      "graph": {
+        "role": "module",
+        "pages": [
+          11
+        ]
+      },
+      "search_rules": {
+        "role": "module",
+        "pages": [
+          33,
+          12,
+          11
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "module",
+        "pages": [
+          11
+        ]
+      }
+    },
+    {
+      "symbol": "300394.SZ",
+      "id": "src:filing-969e5142ee753b68e1f01c26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225082705.PDF",
+      "pdf_sha256": "969e5142ee753b68e1f01c26e25215310d643dda43e4a25ae72bcc01f1265268",
+      "text_sha256": "a7ac755bf5722edccb542f3c098cde0d60677b5a650f8121bd277871a9834c94",
+      "published_at": "2026-04-08",
+      "available_at": "2026-04-08",
+      "pages": 265,
+      "as_of": "2026-05-06",
+      "graph": {
+        "role": "component",
+        "pages": [
+          16
+        ]
+      },
+      "search_rules": {
+        "role": "component",
+        "pages": [
+          26,
+          129,
+          155
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "unknown",
+        "pages": [
+          16
+        ]
+      }
+    },
+    {
+      "symbol": "300502.SZ",
+      "id": "src:filing-3432905a431a8254c2274c21",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-24/1225172598.PDF",
+      "pdf_sha256": "3432905a431a8254c2274c2188269e94cfc5a69e92c7d34332a5a3a7da8b15b6",
+      "text_sha256": "ea406edd20a243d753fd74eec84baebb32146c8029c04e3d655ef07d64ec6df7",
+      "published_at": "2026-04-24",
+      "available_at": "2026-04-24",
+      "pages": 170,
+      "as_of": "2026-05-06",
+      "graph": {
+        "role": "module",
+        "pages": [
+          10
+        ]
+      },
+      "search_rules": {
+        "role": "module",
+        "pages": [
+          11,
+          10,
+          89
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "module",
+        "pages": [
+          10
+        ]
+      }
+    },
+    {
+      "symbol": "300570.SZ",
+      "id": "src:filing-380dfdf72e08fdfe531a63f8",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225061015.PDF",
+      "pdf_sha256": "380dfdf72e08fdfe531a63f856d2f928aba0f3bcef24e432e9894fd2d3438def",
+      "text_sha256": "9a87f08ff5e403747ca1ed02af693c8b2505e1c2c1477cb9948672f1741507dc",
+      "published_at": "2026-03-31",
+      "available_at": "2026-03-31",
+      "pages": 225,
+      "as_of": "2026-05-06",
+      "graph": {
+        "role": "unknown",
+        "pages": [
+          10,
+          11
+        ]
+      },
+      "search_rules": {
+        "role": "component",
+        "pages": [
+          12,
+          10,
+          15
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "component",
+        "pages": [
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "symbol": "688498.SH",
+      "id": "src:filing-a513c4e60068e006161e139e",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-25/1225028582.PDF",
+      "pdf_sha256": "a513c4e60068e006161e139ed9b5501c809f9015f6b171cedb18cc1580f12630",
+      "text_sha256": "5ff02ace54e1aaa349a75a92dd794bb2a798f5841724af5b1a5b4dd4f55f41b8",
+      "published_at": "2026-03-25",
+      "available_at": "2026-03-25",
+      "pages": 239,
+      "as_of": "2026-05-06",
+      "graph": {
+        "role": "chip",
+        "pages": [
+          13
+        ]
+      },
+      "search_rules": {
+        "role": "module",
+        "pages": [
+          13,
+          14,
+          18
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "chip",
+        "pages": [
+          13
+        ]
+      }
+    },
+    {
+      "symbol": "002281.SZ",
+      "id": "src:filing-0e13c80bad21db3d4f5ff262",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482609.PDF",
+      "pdf_sha256": "0e13c80bad21db3d4f5ff262bbf8cec340ea61e8edd33d8225866fe9e61a8b3b",
+      "text_sha256": "7e91869a4aebb4880e760072177c67fc1023b2eb8a49fad871df2bec2a7bc007",
+      "published_at": "2026-08-20",
+      "available_at": "2026-08-20",
+      "pages": 134,
+      "as_of": "2026-11-04",
+      "graph": {
+        "role": "module",
+        "pages": [
+          9
+        ]
+      },
+      "search_rules": {
+        "role": "component",
+        "pages": [
+          9,
+          10,
+          18
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "component",
+        "pages": [
+          9
+        ]
+      }
+    },
+    {
+      "symbol": "300308.SZ",
+      "id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225491753.PDF",
+      "pdf_sha256": "e0ecd7c365c65e90b1fa4b4616ba3f4649449d64451e0ba0b1b78ba9ce3170bf",
+      "text_sha256": "536d6225c7ae179813759b0b1be95b178dc55035055e733a7fdeb4022bd773ee",
+      "published_at": "2026-08-22",
+      "available_at": "2026-08-22",
+      "pages": 184,
+      "as_of": "2026-11-04",
+      "graph": {
+        "role": "module",
+        "pages": [
+          10
+        ]
+      },
+      "search_rules": {
+        "role": "module",
+        "pages": [
+          31,
+          11,
+          27
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "module",
+        "pages": [
+          10
+        ]
+      }
+    },
+    {
+      "symbol": "300394.SZ",
+      "id": "src:filing-6f508be2da82fb7b1728e2e6",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480328.PDF",
+      "pdf_sha256": "6f508be2da82fb7b1728e2e638b5ce721baa3cf98a64234db636358019d913f5",
+      "text_sha256": "04c670881612b5f1240986a7fb43d38f11c5b0dd4bcfc20c99034fc1ff1cdeac",
+      "published_at": "2026-08-19",
+      "available_at": "2026-08-19",
+      "pages": 185,
+      "as_of": "2026-11-04",
+      "graph": {
+        "role": "assembly",
+        "pages": [
+          12
+        ]
+      },
+      "search_rules": {
+        "role": "component",
+        "pages": [
+          74,
+          35,
+          22
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "assembly",
+        "pages": [
+          12
+        ]
+      }
+    },
+    {
+      "symbol": "300502.SZ",
+      "id": "src:filing-bc164fb2026947ef377e0f24",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499406.PDF",
+      "pdf_sha256": "bc164fb2026947ef377e0f242cb80566b30afcb06d202e47b20222fd45c93d3e",
+      "text_sha256": "9284f01db637230ba236d93ca4eebbe4c426e03bd75b9af3daf56e7c67784810",
+      "published_at": "2026-08-25",
+      "available_at": "2026-08-25",
+      "pages": 134,
+      "as_of": "2026-11-04",
+      "graph": {
+        "role": "module",
+        "pages": [
+          9
+        ]
+      },
+      "search_rules": {
+        "role": "module",
+        "pages": [
+          10,
+          9,
+          53
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "module",
+        "pages": [
+          9
+        ]
+      }
+    },
+    {
+      "symbol": "300570.SZ",
+      "id": "src:filing-5323a0839637da4b12baa2b8",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475478.PDF",
+      "pdf_sha256": "5323a0839637da4b12baa2b8c38d4c4a37dca933a6a0840f9cca63eced5ce2b2",
+      "text_sha256": "142401b348c19dd40cf501ab8d54b53ec20858b573500b2e460641f45dfddb80",
+      "published_at": "2026-08-15",
+      "available_at": "2026-08-15",
+      "pages": 189,
+      "as_of": "2026-11-04",
+      "graph": {
+        "role": "unknown",
+        "pages": [
+          9,
+          10
+        ]
+      },
+      "search_rules": {
+        "role": "component",
+        "pages": [
+          9,
+          11,
+          15
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "component",
+        "pages": [
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "symbol": "688498.SH",
+      "id": "src:filing-031f02dd786aa15008719492",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527905.PDF",
+      "pdf_sha256": "031f02dd786aa15008719492d47ab99c24c9ea60f81d1c580c59cd12ec2a172f",
+      "text_sha256": "27dda471666d65cb7d1238601f88effbc7d372c8f9b7ef3a8f269727aafd97c7",
+      "published_at": "2026-08-29",
+      "available_at": "2026-08-29",
+      "pages": 199,
+      "as_of": "2026-11-04",
+      "graph": {
+        "role": "chip",
+        "pages": [
+          11
+        ]
+      },
+      "search_rules": {
+        "role": "module",
+        "pages": [
+          11,
+          14,
+          12
+        ]
+      },
+      "graph_pages_rules": {
+        "role": "chip",
+        "pages": [
+          11
+        ]
+      }
+    }
+  ]
+}

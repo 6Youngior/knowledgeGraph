@@ -12,6 +12,8 @@ from pydantic import BaseModel, StrictFloat
 
 from final_graph import GraphHistory
 from rotation import Rotation
+from market_catalog import expanded_graph
+from industry_study import company_paths, events, rotation_study
 from market_graph import market_graph
 from sector_network import sector_network
 from market_catalog import search_market
@@ -118,6 +120,37 @@ service = _ServiceProxy()
 financial = FinancialResearch(DATA_DIR / "finance", service.as_of)
 
 mcp = FastMCP("FinGraph")
+
+
+@mcp.tool()
+def industry_chain(symbol: str, as_of: str = "latest", depth: int = 2) -> dict:
+    """按公司简称或代码查已披露的供应、客户、竞争、入围、两跳供需路径和原页。"""
+    return company_paths(Rotation(DATA_DIR,service.as_of,as_of),symbol,depth)
+
+
+@mcp.tool()
+def sector_timing(category: str, as_of: str = "latest", limit: int = 10) -> dict:
+    """对照资金净额与当日、次日、后五日的相关和分组表现。返回最近1至60个观测及同期领跑板块。"""
+    if not 1 <= limit <= 60:
+        raise ValueError("limit 限 1 到 60")
+    result=rotation_study(Rotation(DATA_DIR,service.as_of,as_of))
+    sector=next((s for s in result['sectors'] if category in (s['id'],s['label'])),None)
+    if not sector:
+        raise ValueError("板块没有足够样本，至少需要三只资金流覆盖的成分")
+    return dict(as_of=result['as_of'],basis=result['basis'],category=sector['label'],stats=sector['stats'],
+                recent=sector['rows'][-limit:],leaders=result['leaders'][-limit:])
+
+
+@mcp.tool()
+def market_events(symbol: str = "", kind: str = "", as_of: str = "latest", limit: int = 8) -> dict:
+    """按完整证券代码、类型（政策、财报、技术）筛选事件。仅披露可见的关联与已走完的观察窗。"""
+    if kind not in ("", "政策", "财报", "技术") or not 1 <= limit <= 30:
+        raise ValueError("事件类型或条数不合法")
+    view=Rotation(DATA_DIR,service.as_of,as_of)
+    rows=[e for e in events(view,expanded_graph(DATA_DIR)) if (not kind or e["kind"]==kind)
+          and (not symbol or any(p["symbol"]==symbol.strip().upper() for p in e["companies"]))]
+    return dict(as_of=view.days[-1],events=rows[:limit],total=len(rows),
+                basis="政策关联是按披露日主题筛选。观察从公开后首个交易日收盘至五个交易日后，缺行情留空，不代表事件导致收益。")
 
 
 @mcp.tool()

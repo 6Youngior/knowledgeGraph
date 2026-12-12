@@ -28,6 +28,7 @@
   function prepare(data) {
     const graph = data.graph, nodes = new Map(graph.nodes.map(n=>[n.id,n]));
     const sources = new Map(graph.sources.map(s=>[s.id,s]));
+    prepareStudy(data);
     layers(graph,nodes);
     for (const s of data.stocks) {
       const hk = s.symbol.endsWith('.HK');
@@ -94,13 +95,17 @@
   function choose(id,interactive=true) {
     flowOrder=false;
     if (stocks.has(id)) {
+      if (mode==='events' && mineOnly && id!==selected) {kind='全部';pickedEvent=''}
       if(mode==='relations')mode='members';
       selected=id;
       const ids=stocks.get(id).groups;
       if(!ids.includes(category)) category=ids.find(g=>g.startsWith('biz:'))||ids.at(-1);
     } else {
       category=id;
-      if(!groups.get(id).members.includes(selected)) selected=groups.get(id).members[0];
+      if(!groups.get(id).members.includes(selected)){
+        const members=groups.get(id).members;
+        selected=mode==='chain'?members.find(s=>linksData.some(l=>l.from===s||l.to===s))||members[0]:members[0];
+      }
     }
     page=Math.floor(groups.get(category).members.indexOf(selected)/8);
     render();
@@ -182,7 +187,7 @@
   // These edges describe overlap, never an inferred transfer of capital.
   const overlaps=new Map(), totals=new Map(), individual=new Map();
   const params=new URLSearchParams(location.search);
-  let mode=['relations','flows'].includes(params.get('tab'))?params.get('tab'):'members';
+  let mode=['relations','flows','chain','timing','events'].includes(params.get('tab'))?params.get('tab'):'members';
   let windowSize=5, peer='', flowOrder=false;
   const money=v=>v==null?'未覆盖':(v>0?'+':'')+(v/1e8).toFixed(2)+' 亿';
   function layers(graph,nodes){
@@ -381,11 +386,196 @@
     panel.append(note);
     bars(rows.sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)),false);
   }
+  const linksByType={SUPPLIES:'供需',COMPETES_WITH:'竞争对手',QUALIFIED:'集采入围',ADOPTED_BY:'方案采用',PEER:'披露同行'};
+  let linksData=[],calendar=[],study,edgeId='',pickedEvent='',kind='政策',mineOnly=false,lag='next',point=-1;
+  const stockName=id=>stocks.get(id)?.name||id;
+  function external(label,href){
+    const a=el('a',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;
+  }
+  function prepareStudy(data){
+    study=data.rotation;
+    const src=new Map(data.graph.sources.map(s=>[s.id,s]));
+    const ev=new Map(data.graph.nodes.filter(n=>n.type==='Event').map(n=>[n.id,{...n.properties,companies:[]}]));
+    for(const e of data.graph.edges){
+      if(Object.hasOwn(linksByType,e.type))linksData.push({...e,from:e.source.slice(7),to:e.target.slice(7),ref:src.get(e.source_ids[0])});
+      if(ev.has(e.source))ev.get(e.source).companies.push(e);
+    }
+    calendar=[...ev.values()].sort((a,b)=>b.day.localeCompare(a.day));
+  }
+  function presets(panel){
+    const row=el('div',null,'tags');
+    row.append(el('small','示例公司'));
+    for(const s of ['688262.SH','688380.SH','600941.SH','002335.SZ','300327.SZ'])row.append(btn(stockName(s),()=>choose(s)));
+    panel.append(row);
+  }
+  function supplyView(panel){
+    const rows=linksData.filter(e=>e.from===selected||e.to===selected);
+    presets(panel);
+    if(!rows.length){
+      panel.append(el('p','该公司尚无点名的供需或竞争证据。未把业务相似自动认定为竞争关系。','empty'));
+      return;
+    }
+    const current=rows.find(e=>e.id===edgeId)||rows[0];
+    const partner=e=>e.from===selected?e.to:e.from;
+    const upstream=rows.filter(e=>e.type==='SUPPLIES'&&e.to===selected);
+    const downstream=rows.filter(e=>e.type==='SUPPLIES'&&e.from===selected);
+    const rest=rows.filter(e=>e.type!=='SUPPLIES');
+    const graph=el('div',null,'supply');
+    function card(e,sub){
+      const b=btn(stockName(partner(e)),()=>{edgeId=e.id;render()},e===current?'picked':'');
+      b.append(el('small',sub));return b;
+    }
+    for (const [text,items] of [['上游 · 供应商',upstream],['披露关系',null],['下游 · 客户',downstream]]){
+      const col=el('div');
+      if(!items){
+        col.append(el('strong',stockName(selected)),el('small',selected));
+      } else {
+        col.append(el('b',text));
+        for(const e of items)col.append(card(e,e.product));
+        if(!items.length)col.append(el('small','暂无点名证据'));
+      }
+      graph.append(col);
+    }
+    panel.append(graph);
+    if(rest.length){
+      const other=el('div',null,'otherEdges');
+      for(const e of rest)other.append(card(e,linksByType[e.type]));
+      panel.append(other);
+    }
+    const box=el('blockquote',null,'proof');
+    const order=current.directed?' → ':' ↔ ';
+    box.append(el('strong',stockName(current.from)+order+stockName(current.to)+' · '+current.product),
+      el('p',current.evidence||stockName(current.reporter)+'在募集说明书中列出该竞争对手。'),
+      external(current.available_at+' · '+current.ref.title+' · 第 '+current.ref.page+' 页',current.ref.url));
+    panel.append(box);
+    const jump=el('div',null,'tags');
+    jump.append(btn('沿关系查看 '+stockName(partner(current))+' →',()=>choose(partner(current))),
+      btn('看本公司事件',()=>{mineOnly=true;kind='全部';pickedEvent='';tabChange('events')}));
+    panel.append(jump);
+    const supply=linksData.filter(e=>e.type==='SUPPLIES');
+    const paths=[];
+    for(const a of supply)for(const b of supply){
+      if(a.to===b.from&&a.from!==b.to&&[a.from,a.to,b.to].includes(selected))paths.push([a,b]);
+    }
+    if(paths.length){
+      const group=el('details',null,'paths');
+      group.open=paths.length<=6;
+      group.append(el('summary','两跳供需路径 · '+paths.length+' 条'));
+      for(const [a,b] of paths){
+        const path=el('div');
+        path.append(btn(stockName(a.from),()=>choose(a.from)),external('',a.ref.url),btn(stockName(a.to),()=>choose(a.to)),
+          external('',b.ref.url),btn(stockName(b.to),()=>choose(b.to)));
+        group.append(path);
+      }
+      panel.append(group);
+    }
+    panel.append(el('small','箭头由供应方指向客户。每段关系独立核验，不能据此推断同一笔订单、持续供货或利润传导。'));
+  }
+  function timingView(panel){
+    const set=study.sectors.find(s=>'biz:'+s.id===category);
+    const menu=el('select');
+    menu.setAttribute('aria-label','轮动研究业务');
+    menu.add(new Option('选择有连续资金记录的板块',''));
+    for(const s of study.sectors)menu.add(new Option(s.label,s.id,false,s===set));
+    menu.onchange=()=>{if(menu.value){point=-1;choose('biz:'+menu.value)}};
+    const head=el('div',null,'relationHead');
+    head.append(el('strong','资金净额与价格的时间关系'),menu);panel.append(head);
+    if(!set){
+      panel.append(el('p','当前分组不足 3 只可比的资金流样本。请选择上方其他业务。','empty'));
+      return;
+    }
+    const rows=set.rows;
+    const stats=el('div',null,'statRow');
+    for(const [k,t] of [['same','当日'],['next','次日'],['five','随后 5 日']]){
+      const x=set.stats[k];
+      const b=btn(null,()=>{lag=k;timingViewReset()},lag===k?'picked':'');
+      b.append(el('small',t+' · '+x.n+' 组'),el('strong',x.r==null?'—':x.r.toFixed(3)),
+        el('small','净流入 '+x.in_n+' 日　均涨跌 '+pct(x.in_mean)),el('small','净流出 '+x.out_n+' 日　均涨跌 '+pct(x.out_mean)));
+      stats.append(b);
+    }
+    function timingViewReset(){point=-1;render()}
+    panel.append(el('p',rows[0].day+' 至 '+rows.at(-1).day+' · Pearson 相关系数','meta'),stats);
+    const valid=rows.filter(x=>x[lag]!=null);
+    if(!valid.length)return;
+    const idx=point>=0&&point<valid.length?point:valid.length-1;
+    const header=el('div',null,'observation');
+    const labels=['主力净额',lag==='same'?'当日涨跌':lag==='next'?'次日涨跌':'随后 5 日涨跌'];
+    const bars=el('div',null,'pairChart');
+    const mx=Math.max(...valid.map(x=>Math.abs(x.flow)),1);
+    const my=Math.max(...valid.map(x=>Math.abs(x[lag])),0.01);
+    function pick(i){
+      point=i;const x=valid[i];
+      header.replaceChildren(el('b',x.day),el('span','主力净额 '+money(x.flow),cls(x.flow)),el('span',labels[1]+' '+pct(x[lag]),cls(x[lag])));
+      Array.from(bars.children).forEach((b,j)=>b.classList.toggle('reading',i===j));
+    }
+    valid.forEach((x,i)=>{
+      const b=btn(null,()=>pick(i));
+      b.onmouseenter=b.onfocus=()=>pick(i);
+      b.title=x.day+' · '+money(x.flow)+' / '+pct(x[lag]);b.setAttribute('aria-label',b.title);
+      for(const [value,max,y] of [[x.flow,mx,25],[x[lag],my,75]]){
+        const mark=el('i',null,value>0?'in':'out'),height=Math.abs(value)/max*22;
+        mark.style.top=(value>0?y-height:y)+'%';mark.style.height=height+'%';b.append(mark);
+      }
+      bars.append(b);
+    });
+    const axes=el('div',null,'axes');labels.forEach(t=>axes.append(el('small',t)));
+    const plot=el('div',null,'researchPlot');plot.append(axes,bars);pick(idx);
+    const range=el('div',null,'cap');range.append(el('span',valid[0].day),el('span','红正 · 绿负'),el('span',valid.at(-1).day));
+    panel.append(header,plot,range,el('small',study.basis));
+    panel.append(el('h3','近 5 日净流入占比最高的板块'));
+    const rank=el('div',null,'leaders');
+    for(const r of study.leaders.slice(-5).reverse()){
+      const row=el('div',null,'tags');row.append(el('small',r.day+' · '+(r.breadth*100).toFixed(0)+'%'));
+      for(const k of r.leaders)row.append(btn(groups.get('biz:'+k).name,()=>{point=-1;choose('biz:'+k)}));rank.append(row);
+    }
+    panel.append(rank);
+  }
+  function eventView(panel){
+    const tabs=el('div',null,'flowControls');
+    for(const t of ['全部','政策','财报','技术'])tabs.append(btn(t,()=>{kind=t;pickedEvent='';render()},kind===t?'active':''));
+    tabs.append(btn('仅看 '+stockName(selected),()=>{mineOnly=!mineOnly;pickedEvent='';render()},mineOnly?'active':''));
+    panel.append(tabs);
+    const rows=calendar.filter(v=>(kind==='全部'||v.kind===kind)&&(!mineOnly||v.companies.some(h=>h.symbol===selected)));
+    if(!rows.length){panel.append(el('p','该条件暂无事件。可切换事件类型或关闭公司筛选。','empty'));return}
+    const current=rows.find(v=>v.id===pickedEvent)||rows[0];
+    const menu=el('select',null,'eventSelect');menu.setAttribute('aria-label','事件时间线');
+    for(const e of rows)menu.add(new Option(e.day+' · '+e.kind+' · '+e.title,e.id,false,current===e));
+    menu.onchange=()=>{pickedEvent=menu.value;render()};
+    const policy=current.kind==='政策';
+    const summary=el('blockquote',null,'proof');
+    summary.append(el('b',current.title),el('p',current.summary),external((policy?'成文 '+current.occurred+'　':'')+'公开 '+current.day+' · 原始资料',current.url));
+    panel.append(menu,summary,el('p',policy?'政策 → 当日已披露业务 → 相关公司':'事件 → 直接披露或参与公司','summaryTitle'));
+    const count=current.companies.length;
+    panel.append(el('small',count+' 家 · '+(policy?'主题匹配不代表入选或受益。':'')+'涨跌按披露后首个交易日收盘至其后第 5 个交易日，缺价留空，不能归因于事件。'));
+    const valid=current.companies.filter(c=>c.move);
+    if(valid.length){
+      const m=valid[0].move;
+      const avg=valid.reduce((n,c)=>n+c.move.pct,0)/valid.length;
+      const box=el('div',null,'summary');
+      const a=el('div'),b=el('div');
+      a.append(el('small','有报价的关联公司 · '+valid.length+' / '+count+' 家'),el('h2',pct(avg),cls(avg)));
+      b.append(el('small',m.provider+'同期样本等权 · '+m.n+' 家'),el('h2',pct(m.benchmark),cls(m.benchmark)));
+      box.append(a,b);
+      panel.append(box);
+    }
+    for(const hit of current.companies){
+      const line=el('div',null,'eventHit');
+      const reasons=el('div');
+      for(const r of hit.reasons)reasons.append(r.url?external(r.label+' · 第 '+r.page+' 页',r.url):el('small',r.label));
+      const pick=btn(stockName(hit.symbol),()=>{pickedEvent=current.id;choose(hit.symbol)},hit.symbol===selected?'picked':'');
+      pick.append(el('small',hit.symbol));
+      const move=el('div',hit.move?pct(hit.move.pct):'未覆盖',cls(hit.move?.pct));
+      if(hit.move)move.append(el('small',hit.move.start.slice(5)+' 至 '+hit.move.end.slice(5)));
+      line.append(reasons,pick,move);
+      panel.append(line);
+    }
+    panel.append(el('small','每家公司保留最近一条有业务证据的财报。优先用同花顺前复权快照，较早区间用腾讯原研究池。同期样本含关联公司，样本池有事后选样偏差。'));
+  }
   function showLayer(){
     networkObserver?.disconnect();
     const panel=$('layer'),tabs=$('views'),list=mode==='members';
     tabs.replaceChildren();panel.replaceChildren();
-    for(const [id,name] of [['members','成分股票'],['relations','板块关联'],['flows','资金流向']]){
+    for(const [id,name] of [['members','成分股票'],['relations','板块关联'],['flows','资金流向'],['chain','产业链'],['timing','板块轮动'],['events','事件驱动']]){
       const b=btn(name,()=>tabChange(id),mode===id?'active':'');
       b.setAttribute('aria-pressed',String(mode===id));tabs.append(b);
     }
@@ -394,12 +584,16 @@
     if(!list)$('group').querySelector('.cap span').textContent='收盘快照 · 非实时';
     if(mode==='relations')relationView(panel);
     if(mode==='flows')flowView(panel);
+    if(mode==='chain')supplyView(panel);
+    if(mode==='timing')timingView(panel);
+    if(mode==='events')eventView(panel);
     if(list)connectors();
     if(location.protocol.startsWith('http')){
       const url=new URL(location.href);
       url.searchParams.set('tab',mode);
       if(category.startsWith('biz:'))url.searchParams.set('sector',category.slice(4));
       else url.searchParams.delete('sector');
+      if(['chain','events'].includes(mode))url.searchParams.set('symbol',selected);else url.searchParams.delete('symbol');
       window.history.replaceState(null,'',url);
     }
     page=Math.floor(groups.get(category).members.indexOf(selected)/8);
@@ -522,7 +716,8 @@
       e.target.value='';
     };
     const initial='biz:'+params.get('sector');
-    $('workspace').hidden=false;choose(groups.has(initial)?initial:selected,false);
+    const focus=params.get('symbol');
+    $('workspace').hidden=false;choose(stocks.has(focus)?focus:groups.has(initial)?initial:selected,false);
     new ResizeObserver(connectors).observe($('chart'));
   }
   start().catch(e=>{$('notice').textContent='读取失败 · '+e.message});

@@ -107,6 +107,12 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(result.isError, result.content)
                 return tool_value(result)
 
+            chain = await query("industry_chain", symbol="国芯科技")
+            self.assertTrue(chain["paths"])
+            timing = await query("sector_timing",category="AI 服务器")
+            self.assertEqual(timing["stats"]["next"]["n"],59)
+            policy = await query("market_events",kind="政策")
+            self.assertEqual(policy["total"],2)
             network = await query("sector_connections", category="AI 服务器", window=5)
             self.assertEqual(network["flow"]["covered"],6)
             self.assertEqual(network["overlaps"][0]["category"], "server")
@@ -178,6 +184,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
         async def check(session):
             tools = await session.list_tools()
             self.assertEqual({t.name for t in tools.tools}, {
+                "industry_chain", "market_events", "sector_timing",
                 "sector_connections", "market_quote", "market_directory", "business_market_graph", "sector_fund_flow", "sector_rotation", "cross_listing_returns", "rotation_replay",
                 "overview", "search_entities", "related_stocks", "read_source",
                 "price_history", "company_financials", "entity_relations", "quant_research",

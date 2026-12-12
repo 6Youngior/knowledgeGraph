@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from rotation import Rotation
+from industry_study import add_evidence
 from sector_network import add_sector_layers
 from market_catalog import expanded_graph, directory
 
@@ -78,6 +79,8 @@ def market_graph(view: Rotation, category: str | None = None):
             if not source or not all(d in source["net"] for d in days):
                 missing.append([s, "flow5"])
     add_sector_layers(nodes, edges, sources, flows, view.days)
+    if category is None:
+        add_evidence(view,graph,nodes,edges,sources)
     meta = dict(view.meta, scope="扩展财报图谱，资金流仅覆盖原研究池，空缺不补零")
     return dict(**meta, nodes=list(nodes.values()), edges=edges, sources=list(sources.values()),
                 missing=missing, without_evidence=base["unmapped_symbols"], flow_snapshot=flows["snapshot"],

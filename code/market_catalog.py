@@ -78,8 +78,11 @@ def search_market(data, ceiling, query="", market="", industry="", symbols=None,
 def explorer(data: Path, ceiling):
     from market_graph import market_graph
     from rotation import Rotation
+    from industry_study import rotation_study
     raw = directory(data, ceiling)
     for stock in raw["stocks"]:
         stock["links"] = links(stock["symbol"])
-    raw["graph"] = market_graph(Rotation(data, ceiling, raw["as_of"]))
+    view = Rotation(data, ceiling, raw["as_of"])
+    raw["graph"] = market_graph(view)
+    raw["rotation"] = rotation_study(view)
     return raw

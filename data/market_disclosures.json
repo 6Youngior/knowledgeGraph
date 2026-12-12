@@ -1,0 +1,1485 @@
+{
+  "companies": [
+    {
+      "symbol": "002518.SZ",
+      "name": "科士达"
+    },
+    {
+      "symbol": "300376.SZ",
+      "name": "易事特"
+    },
+    {
+      "symbol": "002334.SZ",
+      "name": "英威腾"
+    },
+    {
+      "symbol": "688048.SH",
+      "name": "长光华芯"
+    },
+    {
+      "symbol": "688313.SH",
+      "name": "仕佳光子"
+    },
+    {
+      "symbol": "300548.SZ",
+      "name": "长芯博创"
+    },
+    {
+      "symbol": "600703.SH",
+      "name": "三安光电"
+    },
+    {
+      "symbol": "000988.SZ",
+      "name": "华工科技"
+    },
+    {
+      "symbol": "300102.SZ",
+      "name": "乾照光电"
+    },
+    {
+      "symbol": "300620.SZ",
+      "name": "光库科技"
+    },
+    {
+      "symbol": "688205.SH",
+      "name": "德科立"
+    },
+    {
+      "symbol": "603083.SH",
+      "name": "剑桥科技"
+    },
+    {
+      "symbol": "688095.SH",
+      "name": "福昕软件"
+    },
+    {
+      "symbol": "603039.SH",
+      "name": "泛微网络"
+    },
+    {
+      "symbol": "300624.SZ",
+      "name": "万兴科技"
+    },
+    {
+      "symbol": "300634.SZ",
+      "name": "彩讯股份"
+    },
+    {
+      "symbol": "002362.SZ",
+      "name": "汉王科技"
+    },
+    {
+      "symbol": "300229.SZ",
+      "name": "拓尔思"
+    },
+    {
+      "symbol": "600050.SH",
+      "name": "中国联通"
+    },
+    {
+      "symbol": "600941.SH",
+      "name": "中国移动"
+    },
+    {
+      "symbol": "601728.SH",
+      "name": "中国电信"
+    },
+    {
+      "symbol": "688158.SH",
+      "name": "优刻得"
+    },
+    {
+      "symbol": "600588.SH",
+      "name": "用友网络"
+    },
+    {
+      "symbol": "300383.SZ",
+      "name": "光环新网"
+    },
+    {
+      "symbol": "300738.SZ",
+      "name": "奥飞数据"
+    },
+    {
+      "symbol": "301165.SZ",
+      "name": "锐捷网络"
+    },
+    {
+      "symbol": "002396.SZ",
+      "name": "星网锐捷"
+    },
+    {
+      "symbol": "000063.SZ",
+      "name": "中兴通讯"
+    },
+    {
+      "symbol": "603118.SH",
+      "name": "共进股份"
+    },
+    {
+      "symbol": "688380.SH",
+      "name": "中微半导"
+    },
+    {
+      "symbol": "688099.SH",
+      "name": "晶晨股份"
+    },
+    {
+      "symbol": "688018.SH",
+      "name": "乐鑫科技"
+    },
+    {
+      "symbol": "688123.SH",
+      "name": "聚辰股份"
+    },
+    {
+      "symbol": "688352.SH",
+      "name": "颀中科技"
+    },
+    {
+      "symbol": "688403.SH",
+      "name": "汇成股份"
+    },
+    {
+      "symbol": "603005.SH",
+      "name": "晶方科技"
+    },
+    {
+      "symbol": "600667.SH",
+      "name": "太极实业"
+    },
+    {
+      "symbol": "688135.SH",
+      "name": "利扬芯片"
+    },
+    {
+      "symbol": "688332.SH",
+      "name": "中科蓝讯"
+    },
+    {
+      "symbol": "300458.SZ",
+      "name": "全志科技"
+    },
+    {
+      "symbol": "300077.SZ",
+      "name": "国民技术"
+    },
+    {
+      "symbol": "300327.SZ",
+      "name": "中颖电子"
+    },
+    {
+      "symbol": "688262.SH",
+      "name": "国芯科技"
+    },
+    {
+      "symbol": "688766.SH",
+      "name": "普冉股份"
+    },
+    {
+      "symbol": "688110.SH",
+      "name": "东芯股份"
+    },
+    {
+      "symbol": "688416.SH",
+      "name": "恒烁股份"
+    },
+    {
+      "symbol": "688049.SH",
+      "name": "炬芯科技"
+    },
+    {
+      "symbol": "688107.SH",
+      "name": "安路科技"
+    },
+    {
+      "symbol": "688595.SH",
+      "name": "芯海科技"
+    },
+    {
+      "symbol": "300249.SZ",
+      "name": "依米康"
+    },
+    {
+      "symbol": "300990.SZ",
+      "name": "同飞股份"
+    },
+    {
+      "symbol": "002555.SZ",
+      "name": "三七互娱"
+    },
+    {
+      "symbol": "002602.SZ",
+      "name": "世纪华通"
+    },
+    {
+      "symbol": "002624.SZ",
+      "name": "完美世界"
+    },
+    {
+      "symbol": "603444.SH",
+      "name": "吉比特"
+    },
+    {
+      "symbol": "603258.SH",
+      "name": "电魂网络"
+    },
+    {
+      "symbol": "300002.SZ",
+      "name": "神州泰岳"
+    },
+    {
+      "symbol": "002517.SZ",
+      "name": "恺英网络"
+    },
+    {
+      "symbol": "300315.SZ",
+      "name": "掌趣科技"
+    },
+    {
+      "symbol": "300925.SZ",
+      "name": "法本信息"
+    },
+    {
+      "symbol": "600536.SH",
+      "name": "中国软件"
+    }
+  ],
+  "reports": [
+    {
+      "id": "src:cninfo-1225518833",
+      "symbol": "002518.SZ",
+      "title": "科士达2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225518833.PDF",
+      "pdf_sha256": "f49465a476e9b425d82f71d31caddb26504cb166e3206f62b5975fe1b771567d"
+    },
+    {
+      "id": "src:cninfo-1225525651",
+      "symbol": "300376.SZ",
+      "title": "易事特2026年半年度报告",
+      "published_at": "2026-08-29",
+      "available_at": "2026-08-29",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225525651.PDF",
+      "pdf_sha256": "c1952455419dcc2f31fbb0d2a3c3f1a74dee65980cfcd3bcf2f8e0452920da59"
+    },
+    {
+      "id": "src:cninfo-1225520244",
+      "symbol": "002334.SZ",
+      "title": "英威腾2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225520244.PDF",
+      "pdf_sha256": "6823572ff40819d63d9118fe78ddc4daf2dab5541cf98d83076bdd22cfae5ce7"
+    },
+    {
+      "id": "src:cninfo-1225534249",
+      "symbol": "688048.SH",
+      "title": "长光华芯2026年半年度报告",
+      "published_at": "2026-08-31",
+      "available_at": "2026-08-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-31/1225534249.PDF",
+      "pdf_sha256": "00ee0869eb09e672f42f27cd523ee2747e877b62c54cd1615ded1b262af21b68"
+    },
+    {
+      "id": "src:cninfo-1225451928",
+      "symbol": "688313.SH",
+      "title": "仕佳光子2026年半年度报告",
+      "published_at": "2026-08-01",
+      "available_at": "2026-08-01",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-01/1225451928.PDF",
+      "pdf_sha256": "c37efaebc582e5859f08832cc6d081eca7b31c83bc7925fe2ffe5b22970327ee"
+    },
+    {
+      "id": "src:cninfo-1225492397",
+      "symbol": "300548.SZ",
+      "title": "长芯博创2026年半年度报告",
+      "published_at": "2026-08-22",
+      "available_at": "2026-08-22",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225492397.PDF",
+      "pdf_sha256": "608a736329019a6bf08d499980b18c640cf9607f0d2afe02cc0103b710a225c5"
+    },
+    {
+      "id": "src:cninfo-1225501696",
+      "symbol": "600703.SH",
+      "title": "三安光电三安光电股份有限公司2026年半年度报告",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225501696.PDF",
+      "pdf_sha256": "287f11fd03f417e31155947d981d7cac42f142c4d905eb05b3ba1acea2e4541f"
+    },
+    {
+      "id": "src:cninfo-1225513179",
+      "symbol": "000988.SZ",
+      "title": "华工科技2026年半年度报告",
+      "published_at": "2026-08-27",
+      "available_at": "2026-08-27",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225513179.PDF",
+      "pdf_sha256": "eb067ccc38e7da4bb517defaa652af51c7e9df0ac81ceac374151b9c49c64c12"
+    },
+    {
+      "id": "src:cninfo-1225492250",
+      "symbol": "300102.SZ",
+      "title": "乾照光电2026年半年度报告",
+      "published_at": "2026-08-24",
+      "available_at": "2026-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-24/1225492250.PDF",
+      "pdf_sha256": "293dd8946fac0aa1d8deb8e1332f1a3b20dc28912d98cd36987bbdb89066eee7"
+    },
+    {
+      "id": "src:cninfo-1225477531",
+      "symbol": "300620.SZ",
+      "title": "光库科技2026年半年度报告",
+      "published_at": "2026-08-18",
+      "available_at": "2026-08-18",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-18/1225477531.PDF",
+      "pdf_sha256": "ed2f06e50bb8407479bb54f2c229f213c8fd2c1681341e48bd49ce0261f23ac4"
+    },
+    {
+      "id": "src:cninfo-1225478519",
+      "symbol": "688205.SH",
+      "title": "德科立无锡市德科立光电子技术股份有限公司2026年半年度报告",
+      "published_at": "2026-08-18",
+      "available_at": "2026-08-18",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-18/1225478519.PDF",
+      "pdf_sha256": "1d8af4bf7d39f566992cdceb3660657fdde859e3e09a02dc58dee8a4936540ea"
+    },
+    {
+      "id": "src:cninfo-1225496844",
+      "symbol": "603083.SH",
+      "title": "剑桥科技2026年半年度报告",
+      "published_at": "2026-08-25",
+      "available_at": "2026-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225496844.PDF",
+      "pdf_sha256": "828f5812ab0fe85ce861c1cf0bf7e17c433e2cb6be590d3a9ef6af046eceb780"
+    },
+    {
+      "id": "src:cninfo-1225522225",
+      "symbol": "688095.SH",
+      "title": "福昕软件福建福昕软件开发股份有限公司2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225522225.PDF",
+      "pdf_sha256": "a9cf2eacc00b7a87a7da787eb532168844cbb44a2421f61b710b0c7721b54d4b"
+    },
+    {
+      "id": "src:cninfo-1225485065",
+      "symbol": "603039.SH",
+      "title": "泛微网络泛微网络2026年半年度报告",
+      "published_at": "2026-08-21",
+      "available_at": "2026-08-21",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225485065.PDF",
+      "pdf_sha256": "20ceb25ee346b680e7cfd4aa2784defc558ec05ec9c2530f2328d89d6dfa4d43"
+    },
+    {
+      "id": "src:cninfo-1225490024",
+      "symbol": "300624.SZ",
+      "title": "万兴科技2026年半年度报告",
+      "published_at": "2026-08-24",
+      "available_at": "2026-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-24/1225490024.PDF",
+      "pdf_sha256": "69164fe5a4f92249de8a2d552cab51a56117a22d368d4c0f8eff782ccb790668"
+    },
+    {
+      "id": "src:cninfo-1225521475",
+      "symbol": "300634.SZ",
+      "title": "彩讯股份2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225521475.PDF",
+      "pdf_sha256": "66fcb223a4e60eed5fa0a8a4c14955b68854d963570c0af09e659ea69aaf0085"
+    },
+    {
+      "id": "src:cninfo-1225506284",
+      "symbol": "002362.SZ",
+      "title": "汉王科技2026年半年度报告",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225506284.PDF",
+      "pdf_sha256": "f0451b96e83ec76fa8e14d2a40a8380c100670dfd7bb7984c5a2ddb1d457082f"
+    },
+    {
+      "id": "src:cninfo-1225523925",
+      "symbol": "300229.SZ",
+      "title": "拓尔思2026年半年度报告",
+      "published_at": "2026-08-29",
+      "available_at": "2026-08-29",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225523925.PDF",
+      "pdf_sha256": "31a4a612a33ac17d609b7e86208cbbf073e30d0d1382d6cb7d71a776f975fd19"
+    },
+    {
+      "id": "src:cninfo-1225480058",
+      "symbol": "600050.SH",
+      "title": "中国联通中国联合网络通信股份有限公司2026年半年度报告",
+      "published_at": "2026-08-19",
+      "available_at": "2026-08-19",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480058.PDF",
+      "pdf_sha256": "bff5e2df7a0d6012bcb88d28f6f6dc8afc9c5a339fdb2d049a5d76469825c507"
+    },
+    {
+      "id": "src:cninfo-1225472195",
+      "symbol": "600941.SH",
+      "title": "中国移动中国移动：2026年半年度报告",
+      "published_at": "2026-08-14",
+      "available_at": "2026-08-14",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225472195.PDF",
+      "pdf_sha256": "f1f174314b3aa504dcbf726ac218fa62bb072a4bc89e90c350ec3f4841d70eb7"
+    },
+    {
+      "id": "src:cninfo-1225484689",
+      "symbol": "601728.SH",
+      "title": "中国电信中国电信股份有限公司2026年半年度报告",
+      "published_at": "2026-08-21",
+      "available_at": "2026-08-21",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225484689.PDF",
+      "pdf_sha256": "789674e42c8857ecee27c0fe4fa5b8dae56eea1712021a59642a1535f0585d63"
+    },
+    {
+      "id": "src:cninfo-1225493249",
+      "symbol": "688158.SH",
+      "title": "优刻得优刻得2026年半年度报告",
+      "published_at": "2026-08-22",
+      "available_at": "2026-08-22",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225493249.PDF",
+      "pdf_sha256": "b3bea82eb1aae58fe60f7879f4fbdde2f4bd34a02d3bed9242fd47bfb29d105a"
+    },
+    {
+      "id": "src:cninfo-1225490345",
+      "symbol": "600588.SH",
+      "title": "用友网络用友网络2026年半年度报告",
+      "published_at": "2026-08-22",
+      "available_at": "2026-08-22",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225490345.PDF",
+      "pdf_sha256": "97bf20b6da668be2eb04a515122aaff1ed5b36ec30648ab5b375ebf3c6dcbda5"
+    },
+    {
+      "id": "src:cninfo-1225510324",
+      "symbol": "300383.SZ",
+      "title": "光环新网2026年半年度报告",
+      "published_at": "2026-08-27",
+      "available_at": "2026-08-27",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225510324.PDF",
+      "pdf_sha256": "9c0ac0d277a68044456fda91d64cb885dff34df3b2b0aa22be7e1b23401cc5be"
+    },
+    {
+      "id": "src:cninfo-1225451898",
+      "symbol": "300738.SZ",
+      "title": "奥飞数据2026年半年度报告",
+      "published_at": "2026-08-01",
+      "available_at": "2026-08-01",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-01/1225451898.PDF",
+      "pdf_sha256": "e8d0a58df78b095c4a6dd689e52e11a3498a17933f5f7b1f7ca01258a117ef60"
+    },
+    {
+      "id": "src:cninfo-1225473451",
+      "symbol": "301165.SZ",
+      "title": "锐捷网络2026年半年度报告",
+      "published_at": "2026-08-15",
+      "available_at": "2026-08-15",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225473451.PDF",
+      "pdf_sha256": "b61a844cbadb33ebdd86d64c2f2bed2be202c13205a3f4f6b1e53ee8c5d17f0e"
+    },
+    {
+      "id": "src:cninfo-1225474592",
+      "symbol": "002396.SZ",
+      "title": "星网锐捷2026年半年度报告",
+      "published_at": "2026-08-15",
+      "available_at": "2026-08-15",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225474592.PDF",
+      "pdf_sha256": "219292f20fac257e4e0c522b113a54ecf4744b6837d178ee8198a052f0b77237"
+    },
+    {
+      "id": "src:cninfo-1225490139",
+      "symbol": "000063.SZ",
+      "title": "中兴通讯2026年半年度报告",
+      "published_at": "2026-08-22",
+      "available_at": "2026-08-22",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225490139.PDF",
+      "pdf_sha256": "33b6cbe914f7839fd6d92b2fc2a480e2d09fdc7f5af8d3f75073f2f80aa1339a"
+    },
+    {
+      "id": "src:cninfo-1225503048",
+      "symbol": "603118.SH",
+      "title": "共进股份2026年半年度报告",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225503048.PDF",
+      "pdf_sha256": "48d9e4346541f7ab21bf508a07888c055ed5a3d32f72eed500d24391d828311f"
+    },
+    {
+      "id": "src:cninfo-1225476087",
+      "symbol": "688380.SH",
+      "title": "中微半导2026年半年度报告",
+      "published_at": "2026-08-17",
+      "available_at": "2026-08-17",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-17/1225476087.PDF",
+      "pdf_sha256": "ec9f4a684154a3b7f4509e7725d0fe1128e8bf8ae399c2d22e70730cdbc77cf1"
+    },
+    {
+      "id": "src:cninfo-1225482822",
+      "symbol": "688099.SH",
+      "title": "晶晨股份晶晨股份2026年半年度报告",
+      "published_at": "2026-08-20",
+      "available_at": "2026-08-20",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482822.PDF",
+      "pdf_sha256": "78894bf6c06c93c55364101c9b239cadadc97b653878a451767c7a27a1f0d5f3"
+    },
+    {
+      "id": "src:cninfo-1225448878",
+      "symbol": "688018.SH",
+      "title": "乐鑫科技乐鑫科技2026年半年度报告",
+      "published_at": "2026-07-31",
+      "available_at": "2026-07-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-07-31/1225448878.PDF",
+      "pdf_sha256": "d43b5de40035b8f9caff74021420fb76301d30e4c48f4c8cb026d8dd9dbf53c6"
+    },
+    {
+      "id": "src:cninfo-1225475815",
+      "symbol": "688123.SH",
+      "title": "聚辰股份聚辰股份2026年半年度报告",
+      "published_at": "2026-08-15",
+      "available_at": "2026-08-15",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475815.PDF",
+      "pdf_sha256": "740ba28adaa949de01772561d159185f4574de64be3ea8fd7b12ede27e535d04"
+    },
+    {
+      "id": "src:cninfo-1225475712",
+      "symbol": "688352.SH",
+      "title": "颀中科技合肥颀中科技股份有限公司2026年半年度报告",
+      "published_at": "2026-08-15",
+      "available_at": "2026-08-15",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475712.PDF",
+      "pdf_sha256": "96a04a30ff04983d4ba9baa9e36994a911a814c46b5b4ecd900877f9f0aa1fbd"
+    },
+    {
+      "id": "src:cninfo-1225469610",
+      "symbol": "688403.SH",
+      "title": "汇成股份2026年半年度报告",
+      "published_at": "2026-08-13",
+      "available_at": "2026-08-13",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-13/1225469610.PDF",
+      "pdf_sha256": "41fac4bfca1e39704395a31ccc13bde1f9996bd9c7ea6c116656d6045125c64a"
+    },
+    {
+      "id": "src:cninfo-1225500345",
+      "symbol": "603005.SH",
+      "title": "晶方科技晶方科技2026年半年度报告",
+      "published_at": "2026-08-25",
+      "available_at": "2026-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225500345.PDF",
+      "pdf_sha256": "6dc0612fa2b05b6c8ea314d14eff33755afc85d990455f15dd8c271ab817f43b"
+    },
+    {
+      "id": "src:cninfo-1225512991",
+      "symbol": "600667.SH",
+      "title": "太极实业2026年半年度报告",
+      "published_at": "2026-08-27",
+      "available_at": "2026-08-27",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225512991.PDF",
+      "pdf_sha256": "fab65c30c09ceada0e80538d78b92bf380e31ab9d6b95644510041e56efe12f6"
+    },
+    {
+      "id": "src:cninfo-1225519543",
+      "symbol": "688135.SH",
+      "title": "利扬芯片2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225519543.PDF",
+      "pdf_sha256": "411cb9bccd420b14200d149a33d3aed916fa2228fa8900852ed548d8e7d98284"
+    },
+    {
+      "id": "src:cninfo-1225479518",
+      "symbol": "688332.SH",
+      "title": "中科蓝讯2026年半年度报告",
+      "published_at": "2026-08-19",
+      "available_at": "2026-08-19",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225479518.PDF",
+      "pdf_sha256": "851e6e6458bdb0100073a322f1bdd00d4b30590a908533bbb2e6427940cf78d9"
+    },
+    {
+      "id": "src:cninfo-1225504259",
+      "symbol": "300458.SZ",
+      "title": "全志科技2026年半年度报告",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225504259.PDF",
+      "pdf_sha256": "5dbbda29ec320a16c4f84664ceb0e31e4395d6a2b5b0e4695cf30eeaa3f62aae"
+    },
+    {
+      "id": "src:cninfo-1225492105",
+      "symbol": "300077.SZ",
+      "title": "国民技术2026年半年度报告",
+      "published_at": "2026-08-22",
+      "available_at": "2026-08-22",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225492105.PDF",
+      "pdf_sha256": "77185ab0bbc26d9422d80d3a2f5ece0b575518925040ab093cf7445018e84588"
+    },
+    {
+      "id": "src:cninfo-1225504063",
+      "symbol": "300327.SZ",
+      "title": "中颖电子2026年半年度报告",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225504063.PDF",
+      "pdf_sha256": "96f1dc8fd73bfe0fb5625a006545d1b8e212d040bed493bdc464c63af9c34e92"
+    },
+    {
+      "id": "src:cninfo-1225518051",
+      "symbol": "688262.SH",
+      "title": "国芯科技2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225518051.PDF",
+      "pdf_sha256": "6893ce6ed790e90507f3c324e18da4668a42526c3a2bd023e82a5a906be45b9c"
+    },
+    {
+      "id": "src:cninfo-1225480536",
+      "symbol": "688766.SH",
+      "title": "普冉股份普冉半导体（上海）股份有限公司2026年半年度报告",
+      "published_at": "2026-08-19",
+      "available_at": "2026-08-19",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480536.PDF",
+      "pdf_sha256": "fc73f10f3d13be28eb1ec671e93926e030a5585892c6c1a0cd14dff2f3415cb0"
+    },
+    {
+      "id": "src:cninfo-1225493179",
+      "symbol": "688110.SH",
+      "title": "东芯股份2026年半年度报告",
+      "published_at": "2026-08-22",
+      "available_at": "2026-08-22",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225493179.PDF",
+      "pdf_sha256": "f93139e40ca2e3fa7db9fe35f8fcd73e486903908decb1a946f6912bd28f16a6"
+    },
+    {
+      "id": "src:cninfo-1225506342",
+      "symbol": "688416.SH",
+      "title": "恒烁股份2026年半年度报告",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225506342.PDF",
+      "pdf_sha256": "f8e5a29274473c3a3a58226465632c229cb0ec9e66044778a20e901e26675dbf"
+    },
+    {
+      "id": "src:cninfo-1225499913",
+      "symbol": "688049.SH",
+      "title": "炬芯科技2026年半年度报告",
+      "published_at": "2026-08-25",
+      "available_at": "2026-08-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499913.PDF",
+      "pdf_sha256": "3c4ef0c3e5fa6094680cacf648c9e70b14ebb666659303e4de674d0cca5d7334"
+    },
+    {
+      "id": "src:cninfo-1225529607",
+      "symbol": "688107.SH",
+      "title": "安路科技安路科技2026年半年度报告",
+      "published_at": "2026-08-29",
+      "available_at": "2026-08-29",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529607.PDF",
+      "pdf_sha256": "44f65bcae4248914669eda542edbddf0f934ce816a79b0cb18aab4a5f4d93eb8"
+    },
+    {
+      "id": "src:cninfo-1225522336",
+      "symbol": "688595.SH",
+      "title": "芯海科技2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225522336.PDF",
+      "pdf_sha256": "217d2d3b0e3bd7a3ddc2609bce2c81394a874ff849ea49f3cc31be2fc26af1b4"
+    },
+    {
+      "id": "src:cninfo-1225491319",
+      "symbol": "300249.SZ",
+      "title": "依米康2026年半年度报告",
+      "published_at": "2026-08-24",
+      "available_at": "2026-08-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-24/1225491319.PDF",
+      "pdf_sha256": "1064059cec8231cd1a4c3cf124c9bb0f868cdd994f0971860f3eb5293740b0bc"
+    },
+    {
+      "id": "src:cninfo-1225515997",
+      "symbol": "300990.SZ",
+      "title": "同飞股份2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225515997.PDF",
+      "pdf_sha256": "5dbf05e521207b24461753616d3c3043c2ee4d7570cf88607779ab726377ee4a"
+    },
+    {
+      "id": "src:cninfo-1225502267",
+      "symbol": "002555.SZ",
+      "title": "三七互娱2026年半年度报告",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502267.PDF",
+      "pdf_sha256": "8fb0eab42e24232083e2f4205a276fc799cb7246e074921a9c6ee25e2295ac67"
+    },
+    {
+      "id": "src:cninfo-1225523124",
+      "symbol": "002602.SZ",
+      "title": "世纪华通2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225523124.PDF",
+      "pdf_sha256": "571de07f5766eba8a321b4aad033fbbdc9025f4aa966731c7a606a6060bb3bd3"
+    },
+    {
+      "id": "src:cninfo-1225482115",
+      "symbol": "002624.SZ",
+      "title": "完美世界2026年半年度报告",
+      "published_at": "2026-08-20",
+      "available_at": "2026-08-20",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482115.PDF",
+      "pdf_sha256": "284af037c8a319c67a13ce6ecf0b17fceb29e0c96e902c06b4107b9e605c7691"
+    },
+    {
+      "id": "src:cninfo-1225471814",
+      "symbol": "603444.SH",
+      "title": "吉比特厦门吉比特网络技术股份有限公司2026年半年度报告",
+      "published_at": "2026-08-14",
+      "available_at": "2026-08-14",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225471814.PDF",
+      "pdf_sha256": "fe1efb2738df94ab48990a5c4995870d91cd422980e118053841c7bc3e3a39db"
+    },
+    {
+      "id": "src:cninfo-1225516859",
+      "symbol": "603258.SH",
+      "title": "电魂网络2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225516859.PDF",
+      "pdf_sha256": "43be3243d74b4437d9b00d66db48bcbb211c736efdab55f2b2e3a8dd56875e1b"
+    },
+    {
+      "id": "src:cninfo-1225521331",
+      "symbol": "300002.SZ",
+      "title": "神州泰岳2026年半年度报告",
+      "published_at": "2026-08-28",
+      "available_at": "2026-08-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225521331.PDF",
+      "pdf_sha256": "8acbcc210eb8e14879a6352b8b6b6f383c2b647dcad355544abe866f736afebf"
+    },
+    {
+      "id": "src:cninfo-1225508573",
+      "symbol": "002517.SZ",
+      "title": "恺英网络2026年半年度报告",
+      "published_at": "2026-08-27",
+      "available_at": "2026-08-27",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225508573.PDF",
+      "pdf_sha256": "dc39c17abff2e39fe10ad8ab72fbd405d0d3aab3e8563a99e21f26ecce5e3936"
+    },
+    {
+      "id": "src:cninfo-1225484977",
+      "symbol": "300315.SZ",
+      "title": "掌趣科技2026年半年度报告",
+      "published_at": "2026-08-21",
+      "available_at": "2026-08-21",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225484977.PDF",
+      "pdf_sha256": "8ae7a4b106ffc93fb03ecc32cc69a6464d3878180ab70f1e568a26fd5d9174c2"
+    },
+    {
+      "id": "src:cninfo-1225510316",
+      "symbol": "300925.SZ",
+      "title": "法本信息2026年半年度报告",
+      "published_at": "2026-08-27",
+      "available_at": "2026-08-27",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225510316.PDF",
+      "pdf_sha256": "598f54ae720ce36e843d8fd69aee7c4c2176f566b66736616eded4b3fe5ff2eb"
+    },
+    {
+      "id": "src:cninfo-1225505961",
+      "symbol": "600536.SH",
+      "title": "中国软件《中国软件2026年半年度报告》",
+      "published_at": "2026-08-26",
+      "available_at": "2026-08-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225505961.PDF",
+      "pdf_sha256": "bda8ed5654d37140804057481767257249c23656ca226debc4bc45782b486c21"
+    }
+  ],
+  "observations": [
+    {
+      "symbol": "002518.SZ",
+      "category_id": "ups",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225518833",
+      "page": 10,
+      "quote": "公司自主研发生产的数据中心产品，全面涵盖不间断电源（UPS）、精密空调、铅酸蓄电池/锂电池、微模块、一体化电力模块、动力环境监控等软硬件设备与系统，形成了",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225518833.PDF#page=10"
+    },
+    {
+      "symbol": "002518.SZ",
+      "category_id": "data-center-cooling",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225518833",
+      "page": 10,
+      "quote": "公司自主研发生产的数据中心产品，全面涵盖不间断电源（UPS）、精密空调、铅酸蓄电池/锂电池、微模块、一体化电力模块、动力环境监控等软硬件设备与系统，形成了",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225518833.PDF#page=10"
+    },
+    {
+      "symbol": "300376.SZ",
+      "category_id": "ups",
+      "available_at": "2026-08-29",
+      "source_id": "src:cninfo-1225525651",
+      "page": 10,
+      "quote": "秉持“科技成就梦想，执着铸就辉煌”的经营理念，以电力电子及能效管理技术为基础，成功向UPS电源、数据中心、逆变器、变流器、充电桩、储能、钠离子电池等业务通过技术同心圆发展战略进行技术拓展和延伸；公司",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225525651.PDF#page=10"
+    },
+    {
+      "symbol": "002334.SZ",
+      "category_id": "ups",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225520244",
+      "page": 16,
+      "quote": "PS市场研究年度报告》和《2025-2026年中国机房空调市场研究年度报告》，公司模块化UPS电源产品连续10年（2016—2025年）稳居中国市场占有率第二，行级机房空调产品销售额位列中国市场第五",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225520244.PDF#page=16"
+    },
+    {
+      "symbol": "002334.SZ",
+      "category_id": "data-center-cooling",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225520244",
+      "page": 20,
+      "quote": "市场方面：公司2026年上半年UPS、温控及一体化数据中心产品的出货量保持同比增长，战略行业和重要客户的拓展取得成效，公司在智算中心、通信、互联网、金融等战略行业上均",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225520244.PDF#page=20"
+    },
+    {
+      "symbol": "688048.SH",
+      "category_id": "optical-chip",
+      "available_at": "2026-08-31",
+      "source_id": "src:cninfo-1225534249",
+      "page": 8,
+      "quote": "内公司所属行业及主营业务情况说明(一)所属行业情况公司聚焦半导体激光细分行业，主营业务为半导体激光芯片、器件及模块等激光行业核心元器件的研发、制造与销售",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-31/1225534249.PDF#page=8"
+    },
+    {
+      "symbol": "688313.SH",
+      "category_id": "optical-chip",
+      "available_at": "2026-08-01",
+      "source_id": "src:cninfo-1225451928",
+      "page": 12,
+      "quote": "2）有源产品在激光器芯片核心领域，公司已搭建起DFB激光器芯片完整自研生产工艺体系，覆盖外延生长、光栅制作、条形刻蚀、端面镀膜、划片裂片、特性测试、封装筛选及芯片老化全流程",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-01/1225451928.PDF#page=12"
+    },
+    {
+      "symbol": "300548.SZ",
+      "category_id": "optical-chip",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225492397",
+      "page": 10,
+      "quote": "、报告期内公司从事的主要业务（一）公司主营业务、主要产品公司专注于光通信领域，业务覆盖光电芯片、光电模组、集成光电子器件、光模块、有源光缆（AOC）、铜缆（DAC/ACC/AEC）、综合布线等产品及",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225492397.PDF#page=10"
+    },
+    {
+      "symbol": "300548.SZ",
+      "category_id": "transceiver",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225492397",
+      "page": 10,
+      "quote": "、报告期内公司从事的主要业务（一）公司主营业务、主要产品公司专注于光通信领域，业务覆盖光电芯片、光电模组、集成光电子器件、光模块、有源光缆（AOC）、铜缆（DAC/ACC/AEC）、综合布线等产品及",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225492397.PDF#page=10"
+    },
+    {
+      "symbol": "300548.SZ",
+      "category_id": "optical-components",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225492397",
+      "page": 10,
+      "quote": "、报告期内公司从事的主要业务（一）公司主营业务、主要产品公司专注于光通信领域，业务覆盖光电芯片、光电模组、集成光电子器件、光模块、有源光缆（AOC）、铜缆（DAC/ACC/AEC）、综合布线等产品及",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225492397.PDF#page=10"
+    },
+    {
+      "symbol": "600703.SH",
+      "category_id": "optical-chip",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225501696",
+      "page": 17,
+      "quote": "现有外延产能6,000片/月，光芯片产能2,750片/月",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225501696.PDF#page=17"
+    },
+    {
+      "symbol": "000988.SZ",
+      "category_id": "optical-chip",
+      "available_at": "2026-08-27",
+      "source_id": "src:cninfo-1225513179",
+      "page": 12,
+      "quote": "自研硅光芯片已实现规模化应用，配套400G、800G、1.6T光模块批量交付；同时完成面向3.2T/6.4TCPO/NPO方案的高集",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225513179.PDF#page=12"
+    },
+    {
+      "symbol": "000988.SZ",
+      "category_id": "transceiver",
+      "available_at": "2026-08-27",
+      "source_id": "src:cninfo-1225513179",
+      "page": 12,
+      "quote": "自研硅光芯片已实现规模化应用，配套400G、800G、1.6T光模块批量交付；同时完成面向3.2T/6.4TCPO/NPO方案的高集",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225513179.PDF#page=12"
+    },
+    {
+      "symbol": "300102.SZ",
+      "category_id": "optical-chip",
+      "available_at": "2026-08-24",
+      "source_id": "src:cninfo-1225492250",
+      "page": 9,
+      "quote": "品的研发、生产和销售业务，主要产品为LED外延片/芯片、砷化镓太阳能电池产品、感测及光通信芯片",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-24/1225492250.PDF#page=9"
+    },
+    {
+      "symbol": "300620.SZ",
+      "category_id": "optical-components",
+      "available_at": "2026-08-18",
+      "source_id": "src:cninfo-1225477531",
+      "page": 12,
+      "quote": "三节管理层讨论与分析一、报告期内公司从事的主要业务（一）公司主营业务和主要产品公司是专业从事光通讯器件和光纤激光器件的设计、研发、生产、销售及服务的高新技术企业，所属行业为国家鼓励和扶持的光电子器件及其他电",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-18/1225477531.PDF#page=12"
+    },
+    {
+      "symbol": "688205.SH",
+      "category_id": "transceiver",
+      "available_at": "2026-08-18",
+      "source_id": "src:cninfo-1225478519",
+      "page": 13,
+      "quote": "在大容量、大带宽方面，公司的高速率相干/非相干光模块、大容量智能数据链路采集子系统等，能够有效支撑骨干网、城域网及数据中心互联（DCI）的带宽升级需求",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-18/1225478519.PDF#page=13"
+    },
+    {
+      "symbol": "603083.SH",
+      "category_id": "transceiver",
+      "available_at": "2026-08-25",
+      "source_id": "src:cninfo-1225496844",
+      "page": 13,
+      "quote": "模块ICT终端设备市场的主要客户为电信运营商及企业级客户，其公司通过为客户提供各类高速光模块产品获取合中运营商的供货方主要为全球大型通信设备提供商",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225496844.PDF#page=13"
+    },
+    {
+      "symbol": "688095.SH",
+      "category_id": "office",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225522225",
+      "page": 11,
+      "quote": "情况说明(一)所处行业情况公司为版式文档领域的基础软件、通用软件和服务提供商，主营PDF等版式文档软件相关产品的设计、研发与销售业务",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225522225.PDF#page=11"
+    },
+    {
+      "symbol": "603039.SH",
+      "category_id": "office",
+      "available_at": "2026-08-21",
+      "source_id": "src:cninfo-1225485065",
+      "page": 10,
+      "quote": "报告期内，公司所经营的数字化协同运营管理和移动办公软件产品线包含了针对大中小型各类规模组织的全系列协同管理软件产品以及专项业务产品线",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225485065.PDF#page=10"
+    },
+    {
+      "symbol": "300624.SZ",
+      "category_id": "office",
+      "available_at": "2026-08-24",
+      "source_id": "src:cninfo-1225490024",
+      "page": 11,
+      "quote": "（3）文档创意类公司文档创意类软件产品以行业领先的PDF处理能力为基础，不断融合新兴技术，拓展产品能力边界，致力于为用户提供简单、高效、强大的",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-24/1225490024.PDF#page=11"
+    },
+    {
+      "symbol": "300634.SZ",
+      "category_id": "office",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225521475",
+      "page": 11,
+      "quote": "司是一家领先的企业级人工智能技术和服务提供商，深耕企业数字化转型领域二十余年，主营协同办公、智慧渠道、智算服务与数据智能三大产品线",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225521475.PDF#page=11"
+    },
+    {
+      "symbol": "300634.SZ",
+      "category_id": "speech-ai",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225521475",
+      "page": 12,
+      "quote": "方面，公司于报告期内完成对基智智能科技（上海）有限公司100%股权的收购，补充企业级语音智能体和智能外呼相关技术及产品能力",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225521475.PDF#page=12"
+    },
+    {
+      "symbol": "002362.SZ",
+      "category_id": "speech-ai",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225506284",
+      "page": 9,
+      "quote": "R识别、视频分析等底层技术进行升级，持续优化公司AI多模态底层能力，形成云端及端侧离线业内领先的语音识别能力、持续优化端到端的多页图文混排OCR识别及自然语言理解能力、视频与图像分析能力等；基于基座大模型，结合行",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225506284.PDF#page=9"
+    },
+    {
+      "symbol": "300229.SZ",
+      "category_id": "speech-ai",
+      "available_at": "2026-08-29",
+      "source_id": "src:cninfo-1225523925",
+      "page": 11,
+      "quote": "中藏互译能力已在7个专业评测集上完成验证，藏语语音识别（ASR）实现了从无到可用的跨越，进一步巩固了公司在多语种智能信息处理领域的技术壁垒",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225523925.PDF#page=11"
+    },
+    {
+      "symbol": "600050.SH",
+      "category_id": "cloud",
+      "available_at": "2026-08-19",
+      "source_id": "src:cninfo-1225480058",
+      "page": 8,
+      "quote": "加速联通云向AI云转型升级，依托“联通星罗”算力平台，系统构建全栈AI云能力体系与全域Token服务，“AI智选联通云”品牌辨识度",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480058.PDF#page=8"
+    },
+    {
+      "symbol": "600941.SH",
+      "category_id": "cloud",
+      "available_at": "2026-08-14",
+      "source_id": "src:cninfo-1225472195",
+      "page": 7,
+      "quote": "公司着力构筑算力服务体系坚实底座，坚持做强移动云品牌、做大智算业务规模，上半年算力服务收入达到人民币529亿元，同比增长14.0%",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225472195.PDF#page=7"
+    },
+    {
+      "symbol": "601728.SH",
+      "category_id": "cloud",
+      "available_at": "2026-08-21",
+      "source_id": "src:cninfo-1225484689",
+      "page": 10,
+      "quote": "天翼云收入达到人民币618亿元，同比增长7.8%",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225484689.PDF#page=10"
+    },
+    {
+      "symbol": "688158.SH",
+      "category_id": "cloud",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225493249",
+      "page": 11,
+      "quote": "同期增加19,057.81万元，同比增长24.09%，主要系公司紧跟市场需求，拓展云计算产品品类，IDC及AIDC收入受益于智算中心资源的稳步投产上架，共同推动相关业务收入同比显著增长",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225493249.PDF#page=11"
+    },
+    {
+      "symbol": "600588.SH",
+      "category_id": "cloud",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225490345",
+      "page": 13,
+      "quote": "内，公司实现营业收入372,710万元，同比增长4.1%，实现稳健增长，其中，云服务业务实现收入289,069万元，同比增长4.6%，订阅收入同比增长12.1%",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225490345.PDF#page=13"
+    },
+    {
+      "symbol": "300383.SZ",
+      "category_id": "cloud",
+      "available_at": "2026-08-27",
+      "source_id": "src:cninfo-1225510324",
+      "page": 14,
+      "quote": "公司从事的主要业务（一）报告期内公司从事的主要业务报告期内，公司稳步发展互联网数据中心业务（IDC及其增值服务）和云计算业务，主营业务未发生重大变化",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225510324.PDF#page=14"
+    },
+    {
+      "symbol": "300383.SZ",
+      "category_id": "data-center",
+      "available_at": "2026-08-27",
+      "source_id": "src:cninfo-1225510324",
+      "page": 14,
+      "quote": "公司从事的主要业务（一）报告期内公司从事的主要业务报告期内，公司稳步发展互联网数据中心业务（IDC及其增值服务）和云计算业务，主营业务未发生重大变化",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225510324.PDF#page=14"
+    },
+    {
+      "symbol": "300738.SZ",
+      "category_id": "data-center",
+      "available_at": "2026-08-01",
+      "source_id": "src:cninfo-1225451898",
+      "page": 10,
+      "quote": "公司是华南地区较有影响力的专业IDC服务商，主要为客户提供IDC服务及其他互联网综合服务",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-01/1225451898.PDF#page=10"
+    },
+    {
+      "symbol": "301165.SZ",
+      "category_id": "network-hardware",
+      "available_at": "2026-08-15",
+      "source_id": "src:cninfo-1225473451",
+      "page": 9,
+      "quote": "营模式公司主营业务为网络设备、网络安全产品及云桌面解决方案的研发、设计和销售，主要产品包括网络设备（交换机、路由器、无线产品等）、网络安全产品（安全网关、下一代防火墙、大数据安全平台等）、云桌面整体解决",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225473451.PDF#page=9"
+    },
+    {
+      "symbol": "002396.SZ",
+      "category_id": "network-hardware",
+      "available_at": "2026-08-15",
+      "source_id": "src:cninfo-1225474592",
+      "page": 9,
+      "quote": "数西算八大算力枢纽全面落地，国内云厂商资本开支持续加码，子公司面向互联网客户的数据中心交换机业务大幅增长",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225474592.PDF#page=9"
+    },
+    {
+      "symbol": "000063.SZ",
+      "category_id": "network-hardware",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225490139",
+      "page": 13,
+      "quote": "IP网络：本集团高性能、超大容量高端路由器，支持高密度400GE/800GE超宽连接能力，业界唯一内置芯片增强确定性网络EDN",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225490139.PDF#page=13"
+    },
+    {
+      "symbol": "603118.SH",
+      "category_id": "network-hardware",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225503048",
+      "page": 7,
+      "quote": "品提供商，主要产品覆盖PON、AP、DSL、小基站、FWA、机顶盒等网通业务，交换机、服务器、核心路由产品等数通业务，汽车电子以及清洁、家居机器人等智能硬件制造业务",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225503048.PDF#page=7"
+    },
+    {
+      "symbol": "603118.SH",
+      "category_id": "server",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225503048",
+      "page": 7,
+      "quote": "品提供商，主要产品覆盖PON、AP、DSL、小基站、FWA、机顶盒等网通业务，交换机、服务器、核心路由产品等数通业务，汽车电子以及清洁、家居机器人等智能硬件制造业务",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225503048.PDF#page=7"
+    },
+    {
+      "symbol": "688380.SH",
+      "category_id": "mcu",
+      "available_at": "2026-08-17",
+      "source_id": "src:cninfo-1225476087",
+      "page": 9,
+      "quote": "论与分析一、报告期内公司所属行业及主营业务情况说明（一）公司所处行业公司专注于以MCU为核心的芯片产品的研发、设计与销售，采取Fabless经营模式，将全部的晶圆制造和主要的封装测试采取委外加工形式进行",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-17/1225476087.PDF#page=9"
+    },
+    {
+      "symbol": "688099.SH",
+      "category_id": "soc",
+      "available_at": "2026-08-20",
+      "source_id": "src:cninfo-1225482822",
+      "page": 7,
+      "quote": "会计数据和财务指标的说明√适用□不适用项目名称变动比例（%）主要原因报告期内，公司电视SoC芯片市场占有率稳步提升，高端系列产品持续向头部终端客户加速导入；同时营业收入31.86通过产品价格策略优化对",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482822.PDF#page=7"
+    },
+    {
+      "symbol": "688018.SH",
+      "category_id": "mcu",
+      "available_at": "2026-07-31",
+      "source_id": "src:cninfo-1225448878",
+      "page": 20,
+      "quote": "公司在物联网Wi-FiMCU通信芯片领域具有领先的市场地位",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-07-31/1225448878.PDF#page=20"
+    },
+    {
+      "symbol": "688123.SH",
+      "category_id": "memory",
+      "available_at": "2026-08-15",
+      "source_id": "src:cninfo-1225475815",
+      "page": 11,
+      "quote": "公司目前拥有存储类芯片、混合信号类芯片和NFC芯片三条主要产品线，产品广泛应用于存储模组、智能手机、汽车电子、工业控制、物联网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475815.PDF#page=11"
+    },
+    {
+      "symbol": "688352.SH",
+      "category_id": "packaging",
+      "available_at": "2026-08-15",
+      "source_id": "src:cninfo-1225475712",
+      "page": 10,
+      "quote": "（二）公司主营业务情况1、公司主营业务情况公司主要从事集成电路的先进封装与测试业务，可为客户提供全方位的集成电路封测综合服务，覆盖显示驱动芯片、电源管理芯片、射频前端芯片等多类",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475712.PDF#page=10"
+    },
+    {
+      "symbol": "688352.SH",
+      "category_id": "advanced-packaging",
+      "available_at": "2026-08-15",
+      "source_id": "src:cninfo-1225475712",
+      "page": 10,
+      "quote": "（二）公司主营业务情况1、公司主营业务情况公司主要从事集成电路的先进封装与测试业务，可为客户提供全方位的集成电路封测综合服务，覆盖显示驱动芯片、电源管理芯片、射频前端芯片等多类",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475712.PDF#page=10"
+    },
+    {
+      "symbol": "688403.SH",
+      "category_id": "packaging",
+      "available_at": "2026-08-13",
+      "source_id": "src:cninfo-1225469610",
+      "page": 10,
+      "quote": "6年半年度报告第三节管理层讨论与分析一、报告期内公司所属行业及主营业务情况说明公司主营业务为集成电路先进封装测试，报告期内聚焦于显示驱动芯片（DDIC）封装测试领域，并积极向下一代先进封装及存储芯片、车载芯片等高",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-13/1225469610.PDF#page=10"
+    },
+    {
+      "symbol": "688403.SH",
+      "category_id": "advanced-packaging",
+      "available_at": "2026-08-13",
+      "source_id": "src:cninfo-1225469610",
+      "page": 10,
+      "quote": "6年半年度报告第三节管理层讨论与分析一、报告期内公司所属行业及主营业务情况说明公司主营业务为集成电路先进封装测试，报告期内聚焦于显示驱动芯片（DDIC）封装测试领域，并积极向下一代先进封装及存储芯片、车载芯片等高",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-13/1225469610.PDF#page=10"
+    },
+    {
+      "symbol": "603005.SH",
+      "category_id": "packaging",
+      "available_at": "2026-08-25",
+      "source_id": "src:cninfo-1225500345",
+      "page": 7,
+      "quote": "论与分析一、报告期内公司所属行业及主营业务情况说明（一）主营业务公司主要专注于传感器领域的封装测试业务，拥有多样化的先进封装技术，同时具备8英寸、12英寸晶圆级芯片尺寸封装技术规模量产封装线，涵盖晶圆级到芯",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225500345.PDF#page=7"
+    },
+    {
+      "symbol": "603005.SH",
+      "category_id": "advanced-packaging",
+      "available_at": "2026-08-25",
+      "source_id": "src:cninfo-1225500345",
+      "page": 7,
+      "quote": "论与分析一、报告期内公司所属行业及主营业务情况说明（一）主营业务公司主要专注于传感器领域的封装测试业务，拥有多样化的先进封装技术，同时具备8英寸、12英寸晶圆级芯片尺寸封装技术规模量产封装线，涵盖晶圆级到芯",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225500345.PDF#page=7"
+    },
+    {
+      "symbol": "600667.SH",
+      "category_id": "packaging",
+      "available_at": "2026-08-27",
+      "source_id": "src:cninfo-1225512991",
+      "page": 10,
+      "quote": "术服务业务，具体如下：半导体封测业务依托子公司海太半导体和太极半导体开展，其中海太半导体从事半导体产品的封装、封装测试、模组装配和模组测试等业务；太极半导体从事半导体产品的封装及测试、模组装配，并提供售后服务",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225512991.PDF#page=10"
+    },
+    {
+      "symbol": "688135.SH",
+      "category_id": "packaging",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225519543",
+      "page": 11,
+      "quote": "营业务情况说明（一）所处行业情况1、行业的发展阶段、基本特点、主要技术门槛公司主营业务为集成电路测试方案开发、晶圆测试服务、芯片成品测试服务、晶圆磨切以及与集成电路技术服务相关的配套",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225519543.PDF#page=11"
+    },
+    {
+      "symbol": "688332.SH",
+      "category_id": "soc",
+      "available_at": "2026-08-19",
+      "source_id": "src:cninfo-1225479518",
+      "page": 12,
+      "quote": "年度报告第三节管理层讨论与分析一、报告期内公司所属行业及主营业务情况说明公司的主营业务是无线音频SoC芯片设计、研发及销售",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225479518.PDF#page=12"
+    },
+    {
+      "symbol": "300458.SZ",
+      "category_id": "soc",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225504259",
+      "page": 9,
+      "quote": "文第三节管理层讨论与分析一、报告期内公司从事的主要业务（一）主要业务公司目前的主营业务为智能应用处理器SoC、高性能模拟器件和无线互联芯片的研发与设计",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225504259.PDF#page=9"
+    },
+    {
+      "symbol": "300077.SZ",
+      "category_id": "mcu",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225492105",
+      "page": 12,
+      "quote": "、下游应用领域及应用示例公司围绕SoC、信息安全、电源管理、射频四大核心领域，打造了通用MCU、高等级安全芯片、电源管理BMS芯片、无线射频芯片四大产品阵列，构建了跨领域、多场景的系统级解决方案能力",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225492105.PDF#page=12"
+    },
+    {
+      "symbol": "300077.SZ",
+      "category_id": "security-chip",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225492105",
+      "page": 12,
+      "quote": "、下游应用领域及应用示例公司围绕SoC、信息安全、电源管理、射频四大核心领域，打造了通用MCU、高等级安全芯片、电源管理BMS芯片、无线射频芯片四大产品阵列，构建了跨领域、多场景的系统级解决方案能力",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225492105.PDF#page=12"
+    },
+    {
+      "symbol": "300327.SZ",
+      "category_id": "mcu",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225504063",
+      "page": 9,
+      "quote": "公司开发的主要产品为微控制器（MCU）和模拟产品，模拟产品包括锂电池管理芯片、电源管理芯片以及显示驱动芯片等",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225504063.PDF#page=9"
+    },
+    {
+      "symbol": "688262.SH",
+      "category_id": "security-chip",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225518051",
+      "page": 16,
+      "quote": "在量子安全芯片方向，公司是国内最早开展量子安全芯片及模组产品研发并实现批量出货的企业之一",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225518051.PDF#page=16"
+    },
+    {
+      "symbol": "688766.SH",
+      "category_id": "memory",
+      "available_at": "2026-08-19",
+      "source_id": "src:cninfo-1225480536",
+      "page": 18,
+      "quote": "，目前主要产品包括：NORFlash、EEPROM、面向中高端2DNAND及其衍生存储芯片、MCU以及模拟产品",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480536.PDF#page=18"
+    },
+    {
+      "symbol": "688766.SH",
+      "category_id": "mcu",
+      "available_at": "2026-08-19",
+      "source_id": "src:cninfo-1225480536",
+      "page": 18,
+      "quote": "，目前主要产品包括：NORFlash、EEPROM、面向中高端2DNAND及其衍生存储芯片、MCU以及模拟产品",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480536.PDF#page=18"
+    },
+    {
+      "symbol": "688110.SH",
+      "category_id": "memory",
+      "available_at": "2026-08-22",
+      "source_id": "src:cninfo-1225493179",
+      "page": 11,
+      "quote": "是目前中国大陆少数能够同时提供NANDFlash、NORFlash、DRAM等存储芯片完整解决方案的公司，产品广泛应用于网络通信、安防监控、消费电子、工业控制与智能化、汽车电子等领域",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-22/1225493179.PDF#page=11"
+    },
+    {
+      "symbol": "688416.SH",
+      "category_id": "memory",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225506342",
+      "page": 12,
+      "quote": "（二）主要业务、主要产品或服务情况1、主要业务情况公司是一家主营业务为存储芯片和MCU芯片研发、设计及销售的集成电路设计企业",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225506342.PDF#page=12"
+    },
+    {
+      "symbol": "688416.SH",
+      "category_id": "mcu",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225506342",
+      "page": 12,
+      "quote": "（二）主要业务、主要产品或服务情况1、主要业务情况公司是一家主营业务为存储芯片和MCU芯片研发、设计及销售的集成电路设计企业",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225506342.PDF#page=12"
+    },
+    {
+      "symbol": "688049.SH",
+      "category_id": "soc",
+      "available_at": "2026-08-25",
+      "source_id": "src:cninfo-1225499913",
+      "page": 8,
+      "quote": "2026年上半年，搭载存内计算NPU的SoC芯片及端侧AI处理器芯片营业收入占比超过25%，给公司带来营收和利润双双高质量增长",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499913.PDF#page=8"
+    },
+    {
+      "symbol": "688049.SH",
+      "category_id": "ai-chip",
+      "available_at": "2026-08-25",
+      "source_id": "src:cninfo-1225499913",
+      "page": 8,
+      "quote": "2026年上半年，搭载存内计算NPU的SoC芯片及端侧AI处理器芯片营业收入占比超过25%，给公司带来营收和利润双双高质量增长",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225499913.PDF#page=8"
+    },
+    {
+      "symbol": "688107.SH",
+      "category_id": "fpga",
+      "available_at": "2026-08-29",
+      "source_id": "src:cninfo-1225529607",
+      "page": 10,
+      "quote": "（二）公司主营业务情况自成立以来，公司始终专注于FPGA、FPSoC®芯片及专用EDA软件的研发设计与技术创新，持续迭代优化“FPGA/FPSoC芯片+专用ED",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529607.PDF#page=10"
+    },
+    {
+      "symbol": "688595.SH",
+      "category_id": "mcu",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225522336",
+      "page": 7,
+      "quote": "产品受益于工业和商用市场需求稳定，叠加海外出口回暖，核心产品出货保持增长；③、通用MCU产品随着国产替代持续渗透，在电动工具、两轮车、电池包等领域出货量同比提升",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225522336.PDF#page=7"
+    },
+    {
+      "symbol": "300249.SZ",
+      "category_id": "liquid-cooling",
+      "available_at": "2026-08-24",
+      "source_id": "src:cninfo-1225491319",
+      "page": 10,
+      "quote": "公司完整经历了算力产业及其技术路径的迭代变迁，全栈热管理产品涵盖液冷系统产品（含一次侧、二次侧系列及配套产品）、风侧及风液同源温控系统产品、预制化及模块化产品等，随着全球算力基",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-24/1225491319.PDF#page=10"
+    },
+    {
+      "symbol": "300990.SZ",
+      "category_id": "liquid-cooling",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225515997",
+      "page": 18,
+      "quote": "三河同飞制冷股份有限公司2026年半年度报告全文3、在储能领域，公司为客户匹配了相关液冷和空冷产品，通过精准控温、高可靠性、高安全性、温度均匀性等综合优势进一步拓展储能温控产品市场",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225515997.PDF#page=18"
+    },
+    {
+      "symbol": "002555.SZ",
+      "category_id": "online-game",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225502267",
+      "page": 12,
+      "quote": "三七互娱网络科技集团股份有限公司2026年半年度报告全文公司业务布局涵盖全球网络游戏的研发与发行，旗下拥有游戏研发品牌“三七游戏”及游戏发行品牌“37手游”“37GAMES”“37网游”",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225502267.PDF#page=12"
+    },
+    {
+      "symbol": "002602.SZ",
+      "category_id": "online-game",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225523124",
+      "page": 12,
+      "quote": "（1）互联网游戏业务经过多年的发展，公司游戏业务已形成了集研发、全球发行、运营为一体的完整生态，拥有包括CenturyGames、点点互动、盛趣游戏、天游软件",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225523124.PDF#page=12"
+    },
+    {
+      "symbol": "002624.SZ",
+      "category_id": "online-game",
+      "available_at": "2026-08-20",
+      "source_id": "src:cninfo-1225482115",
+      "page": 9,
+      "quote": "论与分析一、报告期内公司从事的主要业务完美世界是一家全球性的文化娱乐产业集团，公司聚焦网络游戏的研发、发行及运营业务，同时布局电视剧、短剧制作等影视业务",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482115.PDF#page=9"
+    },
+    {
+      "symbol": "603444.SH",
+      "category_id": "online-game",
+      "available_at": "2026-08-14",
+      "source_id": "src:cninfo-1225471814",
+      "page": 17,
+      "quote": "(三)公司主营业务情况1、公司主营业务公司专注于网络游戏的研发及运营业务，期望为全球用户提供差异化的产品和服务，创造和传播文娱领域的美好体验",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-14/1225471814.PDF#page=17"
+    },
+    {
+      "symbol": "603258.SH",
+      "category_id": "online-game",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225516859",
+      "page": 10,
+      "quote": "第三节管理层讨论与分析一、报告期内公司所属行业及主营业务情况说明（一）主要业务公司的主营业务为网络游戏研发运营及游戏动漫IP衍生品开发销售",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225516859.PDF#page=10"
+    },
+    {
+      "symbol": "300002.SZ",
+      "category_id": "online-game",
+      "available_at": "2026-08-28",
+      "source_id": "src:cninfo-1225521331",
+      "page": 9,
+      "quote": "历经二十余年的稳健发展，公司逐步构建起手机游戏、软件和信息技术服务两大业务板块",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-28/1225521331.PDF#page=9"
+    },
+    {
+      "symbol": "002517.SZ",
+      "category_id": "online-game",
+      "available_at": "2026-08-27",
+      "source_id": "src:cninfo-1225508573",
+      "page": 11,
+      "quote": "1、研发发行业务公司经过多年发展，积累了丰富的游戏研发发行经验，打造了众多精品爆款游戏产品，致力于搭建类型更加丰富、特点更加多样的产品矩阵",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225508573.PDF#page=11"
+    },
+    {
+      "symbol": "300315.SZ",
+      "category_id": "online-game",
+      "available_at": "2026-08-21",
+      "source_id": "src:cninfo-1225484977",
+      "page": 9,
+      "quote": "（二）公司从事的主要业务公司专注于网络游戏尤其是移动游戏产品的开发、发行和运营",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-21/1225484977.PDF#page=9"
+    },
+    {
+      "symbol": "300925.SZ",
+      "category_id": "software-service",
+      "available_at": "2026-08-27",
+      "source_id": "src:cninfo-1225510316",
+      "page": 14,
+      "quote": "车智能化业务聚焦2026年上半年，公司紧密围绕汽车行业数字化、智能化发展主线，持续深耕智能座舱软件开发与汽车软件测试核心领域，着力提升数字化核心竞争力，全力赋能汽车企业数智化转型",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225510316.PDF#page=14"
+    },
+    {
+      "symbol": "600536.SH",
+      "category_id": "software-service",
+      "available_at": "2026-08-26",
+      "source_id": "src:cninfo-1225505961",
+      "page": 9,
+      "quote": "加客户公开招标或单一来源采购的项目型运营为主，同时积极拓展自主产品研发与销售，承建的项目包含信息化咨询、软件开发、系统集成、运维服务等，项目应用涉及云计算、大数据等信息技术领域",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225505961.PDF#page=9"
+    }
+  ]
+}

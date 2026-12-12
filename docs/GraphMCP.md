@@ -1,5 +1,7 @@
 # A 股与港股业务图谱接入说明
 
+[扩展版图谱与自选](MarketWatch.md) 已更新。下文的节点数和排名为初版口径，历史轮动仍按原池计算。
+
 基于 dot/fingragh-course-polish 的 184abb7。保留原图谱和预测归档，用 GraphHistory.snapshot 拼接市场子图。新增内容供 GraphMCP 调用，原网页不会自动展示。日期为 2026-12-11，快照采集于次日。
 
 ## 联调顺序

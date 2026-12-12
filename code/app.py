@@ -8,7 +8,7 @@ from typing import Literal
 from urllib.parse import urlparse
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -17,8 +17,10 @@ from pydantic import BaseModel, Field, StrictFloat
 from graph_store import GraphStore
 from extraction import ExtractionService
 from market import MarketData
+from market_catalog import explorer
 from research import ResearchService
-from research_chat import chat_router
+from research_chat import chat_router, local_request
+from market_quotes import latest_quote
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
@@ -257,6 +259,21 @@ def create_app(data_dir: Path | None = None, persist=True):
                 status_code=503,
             )
         return FileResponse(dist / "index.html")
+
+    @application.get("/api/market-explorer")
+    def market_explorer():
+        ceiling = os.getenv("FINGRAPH_AS_OF") or datetime.now(CHINA).date()
+        return explorer(store.data_dir, ceiling)
+
+    @application.post("/api/market-quote")
+    def quote(request: Request, symbol: str, provider: Literal["tencent","ifind"]="tencent"):
+        local_request(request)
+        ceiling = os.getenv("FINGRAPH_AS_OF") or datetime.now(CHINA).date()
+        return latest_quote(store.data_dir, ceiling, symbol, provider)
+
+    @application.get("/watchlist")
+    def watchlist():
+        return FileResponse(site / "watchlist.html")
 
     @application.get("/app")
     def workbench():

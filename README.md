@@ -15,7 +15,9 @@
 
 </details>
 
-[A 股与港股市场子图及五个 GraphMCP 工具](docs/GraphMCP.md)
+[市场图谱与自选](docs/MarketWatch.md) · 启动后打开 /watchlist。支持股票及板块收藏、同花顺跳转和独立联网查价。
+
+[原始行情研究与五个 GraphMCP 工具](docs/GraphMCP.md)
 
 ## 在 Windows 打开网页
 

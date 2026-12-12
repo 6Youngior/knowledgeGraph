@@ -1,0 +1,1017 @@
+{
+  "as_of": "2026-12-11",
+  "start": "2026-11-13",
+  "rows": {
+    "000001.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_000001/00/last.js",
+      "close": 12.1,
+      "day_pct": 0.08,
+      "close_match": true,
+      "pct_match": true
+    },
+    "000034.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_000034/00/last.js",
+      "close": 23.8,
+      "day_pct": -7.64,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_000034/01/last.js",
+      "start_qfq": 21.82,
+      "return_pct": 9.074244
+    },
+    "000063.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_000063/00/last.js",
+      "close": 27.0,
+      "day_pct": -1.82,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_000063/01/last.js",
+      "start_qfq": 28.06,
+      "return_pct": -3.777619
+    },
+    "000938.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_000938/00/last.js",
+      "close": 25.01,
+      "day_pct": -4.94,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_000938/01/last.js",
+      "start_qfq": 25.15,
+      "return_pct": -0.55666
+    },
+    "000977.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_000977/00/last.js",
+      "close": 47.32,
+      "day_pct": -3.17,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_000977/01/last.js",
+      "start_qfq": 54.1,
+      "return_pct": -12.532348
+    },
+    "000988.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_000988/00/last.js",
+      "close": 68.49,
+      "day_pct": -3.13,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_000988/01/last.js",
+      "start_qfq": 65.59,
+      "return_pct": 4.421406
+    },
+    "002049.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002049/00/last.js",
+      "close": 52.86,
+      "day_pct": -2.42,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002049/01/last.js",
+      "start_qfq": 50.85,
+      "return_pct": 3.952802
+    },
+    "002156.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002156/00/last.js",
+      "close": 42.67,
+      "day_pct": -4.88,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002156/01/last.js",
+      "start_qfq": 46.5,
+      "return_pct": -8.236559
+    },
+    "002185.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002185/00/last.js",
+      "close": 13.89,
+      "day_pct": -2.32,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002185/01/last.js",
+      "start_qfq": 14.35,
+      "return_pct": -3.205575
+    },
+    "002230.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002230/00/last.js",
+      "close": 35.14,
+      "day_pct": -1.6,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002230/01/last.js",
+      "start_qfq": 37.12,
+      "return_pct": -5.334052
+    },
+    "002261.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002261/00/last.js",
+      "close": 28.81,
+      "day_pct": -10.0,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002261/01/last.js",
+      "start_qfq": 22.15,
+      "return_pct": 30.06772
+    },
+    "002281.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002281/00/last.js",
+      "close": 101.6,
+      "day_pct": -5.14,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002281/01/last.js",
+      "start_qfq": 94.15,
+      "return_pct": 7.912905
+    },
+    "002334.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002334/00/last.js",
+      "close": 5.75,
+      "day_pct": 0.35,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002334/01/last.js",
+      "start_qfq": 6.13,
+      "return_pct": -6.199021
+    },
+    "002335.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002335/00/last.js",
+      "close": 24.07,
+      "day_pct": -0.95,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002335/01/last.js",
+      "start_qfq": 24.56,
+      "return_pct": -1.995114
+    },
+    "002362.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002362/00/last.js",
+      "close": 14.75,
+      "day_pct": -0.2,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002362/01/last.js",
+      "start_qfq": 17.68,
+      "return_pct": -16.572398
+    },
+    "002396.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002396/00/last.js",
+      "close": 24.09,
+      "day_pct": -4.82,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002396/01/last.js",
+      "start_qfq": 25.2,
+      "return_pct": -4.404762
+    },
+    "002517.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002517/00/last.js",
+      "close": 15.37,
+      "day_pct": 1.86,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002517/01/last.js",
+      "start_qfq": 15.92,
+      "return_pct": -3.454774
+    },
+    "002518.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002518/00/last.js",
+      "close": 24.89,
+      "day_pct": -0.68,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002518/01/last.js",
+      "start_qfq": 26.02,
+      "return_pct": -4.342813
+    },
+    "002555.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002555/00/last.js",
+      "close": 14.35,
+      "day_pct": -0.83,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002555/01/last.js",
+      "start_qfq": 15.5,
+      "return_pct": -7.419355
+    },
+    "002602.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002602/00/last.js",
+      "close": 11.39,
+      "day_pct": 1.06,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002602/01/last.js",
+      "start_qfq": 11.04,
+      "return_pct": 3.17029
+    },
+    "002624.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002624/00/last.js",
+      "close": 9.48,
+      "day_pct": 3.16,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002624/01/last.js",
+      "start_qfq": 10.66,
+      "return_pct": -11.069418
+    },
+    "002837.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_002837/00/last.js",
+      "close": 34.78,
+      "day_pct": -3.5,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_002837/01/last.js",
+      "start_qfq": 38.36,
+      "return_pct": -9.332638
+    },
+    "300002.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300002/00/last.js",
+      "close": 7.02,
+      "day_pct": -1.4,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300002/01/last.js",
+      "start_qfq": 8.06,
+      "return_pct": -12.903226
+    },
+    "300077.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300077/00/last.js",
+      "close": 20.1,
+      "day_pct": -0.89,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300077/01/last.js",
+      "start_qfq": 15.51,
+      "return_pct": 29.59381
+    },
+    "300102.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300102/00/last.js",
+      "close": 15.12,
+      "day_pct": 2.16,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300102/01/last.js",
+      "start_qfq": 15.89,
+      "return_pct": -4.845815
+    },
+    "300229.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300229/00/last.js",
+      "close": 12.54,
+      "day_pct": -0.71,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300229/01/last.js",
+      "start_qfq": 12.62,
+      "return_pct": -0.633914
+    },
+    "300249.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300249/00/last.js",
+      "close": 10.59,
+      "day_pct": -2.31,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300249/01/last.js",
+      "start_qfq": 10.95,
+      "return_pct": -3.287671
+    },
+    "300308.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300308/00/last.js",
+      "close": 416.75,
+      "day_pct": 0.77,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300308/01/last.js",
+      "start_qfq": 466.2,
+      "return_pct": -10.607036
+    },
+    "300315.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300315/00/last.js",
+      "close": 3.49,
+      "day_pct": 0.87,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300315/01/last.js",
+      "start_qfq": 4.52,
+      "return_pct": -22.787611
+    },
+    "300327.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300327/00/last.js",
+      "close": 20.21,
+      "day_pct": -0.88,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300327/01/last.js",
+      "start_qfq": 22.0,
+      "return_pct": -8.136364
+    },
+    "300376.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300376/00/last.js",
+      "close": 3.59,
+      "day_pct": 3.46,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300376/01/last.js",
+      "start_qfq": 3.86,
+      "return_pct": -6.994819
+    },
+    "300383.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300383/00/last.js",
+      "close": 9.27,
+      "day_pct": -1.9,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300383/01/last.js",
+      "start_qfq": 9.65,
+      "return_pct": -3.937824
+    },
+    "300394.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300394/00/last.js",
+      "close": 134.67,
+      "day_pct": -2.8,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300394/01/last.js",
+      "start_qfq": 124.99,
+      "return_pct": 7.74462
+    },
+    "300418.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300418/00/last.js",
+      "close": 33.47,
+      "day_pct": -1.27,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300418/01/last.js",
+      "start_qfq": 40.14,
+      "return_pct": -16.616841
+    },
+    "300458.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300458/00/last.js",
+      "close": 26.04,
+      "day_pct": -2.54,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300458/01/last.js",
+      "start_qfq": 28.35,
+      "return_pct": -8.148148
+    },
+    "300499.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300499/00/last.js",
+      "close": 22.34,
+      "day_pct": -3.96,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300499/01/last.js",
+      "start_qfq": 23.28,
+      "return_pct": -4.037801
+    },
+    "300502.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300502/00/last.js",
+      "close": 180.0,
+      "day_pct": -1.92,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300502/01/last.js",
+      "start_qfq": 187.58,
+      "return_pct": -4.040943
+    },
+    "300548.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300548/00/last.js",
+      "close": 119.0,
+      "day_pct": -4.85,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300548/01/last.js",
+      "start_qfq": 122.68,
+      "return_pct": -2.999674
+    },
+    "300570.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300570/00/last.js",
+      "close": 134.07,
+      "day_pct": -7.05,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300570/01/last.js",
+      "start_qfq": 113.69,
+      "return_pct": 17.925939
+    },
+    "300620.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300620/00/last.js",
+      "close": 176.1,
+      "day_pct": -3.77,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300620/01/last.js",
+      "start_qfq": 194.66,
+      "return_pct": -9.534573
+    },
+    "300624.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300624/00/last.js",
+      "close": 41.91,
+      "day_pct": -0.36,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300624/01/last.js",
+      "start_qfq": 49.99,
+      "return_pct": -16.163233
+    },
+    "300634.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300634/00/last.js",
+      "close": 19.01,
+      "day_pct": -2.56,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300634/01/last.js",
+      "start_qfq": 18.47,
+      "return_pct": 2.92366
+    },
+    "300738.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300738/00/last.js",
+      "close": 14.82,
+      "day_pct": -2.18,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300738/01/last.js",
+      "start_qfq": 15.8,
+      "return_pct": -6.202532
+    },
+    "300925.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300925/00/last.js",
+      "close": 15.25,
+      "day_pct": -2.12,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300925/01/last.js",
+      "start_qfq": 13.12,
+      "return_pct": 16.234756
+    },
+    "300990.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_300990/00/last.js",
+      "close": 71.12,
+      "day_pct": -2.58,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_300990/01/last.js",
+      "start_qfq": 80.12,
+      "return_pct": -11.23315
+    },
+    "301018.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_301018/00/last.js",
+      "close": 68.61,
+      "day_pct": -5.18,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_301018/01/last.js",
+      "start_qfq": 63.13,
+      "return_pct": 8.680501
+    },
+    "301165.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_301165/00/last.js",
+      "close": 76.72,
+      "day_pct": -9.57,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_301165/01/last.js",
+      "start_qfq": 82.5,
+      "return_pct": -7.006061
+    },
+    "301236.SZ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_301236/00/last.js",
+      "close": 35.81,
+      "day_pct": -4.74,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_301236/01/last.js",
+      "start_qfq": 34.58,
+      "return_pct": 3.556969
+    },
+    "600050.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600050/00/last.js",
+      "close": 4.2,
+      "day_pct": -2.1,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_600050/01/last.js",
+      "start_qfq": 4.27,
+      "return_pct": -1.639344
+    },
+    "600519.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600519/00/last.js",
+      "close": 1542.0,
+      "day_pct": 1.08,
+      "close_match": true,
+      "pct_match": true
+    },
+    "600536.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600536/00/last.js",
+      "close": 29.67,
+      "day_pct": -2.88,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_600536/01/last.js",
+      "start_qfq": 29.21,
+      "return_pct": 1.574803
+    },
+    "600584.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600584/00/last.js",
+      "close": 55.84,
+      "day_pct": -4.3,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_600584/01/last.js",
+      "start_qfq": 52.7,
+      "return_pct": 5.958254
+    },
+    "600588.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600588/00/last.js",
+      "close": 8.33,
+      "day_pct": -2.8,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_600588/01/last.js",
+      "start_qfq": 8.94,
+      "return_pct": -6.823266
+    },
+    "600667.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600667/00/last.js",
+      "close": 11.94,
+      "day_pct": -2.37,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_600667/01/last.js",
+      "start_qfq": 12.51,
+      "return_pct": -4.556355
+    },
+    "600703.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600703/00/last.js",
+      "close": 8.0,
+      "day_pct": -0.5,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_600703/01/last.js",
+      "start_qfq": 9.07,
+      "return_pct": -11.797133
+    },
+    "600941.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_600941/00/last.js",
+      "close": 105.35,
+      "day_pct": 0.61,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_600941/01/last.js",
+      "start_qfq": 101.46,
+      "return_pct": 3.834023
+    },
+    "601138.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_601138/00/last.js",
+      "close": 36.98,
+      "day_pct": -1.47,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_601138/01/last.js",
+      "start_qfq": 40.1,
+      "return_pct": -7.780549
+    },
+    "601728.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_601728/00/last.js",
+      "close": 6.78,
+      "day_pct": -1.17,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_601728/01/last.js",
+      "start_qfq": 6.67,
+      "return_pct": 1.649175
+    },
+    "603005.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603005/00/last.js",
+      "close": 20.75,
+      "day_pct": -3.35,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603005/01/last.js",
+      "start_qfq": 21.38,
+      "return_pct": -2.946679
+    },
+    "603019.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603019/00/last.js",
+      "close": 82.2,
+      "day_pct": -3.88,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603019/01/last.js",
+      "start_qfq": 81.43,
+      "return_pct": 0.945597
+    },
+    "603039.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603039/00/last.js",
+      "close": 32.02,
+      "day_pct": -1.33,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603039/01/last.js",
+      "start_qfq": 33.27,
+      "return_pct": -3.757139
+    },
+    "603083.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603083/00/last.js",
+      "close": 97.15,
+      "day_pct": -2.84,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603083/01/last.js",
+      "start_qfq": 116.79,
+      "return_pct": -16.816508
+    },
+    "603118.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603118/00/last.js",
+      "close": 13.95,
+      "day_pct": -7.37,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603118/01/last.js",
+      "start_qfq": 13.37,
+      "return_pct": 4.33807
+    },
+    "603258.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603258/00/last.js",
+      "close": 13.01,
+      "day_pct": 2.28,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603258/01/last.js",
+      "start_qfq": 18.86,
+      "return_pct": -31.018028
+    },
+    "603296.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603296/00/last.js",
+      "close": 65.69,
+      "day_pct": -2.95,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603296/01/last.js",
+      "start_qfq": 70.32,
+      "return_pct": -6.584187
+    },
+    "603444.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603444/00/last.js",
+      "close": 336.5,
+      "day_pct": 0.96,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603444/01/last.js",
+      "start_qfq": 329.22,
+      "return_pct": 2.211287
+    },
+    "603893.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603893/00/last.js",
+      "close": 211.33,
+      "day_pct": -2.44,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603893/01/last.js",
+      "start_qfq": 217.8,
+      "return_pct": -2.970615
+    },
+    "603912.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603912/00/last.js",
+      "close": 6.52,
+      "day_pct": -1.21,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603912/01/last.js",
+      "start_qfq": 6.67,
+      "return_pct": -2.248876
+    },
+    "603986.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_603986/00/last.js",
+      "close": 218.44,
+      "day_pct": -3.8,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_603986/01/last.js",
+      "start_qfq": 246.02,
+      "return_pct": -11.210471
+    },
+    "688008.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688008/00/last.js",
+      "close": 143.69,
+      "day_pct": -2.52,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688008/01/last.js",
+      "start_qfq": 150.97,
+      "return_pct": -4.82215
+    },
+    "688018.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688018/00/last.js",
+      "close": 152.5,
+      "day_pct": 1.03,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688018/01/last.js",
+      "start_qfq": 161.0,
+      "return_pct": -5.279503
+    },
+    "688041.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688041/00/last.js",
+      "close": 201.57,
+      "day_pct": -4.38,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688041/01/last.js",
+      "start_qfq": 203.3,
+      "return_pct": -0.850959
+    },
+    "688047.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688047/00/last.js",
+      "close": 87.5,
+      "day_pct": -7.49,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688047/01/last.js",
+      "start_qfq": 93.68,
+      "return_pct": -6.596926
+    },
+    "688048.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688048/00/last.js",
+      "close": 134.33,
+      "day_pct": -5.27,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688048/01/last.js",
+      "start_qfq": 142.3,
+      "return_pct": -5.600843
+    },
+    "688049.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688049/00/last.js",
+      "close": 40.45,
+      "day_pct": -1.1,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688049/01/last.js",
+      "start_qfq": 47.48,
+      "return_pct": -14.806234
+    },
+    "688095.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688095/00/last.js",
+      "close": 53.39,
+      "day_pct": -0.5,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688095/01/last.js",
+      "start_qfq": 57.0,
+      "return_pct": -6.333333
+    },
+    "688099.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688099/00/last.js",
+      "close": 86.93,
+      "day_pct": 1.46,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688099/01/last.js",
+      "start_qfq": 95.3,
+      "return_pct": -8.782791
+    },
+    "688107.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688107/00/last.js",
+      "close": 26.05,
+      "day_pct": -0.15,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688107/01/last.js",
+      "start_qfq": 25.14,
+      "return_pct": 3.61973
+    },
+    "688110.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688110/00/last.js",
+      "close": 46.43,
+      "day_pct": -5.26,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688110/01/last.js",
+      "start_qfq": 54.02,
+      "return_pct": -14.050352
+    },
+    "688111.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688111/00/last.js",
+      "close": 210.0,
+      "day_pct": -3.67,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688111/01/last.js",
+      "start_qfq": 217.21,
+      "return_pct": -3.319368
+    },
+    "688123.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688123/00/last.js",
+      "close": 79.93,
+      "day_pct": -3.64,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688123/01/last.js",
+      "start_qfq": 93.52,
+      "return_pct": -14.531651
+    },
+    "688135.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688135/00/last.js",
+      "close": 27.87,
+      "day_pct": -3.83,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688135/01/last.js",
+      "start_qfq": 34.59,
+      "return_pct": -19.42758
+    },
+    "688158.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688158/00/last.js",
+      "close": 26.38,
+      "day_pct": -1.2,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688158/01/last.js",
+      "start_qfq": 28.09,
+      "return_pct": -6.087576
+    },
+    "688205.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688205/00/last.js",
+      "close": 84.24,
+      "day_pct": -6.73,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688205/01/last.js",
+      "start_qfq": 94.43,
+      "return_pct": -10.791062
+    },
+    "688249.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688249/00/last.js",
+      "close": 27.9,
+      "day_pct": -3.59,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688249/01/last.js",
+      "start_qfq": 27.1,
+      "return_pct": 2.95203
+    },
+    "688256.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688256/00/last.js",
+      "close": 1001.55,
+      "day_pct": -1.75,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688256/01/last.js",
+      "start_qfq": 978.88,
+      "return_pct": 2.315912
+    },
+    "688262.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688262/00/last.js",
+      "close": 34.7,
+      "day_pct": -3.07,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688262/01/last.js",
+      "start_qfq": 23.28,
+      "return_pct": 49.054983
+    },
+    "688313.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688313/00/last.js",
+      "close": 86.24,
+      "day_pct": -4.88,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688313/01/last.js",
+      "start_qfq": 96.15,
+      "return_pct": -10.306812
+    },
+    "688332.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688332/00/last.js",
+      "close": 53.88,
+      "day_pct": -1.59,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688332/01/last.js",
+      "start_qfq": 66.14,
+      "return_pct": -18.536438
+    },
+    "688347.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688347/00/last.js",
+      "close": 201.03,
+      "day_pct": -6.41,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688347/01/last.js",
+      "start_qfq": 167.05,
+      "return_pct": 20.341215
+    },
+    "688352.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688352/00/last.js",
+      "close": 14.47,
+      "day_pct": -4.55,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688352/01/last.js",
+      "start_qfq": 13.79,
+      "return_pct": 4.931109
+    },
+    "688362.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688362/00/last.js",
+      "close": 38.8,
+      "day_pct": -6.28,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688362/01/last.js",
+      "start_qfq": 41.99,
+      "return_pct": -7.597047
+    },
+    "688380.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688380/00/last.js",
+      "close": 28.0,
+      "day_pct": -2.91,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688380/01/last.js",
+      "start_qfq": 29.15,
+      "return_pct": -3.945111
+    },
+    "688385.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688385/00/last.js",
+      "close": 49.43,
+      "day_pct": -3.61,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688385/01/last.js",
+      "start_qfq": 50.57,
+      "return_pct": -2.254301
+    },
+    "688403.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688403/00/last.js",
+      "close": 14.02,
+      "day_pct": -2.71,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688403/01/last.js",
+      "start_qfq": 14.87,
+      "return_pct": -5.716207
+    },
+    "688416.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688416/00/last.js",
+      "close": 45.67,
+      "day_pct": -2.41,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688416/01/last.js",
+      "start_qfq": 50.5,
+      "return_pct": -9.564356
+    },
+    "688498.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688498/00/last.js",
+      "close": 730.0,
+      "day_pct": -3.67,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688498/01/last.js",
+      "start_qfq": 673.1,
+      "return_pct": 8.453424
+    },
+    "688595.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688595/00/last.js",
+      "close": 22.94,
+      "day_pct": -1.46,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688595/01/last.js",
+      "start_qfq": 24.2,
+      "return_pct": -5.206612
+    },
+    "688608.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688608/00/last.js",
+      "close": 110.78,
+      "day_pct": -0.78,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688608/01/last.js",
+      "start_qfq": 125.09,
+      "return_pct": -11.439763
+    },
+    "688766.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688766/00/last.js",
+      "close": 194.54,
+      "day_pct": -4.35,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688766/01/last.js",
+      "start_qfq": 237.0,
+      "return_pct": -17.915612
+    },
+    "688981.SH": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_688981/00/last.js",
+      "close": 119.34,
+      "day_pct": -6.03,
+      "close_match": true,
+      "pct_match": true,
+      "qfq_url": "https://d.10jqka.com.cn/v6/line/hs_688981/01/last.js",
+      "start_qfq": 110.5,
+      "return_pct": 8.0
+    },
+    "920001.BJ": {
+      "url": "https://d.10jqka.com.cn/v6/line/hs_920001/00/last.js",
+      "close": 9.32,
+      "day_pct": -1.89,
+      "close_match": true,
+      "pct_match": true
+    }
+  }
+}

@@ -1,0 +1,69 @@
+import json
+import os
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from app import create_app
+from market_catalog import explorer, search_market, links
+from market_quotes import parse_ifind, parse_tencent, latest_quote
+
+DATA = Path(__file__).resolve().parents[1]/"data"
+DAY = "2026-12-11"
+
+
+class MarketTests(unittest.TestCase):
+    def test_directory_and_graph(self):
+        raw = explorer(DATA,DAY)
+        ids = {s["symbol"] for s in raw["stocks"]}
+        self.assertEqual(len(ids),len(raw["stocks"]))
+        self.assertTrue({"000001.SZ","600519.SH","920001.BJ","00700.HK"} <= ids)
+        graph = raw["graph"]
+        nodes = {n["id"] for n in graph["nodes"]}
+        sources = {s["id"] for s in graph["sources"]}
+        self.assertEqual(len(graph["nodes"]),len(nodes))
+        for edge in graph["edges"]:
+            self.assertTrue({edge["source"],edge["target"]} <= nodes)
+            self.assertTrue(set(edge["source_ids"]) <= sources)
+        for target, count in (("ups",4),("optical-chip",8)):
+            self.assertEqual(sum(e["target"]==target for e in graph["edges"]),count)
+
+    def test_prices(self):
+        raw=explorer(DATA, DAY)
+        checks=[r for r in raw["stocks"] if "check" in r]
+        self.assertEqual(len(checks),102)
+        for r in checks:
+            for key in ("day_pct","close"):
+                self.assertEqual(r[key],r["check"][key])
+        self.assertEqual(links("00700.HK")["行情与资金"],"https://stockpage.10jqka.com.cn/HK0700/")
+        self.assertIn("HK80011",links("80011.HK")["行情与资金"])
+
+    def test_cutoff_and_offline(self):
+        with self.assertRaises(ValueError):
+            search_market(DATA,"2026-12-10","00700")
+        with patch.dict(os.environ,{"FINGRAPH_OFFLINE":"1"}):
+            with self.assertRaises(ValueError):
+                latest_quote(DATA,"2099-01-01","00700.HK")
+
+    def test_providers(self):
+        row={"thscode":"000001.SZ","table":{"latest":[12.1]},"time":["2026-12-11 15:00:00"]}
+        raw={"errorcode":0,"tables":[row]}
+        self.assertEqual(parse_ifind(raw,"000001.SZ")["price"],12.1)
+        with self.assertRaises(ValueError):
+            parse_ifind(raw,"600519.SH")
+        fields=['']*42
+        fields[0]='v_hk00700="100'
+        fields[2],fields[3],fields[30],fields[32]="00700","347.2","2026/12/11 16:08:42","-0.63"
+        self.assertEqual(parse_tencent("~".join(fields).encode(),"00700.HK")["price"],347.2)
+        fields[40]="S"
+        with self.assertRaises(ValueError):
+            parse_tencent("~".join(fields).encode(),"00700.HK")
+
+    def test_web(self):
+        client=TestClient(create_app(DATA,persist=False))
+        self.assertIn('/watchlist',client.get('/').text)
+        self.assertEqual(client.get('/watchlist').status_code,200)
+        with patch.dict(os.environ,{"FINGRAPH_AS_OF":DAY}):
+            self.assertEqual(client.get('/api/market-explorer').json()['as_of'],DAY)
+        self.assertEqual(client.post('/api/market-quote?symbol=00700.HK').status_code,403)

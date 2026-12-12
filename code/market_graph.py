@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from rotation import Rotation
+from market_catalog import expanded_graph, directory
 
 LISTING_SOURCES = {
     "688981.SH": "https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?id=12743750&stockid=688981",
@@ -12,7 +13,15 @@ LISTING_SOURCES = {
 
 def market_graph(view: Rotation, category: str | None = None):
     day = view.days[-1]
-    graph = view.graph
+    graph = expanded_graph(view.data)
+    quotes, checks = {}, {}
+    if day >= "2026-12-11":
+        snapshot = directory(view.data, day)
+        if snapshot["as_of"] == day:
+            quotes = {r["symbol"]: r for r in snapshot["stocks"]}
+            verified = json.loads((view.data / "market_check.json").read_text("utf8"))
+            if verified["as_of"] == day:
+                checks = verified["rows"]
     symbols = sorted(graph.companies)
     if category is not None:
         matches = [key for key, c in graph.categories.items() if category in (key, c["label"])]
@@ -45,11 +54,17 @@ def market_graph(view: Rotation, category: str | None = None):
             continue
         for s in [a] + ([view.pairs[a]] if a in view.pairs else []):
             stock = "stock:" + s
-            quote = prices[s]["url"]
+            quote = prices[s]["url"] if s in prices else "https://qt.gtimg.cn/q="+s[-2:].lower()+s.split(".")[0]
             link(issuer, stock, s, "Stock", "LISTED_AS", LISTING_SOURCES.get(a, quote),
                  symbol=s, currency="CNY" if s == a else "HKD")
-            dates = sorted(view.price[s])
-            if len(dates) >= 21 and dates[-1] == day:
+            if s in quotes:
+                nodes[stock]["properties"].update(quotes[s])
+                sources["src:"+stock]["quote_url"] = quote
+            dates = sorted(view.price.get(s, {}))
+            if s in checks and "return_pct" in checks[s]:
+                link(stock, f"return20:{s}:{day}", "20日涨跌", "Return", "HAS_RETURN", checks[s]["qfq_url"],
+                     start=verified["start"], end=day, pct=checks[s]["return_pct"], provider="同花顺前复权")
+            elif len(dates) >= 21 and dates[-1] == day:
                 start = dates[-21]
                 link(stock, f"return20:{s}:{day}", "20日涨跌", "Return", "HAS_RETURN", quote,
                      start=start, end=day, pct=100*view.change(s, start, day))
@@ -57,16 +72,17 @@ def market_graph(view: Rotation, category: str | None = None):
                 missing.append([s, "return20"])
             if s != a:
                 continue
-            source = flows["series"][s]
+            source = flows["series"].get(s)
             days = view.days[-5:]
-            if all(d in source["net"] for d in days):
+            if source and all(d in source["net"] for d in days):
                 link(stock, f"flow5:{s}:{day}", "5日主力净额", "FundFlow", "HAS_FLOW", source["url"],
                      start=days[0], end=day, cny=sum(source["net"][d] for d in days))
             else:
                 missing.append([s, "flow5"])
-    return dict(**view.meta, nodes=list(nodes.values()), edges=edges, sources=list(sources.values()),
+    meta = dict(view.meta, scope="扩展财报图谱，资金流仅覆盖原研究池，空缺不补零")
+    return dict(**meta, nodes=list(nodes.values()), edges=edges, sources=list(sources.values()),
                 missing=missing, without_evidence=base["unmapped_symbols"], flow_snapshot=flows["snapshot"],
-                basis="两地上市为静态映射。涨幅按证券各自交易日，资金流仅A股。财报按披露日回放。")
+                basis="两地上市为静态映射。快照日A股用同花顺前复权，港股按各自交易日，资金流仅A股。财报按披露日回放。")
 
 
 if __name__ == "__main__":

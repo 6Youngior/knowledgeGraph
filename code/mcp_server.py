@@ -13,6 +13,8 @@ from pydantic import BaseModel, StrictFloat
 from final_graph import GraphHistory
 from rotation import Rotation
 from market_graph import market_graph
+from market_catalog import search_market
+from market_quotes import latest_quote
 from filing_archive import FilingArchive, archive_directory, filing_snapshot
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
@@ -118,6 +120,19 @@ mcp = FastMCP("FinGraph")
 
 
 @mcp.tool()
+def market_quote(symbol: str, provider: str = "tencent") -> dict:
+    """用户要求联网查价时按完整代码读取最近报价，可能延迟。ifind 需授权，可能消耗额度。历史研究禁用。"""
+    return latest_quote(DATA_DIR, service.as_of, symbol, provider)
+
+
+@mcp.tool()
+def market_directory(query: str = "", market: str = "", industry: str = "",
+                     symbols: list[str] | None = None, offset: int = 0, limit: int = 30) -> dict:
+    """搜索沪深北和港股快照，按行业、交易市场 A/HK 或传入的自选代码分页查询。分类不代表财报证据。"""
+    return search_market(DATA_DIR, service.as_of, query, market, industry, symbols, offset, limit)
+
+
+@mcp.tool()
 def business_market_graph(category: str, as_of: str = "latest") -> dict:
     """按业务ID或中文名取财报业务、公司、A股及对应港股、20日涨幅和A股5日资金流子图，附来源与缺失。"""
     return market_graph(Rotation(DATA_DIR, service.as_of, as_of), category)
@@ -125,13 +140,13 @@ def business_market_graph(category: str, as_of: str = "latest") -> dict:
 
 @mcp.tool()
 def sector_fund_flow(as_of: str = "latest", window: int = 5) -> dict:
-    """查A股财报业务组最近1、5、20日主力净额、净流入家数和逐股明细。仅限资金流归档覆盖期。"""
+    """查原38股研究池财报业务组最近1、5、20日主力净额、净流入家数和逐股明细。仅限资金流归档覆盖期。"""
     return Rotation(DATA_DIR, service.as_of, as_of).flows(window)
 
 
 @mcp.tool()
 def sector_rotation(as_of: str = "latest", category: str = "") -> dict:
-    """按财报业务分组查A股20日涨幅、上涨家数和五日前排名。category 留空附榜首财报，或传类别ID、中文名。"""
+    """仅按原38股池财报业务分组查A股20日涨幅、上涨家数和五日前排名。category 留空附榜首财报，或传类别ID、中文名。"""
     return Rotation(DATA_DIR, service.as_of, as_of).sectors(category)
 
 

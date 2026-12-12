@@ -65,3 +65,5 @@ python code/check_showcase_browser.py
 `data/final_forecast/filing_forecast_experiment.json`，可在 2025、2026 窗口间切换。
 回放区只在点击「揭晓实际走势」后请求实际值。外部财报原文链接需要联网，
 但面板内的引文、页码和回放不需要外网。
+
+现场只需要网页：回放中的候选栏并排给出同一研究日的「仅量价」与「量价 + 同业图谱」第五日预测排序，并可在网页内查看证据与揭晓实际走势。无需打开 Pi 终端。

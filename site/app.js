@@ -225,6 +225,35 @@
     els.rankingNote.textContent = `${caseDef.symbols.length} 只 · 第 ${h} 日累计`;
   }
 
+  function renderCandidateComparison() {
+    const card = $("#replay-comparison");
+    if (!card) return;
+    const note = $("#replay-comparison-note");
+    card.hidden = true;
+    note.textContent = "";
+    if (!state.forecast || state.error) return;
+    const day = horizon() - 1;
+    const candidates = CASES[state.caseKey].symbols.map((symbol) => findPrediction(symbol));
+    if (candidates.some((row) => !Number.isFinite(row?.forecast_pct?.[day]) ||
+      !Number.isFinite(row?.price_volume_forecast_pct?.[day]))) {
+      note.textContent = "部分候选缺少同日量价基线，不比较两种排序。";
+      return;
+    }
+    const sort = (key) => [...candidates].sort((a, b) =>
+      b[key][day] - a[key][day] || a.symbol.localeCompare(b.symbol));
+    const label = (rows, key) => rows.map((row) => `${row.name} ${formatPct(row[key][day])}`).join("、");
+    const baseline = sort("price_volume_forecast_pct");
+    const graph = sort("forecast_pct");
+    $("#replay-baseline-order").textContent = label(baseline, "price_volume_forecast_pct");
+    $("#replay-graph-order").textContent = label(graph, "forecast_pct");
+    const hasTies = ["price_volume_forecast_pct", "forecast_pct"].some((key) =>
+      new Set(candidates.map((row) => row[key][day])).size !== candidates.length);
+    const changed = !hasTies && baseline.some((row, index) => row.symbol !== graph[index].symbol);
+    note.textContent = (hasTies ? "预测有并列。" : changed ? "加入图谱后，本例的预测顺序改变。" :
+      "本例的预测顺序不变。") + " 两组都是预测，实际走势另行揭晓。";
+    card.hidden = false;
+  }
+
   function renderEvidence() {
     if (state.loading) {
       els.peers.innerHTML = '<div class="peer-empty">正在读取同行证据…</div>';
@@ -482,6 +511,7 @@
       els.predicted.textContent = formatPct(prediction.forecast_pct?.[h - 1]);
     }
     renderRanking();
+    renderCandidateComparison();
     renderEvidence();
     renderChart();
     updateReveal();

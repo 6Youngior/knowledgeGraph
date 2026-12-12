@@ -290,7 +290,7 @@
 
         <ol class="demo-steps reveal">
           <li><b>01</b> 选一个回放案例</li>
-          <li><b>02</b> 切换候选，检查同行证据</li>
+          <li><b>02</b> 对照两种排序，检查同行证据</li>
           <li><b>03</b> 揭晓实际走势，对照预测</li>
         </ol>
 
@@ -336,6 +336,11 @@
             <section class="ranking reveal" aria-labelledby="ranking-title">
               <div class="panel-head"><h3 id="ranking-title">本案例候选</h3><span class="mono" id="ranking-note">2 只</span></div>
               <div id="ranking-list" class="ranking-list" aria-live="polite"></div>
+              <dl class="replay-comparison" id="replay-comparison" aria-label="本案例两种模型的第五日预测排序" hidden>
+                <div><dt>仅量价</dt><dd id="replay-baseline-order"></dd></div>
+                <div><dt>量价 + 同业图谱</dt><dd id="replay-graph-order"></dd></div>
+              </dl>
+              <p class="replay-comparison-note" id="replay-comparison-note" role="status" aria-live="polite"></p>
             </section>
 
             <section class="peer-evidence reveal" aria-labelledby="peer-title">
@@ -359,7 +364,7 @@
       <div class="repro-grid">
         <div class="repro-item reveal">
           <h3>Code</h3>
-          <p>Pi Agent + FastAPI + 静态展示页；终端仍可作为后端入口。</p>
+          <p>网页直接展示财报证据、预测对照与归档回放；Pi Agent 与 FastAPI 提供底层研究能力。</p>
           <a href="https://github.com/6Youngior/knowledgeGraph" target="_blank" rel="noreferrer">GitHub 仓库 ↗</a>
           <a href="/app?view=forecast">研究工作台 ↗</a>
           <a href="/course/assets/replay-demo.mp4">演示录屏 MP4 ↗</a>

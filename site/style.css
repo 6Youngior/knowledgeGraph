@@ -798,6 +798,13 @@ tr.is-best td { color: var(--teal); font-weight: 500; }
   gap: 28px;
   align-items: start;
 }
+.replay-comparison { margin: 8px 0; border-top: 1px solid var(--dark-rule); }
+.replay-comparison[hidden] { display: none; }
+.replay-comparison div { padding: 8px 0; border-bottom: 1px solid var(--dark-rule); }
+.replay-comparison dt { color: var(--dark-muted); font: 12px/1.4 var(--mono); }
+.replay-comparison dd { margin: 3px 0 0; color: var(--paper); font: 14px/1.55 var(--cn-serif); }
+.replay-comparison-note { margin: 6px 0 0; color: var(--dark-muted); font: 12px/1.6 var(--cn-serif); }
+.replay-comparison-note:empty { display: none; }
 .chart-panel {
   min-width: 0;
   padding: 18px;

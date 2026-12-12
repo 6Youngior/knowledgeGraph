@@ -1,0 +1,389 @@
+{
+  "cap": 3,
+  "rows": [
+    {
+      "doc_id": "T01",
+      "code": "002281",
+      "issuer": "光迅科技",
+      "symbol": "002281.SZ",
+      "id": "src:filing-a4f57ef8f3787cde4b73bf65",
+      "file": "cache/a4f57ef8f3787cde4b73bf6547a4bf1011859cba22225b5a2eb5bf3580ac4281.pdf",
+      "title": "2024年年度报告",
+      "announcement_id": "1223234851",
+      "announcement_time_ms": 1745424000000,
+      "published_at": "2025-04-24",
+      "available_at": "2025-04-24",
+      "disclosure_date": "2025-04-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-04-24/1223234851.PDF",
+      "pdf_sha256": "a4f57ef8f3787cde4b73bf6547a4bf1011859cba22225b5a2eb5bf3580ac4281",
+      "sha256": "a4f57ef8f3787cde4b73bf6547a4bf1011859cba22225b5a2eb5bf3580ac4281",
+      "pages": 182,
+      "text_sha256": "1a9d62948d85e6d94d543f870dcd9956de6d45a7a22017e646dc1880d9e977f4",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          22,
+          11,
+          18
+        ],
+        "role": "module",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": "module",
+        "pages": [
+          10,
+          16
+        ],
+        "source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+        "available_at": "2024-08-24",
+        "status": "prior_only"
+      },
+      "prior_source": {
+        "id": "src:filing-4e3f4cbd97f580f4389f8ace",
+        "symbol": "002281.SZ",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-08-24/1220959422.PDF",
+        "pages": 140,
+        "available_at": "2024-08-24",
+        "pdf_sha256": "4e3f4cbd97f580f4389f8acec0a848a15500fb82500e900cc843ef17e63aeff1",
+        "text_sha256": "b28fcf39dd288d957d5679dd537b2df6919ce7873ccafb5abbe470d69c85ff28"
+      },
+      "prior_search_rules": {
+        "source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+        "pages": [
+          10,
+          24,
+          23
+        ],
+        "status": "prior_only",
+        "role": "component"
+      },
+      "prior_graph_pages_rules": {
+        "source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+        "pages": [
+          10,
+          16
+        ],
+        "status": "prior_only",
+        "role": "component"
+      }
+    },
+    {
+      "doc_id": "T02",
+      "code": "300570",
+      "issuer": "太辰光",
+      "symbol": "300570.SZ",
+      "id": "src:filing-63d7e19bcb3a04f52cdb3fd2",
+      "file": "cache/63d7e19bcb3a04f52cdb3fd226578ff59fe2817f6331f7c6c70e001354c486bd.pdf",
+      "title": "2024年年度报告",
+      "announcement_id": "1222945632",
+      "announcement_time_ms": 1743177600000,
+      "published_at": "2025-03-29",
+      "available_at": "2025-03-29",
+      "disclosure_date": "2025-03-29",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222945632.PDF",
+      "pdf_sha256": "63d7e19bcb3a04f52cdb3fd226578ff59fe2817f6331f7c6c70e001354c486bd",
+      "sha256": "63d7e19bcb3a04f52cdb3fd226578ff59fe2817f6331f7c6c70e001354c486bd",
+      "pages": 227,
+      "text_sha256": "e55b542ebcf43a0873414de39e4dfaa747fc2f6fbfd72590fe7ebae49d463170",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          11,
+          14,
+          28
+        ],
+        "role": "component",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": "unknown",
+        "pages": [
+          9,
+          10
+        ],
+        "source_id": "src:filing-a7159af452a9e47ac62f9e75",
+        "available_at": "2024-08-22",
+        "status": "prior_only"
+      },
+      "prior_source": {
+        "id": "src:filing-a7159af452a9e47ac62f9e75",
+        "symbol": "300570.SZ",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-08-22/1220938232.PDF",
+        "pages": 184,
+        "available_at": "2024-08-22",
+        "pdf_sha256": "a7159af452a9e47ac62f9e75244c95452a7dd1a75e90178115f42eed43153601",
+        "text_sha256": "cacfef3630ae454c41515e6ff764d0e66056ab075afe68d66143ffe181a62250"
+      },
+      "prior_search_rules": {
+        "source_id": "src:filing-a7159af452a9e47ac62f9e75",
+        "pages": [
+          9,
+          13,
+          52
+        ],
+        "status": "prior_only",
+        "role": "component"
+      },
+      "prior_graph_pages_rules": {
+        "source_id": "src:filing-a7159af452a9e47ac62f9e75",
+        "pages": [
+          9,
+          10
+        ],
+        "status": "prior_only",
+        "role": "unknown"
+      }
+    },
+    {
+      "doc_id": "T03",
+      "code": "300394",
+      "issuer": "天孚通信",
+      "symbol": "300394.SZ",
+      "id": "src:filing-b411f1cfbc224f0d12c20a6d",
+      "file": "cache/b411f1cfbc224f0d12c20a6df89cb0896ffd36b9b2b9f64377a897c2161a2e6c.pdf",
+      "title": "2024年年度报告",
+      "announcement_id": "1223152632",
+      "announcement_time_ms": 1745164800000,
+      "published_at": "2025-04-21",
+      "available_at": "2025-04-21",
+      "disclosure_date": "2025-04-21",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-04-21/1223152632.PDF",
+      "pdf_sha256": "b411f1cfbc224f0d12c20a6df89cb0896ffd36b9b2b9f64377a897c2161a2e6c",
+      "sha256": "b411f1cfbc224f0d12c20a6df89cb0896ffd36b9b2b9f64377a897c2161a2e6c",
+      "pages": 251,
+      "text_sha256": "9e1f4536f8f33c00db0805aadcf52fbbed66b0b77fab93376ea6ef7a724c3c8f",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          18,
+          28,
+          39
+        ],
+        "role": "component",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": "component",
+        "pages": [
+          13
+        ],
+        "source_id": "src:filing-6ac43531094d085fd078eac7",
+        "available_at": "2024-08-23",
+        "status": "prior_only"
+      },
+      "prior_source": {
+        "id": "src:filing-6ac43531094d085fd078eac7",
+        "symbol": "300394.SZ",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-08-23/1220953751.PDF",
+        "pages": 188,
+        "available_at": "2024-08-23",
+        "pdf_sha256": "6ac43531094d085fd078eac7942e72794f2d8c796751c1273de7b10f3e0f364e",
+        "text_sha256": "0f8a4372ec8136f7421c5076074494552dbce39a9156f56c49cd070882c0a7e2"
+      },
+      "prior_search_rules": {
+        "source_id": "src:filing-6ac43531094d085fd078eac7",
+        "pages": [
+          13,
+          24,
+          81
+        ],
+        "status": "prior_only",
+        "role": "component"
+      },
+      "prior_graph_pages_rules": {
+        "source_id": "src:filing-6ac43531094d085fd078eac7",
+        "pages": [
+          13
+        ],
+        "status": "prior_only",
+        "role": "component"
+      }
+    },
+    {
+      "doc_id": "T04",
+      "code": "688498",
+      "issuer": "源杰科技",
+      "symbol": "688498.SH",
+      "id": "src:filing-7083ee4e84601ace4d457876",
+      "file": "cache/7083ee4e84601ace4d457876762cf80829b4be2a9c691d4e8702a5601f526936.pdf",
+      "title": "陕西源杰半导体科技股份有限公司2024年年度报告",
+      "announcement_id": "1223315235",
+      "announcement_time_ms": 1745596800000,
+      "published_at": "2025-04-26",
+      "available_at": "2025-04-26",
+      "disclosure_date": "2025-04-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-04-26/1223315235.PDF",
+      "pdf_sha256": "7083ee4e84601ace4d457876762cf80829b4be2a9c691d4e8702a5601f526936",
+      "sha256": "7083ee4e84601ace4d457876762cf80829b4be2a9c691d4e8702a5601f526936",
+      "pages": 257,
+      "text_sha256": "584a3dd99121ec98528d5477a52c0d4bbaf507251b8afa6e332d94955452f8ca",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          14,
+          16,
+          69
+        ],
+        "role": "chip",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": "chip",
+        "pages": [
+          10
+        ],
+        "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+        "available_at": "2024-08-30",
+        "status": "prior_only"
+      },
+      "prior_source": {
+        "id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+        "symbol": "688498.SH",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-08-30/1221050769.PDF",
+        "pages": 188,
+        "available_at": "2024-08-30",
+        "pdf_sha256": "814c8c41a20f0f5f2e7bbe9aa1a362f4e97a26bcd00d6629cd12a0ffb884c65d",
+        "text_sha256": "27919ae7ce1dc209e05da44e83bd18821de6aefe640b58b2360025fd07e31606"
+      },
+      "prior_search_rules": {
+        "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+        "pages": [
+          12,
+          25,
+          10
+        ],
+        "status": "prior_only",
+        "role": "chip"
+      },
+      "prior_graph_pages_rules": {
+        "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+        "pages": [
+          10
+        ],
+        "status": "prior_only",
+        "role": "chip"
+      }
+    },
+    {
+      "doc_id": "T05",
+      "code": "300502",
+      "issuer": "新易盛",
+      "symbol": "300502.SZ",
+      "id": "src:filing-148155f6d95c86f8f77c6aa5",
+      "file": "cache/148155f6d95c86f8f77c6aa5ec7e486e97cea2e9f73c9aaa235079df94140aec.pdf",
+      "title": "2024年年度报告",
+      "announcement_id": "1223219348",
+      "announcement_time_ms": 1745337600000,
+      "published_at": "2025-04-23",
+      "available_at": "2025-04-23",
+      "disclosure_date": "2025-04-23",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-04-23/1223219348.PDF",
+      "pdf_sha256": "148155f6d95c86f8f77c6aa5ec7e486e97cea2e9f73c9aaa235079df94140aec",
+      "sha256": "148155f6d95c86f8f77c6aa5ec7e486e97cea2e9f73c9aaa235079df94140aec",
+      "pages": 184,
+      "text_sha256": "903e13150c901e2b644b593d6fb14e6ddddd6eac3f3068d87a71f6d900b8c84d",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          16,
+          11,
+          31
+        ],
+        "role": "module",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": "module",
+        "pages": [
+          9
+        ],
+        "source_id": "src:filing-46ba24abe807ae9bcfe52060",
+        "available_at": "2024-08-29",
+        "status": "prior_only"
+      },
+      "prior_source": {
+        "id": "src:filing-46ba24abe807ae9bcfe52060",
+        "symbol": "300502.SZ",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-08-29/1221035813.PDF",
+        "pages": 137,
+        "available_at": "2024-08-29",
+        "pdf_sha256": "46ba24abe807ae9bcfe52060aedbfe11caec2d883cbccdf0133fb5fb83dc7498",
+        "text_sha256": "802f36f4fb46fda1600a6812978558b1a3d2ae60c0253ac261c47011a4c700ad"
+      },
+      "prior_search_rules": {
+        "source_id": "src:filing-46ba24abe807ae9bcfe52060",
+        "pages": [
+          9,
+          23,
+          15
+        ],
+        "status": "prior_only",
+        "role": "module"
+      },
+      "prior_graph_pages_rules": {
+        "source_id": "src:filing-46ba24abe807ae9bcfe52060",
+        "pages": [
+          9
+        ],
+        "status": "prior_only",
+        "role": "module"
+      }
+    }
+  ]
+}

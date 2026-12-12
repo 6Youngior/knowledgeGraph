@@ -1,0 +1,54 @@
+{
+  "n": 6,
+  "issuers": 6,
+  "pdf_pages": 1225,
+  "agreed": 6,
+  "known": 5,
+  "disputed": [],
+  "methods": {
+    "search_rules": {
+      "covered_all": 6,
+      "pages_all": 18,
+      "covered_scored": 6,
+      "assigned_scored": 6,
+      "exact": 4,
+      "known_correct": 4,
+      "known_precision": 0.6667,
+      "known_recall": 0.8,
+      "overassigned": 1
+    },
+    "graph_pages_rules": {
+      "covered_all": 0,
+      "pages_all": 0,
+      "covered_scored": 0,
+      "assigned_scored": 0,
+      "exact": null,
+      "known_correct": 0,
+      "known_precision": null,
+      "known_recall": 0.0,
+      "overassigned": 0
+    },
+    "graph": {
+      "covered_all": 0,
+      "pages_all": 0,
+      "covered_scored": 0,
+      "assigned_scored": 0,
+      "exact": null,
+      "known_correct": 0,
+      "known_precision": null,
+      "known_recall": 0.0,
+      "overassigned": 0
+    },
+    "prior_graph": {
+      "covered_all": 0,
+      "pages_all": 0,
+      "covered_scored": 0,
+      "assigned_scored": 0,
+      "exact": null,
+      "known_correct": 0,
+      "known_precision": null,
+      "known_recall": 0.0,
+      "overassigned": 0
+    }
+  }
+}

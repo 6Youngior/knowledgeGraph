@@ -1,0 +1,275 @@
+{
+  "cap": 3,
+  "rows": [
+    {
+      "doc_id": "H01",
+      "code": "000988",
+      "issuer": "华工科技",
+      "symbol": "000988.SZ",
+      "id": "src:filing-ae1f7383c1094f66b77a3310",
+      "file": "cache/ae1f7383c1094f66b77a3310c2830763d108193586bddd6869bdfc4f3d6d2f46.pdf",
+      "title": "2025年年度报告",
+      "announcement_id": "1225031509",
+      "announcement_time_ms": 1774454400000,
+      "published_at": "2026-03-26",
+      "available_at": "2026-03-26",
+      "disclosure_date": "2026-03-26",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-26/1225031509.PDF",
+      "pdf_sha256": "ae1f7383c1094f66b77a3310c2830763d108193586bddd6869bdfc4f3d6d2f46",
+      "sha256": "ae1f7383c1094f66b77a3310c2830763d108193586bddd6869bdfc4f3d6d2f46",
+      "pages": 180,
+      "text_sha256": "a6a9fadfde78e268cac9878ff2aeb86e2e72b01e12bda789e36d548c1c392e4c",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          7,
+          16,
+          169
+        ],
+        "role": "module",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": null,
+        "pages": [],
+        "status": "outside_pool"
+      }
+    },
+    {
+      "doc_id": "H02",
+      "code": "300548",
+      "issuer": "长芯博创",
+      "symbol": "300548.SZ",
+      "id": "src:filing-9f2790d028a6e7f7799862a9",
+      "file": "cache/9f2790d028a6e7f7799862a9b5c882070cad4554fd1de62dc95d86e04fbab92f.pdf",
+      "title": "2025年年度报告",
+      "announcement_id": "1225045047",
+      "announcement_time_ms": 1774627200000,
+      "published_at": "2026-03-28",
+      "available_at": "2026-03-28",
+      "disclosure_date": "2026-03-28",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-28/1225045047.PDF",
+      "pdf_sha256": "9f2790d028a6e7f7799862a9b5c882070cad4554fd1de62dc95d86e04fbab92f",
+      "sha256": "9f2790d028a6e7f7799862a9b5c882070cad4554fd1de62dc95d86e04fbab92f",
+      "pages": 183,
+      "text_sha256": "17cfc78a99ac0f3928c5c55f0ffa71218ada44b3fbbf842946ee2f0d831c1785",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          21,
+          20,
+          16
+        ],
+        "role": "module",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": null,
+        "pages": [],
+        "status": "outside_pool"
+      }
+    },
+    {
+      "doc_id": "H03",
+      "code": "301205",
+      "issuer": "联特科技",
+      "symbol": "301205.SZ",
+      "id": "src:filing-5c63e5465728d6863cc58535",
+      "file": "cache/5c63e5465728d6863cc58535f369698e367ccf0aaa6248b8c4d0d8df33972bcb.pdf",
+      "title": "2025年年度报告",
+      "announcement_id": "1225239616",
+      "announcement_time_ms": 1777392000000,
+      "published_at": "2026-04-29",
+      "available_at": "2026-04-29",
+      "disclosure_date": "2026-04-29",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225239616.pdf",
+      "pdf_sha256": "5c63e5465728d6863cc58535f369698e367ccf0aaa6248b8c4d0d8df33972bcb",
+      "sha256": "5c63e5465728d6863cc58535f369698e367ccf0aaa6248b8c4d0d8df33972bcb",
+      "pages": 192,
+      "text_sha256": "68ab37ed10b35faa7ebc9501bae3e102d44d3c428278b226ede4e0ec214fea76",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          14,
+          9,
+          33
+        ],
+        "role": "module",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": null,
+        "pages": [],
+        "status": "outside_pool"
+      }
+    },
+    {
+      "doc_id": "H04",
+      "code": "688205",
+      "issuer": "德科立",
+      "symbol": "688205.SH",
+      "id": "src:filing-983911114b3218db00ac1413",
+      "file": "cache/983911114b3218db00ac1413dcaaedea30b54c2c2bed67c41d6b00099e083a7e.pdf",
+      "title": "688205_德科立_2025_年度报告",
+      "announcement_id": "1225064041",
+      "announcement_time_ms": 1774886400000,
+      "published_at": "2026-03-31",
+      "available_at": "2026-03-31",
+      "disclosure_date": "2026-03-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225064041.PDF",
+      "pdf_sha256": "983911114b3218db00ac1413dcaaedea30b54c2c2bed67c41d6b00099e083a7e",
+      "sha256": "983911114b3218db00ac1413dcaaedea30b54c2c2bed67c41d6b00099e083a7e",
+      "pages": 248,
+      "text_sha256": "f87a48c084ee80913b9d3d67856cd51ed0516b49763a07461e517eaa0496bec0",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          11,
+          162,
+          59
+        ],
+        "role": "module",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": null,
+        "pages": [],
+        "status": "outside_pool"
+      }
+    },
+    {
+      "doc_id": "H05",
+      "code": "688313",
+      "issuer": "仕佳光子",
+      "symbol": "688313.SH",
+      "id": "src:filing-52e82a0b7d24daedb9467041",
+      "file": "cache/52e82a0b7d24daedb94670417934d27d545e1e864b77a3f405cdb631de8053dc.pdf",
+      "title": "2025年年度报告",
+      "announcement_id": "1225122538",
+      "announcement_time_ms": 1776441600000,
+      "published_at": "2026-04-18",
+      "available_at": "2026-04-18",
+      "disclosure_date": "2026-04-18",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-18/1225122538.PDF",
+      "pdf_sha256": "52e82a0b7d24daedb94670417934d27d545e1e864b77a3f405cdb631de8053dc",
+      "sha256": "52e82a0b7d24daedb94670417934d27d545e1e864b77a3f405cdb631de8053dc",
+      "pages": 230,
+      "text_sha256": "3772aa006c093d5b035e93b390be1396855a1f8f3da87ca781e623957477fa41",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          42,
+          31,
+          91
+        ],
+        "role": "module",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": null,
+        "pages": [],
+        "status": "outside_pool"
+      }
+    },
+    {
+      "doc_id": "H06",
+      "code": "300620",
+      "issuer": "光库科技",
+      "symbol": "300620.SZ",
+      "id": "src:filing-56c87800a667153637ac9f48",
+      "file": "cache/56c87800a667153637ac9f4811f8fd8ad73e9cdb35da6646c0db806ed2274567.pdf",
+      "title": "2025年年度报告",
+      "announcement_id": "1225026091",
+      "announcement_time_ms": 1774281600000,
+      "published_at": "2026-03-24",
+      "available_at": "2026-03-24",
+      "disclosure_date": "2026-03-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-24/1225026091.PDF",
+      "pdf_sha256": "56c87800a667153637ac9f4811f8fd8ad73e9cdb35da6646c0db806ed2274567",
+      "sha256": "56c87800a667153637ac9f4811f8fd8ad73e9cdb35da6646c0db806ed2274567",
+      "pages": 192,
+      "text_sha256": "40b96f745c91df0e11d9e813948f94109bada07735475f341107e3ece9e5df76",
+      "complete": true,
+      "version_status": "original_filing",
+      "search_rules": {
+        "pages": [
+          12,
+          40,
+          111
+        ],
+        "role": "component",
+        "status": "read"
+      },
+      "graph_pages_rules": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "graph": {
+        "role": null,
+        "pages": [],
+        "status": "not_indexed"
+      },
+      "prior_graph": {
+        "role": null,
+        "pages": [],
+        "status": "outside_pool"
+      }
+    }
+  ]
+}

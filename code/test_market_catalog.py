@@ -6,6 +6,8 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from app import create_app
+from sector_network import sector_network
+from rotation import Rotation
 from market_catalog import explorer, search_market, links
 from market_quotes import parse_ifind, parse_tencent, latest_quote
 
@@ -27,7 +29,35 @@ class MarketTests(unittest.TestCase):
             self.assertTrue({edge["source"],edge["target"]} <= nodes)
             self.assertTrue(set(edge["source_ids"]) <= sources)
         for target, count in (("ups",4),("optical-chip",8)):
-            self.assertEqual(sum(e["target"]==target for e in graph["edges"]),count)
+            self.assertEqual(sum(e["target"]==target for e in graph["edges"] if e["type"]=="DISCLOSES_BUSINESS"),count)
+
+    def test_overlap_edges_and_flows(self):
+        graph = explorer(DATA,DAY)["graph"]
+        overlap = [e for e in graph["edges"] if e["type"] == "SHARES_ISSUERS"]
+        self.assertEqual(len({tuple(sorted([e["source"], e["target"]])) for e in overlap}), 30)
+        for e in overlap:
+            self.assertFalse(e["directed"])
+            for symbol in e["symbols"]:
+                self.assertEqual(set(e["citations"][symbol]), {e["source"], e["target"]})
+        for n in graph["nodes"]:
+            if n["type"] != "SectorFlow":
+                continue
+            f = n["properties"]
+            self.assertEqual(f["window"],len(f["daily_cny"]))
+            self.assertEqual(f["members"],len(f["missing"])+f["covered"])
+            self.assertAlmostEqual(f["net_cny"],sum(f["daily_cny"]),delta=0.01)
+            self.assertAlmostEqual(f["net_cny"],sum(f["by_symbol_cny"].values()),delta=0.01)
+
+    def test_cutoff_partial_and_missing_flows(self):
+        view = Rotation(DATA,DAY)
+        result = sector_network(view,"ups",20)
+        self.assertEqual(result["flow"]["covered"],1)
+        self.assertEqual(len(result["flow"]["missing"]),3)
+        self.assertIsNone(sector_network(view,"data-center",5)["flow"])
+        old = Rotation(DATA,DAY,"2026-08-31")
+        self.assertIsNone(sector_network(old,"server",5)["flow"])
+        with self.assertRaises(ValueError):
+            sector_network(view,"ups",2)
 
     def test_prices(self):
         raw=explorer(DATA, DAY)

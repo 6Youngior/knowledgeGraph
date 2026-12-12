@@ -23,3 +23,9 @@
 - business_market_graph(category="ups") 查财报子图。新关系按披露日生效，资金流不可用时 missing 会说明。
 - market_quote(symbol="00700.HK", provider="tencent") 主动联网查最新一笔。可选 ifind，需授权。市场和价格时效以行情源为准。
 - GET /api/market-explorer 返回本地快照和证据图。POST /api/market-quote?symbol=002335.SZ&provider=tencent 仅本机同源调用。所有演示数据限于研究，另行发布数据前需确认授权。
+
+## 板块关联与资金流向
+
+- 入口 /watchlist?tab=relations&sector=server。选择右侧业务查看共同成分，点公司复核两侧的财报页。业务对以去重后的共同发行人连接，每对仅一条无向 SHARES_ISSUERS，记录共同证券、并集大小和双方原页。其他行业或交易板块可通过页面按名录成分匹配到财报业务。
+- 入口 /watchlist?tab=flows&sector=ai-server。可切换 1、5、20 个交易日，点「比较各业务板块」查其他分组。净额仅汇总窗口内每日都有东方财富记录的股票，资金时间窗不足时不填零。逐股指标由 HAS_FLOW 连接，INCLUDED_IN 指向板块汇总观测，HAS_SECTOR_FLOW 将业务连接到观测。跨组加总会重复计数。指标正负不能证明板块间有直接资金往来。
+- GraphMCP 调用 sector_connections(category="服务器", window=5, as_of="2026-12-11")。返回共同公司、引文索引、原页、窗口内逐股和逐日净额。flow 为空表示无覆盖。该工具使用扩展财报池，原 sector_fund_flow 仍使用冻结的 38 股池。

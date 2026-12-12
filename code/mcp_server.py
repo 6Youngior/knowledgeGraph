@@ -13,6 +13,7 @@ from pydantic import BaseModel, StrictFloat
 from final_graph import GraphHistory
 from rotation import Rotation
 from market_graph import market_graph
+from sector_network import sector_network
 from market_catalog import search_market
 from market_quotes import latest_quote
 from filing_archive import FilingArchive, archive_directory, filing_snapshot
@@ -117,6 +118,12 @@ service = _ServiceProxy()
 financial = FinancialResearch(DATA_DIR / "finance", service.as_of)
 
 mcp = FastMCP("FinGraph")
+
+
+@mcp.tool()
+def sector_connections(category: str, as_of: str = "latest", window: int = 5) -> dict:
+    """查财报板块重合公司、两边原页，以及覆盖样本1/5/20日主力净额、逐日逐股贡献。非资金转移。"""
+    return sector_network(Rotation(DATA_DIR, service.as_of, as_of), category, window)
 
 
 @mcp.tool()

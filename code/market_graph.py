@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from rotation import Rotation
+from sector_network import add_sector_layers
 from market_catalog import expanded_graph, directory
 
 LISTING_SOURCES = {
@@ -74,11 +75,9 @@ def market_graph(view: Rotation, category: str | None = None):
                 continue
             source = flows["series"].get(s)
             days = view.days[-5:]
-            if source and all(d in source["net"] for d in days):
-                link(stock, f"flow5:{s}:{day}", "5日主力净额", "FundFlow", "HAS_FLOW", source["url"],
-                     start=days[0], end=day, cny=sum(source["net"][d] for d in days))
-            else:
+            if not source or not all(d in source["net"] for d in days):
                 missing.append([s, "flow5"])
+    add_sector_layers(nodes, edges, sources, flows, view.days)
     meta = dict(view.meta, scope="扩展财报图谱，资金流仅覆盖原研究池，空缺不补零")
     return dict(**meta, nodes=list(nodes.values()), edges=edges, sources=list(sources.values()),
                 missing=missing, without_evidence=base["unmapped_symbols"], flow_snapshot=flows["snapshot"],

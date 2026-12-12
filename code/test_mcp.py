@@ -107,6 +107,9 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(result.isError, result.content)
                 return tool_value(result)
 
+            network = await query("sector_connections", category="AI 服务器", window=5)
+            self.assertEqual(network["flow"]["covered"],6)
+            self.assertEqual(network["overlaps"][0]["category"], "server")
             matches = await query("market_directory", query="00700")
             self.assertEqual([r["symbol"] for r in matches["stocks"]], ["00700.HK"])
             comparison = await query("market_directory", symbols=["600519", "920001.BJ", "00700", "unknown"])
@@ -175,7 +178,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
         async def check(session):
             tools = await session.list_tools()
             self.assertEqual({t.name for t in tools.tools}, {
-                "market_quote", "market_directory", "business_market_graph", "sector_fund_flow", "sector_rotation", "cross_listing_returns", "rotation_replay",
+                "sector_connections", "market_quote", "market_directory", "business_market_graph", "sector_fund_flow", "sector_rotation", "cross_listing_returns", "rotation_replay",
                 "overview", "search_entities", "related_stocks", "read_source",
                 "price_history", "company_financials", "entity_relations", "quant_research",
                 "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",

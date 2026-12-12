@@ -28,6 +28,7 @@
   function prepare(data) {
     const graph = data.graph, nodes = new Map(graph.nodes.map(n=>[n.id,n]));
     const sources = new Map(graph.sources.map(s=>[s.id,s]));
+    layers(graph,nodes);
     for (const s of data.stocks) {
       const hk = s.symbol.endsWith('.HK');
       stocks.set(s.symbol,{...s,id:s.symbol,type:'股票',groups:[]});
@@ -43,6 +44,7 @@
         filings.set(symbol+'/'+id,{...sources.get(edge.source_ids[0]),quote:edge.evidence});
       } else if (['HAS_FLOW','HAS_RETURN'].includes(edge.type)) {
         const symbol=nodes.get(edge.source).label;
+        if(edge.type==='HAS_FLOW'&&nodes.get(edge.target).properties.window!==5)continue;
         history.set(symbol,{...history.get(symbol),...nodes.get(edge.target).properties});
       } else if (edge.type==='LISTED_AS' && edge.target.endsWith('.HK')) {
         const a=nodes.get(edge.source).properties.symbol,h=nodes.get(edge.target).label;
@@ -90,7 +92,9 @@
     p.append(prev,el('span',(index+1)+' / '+count+' · '+total+' 项'),next);
   }
   function choose(id,interactive=true) {
+    flowOrder=false;
     if (stocks.has(id)) {
+      if(mode==='relations')mode='members';
       selected=id;
       const ids=stocks.get(id).groups;
       if(!ids.includes(category)) category=ids.find(g=>g.startsWith('biz:'))||ids.at(-1);
@@ -175,6 +179,231 @@
     pager('pager',n,8,page,p=>{page=p;selected=g.members[p*8];render()});
     connectors();
   }
+  // These edges describe overlap, never an inferred transfer of capital.
+  const overlaps=new Map(), totals=new Map(), individual=new Map();
+  const params=new URLSearchParams(location.search);
+  let mode=['relations','flows'].includes(params.get('tab'))?params.get('tab'):'members';
+  let windowSize=5, peer='', flowOrder=false;
+  const money=v=>v==null?'未覆盖':(v>0?'+':'')+(v/1e8).toFixed(2)+' 亿';
+  function layers(graph,nodes){
+    for(const e of graph.edges){
+      if(e.type==='SHARES_ISSUERS'){
+        for(const [a,b] of [[e.source,e.target],[e.target,e.source]]){
+          const key='biz:'+a;
+          if(!overlaps.has(key)) overlaps.set(key,[]);
+          overlaps.get(key).push({id:'biz:'+b,shared:e.symbols});
+        }
+      }
+      if(e.type==='HAS_SECTOR_FLOW'||e.type==='HAS_FLOW'){
+        const props=nodes.get(e.target).properties;
+        if(e.type==='HAS_SECTOR_FLOW')totals.set('biz:'+e.source+'/'+props.window,props);
+        else individual.set(nodes.get(e.source).label+'/'+props.window,props);
+      }
+    }
+  }
+  function tabChange(next){
+    mode=next;flowOrder=false;render();
+  }
+  function explain(skip){
+    const line=el('div',null,'tags');
+    for(const id of ['biz:server','biz:ai-server','biz:transceiver','biz:ups']){
+      if(id!==skip)line.append(btn(groups.get(id).name,()=>choose(id)));
+    }
+    return line;
+  }
+  function relationView(panel){
+    const focus=groups.get(category);
+    let peers=overlaps.get(category)||[];
+    if(focus.type!=='业务'){
+      const bag=new Set(focus.members);
+      peers=[...groups.values()].filter(g=>g.type==='业务').map(g=>({id:g.id,shared:g.members.filter(s=>bag.has(s))})).filter(p=>p.shared.length);
+    }
+    peers=peers.slice().sort((a,b)=>b.shared.length-a.shared.length||a.id.localeCompare(b.id));
+    if(!peers.length){
+      panel.append(el('p',focus.type==='业务'?'暂未发现同时披露其他业务的公司。':'当前分组未匹配到财报业务。可查看以下示例。','empty'),explain(category));
+      return;
+    }
+    let current=peers.find(p=>p.id===peer)||peers.find(p=>p.shared.includes(selected))||peers[0];
+    peer=current.id;
+    if(!current.shared.includes(selected))selected=current.shared[0];
+    const other=groups.get(peer);
+    const head=el('div',null,'relationHead');
+    head.append(el('strong',focus.name+' × '+other.name),el('span','共同 '+current.shared.length+' 家 · 合并去重 '+new Set([...focus.members,...other.members]).size+' 家'));
+    const diagram=el('div',null,'web'),left=el('div',null,'rootBox'),mid=el('div',null,'firms'),right=el('div',null,'peers');
+    left.append(el('b',focus.name),el('small',focus.members.length+' 只成分股'));
+    const visible=peers.slice(0,8);
+    if(!visible.includes(current))visible[visible.length-1]=current;
+    const all=[...new Set(visible.flatMap(p=>p.shared))];
+    // For large industries, display the selected peer and its issuer paths.
+    const ids=all.length>10?current.shared:all;
+    for(const id of ids){
+      const s=stocks.get(id);
+      const b=btn(s.name,()=>{
+        selected=id;
+        if(!current.shared.includes(id))peer=visible.find(p=>p.shared.includes(id)).id;
+        render();
+      },id===selected?'picked':current.shared.includes(id)?'connected':'');
+      b.dataset.id=id;b.append(el('small',id));
+      mid.append(b);
+    }
+    for(const p of visible){
+      const b=btn(groups.get(p.id).name,()=>{peer=p.id;selected=p.shared.includes(selected)?selected:p.shared[0];render()},p===current?'picked':'');
+      b.dataset.id=p.id;b.append(el('small','共同 '+p.shared.length+' 家'));right.append(b);
+    }
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    diagram.append(svg,left,mid,right);
+    panel.append(head,diagram);
+    if(peers.length>8){
+      const menu=el('select');
+      menu.setAttribute('aria-label','全部关联业务');
+      for(const p of peers)menu.add(new Option(groups.get(p.id).name+' · '+p.shared.length+' 家',p.id,false,p.id===peer));
+      menu.onchange=()=>{peer=menu.value;render()};
+      panel.append(menu);
+    }
+    const jump=el('div',null,'tags');
+    jump.append(btn('转到'+other.name+' →',()=>{const old=category;peer=old;choose(other.id)}),
+      btn('查看'+focus.name+'资金',()=>tabChange('flows')));
+    panel.append(jump,el('small','连线表示同一公司属于两个分组，不代表供货、因果或资金转移。'));
+    const proof=el('div',null,'evidence');
+    proof.append(el('strong',stocks.get(selected).name+' · 关联依据'));
+    for(const id of [category,peer]){
+      const f=filings.get(selected+'/'+id);
+      const item=el('div');
+      item.append(el('b',groups.get(id).name));
+      if(f){
+        const a=el('a',f.title+' · 第 '+f.page+' 页 ↗');
+        a.href=f.url;a.target='_blank';a.rel='noopener noreferrer';
+        item.append(a,el('p',f.quote));
+      } else item.append(el('small','来自证券名录的市场或行业分类'));
+      proof.append(item);
+    }
+    panel.append(proof);
+    const draw=()=>{
+      if(!diagram.isConnected)return;
+      const bounds=svg.getBoundingClientRect();
+      svg.replaceChildren();
+      function connect(a,b,highlight){
+        const one=a.getBoundingClientRect(),two=b.getBoundingClientRect();
+        const x=one.right-bounds.left,u=two.left-bounds.left,y=one.top+one.height/2-bounds.top,v=two.top+two.height/2-bounds.top;
+        const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d','M'+x+' '+y+' C'+(x+u)/2+' '+y+' '+(x+u)/2+' '+v+' '+u+' '+v);
+        path.setAttribute('stroke',highlight?'#147461':'#bdc9c3');
+        path.setAttribute('stroke-width',highlight?2:1);
+        path.setAttribute('fill','none');
+        if(highlight)svg.append(path);else svg.prepend(path);
+      }
+      for(const firm of mid.children){
+        const id=firm.dataset.id;
+        if(left.getBoundingClientRect().right<firm.getBoundingClientRect().left)connect(left,firm,current.shared.includes(id));
+        visible.forEach((p,i)=>{if(p.shared.includes(id))connect(firm,right.children[i],p===current)});
+      }
+    };
+    draw();networkObserver=new ResizeObserver(draw);networkObserver.observe(diagram);
+  }
+  let networkObserver;
+  function flowView(panel){
+    const g=groups.get(category), bar=el('div',null,'flowControls');
+    for(const n of [1,5,20])bar.append(btn(n+' 日',()=>{windowSize=n;render()},n===windowSize?'active':''));
+    bar.append(btn(flowOrder?'返回逐股明细':'比较各业务板块',()=>{flowOrder=!flowOrder;render()}));
+    panel.append(bar);
+    const suffix='/'+windowSize;
+    const note=el('small','东方财富主力净额 · 大单与超大单，人民币。只合计完整窗口内有记录的股票。板块可能重叠，不能跨板块直接相加。');
+    function bars(rows,compare){
+      const max=Math.max(1,...rows.map(r=>Math.abs(r.value||0)));
+      const list=el('div',null,'netList');
+      for(const r of rows){
+        const b=btn(null,()=>{
+          flowOrder=false;
+          if(compare)choose(r.id);
+          else {selected=r.id; render(); $('detail').scrollIntoView({block:'nearest'});}
+        },r.id===selected?'current':'');
+        const title=el('span',r.label),track=el('div',null,'zero');
+        title.append(el('small',r.sub));
+        if(r.value!=null){
+          const fill=el('i',null,r.value>0?'in':'out');
+          fill.style.width=Math.abs(r.value)/max*49+'%';
+          track.append(fill);
+          b.title=r.value.toLocaleString('zh-CN')+' 元';
+        }
+        b.append(title,track,el('b',money(r.value),cls(r.value)));list.append(b);
+      }
+      panel.append(el('div',compare?'业务板块 · 左侧为净流出，右侧为净流入':'个股贡献 · 左侧为净流出，右侧为净流入','meta'),list);
+    }
+    if(flowOrder){
+      const rows=[...groups.values()].filter(x=>x.type==='业务').map(x=>{
+        const f=totals.get(x.id+suffix);
+        return {id:x.id,label:x.name,value:f?.net_cny,sub:'覆盖 '+(f?.covered||0)+' / '+x.members.length};
+      });
+      panel.append(el('p','近 '+windowSize+' 个交易日 · 各板块已覆盖样本合计','summaryTitle'),note);
+      bars(rows.sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)),true);
+      return;
+    }
+    let f=totals.get(category+suffix);
+    if(!f&&g.type!=='业务'){
+      const rows=g.members.filter(id=>individual.has(id+suffix));
+      if(rows.length){
+        const first=individual.get(rows[0]+suffix);
+        const by=Object.fromEntries(rows.map(id=>[id,individual.get(id+suffix).cny]));
+        f={by_symbol_cny:by,net_cny:Object.values(by).reduce((a,b)=>a+b,0),covered:rows.length,members:g.members.length,start:first.start,end:first.end};
+      }
+    }
+    if(!f){
+      panel.append(el('p','当前分组没有完整的 '+windowSize+' 日主力净额记录，不能判断资金方向。','empty'),explain(category),note);
+      return;
+    }
+    const sum=el('div',null,'summary'),left=el('div'),right=el('div');
+    left.append(el('small',f.start+' 至 '+f.end),el('h2',money(f.net_cny),cls(f.net_cny)));
+    const amounts=Object.values(f.by_symbol_cny);
+    right.append(el('strong','覆盖 '+f.covered+' / '+f.members+' 只'),el('small','净流入 '+amounts.filter(x=>x>0).length+' 只 · 净流出 '+amounts.filter(x=>x<0).length+' 只'));
+    sum.append(left,right);
+    panel.append(sum);
+    if(f.covered<f.members)panel.append(el('div','仅为已覆盖股票合计，缺少 '+(f.members-f.covered)+' 只，不能代表全板块。','warning'));
+    if(f.daily_cny&&windowSize>1){
+      const daily=el('div',null,'dailyBars'),value=el('div',null,'meta');
+      const max=Math.max(...f.daily_cny.map(Math.abs),1);
+      f.daily_cny.forEach((v,i)=>{
+        const label=f.dates[i]+'　'+money(v);
+        const b=btn(null,()=>{value.textContent=label});
+        const mark=el('i',null,v>=0?'in':'out');
+        mark.style.height=Math.abs(v)/max*45+'%';
+        b.setAttribute('aria-label',label);b.title=label;
+        b.onmouseenter=b.onfocus=()=>{value.textContent=label};
+        b.append(mark);
+        if(windowSize===5||[0,5,10,15,19].includes(i))b.append(el('small',f.dates[i].slice(5)));
+        daily.append(b);
+      });
+      value.textContent='逐日净额 · '+f.end+'　'+money(f.daily_cny.at(-1));
+      panel.append(value,daily);
+    }
+    const ids=g.type==='业务'?g.members:Object.keys(f.by_symbol_cny);
+    const rows=ids.map(id=>({id,label:stocks.get(id).name,sub:id,value:f.by_symbol_cny[id]}));
+    panel.append(note);
+    bars(rows.sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)),false);
+  }
+  function showLayer(){
+    networkObserver?.disconnect();
+    const panel=$('layer'),tabs=$('views'),list=mode==='members';
+    tabs.replaceChildren();panel.replaceChildren();
+    for(const [id,name] of [['members','成分股票'],['relations','板块关联'],['flows','资金流向']]){
+      const b=btn(name,()=>tabChange(id),mode===id?'active':'');
+      b.setAttribute('aria-pressed',String(mode===id));tabs.append(b);
+    }
+    $('chart').hidden=!list;$('pager').hidden=!list||groups.get(category).members.length<=8;
+    panel.hidden=list;
+    if(!list)$('group').querySelector('.cap span').textContent='收盘快照 · 非实时';
+    if(mode==='relations')relationView(panel);
+    if(mode==='flows')flowView(panel);
+    if(list)connectors();
+    if(location.protocol.startsWith('http')){
+      const url=new URL(location.href);
+      url.searchParams.set('tab',mode);
+      if(category.startsWith('biz:'))url.searchParams.set('sector',category.slice(4));
+      else url.searchParams.delete('sector');
+      window.history.replaceState(null,'',url);
+    }
+    page=Math.floor(groups.get(category).members.indexOf(selected)/8);
+  }
   function detail(){
     const s=stocks.get(selected),h=history.get(selected)||{},d=$('detail');
     const heading=el('div',null,'heading');
@@ -201,6 +430,7 @@
       if(h.provider)note.append(el('span','　·　20 日涨跌用'+h.provider));
       d.append(note);
     }
+    if(mode==='relations'&&$('layer').querySelector('.evidence'))return;
     const evidence=filings.get(selected+'/'+category)||filings.get(selected+'/'+s.groups.find(id=>id.startsWith('biz:')));
     if (evidence){
       const quote=el('blockquote'),link=el('a',evidence.title+' · 第 '+evidence.page+' 页 ↗');
@@ -208,7 +438,7 @@
       quote.append(link,el('p',evidence.quote));d.append(quote);
     } else d.append(el('small','该证券仅有名录与行业分类，尚未收录对应的财报业务证据。'));
   }
-  function render(){catalog();chart();detail()}
+  function render(){catalog();chart();showLayer();detail()}
   function switchMode(mine){
     onlySaved=mine;side=0;filter='全部';search='';$('search').value='';
     if(mine&&saved.size){
@@ -291,7 +521,8 @@
       } catch {$('notice').textContent='未找到有效自选，请使用本页导出的 JSON 文件。'}
       e.target.value='';
     };
-    $('workspace').hidden=false;choose(selected,false);
+    const initial='biz:'+params.get('sector');
+    $('workspace').hidden=false;choose(groups.has(initial)?initial:selected,false);
     new ResizeObserver(connectors).observe($('chart'));
   }
   start().catch(e=>{$('notice').textContent='读取失败 · '+e.message});

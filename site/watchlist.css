@@ -76,3 +76,50 @@ footer{padding:20px 0 34px}
 #quotes{border-top:1px solid var(--rule);margin-top:15px}
 #provider{font:inherit;color:inherit;background:var(--white);border:1px solid var(--rule);padding:5px;border-radius:5px}
 #live:not(:empty){font-weight:500;padding:8px 0}
+#views{margin:8px 0 14px}
+#layer{border-bottom:1px solid var(--rule);padding-bottom:16px}
+.relationHead,.flowControls,.summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.relationHead span{font-size:13px;color:var(--muted)}
+.web{display:grid;grid-template-columns:22% 25% 26%;justify-content:space-between;align-items:center;position:relative;background:radial-gradient(#d9dbd2 .65px,transparent .8px) 0 0/15px 15px;margin:10px 0;padding:16px 0;border-block:1px solid var(--rule)}
+.web svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.web>div{position:relative;min-width:0;overflow-wrap:anywhere}
+.rootBox{background:var(--ink);color:var(--paper);padding:14px 7px;text-align:center;border-radius:9px}
+.web small,.netList small,.summary small{display:block;font-size:12px;font-weight:400}
+.rootBox small{color:#bcd9cd}
+.firms,.peers{display:grid;gap:8px}
+.web button{background:var(--white);padding:7px 2px}
+.web button.connected,.web button:hover{background:var(--soft);border-color:#8abaa9}
+.web button.picked{background:#d4ebe3;border:1px solid var(--teal);color:#114f41;font-weight:600}
+.peers button{border-radius:24px}
+.evidence{display:grid;gap:12px;grid-template-columns:1fr 1fr;padding-top:14px}
+.evidence>strong{grid-column:1/-1}
+.evidence>div{min-width:0;overflow-wrap:anywhere;background:var(--paper);padding:12px;border-left:3px solid var(--teal)}
+.evidence a{display:block;color:var(--wine);font-size:12px;margin:4px 0}
+.evidence p{font-size:13px}
+.flowControls{justify-content:flex-start;margin-bottom:14px}
+.flowControls button{font-size:13px;padding:6px 10px}
+.flowControls button:last-child{margin-left:auto}
+.summary{background:var(--paper);padding:12px 16px;border-radius:10px}
+.summary h2{font-size:28px;font-variant-numeric:tabular-nums}
+.summaryTitle{font-weight:600;margin-bottom:5px}
+.warning{font-size:13px;color:var(--wine);margin-top:8px}
+#layer .meta{margin:12px 0 6px}
+.dailyBars{height:104px;background:linear-gradient(transparent calc(50% - .5px),#bdc9c3 calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px));display:flex;gap:0;margin-bottom:10px}
+.dailyBars button{flex:1;min-width:0;padding:0;position:relative;border:none;border-radius:0}
+.dailyBars button:hover{background:#14746110}
+.dailyBars i{position:absolute;left:22%;width:56%;min-height:1px}
+.in{background:#b5523e;bottom:50%}.out{background:#24826c;top:50%}
+.netList button{display:grid;grid-template-columns:27% 1fr 22%;align-items:center;gap:8px;width:100%;border:none;border-radius:0;border-top:1px solid var(--rule);text-align:left;overflow-wrap:anywhere;padding:7px 5px}
+.netList button.current{background:var(--soft)}
+.netList button b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.zero{position:relative;height:22px;background:linear-gradient(90deg,transparent calc(50% - .5px),#bcbfb8 calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px))}
+.zero i{position:absolute;top:5px;height:12px}
+.zero .out{right:50%}.zero .in{left:50%}
+#layer select{max-width:100%;font:inherit}
+@media(max-width:960px){.web{grid-template-columns:42% 42%}.rootBox{grid-column:1/-1;margin-bottom:12px;padding:6px}.rootBox small{display:inline;margin-left:8px}.evidence{grid-template-columns:1fr}.web button,.netList button{font-size:13px}.netList button{grid-template-columns:30% 1fr 26%;gap:2px}.flowControls{gap:4px}.flowControls button{padding:6px}#views button{padding:9px 2px;font-size:13px}.summary{padding:10px}.summary h2{font-size:23px}}
+
+.dailyBars{margin-bottom:29px}
+.dailyBars small{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:11px}
+.dailyBars button:first-child small{left:0;transform:none}
+.dailyBars button:last-child small{right:0;left:auto;transform:none}
+.dailyBars button:nth-child(5):last-child small,.dailyBars button:first-child:nth-last-child(5) small{left:50%;right:auto;transform:translateX(-50%)}

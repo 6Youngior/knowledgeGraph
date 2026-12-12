@@ -30,6 +30,7 @@ def check(browser, base, width, height, out):
     page.set_default_timeout(12500)
     at = page.locator
     errors, requests, unexpected = [], [], []
+    outcomes = []
     available, failure = False, False
     page.on("pageerror", lambda e: errors.append(str(e)))
 
@@ -37,6 +38,8 @@ def check(browser, base, width, height, out):
         req, url = route.request, urlsplit(route.request.url)
         if url.netloc != urlsplit(base).netloc:
             return route.abort()
+        if url.path.endswith("/outcome"):
+            outcomes.append(url.path)
         if url.path == "/api/research/chat/status":
             return route.fulfill(json={"available": available})
         if url.path == "/api/research/chat" and available:
@@ -119,6 +122,7 @@ def check(browser, base, width, height, out):
     # Hold one old response across a failed date change. Neither the chart nor its
     # pressed state should still advertise the actual result from the previous date.
     actual = at('[data-compare="actual"]')
+    assert not outcomes, outcomes
     actual.click()
     expect(at("#plot-title")).to_have_text("五日实际涨跌")
     held = []
@@ -332,6 +336,7 @@ def check(browser, base, width, height, out):
     at("#chat-as-of").dispatch_event("change")
     expect(at(".assistant")).to_have_count(0)
     fits(page)
+    assert outcomes == ["/api/forecast/2026-10-12/outcome"], outcomes
     assert not errors and not unexpected, (errors, unexpected)
     if out:
         out.mkdir(parents=True, exist_ok=True)

@@ -278,6 +278,17 @@ class WebResearchTests(unittest.TestCase):
             self.assertEqual(response.status_code, 422)
         self.assertFalse(self.requests)
 
+    def test_context_requires_distinct_stocks_and_a_single_focus_for_comparison(self):
+        pair = ["300499.SZ", "603019.SH"]
+        for fields in ({"stocks": pair[:1] * 2}, {"stocks": [], "comparison": pair},
+                       {"stocks": pair[::-1], "comparison": pair}):
+            with self.subTest(fields=fields):
+                context = {"as_of": self.body["as_of"], **fields}
+                self.responses = [call("business_graph", stocks=pair), {"content": "模拟回答"}]
+                response = self.client.post(CHAT, json={**self.body, "research_context": context})
+                self.assertEqual(response.status_code, 422)
+        self.assertFalse(self.requests)
+
     def test_research_tools_and_cutoffs(self):
         self.responses = [call("benchmark"), call("backtest"), {"content": "共同答对七题，核查 65 与 118 页。"}]
         self.assertEqual(self.client.post(CHAT, json=self.body).status_code, 200)

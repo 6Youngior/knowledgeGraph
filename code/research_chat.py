@@ -170,7 +170,9 @@ class ResearchTurn:
         if context.as_of != self.cutoff:
             raise HTTPException(422, "研究日期不同，请清空旧的对话上下文。")
         if (any(s not in self.graph.companies for s in context.stocks + (context.comparison or []))
-                or (context.comparison and (not set(context.stocks) <= set(context.comparison)
+                or len(set(context.stocks)) != len(context.stocks)
+                # remember() carries the wider group only when focusing on one of its members.
+                or (context.comparison and (len(context.stocks) != 1 or context.stocks[0] not in context.comparison
                                             or len(set(context.comparison)) != len(context.comparison)))
                 or context.business not in {None, *(r["label"] for r in self.graph.categories.values())}
                 or (context.period_end and context.period_end > self.cutoff)):

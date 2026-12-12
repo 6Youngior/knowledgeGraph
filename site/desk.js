@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const tabs = [...document.querySelectorAll("[data-compare]")];
   const host = $("plotter");
+  $("plot-note").setAttribute("role","status");
   let mode = "graph", latest, previousDay;
   function renderPath(state, info, candidates) {
     const container = $("source-path");
@@ -123,12 +124,15 @@
       $("series-source").textContent = "";
       $("plot-key").replaceChildren();
       $("source-path").replaceChildren();
-      tabs.forEach(t=>{ t.disabled=true; });
+      tabs.forEach(t=>{
+        t.disabled=true;
+        t.setAttribute("aria-pressed","false");
+        if (t.dataset.compare==="actual") t.textContent="揭晓实际";
+      });
       const message = state.loading ? "正在读取归档案例…" : "归档未能读取。";
+      window.FinView.resetPlot(host);
       host.textContent = message;
-      host.removeAttribute("role");
-      host.removeAttribute("tabindex");
-      $("plot-note").textContent = "相对研究日收盘 · 累计涨跌";
+      $("plot-note").textContent = state.caseKey+" · "+message;
       $("archive-brief").textContent = message;
       if (!state.loading) {
         const retry = el("button","retry-read","重新读取");

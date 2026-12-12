@@ -17,14 +17,21 @@
 
 ## 在 Windows 打开网页
 
-Python 3.11+。从项目根目录运行：
+克隆仓库或将 GitHub 的源码 ZIP 解压到普通目录，再打开 PowerShell，进入包含 `start.ps1` 的目录。需要 Python 3.11+。首次使用请先联网装依赖；已有可用环境时可跳过创建与安装：
 
 ```powershell
-python -m pip install -r code/requirements-lock.txt
+python -m venv .venv
+.\start.ps1 -Setup -Check
+```
+
+断网演示前启动，并打开终端打印的本机地址：
+
+```powershell
+$env:FINGRAPH_OFFLINE = '1'
 .\start.ps1
 ```
 
-打开终端打印的本机地址。**不用打开 Pi，也不需要模型密钥，就能展示归档研究。** 可先用 `.\start.ps1 -Check` 检查依赖、归档版本和端口；`-Check` 不启动服务、不调用模型。
+**不用打开 Pi，不需要模型密钥。** `-Check` 只检查依赖、文件和端口，不启动服务、不调用模型。端口被占用可试 `.\start.ps1 -Port 8017`。财报引用在档案中可看，点击外部原文链接需要网络。要恢复真实模型，结束服务后在同一窗口运行 `Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue`，再重新启动。
 
 1. 选 AI 芯片、服务器、光模块或模型应用案例；比较两种预测曲线，点击财报页核查依据。
 2. 拖动披露时间轴，确认 8 月 19 日新增的证据在拖回 8 月 18 日时同步消失。另可对照 [DeepSeek-R1 的发布与海光适配档案](docs/assets/event-proof.webp)，区分事件发生、新闻披露和证据进入归档。

@@ -42,9 +42,12 @@
     const min = Math.floor(lo / step), max = Math.ceil((hi || (lo ? 0 : 1)) / step);
     return Array.from({ length: max - min + 1 }, (_, i) => +(step * (min + i)).toPrecision(10));
   }
-  function plot(host, { labels, series, title, unit = "", type = "line", format, editorial = false }) {
+  function resetPlot(host) {
     for (const key of ["onpointermove","onpointerdown","onpointerleave","onblur","onfocus","onkeydown"]) host[key] = null;
-    for (const attr of ["tabindex","role","aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext"]) host.removeAttribute(attr);
+    for (const attr of ["tabindex","role","aria-label","aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext"]) host.removeAttribute(attr);
+  }
+  function plot(host, { labels, series, title, unit = "", type = "line", format, editorial = false }) {
+    resetPlot(host);
     const values = series.flatMap(s => s.values).filter(finite);
     if (!labels.length || !values.length) {
       host.textContent = "该时段没有数值记录。";
@@ -150,5 +153,5 @@
         index + (["ArrowRight","ArrowUp"].includes(key) ? 1 : -1));
     };
   }
-  window.FinView = Object.freeze({el, iso, sourceURL, pct, plot});
+  window.FinView = Object.freeze({el, iso, sourceURL, pct, plot, resetPlot});
 })();

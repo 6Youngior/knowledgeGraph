@@ -748,6 +748,7 @@
     const table = $("#backtest-table");
     const body = $("#backtest-rows");
     const terms = $("#backtest-terms");
+    result.textContent = "正在读取回测归档…";
     try {
       const report = await getJSON("/api/forecast/course-backtest");
       const byYear = new Map(report.windows.map((window) => [window.year, window]));
@@ -785,11 +786,18 @@
         terms.textContent = `模型组取前 ${t.top_k} 只，每 ${t.decision_every_sessions} 个交易日决策；${execution}，单边费率 ${(100 * t.cost_rate_per_side).toFixed(2)}%，单笔最低 ${t.min_cost_cny} 元。`;
         table.hidden = false;
       }
-      select.addEventListener("change", render);
-      select.disabled = false;
       render();
+      select.onchange = render;
+      select.disabled = false;
     } catch {
+      select.replaceChildren();
+      select.disabled = true;
+      table.hidden = true;
       result.textContent = "回测归档未能加载。";
+      const retry = window.FinView.el("button","retry-read","重新读取回测");
+      retry.type = "button";
+      retry.onclick = bindBacktestProof;
+      result.append(retry);
     }
   }
 

@@ -20,7 +20,7 @@ from expand_business_graph import expanded_payload
 from final_benchmark import archive, load_json, sha256
 from final_graph import INDUSTRY_REFRESH, PEER_DISCLOSURES, peer_graph_payload
 from final_graph_extract import ROOT, checked_pages, cleaned_path
-from filing_archive import normalized
+from filing_archive import archive_directory, normalized
 from filing_financials import FILE as FILING_FINANCIALS_FILE
 from peer_financial_benchmark import RESULT as PEER_FINANCIAL_RESULT
 from workflow_benchmark import HOLDOUT, MODES, answers_by_case, dump, hashlib_manifest
@@ -393,7 +393,7 @@ async def call_tool(session, case_id, name, arguments):
     return result.structuredContent or json.loads(result.content[0].text)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
     package = commands.add_parser("pack", help="将 Git 源码、发布工件和本地冻结输入打包。")
@@ -401,13 +401,23 @@ def main():
     package.add_argument("--output", type=Path, default=ROOT / "docs/final/FinGragh-期末复现包.zip")
     commands.add_parser("verify", help="从解压目录离线重建和复核结果。")
     commands.add_parser("verify-tools", help="用已保存的同业证据检查 FinGragh 的 MCP 工具及历史日期限制。")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.operation == "pack":
         pack(args.revision, args.output)
     elif args.operation == "verify":
+        if not (ROOT / REPRO / "release.json").is_file():
+            parser.exit(1, "没有找到期末复现包的归档清单。请解压完整复现包后运行 verify；GitHub 源码 ZIP 只能离线演示。\n")
         verify()
     else:
-        asyncio.run(verify_tools())
+        corpus = archive_directory(ROOT)
+        if not any(p.is_file() for p in corpus.glob("*/documents.jsonl")):
+            parser.exit(1, "没有找到财报逐页文本。请解压完整期末复现包，或准备已验证的本地财报归档后运行 verify-tools。网页离线演示不需要这些文本。\n")
+        try:
+            asyncio.run(verify_tools())
+        except ModuleNotFoundError as exc:
+            if exc.name != "mcp":
+                raise
+            parser.exit(1, "缺少 MCP 依赖。请先用当前的 Python 安装 code/requirements-agent.txt，再运行 verify-tools。\n")
 
 
 if __name__ == "__main__":

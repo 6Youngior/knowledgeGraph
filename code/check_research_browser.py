@@ -62,6 +62,7 @@ def check(browser, base, width, height, out):
         return route.continue_()
 
     page.route("**/*", route_handler)
+    page.route("**/api/forecast/course-backtest", lambda route: route.fulfill(status=503), times=1)
     page.goto(base + "/", wait_until="networkidle")
     expect(at("#chat-status")).to_have_text("离线查证")
     expect(at("#stock-symbol")).to_have_text("688256.SH")
@@ -115,6 +116,38 @@ def check(browser, base, width, height, out):
     expect(at("#shadow-data tbody tr")).to_have_count(3)
     fits(page)
     at(".workbench-link").click()
+    # Hold one old response across a failed date change. Neither the chart nor its
+    # pressed state should still advertise the actual result from the previous date.
+    actual = at('[data-compare="actual"]')
+    actual.click()
+    expect(at("#plot-title")).to_have_text("五日实际涨跌")
+    held = []
+    page.route("**/api/forecast/2026-10-19", lambda r: held.append(r), times=1)
+    with page.expect_request("**/api/forecast/2026-10-19"):
+        at("#folio-case").select_option("2026-10-19")
+    page.route("**/api/stocks/business-context?as_of=2026-10-26*", lambda r: r.fulfill(status=503), times=1)
+    at("#folio-case").select_option("2026-10-26")
+    retry = at("#plotter .retry-read")
+    expect(retry).to_be_visible()
+    with page.expect_response("**/api/forecast/2026-10-19") as old:
+        held[0].continue_()
+    assert old.value.json()["as_of"] == "2026-10-19"
+    expect(at("#source-path")).to_be_empty()
+    expect(actual).to_have_attribute("aria-pressed", "false")
+    expect(actual).to_have_text("揭晓实际")
+    expect(at("#plot-note")).to_have_attribute("role", "status")
+    expect(at("#plot-note")).to_contain_text("2026-10-26")
+    expect(at("#plotter[aria-valuetext], #plotter[aria-label]")).to_have_count(0)
+    retry.press("Enter")
+    expect(at("#source-path")).to_contain_text("浪潮信息")
+    expect(at("#folio-case")).to_have_value("2026-10-26")
+    at("#folio-case").select_option("2026-10-12")
+    expect(at("#source-path")).to_contain_text("寒武纪")
+    expect(at("#backtest-result")).to_contain_text("未能加载")
+    at("#backtest-result button").press("Enter")
+    expect(at("#backtest-window")).to_be_enabled()
+    expect(at("#backtest-result")).to_contain_text("37.66")
+    fits(page)
     at("#plotter").press("Home")
     expect(at("#plotter")).to_have_attribute("aria-valuenow", "1")
     at("#plotter").press("End")

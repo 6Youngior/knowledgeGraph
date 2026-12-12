@@ -1,0 +1,74 @@
+"""Join dated filing evidence to listings and market observations without changing the frozen graph."""
+import json
+from pathlib import Path
+from rotation import Rotation
+
+LISTING_SOURCES = {
+    "688981.SH": "https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?id=12743750&stockid=688981",
+    "688347.SH": "https://static.cninfo.com.cn/finalpage/2026-06-04/1225350027.PDF",
+    "688385.SH": "https://www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2024-09-10/688385_20240910_PPAT.pdf",
+}
+
+
+def market_graph(view: Rotation, category: str | None = None):
+    day = view.days[-1]
+    graph = view.graph
+    symbols = sorted(graph.companies)
+    if category is not None:
+        matches = [key for key, c in graph.categories.items() if category in (key, c["label"])]
+        if len(matches) != 1:
+            raise ValueError("请使用唯一业务名或类别 ID")
+        category = matches[0]
+        symbols = sorted(graph.business_evidence(day, category))
+        if not symbols:
+            raise ValueError("当日没有该业务的有效财报")
+    base = graph.snapshot(day, symbols)
+    edges = [e for e in base["edges"] if category is None or e["target"] == category]
+    used = {n for e in edges for n in (e["source"], e["target"])}
+    cited = {sid for e in edges for sid in e["source_ids"]}
+    nodes = {n["id"]: n for n in base["nodes"] if n["id"] in used}
+    sources = {s["id"]: s for s in base["sources"] if s["id"] in cited}
+    flows = json.loads((view.data/"flows.json").read_text("utf8"))
+    prices = json.loads((view.data/"rotation.json").read_text("utf8"))["series"]
+    missing = []
+
+    def link(parent, target, label, kind, relation, url, **props):
+        sid = "src:" + target
+        sources[sid] = dict(id=sid, url=url, title=label)
+        nodes[target] = dict(id=target, label=label, type=kind, properties=props)
+        edges.append(dict(id=f"{parent}->{target}", source=parent, target=target,
+                          type=relation, source_ids=[sid], as_of=day))
+
+    for a in symbols:
+        issuer = "issuer:" + a
+        if issuer not in nodes:
+            continue
+        for s in [a] + ([view.pairs[a]] if a in view.pairs else []):
+            stock = "stock:" + s
+            quote = prices[s]["url"]
+            link(issuer, stock, s, "Stock", "LISTED_AS", LISTING_SOURCES.get(a, quote),
+                 symbol=s, currency="CNY" if s == a else "HKD")
+            dates = sorted(view.price[s])
+            if len(dates) >= 21 and dates[-1] == day:
+                start = dates[-21]
+                link(stock, f"return20:{s}:{day}", "20日涨跌", "Return", "HAS_RETURN", quote,
+                     start=start, end=day, pct=100*view.change(s, start, day))
+            else:
+                missing.append([s, "return20"])
+            if s != a:
+                continue
+            source = flows["series"][s]
+            days = view.days[-5:]
+            if all(d in source["net"] for d in days):
+                link(stock, f"flow5:{s}:{day}", "5日主力净额", "FundFlow", "HAS_FLOW", source["url"],
+                     start=days[0], end=day, cny=sum(source["net"][d] for d in days))
+            else:
+                missing.append([s, "flow5"])
+    return dict(**view.meta, nodes=list(nodes.values()), edges=edges, sources=list(sources.values()),
+                missing=missing, without_evidence=base["unmapped_symbols"], flow_snapshot=flows["snapshot"],
+                basis="两地上市为静态映射。涨幅按证券各自交易日，资金流仅A股。财报按披露日回放。")
+
+
+if __name__ == "__main__":
+    data = Path(__file__).resolve().parents[1] / "data"
+    print(json.dumps(market_graph(Rotation(data, "2026-12-11")), ensure_ascii=False, indent=2))

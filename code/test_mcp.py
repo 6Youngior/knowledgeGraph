@@ -100,6 +100,43 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 await session.initialize()
                 await callback(session)
 
+    async def test_rotation_replay_and_cutoff(self):
+        async def check(session):
+            async def query(name, **kwargs):
+                result = await session.call_tool(name, kwargs)
+                self.assertFalse(result.isError, result.content)
+                return tool_value(result)
+
+            r = await query("sector_rotation", category="foundry")
+            self.assertEqual(len(r["members"]), 3)
+            self.assertTrue(all(m["filing"]["available_at"] <= r["price_as_of"] for m in r["members"]))
+            graph = await query("business_market_graph", category="晶圆代工")
+            ids = {n["id"] for n in graph["nodes"]}
+            self.assertIn("stock:00981.HK", ids)
+            sources = {s["id"] for s in graph["sources"]}
+            for e in graph["edges"]:
+                self.assertTrue({e["source"], e["target"]} <= ids)
+                self.assertTrue(set(e["source_ids"]) <= sources)
+            early = await query("business_market_graph", category="foundry", as_of="2026-08-31")
+            self.assertFalse(any(e["type"] == "HAS_FLOW" for e in early["edges"]))
+            flows = await query("sector_fund_flow")
+            for row in flows["sectors"]:
+                self.assertAlmostEqual(row["net_cny"], sum(row["by_symbol_cny"].values()))
+            pairs = await query("cross_listing_returns")
+            self.assertEqual(len(pairs["pairs"]), 3)
+            for pair in pairs["pairs"]:
+                self.assertAlmostEqual(pair["gap_pp"], pair["a_pct"] - pair["hk_pct"])
+            result = await query("rotation_replay", year=2025, period=1)
+            self.assertIsNone(result["net_pct"]["equal"])
+            self.assertLess(result["detail"]["signal"], result["detail"]["entry"])
+            self.assertEqual(len(result["detail"]["graph"]["symbols"]),
+                             len(result["detail"]["momentum"]["symbols"]))
+            expensive = await query("rotation_replay", year=2025, cost_bps=30)
+            self.assertLess(expensive["net_pct"]["graph"], result["net_pct"]["graph"])
+            self.assertTrue((await session.call_tool("sector_rotation", {"as_of": "2026-12-12"})).isError)
+
+        await self.exercise("2026-12-11", check)
+
     async def test_quant_result_is_hidden_until_its_available_date(self):
         temp, data = make_synthetic_data()
         self.addCleanup(temp.cleanup)
@@ -130,6 +167,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
         async def check(session):
             tools = await session.list_tools()
             self.assertEqual({t.name for t in tools.tools}, {
+                "business_market_graph", "sector_fund_flow", "sector_rotation", "cross_listing_returns", "rotation_replay",
                 "overview", "search_entities", "related_stocks", "read_source",
                 "price_history", "company_financials", "entity_relations", "quant_research",
                 "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",

@@ -15,6 +15,8 @@
 
 </details>
 
+[A 股与港股市场子图及五个 GraphMCP 工具](docs/GraphMCP.md)
+
 ## 在 Windows 打开网页
 
 Python 3.11+。从项目根目录运行：

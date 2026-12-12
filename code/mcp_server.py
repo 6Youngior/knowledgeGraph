@@ -11,6 +11,8 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, StrictFloat
 
 from final_graph import GraphHistory
+from rotation import Rotation
+from market_graph import market_graph
 from filing_archive import FilingArchive, archive_directory, filing_snapshot
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
@@ -113,6 +115,42 @@ service = _ServiceProxy()
 financial = FinancialResearch(DATA_DIR / "finance", service.as_of)
 
 mcp = FastMCP("FinGraph")
+
+
+@mcp.tool()
+def business_market_graph(category: str, as_of: str = "latest") -> dict:
+    """按业务ID或中文名取财报业务、公司、A股及对应港股、20日涨幅和A股5日资金流子图，附来源与缺失。"""
+    return market_graph(Rotation(DATA_DIR, service.as_of, as_of), category)
+
+
+@mcp.tool()
+def sector_fund_flow(as_of: str = "latest", window: int = 5) -> dict:
+    """查A股财报业务组最近1、5、20日主力净额、净流入家数和逐股明细。仅限资金流归档覆盖期。"""
+    return Rotation(DATA_DIR, service.as_of, as_of).flows(window)
+
+
+@mcp.tool()
+def sector_rotation(as_of: str = "latest", category: str = "") -> dict:
+    """按财报业务分组查A股20日涨幅、上涨家数和五日前排名。category 留空附榜首财报，或传类别ID、中文名。"""
+    return Rotation(DATA_DIR, service.as_of, as_of).sectors(category)
+
+
+@mcp.tool()
+def cross_listing_returns(as_of: str = "latest") -> dict:
+    """比较三个同发行人两地上市样本最近20个共同交易日的本币收益率及业务标签。"""
+    return Rotation(DATA_DIR, service.as_of, as_of).pairs_view()
+
+
+@mcp.tool()
+def rotation_replay(year: int, as_of: str = "latest", cost_bps: int = 10, period: int = 0) -> dict:
+    """回放2025或2026板块轮动、同数量动量和等权。单边成本0至100基点。period=0仅摘要，正数查第几期。"""
+    result = Rotation(DATA_DIR, service.as_of, as_of).replay(year, cost_bps)
+    ledger = result.pop("ledger")
+    if not 0 <= period <= len(ledger):
+        raise ValueError("期数超出范围")
+    if period:
+        result["detail"] = ledger[period-1]
+    return result
 
 
 @mcp.tool()

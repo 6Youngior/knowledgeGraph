@@ -22,6 +22,7 @@ from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
 from forecast_replay import ForecastReplay
+from course_backtest import course_backtest
 from historical_research import historical_business_snapshot, historical_peer_financial_review, historical_peer_review
 from research_tools import CHINA
 from quant_tools import QuantResearch
@@ -147,6 +148,13 @@ def create_app(data_dir: Path | None = None, persist=True):
     @application.get("/api/forecast/evaluation")
     def forecast_evaluation():
         return ForecastReplay(store.data_dir).evaluation()
+
+    @application.get("/api/forecast/course-backtest")
+    def course_backtest_evidence():
+        try:
+            return course_backtest(store.data_dir)
+        except (OSError, KeyError, TypeError, ValueError):
+            raise HTTPException(status_code=503, detail="课程回测归档不可用。") from None
 
     @application.get("/api/forecast/{as_of}")
     def forecast_research(as_of: str, graph_symbol: str | None = Query(default=None, max_length=12)):

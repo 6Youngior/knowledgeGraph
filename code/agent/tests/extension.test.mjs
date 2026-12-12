@@ -17,6 +17,15 @@ const openModule = await jiti.import(stubPath);
 
 const health = { mode: "ok" };
 const server = http.createServer((req, res) => {
+  if (req.url === "/api/forecast/2026-10-19") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ as_of: "2026-10-19", horizon: 5, predictions: [
+      { symbol: "603019.SH", forecast_pct: [1, 2, 3, 4, 1.07] },
+      { symbol: "300499.SZ", forecast_pct: [1, 2, 3, 4, 2.32], price_volume_forecast_pct: [0, 0, 0, 0, 2.64] },
+      { symbol: "000001.SZ", forecast_pct: [1, 2, 3, 4, 99] },
+    ] }));
+    return;
+  }
   if (req.url === "/api/forecast/dates") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ dates: ["2026-01-06", "2026-11-12"] }));
@@ -32,6 +41,19 @@ const server = http.createServer((req, res) => {
   }
   if (req.url.startsWith("/api/stocks/peers?")) {
     const query = new URL(req.url, "http://localhost").searchParams;
+    if (query.get("as_of") === "2026-10-19") {
+      const business = query.get("business");
+      const evidence = { available_at: business === "未来披露" ? "2026-10-20" : "2026-08-22",
+        title: "半年报", url: "https://example.test/filing.pdf#page=8", page: 8 };
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ business, as_of: "2026-10-19", end_date: "2026-10-19",
+        candidate_count: 4, without_evidence: ["000001.SZ"], ranked: [
+          { name: "中科曙光", symbol: "603019.SH", five_day_change_pct: 5, evidence },
+          { name: "高澜股份", symbol: "300499.SZ", five_day_change_pct: -3, evidence },
+          { name: "无预测", symbol: "000002.SZ", five_day_change_pct: 7, evidence },
+        ] }));
+      return;
+    }
     const candidates = query.get("symbols")?.split(",") ?? ["300570.SZ"];
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ as_of: query.get("as_of"), business: query.get("business"), candidate_count: candidates.length,
@@ -124,12 +146,43 @@ test("brand header and command surface", async () => {
   assert.match(header, /\/model/);
   assert.match(header, /\/usage/);
   assert.doesNotMatch(header, /1\.5\.2/);
-  assert.deepEqual(Object.keys(state.commands), ["forecast", "peers", "peer-financials", "financials", "web"]);
+  assert.deepEqual(Object.keys(state.commands), ["forecast", "compare", "peers", "peer-financials", "financials", "web"]);
   assert.ok(!state.commands.help);
   assert.ok(!state.commands.usage);
   assert.ok(!state.commands.time);
   assert.deepEqual(state.tools, []);
   assert.equal(state.ui.title, "FinGragh Agent · 金融知识图谱智能体");
+});
+
+test("/compare joins by ticker, filters missing evidence and opens the matching workbench", async () => {
+  makeContext();
+  process.env.FINGRAPH_WEB_URL = base;
+  await state.commands.compare.handler("2026-10-19 液冷设备与系统", ctx);
+  assert.equal(state.messages[0].options.triggerTurn, false);
+  const report = state.messages[0].message.content;
+  assert.match(report, /2\/4 家可比较/);
+  assert.match(report, /高澜股份.*-3.00%.*\+2.32%.*\+2.64%.*-0.32.*第 8 页/);
+  assert.match(report, /中科曙光.*\+1.07%.*—.*—/);
+  assert.match(report, /暂无该业务证据：000001.SZ/);
+  assert.match(report, /缺少第五日预测：000002.SZ/);
+  assert.doesNotMatch(report, /99.00%/);
+  await state.commands.web.handler("", ctx);
+  const url = new URL(openModule.calls.at(-1).url);
+  assert.equal(url.pathname, "/app");
+  assert.equal(url.searchParams.get("date"), "2026-10-19");
+  assert.equal(url.searchParams.get("symbols"), "300499.SZ,603019.SH");
+});
+
+test("/compare refuses late evidence, missing peers and dates past the session cutoff", async () => {
+  makeContext();
+  process.env.FINGRAPH_WEB_URL = base;
+  await state.commands.compare.handler("2026-10-19 未来披露", ctx);
+  assert.match(notices.at(-1).message, /可用日期/);
+  await state.commands.compare.handler("2026-10-19 液冷设备与系统 300499.SZ,000001.SZ", ctx);
+  assert.match(notices.at(-1).message, /不足两家/);
+  await state.commands.compare.handler("2026-11-12 液冷设备与系统", ctx);
+  assert.match(notices.at(-1).message, /只查截至/);
+  assert.equal(state.messages.length, 0);
 });
 
 test("/peers renders evidence and opens the same cohort and date without a model turn", async () => {
@@ -174,6 +227,7 @@ test("offline demo opens the same forecast shown in the terminal only at startup
     assert.match(state.messages[0].message.content, /华天科技.+\+3\.54%/);
     const [launch] = openModule.calls;
     const url = new URL(launch.url);
+    assert.equal(url.pathname, "/app");
     assert.equal(url.searchParams.get("view"), "forecast");
     assert.equal(url.searchParams.get("date"), "2026-01-06");
     await startSession("reload");
@@ -238,7 +292,7 @@ test("/web opens the configured URL with wait:false", async () => {
   await state.commands.web.handler("", ctx);
   assert.equal(notices.at(-1).type, "info");
   assert.match(notices.at(-1).message, /已打开研究网页/);
-  assert.deepEqual(openModule.calls, [{ url: base, options: { wait: false } }]);
+  assert.deepEqual(openModule.calls, [{ url: base + "/app", options: { wait: false } }]);
 });
 
 test("/web opens the event returned by the latest successful graph query", async () => {

@@ -31,6 +31,9 @@
     graph: null,
     loading: false,
     error: null,
+    outcomeLoading: false,
+    outcomeError: null,
+    requestId: 0,
   };
 
   const els = {
@@ -162,8 +165,10 @@
   function updateReveal() {
     const actual = findActual();
     const available = Array.isArray(actual) && actual.some((value) => typeof value === "number" && Number.isFinite(value));
-    els.reveal.disabled = state.loading || Boolean(state.error) || !available;
-    els.reveal.textContent = state.revealed ? "收起实际走势" : "揭晓实际走势";
+    els.reveal.disabled = state.loading || state.outcomeLoading || Boolean(state.error) ||
+      !findPrediction() || (!state.revealed && !state.forecast?.outcome_available);
+    els.reveal.textContent = state.outcomeLoading ? "正在读取实际走势…" :
+      state.revealed ? "收起实际走势" : "揭晓实际走势";
     els.reveal.setAttribute("aria-pressed", String(state.revealed));
     const h = horizon();
     const actualValue = available && state.revealed ? actual[h - 1] : null;
@@ -487,6 +492,8 @@
     } else if (state.error) {
       setStatus(`归档服务未连接：${state.error}`, "error");
       setBadge("Offline");
+    } else if (state.outcomeError) {
+      setStatus(state.outcomeError, "error");
     } else if (state.revealed) {
       setStatus("实际走势已揭晓 · 数据来自归档行情", "ok");
       setBadge("Revealed", true);
@@ -497,7 +504,10 @@
   }
 
   async function loadCase() {
+    const requestId = ++state.requestId;
     state.loading = true;
+    state.outcomeLoading = false;
+    state.outcomeError = null;
     state.error = null;
     state.revealed = false;
     state.baseline = false;
@@ -509,13 +519,12 @@
     try {
       const date = encodeURIComponent(state.caseKey);
       const symbols = encodeURIComponent(caseDef.symbols.join(","));
-      const [forecast, outcome, graph] = await Promise.all([
+      const [forecast, graph] = await Promise.all([
         getJSON(`/api/forecast/${date}`),
-        getJSON(`/api/forecast/${date}/outcome`).catch(() => null),
         getJSON(`/api/stocks/business-context?as_of=${date}&symbols=${symbols}`),
       ]);
+      if (requestId !== state.requestId) return;
       state.forecast = forecast;
-      state.outcome = outcome;
       state.graph = graph;
       if (!caseDef.symbols.includes(state.selected)) state.selected = caseDef.symbols[0];
       if (!findPrediction(state.selected)) {
@@ -526,6 +535,7 @@
       updateURL();
       renderAll();
     } catch (error) {
+      if (requestId !== state.requestId) return;
       state.loading = false;
       state.error = error?.message || "未知错误";
       renderAll();
@@ -541,10 +551,32 @@
 
   function bindDemo() {
     els.caseSelect?.addEventListener("change", (event) => selectCase(event.target.value));
-    els.reveal?.addEventListener("click", () => {
-      state.revealed = !state.revealed;
+    els.reveal?.addEventListener("click", async () => {
+      if (state.revealed) {
+        state.revealed = false;
+        renderAll();
+        return;
+      }
+      const requestId = state.requestId;
+      state.outcomeError = null;
+      if (!state.outcome) {
+        state.outcomeLoading = true;
+        renderAll();
+        try {
+          const result = await getJSON(`/api/forecast/${encodeURIComponent(state.caseKey)}/outcome`);
+          if (requestId !== state.requestId) return;
+          if (result.as_of !== state.caseKey || !Array.isArray(result.outcomes)) throw new Error("回放日期不匹配");
+          state.outcome = result;
+        } catch {
+          if (requestId !== state.requestId) return;
+          state.outcomeError = "实际走势暂未读到，可以重试。";
+        } finally {
+          if (requestId === state.requestId) state.outcomeLoading = false;
+        }
+      }
+      if (requestId !== state.requestId) return;
+      state.revealed = Boolean(state.outcome);
       if (state.revealed) state.baseline = false;
-      if (els.baseline) els.baseline.checked = state.baseline;
       renderAll();
     });
     els.baseline?.addEventListener("change", (event) => {
@@ -560,6 +592,103 @@
         }, 160);
       };
     })());
+  }
+
+  async function bindCutoffProof() {
+    const select = $("#evidence-cutoff");
+    if (!select) return;
+    const result = $("#evidence-cutoff-result");
+    const quote = $("#evidence-cutoff-quote");
+    const link = $("#evidence-cutoff-source");
+    const cache = new Map();
+    let requestId = 0;
+    async function update() {
+      const id = ++requestId;
+      const date = select.value;
+      quote.hidden = link.hidden = true;
+      result.textContent = "正在读取该日的业务证据…";
+      try {
+        if (!cache.has(date)) {
+          const params = new URLSearchParams({ as_of: date, symbols: "300394.SZ,300502.SZ" });
+          const graph = await getJSON(`/api/stocks/business-context?${params}`);
+          if (graph.as_of !== date) throw new Error("证据日期不匹配");
+          cache.set(date, graph);
+        }
+        if (id !== requestId) return;
+        const graph = cache.get(date);
+        const peers = graph.edges.filter((edge) => edge.target === "transceiver" && edge.available_at <= date);
+        const peer = peers.find((edge) => edge.source === "issuer:300394.SZ");
+        const names = peers.map((edge) => ({"issuer:300394.SZ":"天孚通信","issuer:300502.SZ":"新易盛"})[edge.source]).filter(Boolean);
+        if (!peer) {
+          result.textContent = `当日入选：${names.join("、") || "无"}。天孚通信未入选。`;
+          return;
+        }
+        const source = graph.sources.find((item) => peer.source_ids.includes(item.id));
+        result.textContent = `当日入选：${names.join("、")}。天孚通信当日披露的证据已可见。`;
+        quote.textContent = pickQuote(peer, source, "光模块");
+        quote.hidden = !quote.textContent;
+        if (source?.url) {
+          const url = new URL(source.url);
+          if (url.protocol === "https:" && url.hostname === "static.cninfo.com.cn") {
+            link.href = url.href;
+            link.textContent = `${source.title} · 第 ${source.page} 页 · ${source.published_at} ↗`;
+            link.hidden = false;
+          }
+        }
+      } catch {
+        if (id === requestId) result.textContent = "业务证据归档未能加载。";
+      }
+    }
+    select.addEventListener("change", update);
+    await update();
+  }
+
+  async function bindBacktestProof() {
+    const select = $("#backtest-window");
+    if (!select) return;
+    const result = $("#backtest-result");
+    const table = $("#backtest-table");
+    const body = $("#backtest-rows");
+    const terms = $("#backtest-terms");
+    try {
+      const report = await getJSON("/api/forecast/course-backtest");
+      const byYear = new Map(report.windows.map((window) => [window.year, window]));
+      if (!byYear.size) throw new Error("没有回测窗口");
+      for (const [year, window] of byYear) {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = `${window.start} 至 ${window.end}`;
+        select.append(option);
+      }
+      select.value = [...byYear.keys()].at(-1);
+      function render() {
+        const window = byYear.get(select.value);
+        if (!window) return;
+        const gap = window.graph_minus_price_volume_pp;
+        const direction = gap > 0 ? "高" : gap < 0 ? "低" : "相同";
+        result.textContent = gap === 0 ? "图谱组与仅量价组的模拟净收益相同。" :
+          `图谱组比仅量价组${direction} ${Math.abs(gap).toFixed(2)} 个百分点。`;
+        const rows = window.rows.map((row) => {
+          const line = document.createElement("tr");
+          for (const value of [row.label, formatPct(row.net_return_pct), formatPct(row.max_drawdown_pct)]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            line.append(cell);
+          }
+          return line;
+        });
+        body.replaceChildren(...rows);
+        const t = window.terms;
+        const execution = t.execution === "next_session_close" ? "下一交易日收盘成交" : "按归档成交规则";
+        terms.textContent = `模型组取前 ${t.top_k} 只，每 ${t.decision_every_sessions} 个交易日决策；${execution}，单边费率 ${(100 * t.cost_rate_per_side).toFixed(2)}%，单笔最低 ${t.min_cost_cny} 元。`;
+        table.hidden = false;
+      }
+      select.addEventListener("change", render);
+      select.disabled = false;
+      render();
+    } catch {
+      result.textContent = "回测归档未能加载。";
+    }
   }
 
   function initReveal() {
@@ -613,6 +742,8 @@
     if (requestedSymbol && CASES[state.caseKey].symbols.includes(requestedSymbol)) state.selected = requestedSymbol;
     if (els.caseSelect) els.caseSelect.value = state.caseKey;
     bindDemo();
+    bindCutoffProof();
+    bindBacktestProof();
     initReveal();
     initNav();
     initTopbarTone();

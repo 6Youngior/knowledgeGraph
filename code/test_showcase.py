@@ -103,6 +103,38 @@ class ShowcaseTests(unittest.TestCase):
         self.assertTrue(any(source["page"] == 11 for source in sources.values()))
         self.assertTrue(any(source["page"] == 8 for source in sources.values()))
 
+    def test_disclosure_cutoff_is_visible_on_the_correct_day_only(self):
+        params = {"symbols": "300394.SZ,300502.SZ"}
+        def graph(day):
+            response = self.client.get("/api/stocks/business-context", params={**params, "as_of": day})
+            self.assertEqual(response.status_code, 200)
+            return response.json()
+
+        before, after = graph("2026-08-18"), graph("2026-08-19")
+        edge_id = "issuer:300394.SZ->transceiver"
+        self.assertNotIn(edge_id, {edge["id"] for edge in before["edges"]})
+        self.assertIn("issuer:300502.SZ->transceiver", {edge["id"] for edge in before["edges"]})
+        edge = next(edge for edge in after["edges"] if edge["id"] == edge_id)
+        self.assertEqual(edge["available_at"], "2026-08-19")
+        source = next(row for row in after["sources"] if row["id"] in edge["source_ids"])
+        self.assertNotIn(source["id"], {row["id"] for row in before["sources"]})
+        self.assertEqual(source["page"], 12)
+
+    def test_course_backtest_returns_comparable_archive_windows(self):
+        response = self.client.get("/api/forecast/course-backtest")
+        self.assertEqual(response.status_code, 200)
+        report = response.json()
+        self.assertEqual(report["kind"], "archived_simulation")
+        old, new = report["windows"]
+        self.assertEqual((old["year"], new["year"]), ("2025", "2026"))
+        for window in (old, new):
+            self.assertEqual([row["id"] for row in window["rows"]], ["with_graph", "price_volume", "equal_weight"])
+            self.assertAlmostEqual(window["terms"]["cost_rate_per_side"], 0.001)
+        self.assertLess(old["graph_minus_price_volume_pp"], 0)
+        self.assertGreater(new["graph_minus_price_volume_pp"], 0)
+        self.assertAlmostEqual(new["rows"][0]["net_return_pct"], 37.66, places=2)
+        self.assertAlmostEqual(new["rows"][0]["max_drawdown_pct"], -38.49, places=2)
+
     def test_second_case_and_no_live_model_in_page(self):
         forecast = self.client.get("/api/forecast/2026-08-24").json()
         symbols = {row["symbol"] for row in forecast["predictions"]}

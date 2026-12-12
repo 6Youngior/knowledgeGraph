@@ -19,7 +19,7 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 19)) {
 }
 
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('FinGragh Agent\n\n配置模型 API：复制 .env.example 为 .env，填写服务商、模型和密钥。\n检查 API 配置：.\\fingraph.cmd -Check\n历史对话：.\\fingraph.cmd -AsOf 2026-08-24\n离线演示：.\\fingraph.cmd -Demo\n首次安装并演示：.\\fingraph.cmd -Setup -Demo\n\n/forecast 五日预测 · /peers 历史同业 · /financials 合并报表\n/peer-financials 同业财务比较 · /web 打开研究页');
+  console.log('FinGragh Agent\n\n配置模型 API：复制 .env.example 为 .env，填写服务商、模型和密钥。\n检查 API 配置：.\\fingraph.cmd -Check\n历史对话：.\\fingraph.cmd -AsOf 2026-08-24\n离线演示：.\\fingraph.cmd -Demo\n首次安装并演示：.\\fingraph.cmd -Setup -Demo\n\n/forecast 五日预测 · /compare 同行预测与量价基线 · /peers 历史同业 · /financials 合并报表\n/peer-financials 同业财务比较 · /web 打开研究页');
   process.exit(0);
 }
 if (!offline && existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'));

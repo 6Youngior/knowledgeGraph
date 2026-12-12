@@ -11,6 +11,7 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import open from "open";
+import { comparePeers } from "../src/compare.mjs";
 import { WORDMARK } from "../ui/wordmark.ts";
 import { PRODUCT_NAME, WORDMARK_GAP } from "../src/branding.mjs";
 
@@ -120,7 +121,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     if (ctx.mode !== "tui") return;
     ctx.ui.setHeader((_tui, theme) => buildHeader(theme, ctx));
     ctx.ui.setTitle(`${PRODUCT_NAME} · ${PRODUCT_DESCRIPTION}`);
-    ctx.ui.setStatus("fingraph", offline ? "/forecast · /peers · /financials · /web" : "/forecast · /peers · /financials · /web · /model · /usage");
+    ctx.ui.setStatus("fingraph", offline ? "/forecast · /compare · /peers · /financials · /web" : "/forecast · /compare · /peers · /financials · /web · /model · /usage");
     ctx.ui.setWidget("fingraph-estimates", undefined);
     if (offline && demoDate && event.reason === "startup") {
       await showForecast(demoDate, ctx);
@@ -192,6 +193,26 @@ export default function fingraphExtension(pi: ExtensionAPI) {
     const symbols = /^\d{6}\.(?:SH|SZ)(?:,\d{6}\.(?:SH|SZ))*$/i.test(last) ? parts.pop()!.toUpperCase() : undefined;
     return { business: parts.join(" "), symbols };
   }
+
+  pi.registerCommand("compare", {
+    description: "按同日财报证据筛选同行，对比第五日预测与量价基线",
+    async handler(args, ctx) {
+      const [asOf, ...parts] = args.trim().split(/\s+/);
+      const { business, symbols } = peerArguments(parts);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !business) {
+        ctx.ui.notify("用法 /compare 2026-10-19 液冷设备与系统 [300499.SZ,603019.SH]", "warning");
+        return;
+      }
+      if (!allowResearchDate(asOf, ctx)) return;
+      try {
+        const result = await comparePeers(getWebUrl(), asOf, business, symbols);
+        selectForecast({ as_of: asOf, requested_symbols: result.symbols });
+        pi.sendMessage({ customType: "fingraph-compare", content: result.content, display: true }, { triggerTurn: false });
+      } catch (error) {
+        ctx.ui.notify(error instanceof Error ? error.message : "无法比较同行。", "warning");
+      }
+    },
+  });
 
   pi.registerCommand("peers", {
     description: "查看图谱已记录的历史同业、财报和五日涨跌",
@@ -409,7 +430,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
         return;
       }
 
-      const target = new URL(base);
+      const target = new URL(base + "/app");
       if (currentEvent) target.searchParams.set("event", currentEvent);
       if (researchView) target.searchParams.set("view", researchView);
       if (researchView === "forecast" && forecastDate) {
@@ -423,7 +444,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
       }
       if (researchView === "desk" && businessQuery) target.searchParams.set("query", businessQuery);
       if (researchView === "desk" && portfolioSymbols) target.searchParams.set("symbols", portfolioSymbols.join(","));
-      const targetUrl = currentEvent || researchView ? target.toString() : base;
+      const targetUrl = target.toString();
 
       if (arg === "--no-open") {
         ctx.ui.notify(`研究服务正常：${targetUrl}（未打开网页）`, "info");

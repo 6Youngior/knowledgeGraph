@@ -55,7 +55,7 @@
           </div>
           <div>
             <span>结论</span>
-            <p>同等答对率下，全文查阅 <b>107 → 88</b> 次；共同答对七题，查档 <b>65 vs 118</b> 页。</p>
+            <p>Codex 对照共同答对的 12 题，全文查阅 <b>107 → 88</b> 次；另一个 BM25 对照中，共同答对的 7 题查档 <b>65 vs 118</b> 页。</p>
           </div>
         </div>
       </div>
@@ -238,6 +238,35 @@
           </tbody>
         </table>
       </div>
+
+      <section class="review-proof reveal" aria-labelledby="cutoff-title">
+        <h3 id="cutoff-title">同一家公司，为什么昨天不入选？</h3>
+        <p>对照光模块组，包含整件代工。只切换研究日，候选公司与业务口径都不变。</p>
+        <label for="evidence-cutoff">研究日</label>
+        <select id="evidence-cutoff">
+          <option value="2026-08-18">2026-08-18 · 披露前</option>
+          <option value="2026-08-19">2026-08-19 · 披露日</option>
+        </select>
+        <p id="evidence-cutoff-result" role="status" aria-live="polite">正在读取归档…</p>
+        <blockquote id="evidence-cutoff-quote" hidden></blockquote>
+        <a id="evidence-cutoff-source" target="_blank" rel="noopener noreferrer" hidden></a>
+        <p class="figure-note">未入选表示归档中没有满足业务口径的当时可见证据，不等于公司没有这项业务。</p>
+      </section>
+
+      <section class="review-proof reveal" aria-labelledby="backtest-title">
+        <h3 id="backtest-title">图谱加入预测之后，模拟收益怎么样？</h3>
+        <p>同一股票池，按同一交易规则比较。这里是扣费后的历史模拟，不是模型预测收益。</p>
+        <label for="backtest-window">回测窗口</label>
+        <select id="backtest-window" disabled></select>
+        <p id="backtest-result" role="status" aria-live="polite">正在读取归档…</p>
+        <div class="table-wrap" id="backtest-table" hidden>
+          <table aria-label="相同窗口下的历史模拟收益和回撤">
+            <thead><tr><th scope="col">策略</th><th scope="col">净收益</th><th scope="col">最大回撤</th></tr></thead>
+            <tbody id="backtest-rows"></tbody>
+          </table>
+        </div>
+        <p id="backtest-terms" class="figure-note"></p>
+      </section>
 
       <div class="boundary reveal">
         <span class="index">BOUNDARY</span>

@@ -704,6 +704,18 @@ tr.is-best td { color: var(--teal); font-weight: 500; }
   line-height: 1.7;
 }
 
+/* Compact, archive-backed checks for the course Q&A. */
+.review-proof { margin: 0 0 22px; padding: 16px 20px; border: 1px solid var(--line); }
+.review-proof h3 { margin: 0 0 8px; font: 600 19px/1.5 var(--cn-serif); }
+.review-proof p { margin: 6px 0 10px; line-height: 1.7; }
+.review-proof select {
+  max-width: 100%; min-height: 32px; margin: 0 0 4px 6px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 0;
+  color: var(--ink); background: var(--paper-2); font: 13px var(--mono);
+}
+.review-proof blockquote { margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--red); }
+.review-proof .table-wrap { margin: 8px 0; }
+
 /* ---------- dark replay ---------- */
 .demo {
   background: var(--dark);

@@ -31,7 +31,7 @@ Pi 仍是 Agent 后端；网页是课程展示的主入口。终端可以保留�
 ```text
 Topbar
 Hero
-  Paper Trail（英文衬线主标题）
+  FinGragh Agent（英文衬线主标题）
   从财报证据到五日预测（中文副标题）
   任务 / 方法 / 结论 三栏
   提问卡 + 真实工作台截图 + 财报证据卡
@@ -97,7 +97,7 @@ Footer
 
 ## 审核
 
-- 2026-12-12 使用 `npx impeccable detect http://127.0.0.1:8000` 扫描；低对比度、过小字号、标题上方 kicker 和 ticker kicker 已修复。
+- 2026-12-12 使用 `npx impeccable detect http://127.0.0.1:8000` 扫描；低对比度、过小字号、标题上方 kicker 和 ticker kicker 已修复；当前只剩 11 条提示。
 - 刻意保留的提示：Fraunces 斜体主标题、编号章节、暖纸色背景。这些来自参考站点与课程叙事，不作为模板化默认值。
 
 ## 文件与运行

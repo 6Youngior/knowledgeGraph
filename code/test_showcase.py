@@ -22,9 +22,9 @@ class ShowcaseTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.headers.get("content-type", ""))
         html = response.text
-        self.assertIn("Paper", html)
-        self.assertIn("Trail", html)
+        self.assertIn("<h1>FinGragh <em>Agent</em></h1>", html)
         self.assertIn("FinGragh Agent", html)
+        self.assertNotIn("Paper Trail", html)
         self.assertIn("从财报证据到五日预测", html)
         self.assertIn("ARCHIVE", html)
         self.assertIn("18/18", html)

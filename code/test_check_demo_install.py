@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import subprocess
 import sys
@@ -64,6 +65,23 @@ class StartCheckTests(unittest.TestCase):
                 day, errors = check_archive(root)
                 self.assertIsNone(day)
                 self.assertIn(ARCHIVE[1], " ".join(errors))
+
+    def test_cli_detects_unloadable_dependency_and_missing_zone_database(self):
+        root = self.snapshot()
+        script = root / "code/check_demo_install.py"
+        script.parent.mkdir()
+        script.write_bytes((ROOT / "code/check_demo_install.py").read_bytes())
+        # Simulate both a partial install and a host without system or packaged IANA data.
+        (script.parent / "fastapi.py").write_text("import missing_fixture_dependency\n", encoding="utf-8")
+        (script.parent / "tzdata").mkdir()
+        (script.parent / "tzdata/__init__.py").touch()
+        result = subprocess.run([sys.executable, str(script)], env=dict(os.environ, PYTHONTZPATH=""),
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("Traceback", result.stderr)
+        for detail in ("fastapi", "missing_fixture_dependency", "Asia/Shanghai", "Asia/Hong_Kong",
+                       "tzdata", "-Setup -Check"):
+            self.assertIn(detail, result.stderr)
 
     def test_cli_reports_all_broken_files_without_traceback(self):
         root = self.snapshot()

@@ -407,6 +407,51 @@ class WebResearchTests(unittest.TestCase):
         self.responses = [429]
         self.assertNotIn("partial", self.client.post(CHAT, json=self.body).json())
 
+    def test_interrupted_continuation_never_becomes_an_answer_or_another_lookup(self):
+        lookup = call("business_graph", stocks=["高澜股份", "中科曙光"])
+        fragment = {"content": "test-secret"}
+        for reason in ("aborted", "insufficient_system_resource", "content_filter", None,
+                       "tool_calls", "test-secret"):
+            with self.subTest(reason=reason):
+                self.responses = [(lookup, "tool_calls"), (fragment, reason)]
+                response = self.client.post(CHAT, json=self.body)
+                self.assertEqual(response.status_code, 502)
+                self.assertNotIn("test-secret", response.text)
+                result = response.json()
+                self.assertNotIn("answer", result)
+                self.assertNotIn("answer", result["partial"])
+                self.assertTrue(result["partial"]["evidence"])
+                self.assertEqual(result["partial"]["tools"], [{"name": "business_graph", "ok": True}])
+
+        second = call("filing_metrics", stocks=["高澜股份"])
+        self.responses = [(lookup, "tool_calls"), (second, "aborted"), (fragment, "stop")]
+        before = len(self.requests)
+        response = self.client.post(CHAT, json=self.body)
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(len(self.requests) - before, 2)
+        self.assertEqual(response.json()["partial"]["tools"], [{"name": "business_graph", "ok": True}])
+        self.assertNotIn("test-secret", response.text)
+        self.assertEqual(TokenBudget(self.budget).snapshot()["reported_tokens"], len(self.requests) * 123)
+
+        self.responses = [(lookup, "tool_calls"), (second, "tool_calls"), ({"content": "已查证。"}, "stop")]
+        retry = self.client.post(CHAT, json=self.body)
+        self.assertEqual(retry.status_code, 200)
+        self.assertEqual(retry.json()["answer"], "已查证。")
+        self.assertIn("493606783.96", self.requests[-1]["messages"][-1]["content"])
+
+    def test_embedded_provider_errors_and_refusals_do_not_authorize_lookup(self):
+        lookup = call("research_scope")
+        error = {"message": "test-secret"}
+        choice = {"message": lookup, "finish_reason": "tool_calls"}
+        for payload in ({"error": error, "choices": [choice]},
+                        {"choices": [{**choice, "error": error}]},
+                        {"choices": [{**choice, "message": {**lookup, "refusal": "test-secret"}}]}):
+            self.responses = [httpx.Response(200, json=payload)]
+            response = self.client.post(CHAT, json=self.body)
+            self.assertEqual(response.status_code, 502)
+            self.assertNotIn("test-secret", response.text)
+            self.assertNotIn("partial", response.json())
+
     def test_qiniu_free_campaign_throttle_is_specific_and_keeps_proof(self):
         base, model = "https://api.qnaigc.com/v1", "qiniu/conatus-free"
         error = {"code": "free_campaign_global_limit", "message": "request_id=test-secret"}

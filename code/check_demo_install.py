@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
+from importlib import import_module
 import json
 import socket
 import sys
 from datetime import date
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_MODULES = ("dotenv", "fastapi", "httpx", "networkx", "uvicorn")
@@ -81,6 +82,33 @@ def check_archive(root: Path) -> tuple[str | None, list[str]]:
     return stamps[0][1], errors
 
 
+def check_runtime() -> list[str]:
+    errors = []
+    missing = []
+    for name in REQUIRED_MODULES:
+        # A discoverable package can still fail to import, e.g. a missing native dependency.
+        try:
+            import_module(name)
+        except ModuleNotFoundError as exc:
+            if exc.name == name:
+                missing.append(name)
+            else:
+                errors.append(f"Cannot import {name}: missing dependency {exc.name}.")
+        except Exception as exc:
+            errors.append(f"Cannot import {name} ({type(exc).__name__}).")
+    if missing:
+        errors.append("Missing runtime modules: " + ", ".join(missing))
+    # Windows often needs the tzdata wheel; Unix may already provide these zones.
+    for zone in ("Asia/Shanghai", "Asia/Hong_Kong"):
+        try:
+            ZoneInfo(zone)
+        except (ZoneInfoNotFoundError, OSError, ValueError):
+            errors.append(f"Time zone unavailable: {zone}. Check the tzdata installation.")
+    if errors:
+        errors.append(r"Run .\start.ps1 -Setup -Check, or install code/requirements-lock.txt.")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
@@ -90,11 +118,8 @@ def main() -> int:
         return 1
     if not 1 <= args.port <= 65535:
         parser.error("--port must be from 1 to 65535.")
-    missing = tuple(name for name in REQUIRED_MODULES if importlib.util.find_spec(name) is None)
     archive_date, errors = check_archive(ROOT)
-    if missing:
-        errors.append("Missing runtime modules: " + ", ".join(missing))
-        errors.append(r"Run .\start.ps1 -Setup, or install code/requirements-lock.txt.")
+    errors.extend(check_runtime())
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.bind(("127.0.0.1", args.port))

@@ -286,6 +286,11 @@ def check(browser, base, width, height, out):
     assert not requests
     ask.press("Enter")
     expect(at(".assistant")).to_have_count(1)
+    expect(at(".assistant h3").first).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(at(".research-answer .data-scroll")).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(at(".research-tools summary").first).to_be_focused()
     expect(at(".research-answer table")).to_have_count(1)
     expect(at(".research-answer img,.research-answer a")).to_have_count(0)
     expect(at("#tool-folio .artifact")).to_have_count(len(fixture["artifacts"]))
@@ -357,13 +362,21 @@ def check(browser, base, width, height, out):
         draft = ask.input_value()
         ask.press("Enter")
         expect(at(".failure")).to_contain_text("限流")
+        expect(at(".failure h3")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(at(".local-rescue")).to_be_focused()
         count = len(requests)
         fits(page)
         with page.expect_response("**/api/research/chat/inspect") as local:
-            at(".local-rescue").click()
+            page.keyboard.press("Enter")
         assert local.value.ok and local.value.request.post_data_json == {
             "as_of": date, "tool": tool, "arguments": args}
         expect(at(".assistant")).to_contain_text("离线查证")
+        expect(at(".assistant h3")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(at(".assistant .research-tools summary")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(at(".assistant .compare-leaders,.assistant .open-results").first).to_be_focused()
         expect(at("#chat-send")).to_be_visible()
         if index == 0:
             expect(at(".assistant")).to_contain_text("寒武纪")

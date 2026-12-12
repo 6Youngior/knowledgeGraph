@@ -701,9 +701,16 @@ def provider(client, budget):
             budget.uncertain(key)
             raise
         choice = result["choices"][0]
-        if choice.get("finish_reason") == "length":
+        # Some compatible gateways omit finish_reason. An explicit interruption
+        # (even with HTTP 200 and nonempty text) cannot authorize a tool or an answer.
+        reason = choice.get("finish_reason", "stop")
+        if reason == "length":
             raise HTTPException(502, "模型输出已截断，请缩小问题范围或提高 LLM_MAX_OUTPUT_TOKENS。")
-        return choice["message"]
+        message = choice["message"]
+        if (reason not in ("stop", "tool_calls") or (reason == "tool_calls" and not message.get("tool_calls"))
+                or result.get("error") or choice.get("error") or message.get("refusal")):
+            raise HTTPException(502, "模型未正常完成本轮回答，请重试或使用「直接查证」。")
+        return message
 
     return complete
 

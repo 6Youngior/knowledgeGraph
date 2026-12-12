@@ -31,7 +31,7 @@ $env:FINGRAPH_OFFLINE = '1'
 .\start.ps1
 ```
 
-**不用打开 Pi，不需要模型密钥。** `-Check` 只检查依赖、文件和端口，不启动服务、不调用模型。端口被占用可试 `.\start.ps1 -Port 8017`。财报引用在档案中可看，点击外部原文链接需要网络。要恢复真实模型，结束服务后在同一窗口运行 `Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue`，再重新启动。
+**不用打开 Pi，不需要模型密钥。** `-Check` 会试导入依赖，检查沪港时区数据、本地文件和端口，不启动服务、不调用模型。若提示缺少依赖或时区数据（`tzdata`），请联网重跑 `.\start.ps1 -Setup -Check`。端口被占用可试 `.\start.ps1 -Port 8017`。财报引用在档案中可看，点击外部原文链接需要网络。要恢复真实模型，结束服务后在同一窗口运行 `Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue`，再重新启动。
 
 1. 选 AI 芯片、服务器、光模块或模型应用案例；比较两种预测曲线，点击财报页核查依据。
 2. 拖动披露时间轴，确认 8 月 19 日新增的证据在拖回 8 月 18 日时同步消失。另可对照 [DeepSeek-R1 的发布与海光适配档案](docs/assets/event-proof.webp)，区分事件发生、新闻披露和证据进入归档。

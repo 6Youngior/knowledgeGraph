@@ -72,7 +72,7 @@
     toggle.hidden=!live;
     toggle.disabled=working;
     toggle.textContent=offline?"切回对话":"直接查证";
-    transcript.querySelectorAll(".compare-leaders,.local-rescue").forEach(b=>b.disabled=working);
+    transcript.querySelectorAll(".compare-leaders,.local-rescue,.retry-request").forEach(b=>b.disabled=working);
     choice.disabled=working;
     edit.disabled=working;
     edit.hidden=!offline || noArgs.includes(tool);
@@ -206,6 +206,11 @@
       if (mobile()) viewport.scrollIntoView({block:"nearest"});
     });
   }
+  function focusTurn(row) {
+    const heading=row.querySelector("h3");
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+  }
   function turn(role,title,content) {
     const node=el("article","research-turn "+role);
     node.append(el("h3","",title),content);
@@ -326,10 +331,17 @@
     const controller=new AbortController();
     const started=Date.now();
     running=controller;
+    // The launcher is hidden or disabled during a request. Keep the keyboard
+    // cursor in this turn, but don't pull it back if the reader moves elsewhere.
+    const launcher=document.activeElement;
+    const follow=form.contains(launcher) || empty.contains(launcher) ||
+      (transcript.contains(launcher) && launcher.matches("button"));
+    let result;
     const user=turn("user",req.inspect?"本地查询":"你的问题",el("p","research-answer",req.label));
     const working=el("p","pending-note",req.inspect?"正在读取本地归档…":"正在研究…");
     user.append(working);
     moveTo(user);
+    if (follow) focusTurn(user);
     if (!req.inspect) question.value="";
     feedback.textContent=req.inspect ? "只查询研究日可见的本地记录。" : "停止等待不会撤销已发送的请求。";
     sync();
@@ -353,7 +365,7 @@
           (!req.inspect && (typeof data.answer!=="string" || !data.answer.trim()))) {
         throw new Error("未收到当前研究日的有效结果。",{cause:"display"});
       }
-      render(data,req);
+      result=render(data,req);
       if (!req.inspect) {
         history=[...req.body.messages,{role:"assistant",content:data.answer.slice(0,5900)}];
       }
@@ -381,11 +393,14 @@
         const actions=el("div","turn-actions");
         actions.append(local,retry); row.append(actions);
       } else row.append(retry);
+      result=row;
       moveTo(row);
       feedback.textContent=req.inspect?"可调整参数后再查证。":"问题已保留，未写入模型对话历史。";
     } finally {
       clearInterval(interval); clearTimeout(timer); working.remove();
+      const stillHere=user.contains(document.activeElement) || document.activeElement===stop;
       running=undefined; sync();
+      if (stillHere && result) focusTurn(result);
     }
   }
   form.onsubmit=event=>{

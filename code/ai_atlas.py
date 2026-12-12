@@ -85,7 +85,7 @@ def atlas(data_dir: Path, cutoff: str) -> dict:
         for symbol, ev in graph.business_evidence(cutoff, category).items():
             edge = {key: ev[key] for key in ("url", "quote", "available_at")}
             _source(edge["url"], edge["available_at"], sources)
-            edge.update(target=info["label"], relation="业务披露")
+            edge.update(target=info["label"], relation="业务披露", title=ev["title"])
             pool.setdefault(symbol, []).append(edge)
     for symbol, edges in pool.items():
         edges.sort(key=lambda e: e["available_at"], reverse=True)

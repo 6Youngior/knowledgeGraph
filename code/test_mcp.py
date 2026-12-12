@@ -161,11 +161,50 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
         await self.exercise("2024-02-01", before, data)
         await self.exercise("2024-02-02", after, data)
 
+    async def test_industry_structured_query_and_same_web_lookup(self):
+        from fastapi.testclient import TestClient
+        from fastapi import FastAPI
+        from research_chat import chat_router
+
+        app = FastAPI()
+        app.include_router(chat_router(ROOT / "data"))
+        async def check(session):
+            tools = {tool.name: tool for tool in (await session.list_tools()).tools}
+            tool = tools["search_industry_evidence"]
+            self.assertTrue(tool.annotations.readOnlyHint)
+            self.assertFalse(tool.annotations.openWorldHint)
+            self.assertEqual(set(tool.inputSchema["required"]), {"query", "as_of"})
+            self.assertIn("rows", tool.outputSchema["properties"])
+            args = {"query": "ＤｅｅｐＳｅｅｋ－Ｒ１", "as_of": "2025-02-05"}
+            found = await session.call_tool(tool.name, args)
+            self.assertFalse(found.isError)
+            payload = found.structuredContent
+            self.assertEqual({(r["company"], r["relation"]) for r in payload["rows"]},
+                             {("DeepSeek", "发布"), ("百度集团", "千帆上架")})
+            later = next(r for r in payload["rows"] if r["company"] == "百度集团")
+            self.assertIsNone(later["page"])
+            with TestClient(app, base_url="http://127.0.0.1:8017", client=("127.0.0.1", 1234)) as client:
+                response = client.post("/api/research/chat/inspect", json={"as_of": args["as_of"],
+                                       "tool": "industry_evidence", "arguments": {"query": args["query"]}})
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.json()["data"], payload)
+                self.assertEqual({e["evidence_id"] for e in response.json()["evidence"]},
+                                 {e["evidence_id"] for e in payload["rows"]})
+            read = lambda day: session.call_tool("read_industry_evidence", {
+                "as_of": day, "evidence_id": later["evidence_id"]})
+            self.assertEqual(tool_value(await read("2025-02-05"))["rows"], [later])
+            self.assertEqual(tool_value(await read("2025-02-04"))["rows"], [])
+            early = tool_value(await session.call_tool(tool.name, {**args, "as_of": "2025-01-19"}))
+            self.assertEqual((early["status"], early["total"], early["rows"]), ("not_found", 0, []))
+            self.assertTrue((await session.call_tool(tool.name, {**args, "as_of": "2025-02-06"})).isError)
+        await self.exercise("2025-02-05", check)
+
     async def test_current_seed_graph_structure_and_sources(self):
         async def check(session):
             tools = await session.list_tools()
             self.assertEqual({t.name for t in tools.tools}, {
                 "overview", "search_entities", "related_stocks", "read_source",
+                "search_industry_evidence", "read_industry_evidence",
                 "price_history", "company_financials", "entity_relations", "quant_research",
                 "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",
                 "search_historical_filings", "read_historical_filing", "historical_filing_financials",

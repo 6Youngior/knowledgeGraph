@@ -263,6 +263,23 @@ def check(browser, base, width, height, out):
     assert inspect("event_path")["data"]["found"]
     assert inspect("shadow_signal")["data"]["rows"]
     assert inspect("shadow_review")["data"]["summary"]["scored"] == 16
+    # Same name, different roles. Walk across a real disclosure boundary and confirm
+    # official web citations render without falsely attributing them to a PDF page.
+    at("#tool-choice").select_option("industry_evidence")
+    at("#edit-args").click()
+    at("#industry-query").fill("DeepSeek-R1")
+    at("#apply-settings").click()
+    for research_day, expected in (("2025-02-04", 1), ("2025-02-05", 2)):
+        at("#chat-as-of").fill(research_day)
+        at("#chat-as-of").dispatch_event("change")
+        with page.expect_response(lambda response: response.url.endswith("/inspect")) as lookup:
+            at("#chat-send").click()
+        assert lookup.value.json()["data"]["total"] == expected
+        expect(at("#tool-folio .source-book details")).to_have_count(expected)
+        expect(at("#tool-folio .source-book")).not_to_contain_text("第 null 页")
+        expect(at("#tool-folio .source-book a[href*='api-docs.deepseek.com']")).to_have_count(1)
+        expect(at("#tool-folio .source-book a[href*='cloud.baidu.com']")).to_have_count(expected - 1)
+        fits(page)
     assert not requests and not unexpected, unexpected
 
     available = True

@@ -126,15 +126,28 @@
     const cols=a.columns.map(c=>c.label + (string(c.unit,16) ? "（"+string(c.unit,16)+"）" : ""));
     return tabulate(cols,a.rows.map(row=>a.columns.map(c=>amount(row[c.key],c.unit))),a.title);
   }
+  const industryHosts = new Set(["static.cninfo.com.cn","www.hkexnews.hk","www1.hkexnews.hk","www.huaweicloud.com",
+    "seed.bytedance.com","huggingface.co","www.alibabagroup.com","static.www.tencent.com","www.sse.com.cn",
+    "www.minimax.cn","z.ai","www.mthreads.com","cloud.baidu.com","api-docs.deepseek.com"]);
+  function industryURL(row,day) {
+    if (!/^industry:[0-9a-f]{24}$/.test(row?.evidence_id || "") || !iso(day) || !iso(row.available_at) ||
+        row.available_at>day || !["exchange_filing","first_party_page"].includes(row.source_kind) ||
+        typeof row.url!=="string") return "";
+    let url;
+    try { url=new URL(row.url); } catch { return ""; }
+    if (url.protocol!=="https:" || !industryHosts.has(url.host) || url.username || url.password) return "";
+    if (Number.isInteger(row.page) && row.page>0 && /\.pdf$/i.test(url.pathname)) url.hash="page="+row.page;
+    return url.href;
+  }
   function sources(entries,day) {
     const out=[], keys = new Set();
     for (const row of list(entries).slice(0,120)) {
-      const href=sourceURL(row,day);
+      const href=sourceURL(row,day)||industryURL(row,day);
       const quote=string(row?.quote,1600).replace(/\s+/g," ");
       const key=href+"\n"+quote;
       if (!href || keys.has(key)) continue;
       keys.add(key);
-      out.push({url:href,page:row.page,title:string(row.title)||"原始公告",date:row.available_at,symbol:string(row.symbol,16),quote});
+      out.push({url:href,page:row.page,title:string(row.title)||"原始公告",date:row.available_at,symbol:string(row.symbol,16),industry:Boolean(row.evidence_id),quote});
     }
     return out;
   }
@@ -144,9 +157,10 @@
     const data = entries.map((s,i)=>{
       const item = el("details","report-ref");
       const label = el("summary");
+      const page=Number.isInteger(s.page)&&s.page>0 ? "第 "+s.page+" 页" : "";
       label.append(el("span","",String(i+1).padStart(2,"0")),
-        el("b","",(s.symbol ? s.symbol+" · " : "")+s.title),el("small","","第 "+s.page+" 页"));
-      const src = el("a","","巨潮资讯 · "+s.date+" · 打开第 "+s.page+" 页 ↗");
+        el("b","",(s.symbol ? s.symbol+" · " : "")+s.title),el("small","",page || "网页"));
+      const src = el("a","",(s.industry ? new URL(s.url).hostname : "巨潮资讯")+" · "+s.date+" · 打开"+(page||"原文")+" ↗");
       src.href=s.url; src.target="_blank"; src.rel="noreferrer noopener";
       item.append(label);
       if (s.quote) item.append(el("blockquote","",s.quote));

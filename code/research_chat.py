@@ -27,6 +27,7 @@ from research_tools import CHINA, ResearchTools
 from research_artifacts import views, warnings
 from research_supplements import supplement
 from research_trends import filing_trend
+import industry_evidence
 import optical_archive
 
 
@@ -109,6 +110,12 @@ TOOLS = [
     tool("shadow_review", "独立影子实验截至研究日已结算的重叠窗口、待结算数和成交风险，不与原回测拼接。"),
     tool("optical_event", "查光通信事件的已披露业务关系与原文。缺省列出研究日可见事件，传 event_id 查事件与事前角色。不会返回事后行情。",
          optional=("event_id",), event_id={"type": "string"}),
+    tool("industry_evidence", "按公司、证券代码、产品或细分业务查研究日已披露的角色和原文。",
+         query={"type": "string", "maxLength": 80}, scope={"type": "string", "enum": list(industry_evidence.SCOPES)},
+         relation={"type": "string", "maxLength": 20}, limit={"type": "integer", "minimum": 1, "maximum": 12},
+         optional=("scope", "relation", "limit")),
+    tool("read_industry_evidence", "凭从产业查询得到的证据编号复核同一研究日的原文。",
+         evidence_id={"type": "string", "pattern": "^industry:[0-9a-f]{24}$"}),
     tool("event_path", "仅核实 DeepSeek-R1 发布与样本内产品适配的历史证据路径；不估计收益。",
          model={"type": "string", "enum": ["DeepSeek-R1"]}),
     tool("screen_forecast", "在一个细分业务内筛选并排序，按五日归档预测列出同行与财报依据；无须指定股票。",
@@ -183,7 +190,8 @@ class ResearchTurn:
         self.context = context.model_dump(exclude_none=True)
 
     def remember(self, name, args, data):
-        if name in {"benchmark", "backtest", "research_scope", "shadow_review", "optical_event"}:
+        if name in {"benchmark", "backtest", "research_scope", "shadow_review", "optical_event",
+                    "industry_evidence", "read_industry_evidence"}:
             return
         # Use canonical names and the same order as the rendered result where available.
         if name == "event_path":
@@ -244,6 +252,9 @@ class ResearchTurn:
             raise ValueError("来源链接无效")
         source["symbol"] = symbol
         source["quote"] = str(report.get("quote", ""))[:220]
+        for key in ("evidence_id", "source_kind", "company"):
+            if key in report:
+                source[key] = report[key]
         self.evidence[(symbol, source["url"], source["page"], source["quote"])] = source
         return source
 
@@ -447,6 +458,8 @@ class ResearchTurn:
                          "同值并列、按代码展示。业务证据只说明入选原因，不解释模型分数。历史重建，非投资建议。"}
 
     def execute(self, name, args):
+        if name == "industry_evidence" and isinstance(args, dict):
+            args = {"scope": "all", "relation": "", "limit": 8, **args}
         if name == "optical_event" and isinstance(args, dict):
             args = {"event_id": "", **args}
         if name == "screen_forecast" and isinstance(args, dict):
@@ -485,6 +498,12 @@ class ResearchTurn:
                         title = ev.get("title") or row["company"] + "财报"
                         self.cite(row["symbol"], {"title": title, "page": ev["page"],
                                   "url": ev["source_url"], "available_at": ev["available_at"], "quote": ev["quote"]})
+            return result
+        if name in {"industry_evidence", "read_industry_evidence"}:
+            method = industry_evidence.search if name == "industry_evidence" else industry_evidence.read
+            result = method(self.data_dir, self.cutoff, self.cutoff, **args).model_dump()
+            for row in result["rows"]:
+                self.cite(row["symbol"] or row["company"], row)
             return result
         if name == "event_path":
             return self.event_path(args["model"])
@@ -581,7 +600,9 @@ class ResearchTurn:
             "五日预测为当日收盘归档模拟，不是实时预测或涨跌概率。并列给出图谱模型与量价模型，说明排名分歧。"
             "用户要画原模型预测图或逐日预测时，调用 compare_forecast 并传 include_path=true。"
             "path_pct 为各交易日相对研究日收盘的累计预测涨跌幅（%），不是单日收益或已实现行情。"
-            "仅 DeepSeek-R1 发布案例用 event_path，先核实完整路径，区分发布日与正文可查日。"
+            "查产业事件、模型/产品发布、适配或公司业务关系，用 industry_evidence，query 只传实体名、产品名、代码或细分业务。"
+            "给出有出处的关系与日期。可凭已查到的证据编号用 read_industry_evidence 复核。"
+            "只有 DeepSeek-R1 与研究池公司适配的专门历史路径才用 event_path；区分发布日与档案可查日。"
             "只答已查证的适配关系，区分报道和财报；未找到不得猜测公司。不推断订单、受益或事件回报。"
             "按细分业务筛选、排名或问哪些公司值得关注时，调用 screen_forecast，无需用户给代码。"
             "说明样本覆盖、排名和并列，财报只解释入选业务；没有该日预测时不得换日或拟造排序。"

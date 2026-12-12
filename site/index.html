@@ -106,6 +106,7 @@
               <label class="sr-only" for="tool-choice">查询工具</label>
               <select id="tool-choice">
                 <option value="business_graph">业务图谱与原文</option>
+                <option value="industry_evidence">产业关系与出处</option>
                 <option value="compare_forecast">五日预测</option>
                 <option value="screen_forecast">业务内五日排序</option>
                 <option value="event_path">DeepSeek-R1 适配查证</option>
@@ -138,6 +139,7 @@
                 <button type="button" id="dismiss-options" aria-label="关闭查证设置">×</button>
               </div>
               <p id="tool-hint"></p>
+              <label id="industry-field" hidden>公司、证券代码或产品<input type="search" id="industry-query" maxlength="80" autocomplete="off" placeholder="例如 DeepSeek-R1、小米集团"></label>
               <label id="business-field">细分业务<select id="tool-business"></select></label>
               <label id="period-field">共同报告期<select id="tool-period"></select></label>
               <label id="path-field">预测图<select id="tool-path">

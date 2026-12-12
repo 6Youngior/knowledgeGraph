@@ -38,7 +38,11 @@ def views(name, args, data):
     """Yield a compact set of typed views. Never fill missing values with zero."""
     company = ("name", "公司")
     trailing = ("five_day_change_pct", "过去五日", "%")
-    if name == "shadow_signal":
+    if name in {"industry_evidence", "read_industry_evidence"} and data["rows"]:
+        yield table("研究日可见的产业关系",
+                    [("company", "主体"), ("relation", "关系"), ("target", "业务 / 产品"), ("available_at", "可见日")],
+                    data["rows"], data["boundary"])
+    elif name == "shadow_signal":
         rows = data["rows"]
         if rows:
             yield chart("bar", "独立影子模型 · 第五日预测", [r["name"] for r in rows],

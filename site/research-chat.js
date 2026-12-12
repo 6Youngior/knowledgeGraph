@@ -41,7 +41,7 @@
   const stockTools=["business_graph","compare_forecast","market_history","filing_metrics","filing_trend","shadow_signal"];
   const noArgs=["benchmark","backtest","research_scope","shadow_review","event_path"];
   let currentDay=day.value, companies=[], businesses=[], selected=[], history=[], context, running;
-  let business="", period="", days=20, daily=false, live=false, ready=false, offline=true;
+  let business="", industryQuery="", period="", days=20, daily=false, live=false, ready=false, offline=true;
   const names=stocks=>stocks.map(symbol=>companies.find(c=>c.symbol===symbol)?.name || symbol).join("、");
   let workingSelection=[], lastCaseRequest;
   const limitFor=tool=>tool==="filing_trend"?3:6;
@@ -50,6 +50,7 @@
   function optionsLabel() {
     const tool=choice.value;
     if (noArgs.includes(tool)) return "按研究日筛选";
+    if (tool==="industry_evidence") return industryQuery || "输入公司或产品";
     if (["peer_evidence","screen_forecast"].includes(tool)) return business || "选择业务";
     if (tool==="peer_financials") return [business,period].filter(Boolean).join(" · ") || "选择报告期";
     if (tool==="filing_trend") return [names(selected)||"选择公司",period].filter(Boolean).join(" · ");
@@ -153,8 +154,11 @@
       return;
     }
     id("tool-query-title").textContent=lookup(tool);
-    id("tool-hint").textContent=day.value+" · "+(wantStocks ? "选 1 至 "+limitFor(tool)+" 家公司。研究日之后的披露不参与查证。" :
+    const wantIndustry=tool==="industry_evidence";
+    id("tool-hint").textContent=day.value+" · "+(wantIndustry ? "按名称或代码查阅原始披露，区分发布、上架和业务披露。" : wantStocks ? "选 1 至 "+limitFor(tool)+" 家公司。研究日之后的披露不参与查证。" :
       tool==="screen_forecast" ? "从已披露这项业务且两种模型都有预测的公司中，取图谱与量价模型的前三名。" : "按当天已披露的信息确定同行，未披露的财务指标留空。");
+    id("industry-field").hidden=!wantIndustry;
+    id("industry-query").value=industryQuery;
     id("lookback-field").hidden=tool!=="market_history";
     id("path-field").hidden=tool!=="compare_forecast";
     id("tool-path").value=daily?"daily":"end";
@@ -168,11 +172,12 @@
       workingSelection=selected.slice(); showStocks();
     } else {
       id("tool-business").replaceChildren(...businesses.map(b=>new Option(b,b,false,b===business)));
-      id("apply-settings").disabled=tool==="peer_financials" && !id("tool-period").value;
+      id("apply-settings").disabled=wantIndustry ? !industryQuery : tool==="peer_financials" && !id("tool-period").value;
     }
     dialog.showModal();
   }
   edit.onclick=configure;
+  id("industry-query").oninput=()=>{ id("apply-settings").disabled=!id("industry-query").value.trim(); };
   id("empty-stocks").onclick=()=>{ workingSelection=[]; showStocks(); };
   id("stock-filter").oninput=showStocks;
   id("dismiss-options").onclick=()=>dialog.close();
@@ -181,6 +186,8 @@
     if (stockTools.includes(choice.value)) {
       if (!workingSelection.length || workingSelection.length>limitFor(choice.value)) return;
       selected=workingSelection.slice();
+    } else if (choice.value==="industry_evidence") {
+      industryQuery=id("industry-query").value.trim();
     } else business=id("tool-business").value;
     if (usePeriod(choice.value)) period=id("tool-period").value;
     if (choice.value==="market_history") days=Number(id("tool-days").value);
@@ -189,6 +196,7 @@
   };
   function argumentsFor(tool) {
     if (tool==="event_path") return {model:"DeepSeek-R1"};
+    if (tool==="industry_evidence") return industryQuery ? {query:industryQuery} : null;
     if (stockTools.includes(tool)) {
       if (!selected.length || selected.length>limitFor(tool)) return null;
       if (tool==="filing_trend") return period && period<=day.value ? {stocks:selected,period_end:period} : null;
@@ -220,6 +228,11 @@
   }
   function overview(payload,view,tool) {
     const data=payload.data;
+    if (tool==="industry_evidence") {
+      if (data?.status==="archive_unavailable") return "本地没有安装产业关系归档。";
+      return data?.status==="matched" ? "找到 "+data.total+" 条研究日已公开的关系，显示 "+data.rows.length+" 条。" :
+        "截至研究日，归档中没有命中的关系。未查到不代表不存在。";
+    }
     if (tool==="event_path") return data?.found===true && Array.isArray(data.rows) && data.rows.length===4 ?
       "DeepSeek-R1 于 "+data.rows[0].published_at+" 发布。本地档案从 "+data.available_at+" 起能核实 "+data.product+" 的适配报道和产品归属。技术适配不能证明订单或股价受益。" :
       "截至研究日，现有档案不足以核实完整的适配关系。";

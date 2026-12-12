@@ -53,6 +53,28 @@ class WebResearchTests(unittest.TestCase):
         self.client = self.enterContext(TestClient(app, base_url=LOCAL, client=("127.0.0.1", 5000)))
         self.body = {"as_of": "2026-10-19", "messages": [{"role": "user", "content": "高澜股份和中科曙光谁强？"}]}
 
+    def test_industry_agent_model_can_verify_citation_without_mixing_forecasts(self):
+        self.body["as_of"] = "2025-02-05"
+        self.body["messages"][0]["content"] = "DeepSeek-R1 是谁发布的，百度是什么角色？"
+        check = self.client.post("/api/research/chat/inspect", json={"as_of": "2025-02-05",
+                                 "tool": "industry_evidence", "arguments": {"query": "DeepSeek-R1"}})
+        self.assertEqual(check.status_code, 200, check.text)
+        expected = next(r for r in check.json()["data"]["rows"] if r["company"] == "百度集团")
+        self.responses = [
+            call("industry_evidence", query="DeepSeek-R1"),
+            call("read_industry_evidence", evidence_id=expected["evidence_id"]),
+            {"content": "DeepSeek 发布 R1；百度千帆上架 R1。两者不是同一个角色。"},
+        ]
+        r = self.client.post(CHAT, json=self.body)
+        self.assertEqual(r.status_code, 200, r.text)
+        result = r.json()
+        self.assertEqual([t["name"] for t in result["tools"]],
+                         ["industry_evidence", "read_industry_evidence"])
+        self.assertTrue(any(row["url"] == expected["url"] for row in result["evidence"]))
+        self.assertIn("千帆上架", self.requests[-1]["messages"][-1]["content"])
+        self.assertNotIn("forecast", self.requests[-1]["messages"][-1]["content"])
+        self.assertEqual(result["research_context"]["stocks"], [])
+
     def test_compare_then_follow_up(self):
         self.responses = [call("compare_forecast", stocks=["高澜股份", "中科曙光"]),
                           {"content": "图谱预测高澜 +2.32%，中科 +1.07%；量价模型排序相反。"},

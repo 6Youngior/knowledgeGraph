@@ -6,9 +6,11 @@ import os
 import threading
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
 from mcp.server.fastmcp import FastMCP
-from pydantic import BaseModel, StrictFloat
+from mcp.types import ToolAnnotations
+from pydantic import BaseModel, Field, StrictFloat
 
 from final_graph import GraphHistory
 from filing_archive import FilingArchive, archive_directory, filing_snapshot
@@ -21,6 +23,7 @@ from historical_research import historical_peer_review as review_historical_peer
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
 from stock_research import StockResearch
+import industry_evidence
 import optical_archive
 import public_search
 
@@ -137,6 +140,26 @@ if not CLI_PINNED and public_search.search_mode(service.as_of) == "open-websearc
 def search_entities(query: str, limit: int = 8) -> dict:
     """按模型、产品、公司或证券标识定位实体，供后续关系查询使用。"""
     return research_cache.get().search_entities(query, limit)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
+                                      idempotentHint=True, openWorldHint=False))
+def search_industry_evidence(query: Annotated[str, Field(min_length=1, max_length=80)], as_of: str,
+                             scope: industry_evidence.Scope = "all",
+                             relation: Annotated[str, Field(max_length=20)] = "",
+                             limit: Annotated[int, Field(strict=True, ge=1, le=12)] = 8) -> industry_evidence.IndustryResult:
+    """查截至 as_of 的公司、证券代码或产品，例如 DeepSeek-R1、小米集团、液冷。
+    返回角色、原始出处、披露可见日和证据编号。用 scope 筛选证券范围、relation 精确筛选角色；
+    发布、适配、应用与订单不同。结果仅来自归档；不返回收益、交易建议或最新行情。
+    """
+    return industry_evidence.search(DATA_DIR, as_of, service.as_of, query, scope, relation, limit)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
+                                      idempotentHint=True, openWorldHint=False))
+def read_industry_evidence(evidence_id: Annotated[str, Field(pattern=r"^industry:[0-9a-f]{24}$")], as_of: str) -> industry_evidence.IndustryResult:
+    """用 search_industry_evidence 返回的编号复核出处。证据必须在本次研究日可见。"""
+    return industry_evidence.read(DATA_DIR, as_of, service.as_of, evidence_id)
 
 
 @mcp.tool()

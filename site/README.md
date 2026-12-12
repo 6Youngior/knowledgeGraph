@@ -7,18 +7,14 @@ FinGragh Agent 的课程项目网页展示端：静态叙事 + 本地归档回�
 在仓库根目录：
 
 ```powershell
-.\.venv\Scripts\python.exe code\app.py
-```
-
-或：
-
-```powershell
 .\start.ps1
 ```
 
-- 展示页：<http://127.0.0.1:8000/>
-- 完整研究工作台：<http://127.0.0.1:8000/app?view=forecast>
-- API 健康检查：<http://127.0.0.1:8000/api/health>
+脚本会打印实际端口。默认是 8000；如果 `.env` 里设置了 `FINGRAPH_PORT`（本机为 8017），或使用 `.\start.ps1 -Port 8000`，以输出为准。
+
+- 展示页：`http://127.0.0.1:<端口>/`
+- 完整研究工作台：`http://127.0.0.1:<端口>/app?view=forecast`
+- API 健康检查：`http://127.0.0.1:<端口>/api/health`
 
 展示页只读取本地归档，**不调用真实 LLM API**，不需要模型密钥。`/app` 的实时抽取等能力需要另行配置，课程演示不依赖它。
 

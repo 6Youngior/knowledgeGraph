@@ -46,7 +46,7 @@ class OpticalWebTests(unittest.TestCase):
             turn = ResearchTurn(DATA, DAY)
             data = turn.run("optical_event", {"event_id": CASE})
             self.assertEqual(data, details)
-            self.assertFalse(any(key in json.dumps(data) for key in ("net_gap_pp", "exit_date", '"replay"')))
+            self.assertFalse(any(key in json.dumps(data) for key in ("net_gap_pp", "exit_date", '"replay"', '"sensitivity"')))
             self.assertEqual(turn.artifacts[0]["type"], "table")
             self.assertTrue(turn.evidence)
             self.assertEqual(turn.context["stocks"], [])
@@ -64,12 +64,20 @@ class OpticalWebTests(unittest.TestCase):
         self.assertEqual((replay["entry_date"], replay["exit_date"]), ("2026-08-14", "2026-08-21"))
         self.assertEqual(replay["valid_pairs"], 3)
         self.assertAlmostEqual(replay["net_gap_pp"], -6.348, places=3)
+        sensitivity = later.json()["sensitivity"]
+        self.assertEqual((sensitivity["status"], sensitivity["matched"], sensitivity["supported"]),
+                         ("complete", 3, 1))
+        self.assertAlmostEqual(sensitivity["equal_gap_pp"], -5.94, places=2)
+        may = self.client.get("/api/optical-events/cohr-2026q3/outcome").json()["sensitivity"]
+        self.assertLess(may["single_gap_low_pp"], 0)
+        self.assertGreater(may["single_gap_high_pp"], 0)
 
     def test_last_case_cannot_fill_the_missing_window(self):
         r = self.client.get("/api/optical-events/cohr-2027q1/outcome")
         self.assertEqual(r.status_code, 200, r.text)
         self.assertEqual(r.json()["replay"]["status"], "insufficient_window")
         self.assertIsNone(r.json()["replay"]["net_gap_pp"])
+        self.assertNotIn("equal_gap_pp", r.json()["sensitivity"])
 
 
 if __name__ == "__main__":

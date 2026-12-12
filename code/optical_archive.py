@@ -5,6 +5,7 @@ import re
 
 import optical_event_graph as graph
 import optical_event_quant as quant
+import optical_sensitivity as sensitivity
 
 CASE_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,79}")
 ROLE_NAMES = {"module": "光模块整件", "assembly": "整件代工", "component": "光器件",
@@ -53,7 +54,23 @@ def _history(data_dir, cutoff):
 def outcome(data_dir, event_id, cutoff):
     """Explicit reveal only. Recheck availability without accepting user-supplied cohort labels."""
     result = detail(data_dir, event_id, cutoff)
-    solved = quant.measure(result["event"], result["companies"], _history(data_dir, cutoff))
+    history = _history(data_dir, cutoff)
+    solved = quant.measure(result["event"], result["companies"], history)
     if solved["selection"] != result["selection"]:
         raise ValueError("事后数据改变了事前对照，已停止复盘")
-    return solved
+    plan = sensitivity.design(result["event"], result["companies"],
+                              _history(data_dir, result["prior_session"]))
+    check = sensitivity.reveal(plan, history)
+    summary = {"status": check["status"], "matched": plan["counts"]["matched"],
+               "supported": len(plan["supported"])}
+    if check["status"] == "complete":
+        by_design = check["net_gap_pp"]
+        single = [v for k, v in by_design.items() if k.startswith("only:")]
+        if not single or (check["entry_date"], check["exit_date"]) != (
+                solved["replay"]["entry_date"], solved["replay"]["exit_date"]):
+            raise ValueError("稳健性核验与原回放不是同一窗口")
+        if abs(by_design["nearest"] - solved["replay"]["net_gap_pp"]) > 1e-9:
+            raise ValueError("稳健性核验不能复现原配对")
+        summary.update(equal_gap_pp=by_design["equal"], single_gap_low_pp=min(single),
+                       single_gap_high_pp=max(single), supported_gap_pp=by_design["supported_blend"])
+    return {**solved, "sensitivity": summary}

@@ -27,6 +27,11 @@ def check(browser, base, width, out):
     reveal.press("Enter")
     expect(result).to_contain_text("−6.35")
     expect(loc(".opt-bar")).to_have_count(2)
+    stress = loc(".opt-robustness")
+    expect(stress).to_be_visible()
+    stress.locator("summary").click()
+    expect(stress).to_contain_text("−5.94")
+    expect(stress).to_contain_text("其中 1 家")
     assert len(requests) == 1
     assert block.evaluate("n => n.scrollWidth <= n.clientWidth && n.getBoundingClientRect().right <= innerWidth")
     if out:
@@ -39,6 +44,7 @@ def check(browser, base, width, out):
     assert len(requests) == 1
     reveal.click()
     expect(result).to_contain_text("未覆盖")
+    expect(loc(".opt-robustness")).to_have_count(0)
     expect(loc(".opt-bar")).to_have_count(0)
     assert len(requests) == 2
 

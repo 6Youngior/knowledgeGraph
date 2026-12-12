@@ -118,6 +118,29 @@
     ];
   }
 
+  function robustness(result) {
+    if (!result || result.status !== "complete") return [];
+    const {matched, supported, equal_gap_pp:equal, single_gap_low_pp:lo,
+           single_gap_high_pp:hi, supported_gap_pp:blend} = result;
+    if (!Number.isInteger(matched) || !Number.isInteger(supported) || matched < 1 || supported < 0 ||
+        supported > matched || ![equal,lo,hi].every(Number.isFinite) || lo > hi ||
+        (supported ? !Number.isFinite(blend) : blend !== null)) throw Error();
+    const pp = n => pct(n).replace("%", " 个百分点");
+    const row = (name, value) => {
+      const item = el("div", "opt-pair");
+      item.append(el("div", "", name), el("div", "", value));
+      return item;
+    };
+    const detail = el("details", "opt-robustness");
+    detail.append(el("summary", "", "换个对照，结论一样吗？"),
+      note("以下均为整件厂减对照的扣费收益差。单一对照逐家计算，不代表可事前挑出最好的一个。"),
+      row("其他环节公司等权", pp(equal)),
+      row("逐家只用一个对照", pp(lo) + " 至 " + pp(hi)),
+      row("只比事前走势可匹配的子样本", supported ? pp(blend) : "无可比样本"),
+      note(`有 ${matched} 家整件厂，其中 ${supported} 家的事前 20 日涨幅落在可用对照范围内。子样本按事前涨幅匹配，不能代表全组。`));
+    return [detail];
+  }
+
   function resetOutcome() {
     outcome.replaceChildren();
     reveal.setAttribute("aria-expanded", "false");
@@ -134,7 +157,7 @@
       if (same.event_id !== selection.event_id || same.prior_session !== selection.prior_session ||
           same.event_date !== selection.event_date || JSON.stringify(same.pairs) !== JSON.stringify(selection.pairs))
         throw Error();
-      outcome.replaceChildren(...returns(result.replay, selection.event_date));
+      outcome.replaceChildren(...returns(result.replay, selection.event_date), ...robustness(result.sensitivity));
       reveal.textContent = "收起五日表现";
       reveal.setAttribute("aria-expanded", "true");
       reveal.disabled = false;

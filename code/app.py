@@ -263,7 +263,9 @@ def create_app(data_dir: Path | None = None, persist=True):
     @application.get("/api/market-explorer")
     def market_explorer():
         ceiling = os.getenv("FINGRAPH_AS_OF") or datetime.now(CHINA).date()
-        return explorer(store.data_dir, ceiling)
+        result = explorer(store.data_dir, ceiling)
+        result['updater'] = bool(getattr(application.state,'daily',False))
+        return result
 
     @application.post("/api/market-quote")
     def quote(request: Request, symbol: str, provider: Literal["tencent","ifind"]="tencent"):
@@ -297,4 +299,6 @@ app = create_app()
 
 if __name__ == "__main__":
     import uvicorn
+    from refresh_capital import start_watcher
+    app.state.daily = start_watcher()
     uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("FINGRAPH_PORT", "8000")))

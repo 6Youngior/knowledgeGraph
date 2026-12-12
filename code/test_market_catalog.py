@@ -43,17 +43,20 @@ class MarketTests(unittest.TestCase):
             if n["type"] != "SectorFlow":
                 continue
             f = n["properties"]
-            self.assertEqual(f["window"],len(f["daily_cny"]))
+            if f["daily_cny"] is not None:
+                self.assertEqual(f["window"],len(f["daily_cny"]))
+                self.assertAlmostEqual(f["net_cny"]+f["rounding_cny"],sum(f["daily_cny"]),delta=.01)
+                self.assertLessEqual(abs(f["rounding_cny"]),10000*f["covered"]*f["window"])
             self.assertEqual(f["members"],len(f["missing"])+f["covered"])
-            self.assertAlmostEqual(f["net_cny"],sum(f["daily_cny"]),delta=0.01)
             self.assertAlmostEqual(f["net_cny"],sum(f["by_symbol_cny"].values()),delta=0.01)
 
     def test_cutoff_partial_and_missing_flows(self):
         view = Rotation(DATA,DAY)
         result = sector_network(view,"ups",20)
-        self.assertEqual(result["flow"]["covered"],1)
-        self.assertEqual(len(result["flow"]["missing"]),3)
-        self.assertIsNone(sector_network(view,"data-center",5)["flow"])
+        self.assertEqual(result["flow"]["covered"],2)
+        self.assertEqual(len(result["flow"]["missing"]),2)
+        self.assertEqual(sector_network(view,"ups",5)["flow"]["covered"],4)
+        self.assertFalse(sector_network(view,"data-center",5)["flow"]["missing"])
         old = Rotation(DATA,DAY,"2026-08-31")
         self.assertIsNone(sector_network(old,"server",5)["flow"])
         with self.assertRaises(ValueError):

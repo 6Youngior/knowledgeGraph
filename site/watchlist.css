@@ -159,3 +159,21 @@ footer{padding:20px 0 34px}
 .eventHit a{display:block;font-size:13px}
 .eventSelect{width:100%;padding:8px;background:var(--paper);border:1px solid var(--rule);border-radius:7px;color:inherit}
 @media(max-width:1020px){#views{grid-template-columns:repeat(3,minmax(0,1fr))}.statRow small{font-size:11px}.statRow button,.eventHit button,.supply button{padding:6px 2px}.eventHit{font-size:13px;gap:5px}.supply,.paths,.otherEdges,.statRow{font-size:12px}.supply>div:nth-child(2):before,.supply>div:nth-child(2):after{font-size:12px}.supply small,.eventHit small{font-size:11px;overflow-wrap:anywhere}.researchPlot{grid-template-columns:45px minmax(0,1fr)}.statRow strong{font-size:18px}.otherEdges{display:grid;grid-template-columns:1fr 1fr}}
+.sourceTabs a{margin-left:auto;font-size:12px}
+.coverageInfo,.rotTable{margin:10px 0;color:var(--ink);font-size:13px}
+.rotTable{border-block:1px solid var(--rule);padding:10px 0}
+.coverageInfo summary,.rotTable summary{cursor:pointer;color:var(--teal);font-weight:600}
+.rankGrid{display:grid;grid-template-columns:minmax(130px,2fr) repeat(5,minmax(72px,1fr));overflow:auto;max-height:370px;align-items:center;font-variant-numeric:tabular-nums;margin-top:8px}
+.rankGrid>*{padding:7px 4px;text-align:right;border:0;border-bottom:1px solid var(--rule);font-size:12px;border-radius:0}
+.rankGrid>*:nth-child(6n+1){text-align:left;position:sticky;left:0;background:var(--white)}
+.rankGrid>*:nth-child(-n+6){position:sticky;top:0;z-index:1;background:var(--paper)}
+.rankGrid>small:first-child{z-index:2}
+.rankGrid button:hover{background:var(--soft);color:var(--teal)}
+#layer .dailyBars{min-width:0;gap:2px}
+#layer .dailyBars button{min-width:0}
+#layer .sourceTabs button[aria-pressed=true]{background:#21312b;color:white}
+#layer .tags a{color:var(--teal);text-underline-offset:3px}
+.shiftList{max-height:290px;overflow:auto}
+.shiftList button{display:grid;grid-template-columns:1fr 1fr 42px;text-align:left;width:100%;border:0;border-radius:0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums;padding:8px 3px}
+.shiftList b{text-align:right}
+#layer select{padding:5px 8px;background:var(--white);border:1px solid var(--rule);border-radius:6px;color:var(--ink);max-width:100%}

@@ -26,6 +26,7 @@
     stocks.get(symbol).groups.push(id);
   }
   function prepare(data) {
+    capital=data.capital;
     const graph = data.graph, nodes = new Map(graph.nodes.map(n=>[n.id,n]));
     const sources = new Map(graph.sources.map(s=>[s.id,s]));
     prepareStudy(data);
@@ -55,8 +56,25 @@
     for (const g of groups.values()) {
       g.members.sort((a,b)=>(stocks.get(b).day_pct??-Infinity)-(stocks.get(a).day_pct??-Infinity)||a.localeCompare(b));
     }
-    $('date').textContent=data.as_of+' · 收盘快照';
+    const dates=capital.main.dates;
+    $('date').textContent=dates&&dates.A!==dates.HK?'A '+dates.A+' / 港 '+dates.HK:capital.main.price_day+' · 收盘快照';
     $('coverage').textContent=stocks.size.toLocaleString('en-US')+' 个证券代码　/　'+[...groups.values()].filter(g=>g.type.endsWith('行业')).length+' 个行业分组　/　'+filings.size+' 条财报业务关系';
+    const info=el('details',null,'coverageInfo');
+    info.append(el('summary','资金数据覆盖与更新时间'));
+    for(const [k,label] of Object.entries(metricsBySource)){
+      const block=capital[k], day=k==='main'?block.day:block.days.at(-1);
+      const count=k==='main'?Object.keys(block.main).length:Object.values(block.series).filter(v=>v.at(-1)).length;
+      info.append(el('p',label+'　'+day+' · '+count+' 只　'+capital.notes[k]));
+    }
+    info.append(el('small','行情名录与财报图谱按原快照展示。资金数据独立更新，各项按自己的截止日计算。'));
+    info.append(el('p','固定财报图谱与主力相关性研究截至 '+data.as_of+'，资金和行情面板单独更新。'));
+    if(data.updater)info.append(el('p','服务运行时自动检查 · 北京时间 08:45、18:30 · 刷新本页可加载新数据。'));
+    if(capital.last){
+      const names={...metricsBySource,prices:'行情',active:'港股通活跃榜'};
+      info.append(el('p','上次检查 '+capital.last.checked.slice(0,16).replace('T',' ')+' · 北京时间'));
+      for(const [k,result] of Object.entries(capital.last.sources))info.append(el('small',names[k]+' '+result+'　'));
+    }
+    $('coverage').after(info);
     results=[...groups.values()].sort((a,b)=>b.members.length-a.members.length||a.name.localeCompare(b.name,'zh')).concat([...stocks.values()]);
     for(const r of results) r.lookup=normalize(r.name+' '+r.id+' '+(r.type==='股票'?r.symbol.split('.')[1]+r.symbol.split('.')[0]:''));
   }
@@ -97,11 +115,16 @@
     if (stocks.has(id)) {
       if (mode==='events' && mineOnly && id!==selected) {kind='全部';pickedEvent=''}
       if(mode==='relations')mode='members';
+      if((mode==='flows'||mode==='timing')&&!(interactive===false&&metric)){
+        if(id.endsWith('.HK'))metric='south';
+        else if(metric==='south'||!capital.main.main[id])metric='margin';
+      }
       selected=id;
       const ids=stocks.get(id).groups;
       if(!ids.includes(category)) category=ids.find(g=>g.startsWith('biz:'))||ids.at(-1);
     } else {
       category=id;
+      if((mode==='flows'||mode==='timing')&&groups.get(id).type==='A股行业')metric='margin';
       if(!groups.get(id).members.includes(selected)){
         const members=groups.get(id).members;
         selected=mode==='chain'?members.find(s=>linksData.some(l=>l.from===s||l.to===s))||members[0]:members[0];
@@ -168,7 +191,7 @@
     heading.append(el('h2',g.name),el('small',n+' 只'),star(category,true));
     const changes=g.members.map(s=>stocks.get(s).day_pct).filter(v=>v!=null);
     const avg=changes.length?pct(changes.reduce((a,b)=>a+b,0)/changes.length):'—';
-    $('group').replaceChildren(cap,heading,el('p','等权涨跌 '+avg+'　·　上涨 '+changes.filter(x=>x>0).length+'　下跌 '+changes.filter(x=>x<0).length+'　持平 '+changes.filter(x=>x===0).length+'　停牌 '+(n-changes.length)));
+    $('group').replaceChildren(cap,heading,el('p','等权涨跌 '+avg+'　·　上涨 '+changes.filter(x=>x>0).length+'　下跌 '+changes.filter(x=>x<0).length+'　持平 '+changes.filter(x=>x===0).length+'　停牌或缺价 '+(n-changes.length)));
     const branch=el('div',g.name,'branch'),twigs=el('div',null,'twigs');
     branch.append(el('small',g.type==='业务'?'披露此业务':g.type==='市场'?'上市于此':'归属该行业'));
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -177,7 +200,7 @@
       const s=stocks.get(id),row=el('div',null,'leaf'+(id===selected?' chosen':''));
       const b=btn(null,()=>{selected=id;render()});
       const name=el('b',s.name);name.append(el('small',id));
-      b.append(name,el('span',s.close.toFixed(id.endsWith('.HK')?3:2)),el('span',s.suspended?'停牌':pct(s.day_pct),cls(s.day_pct)));
+      b.append(name,el('span',s.close.toFixed(id.endsWith('.HK')?3:2)),el('span',s.stale?'未更新':s.suspended?'停牌':pct(s.day_pct),cls(s.day_pct)));
       row.append(b,star(id));twigs.append(row);
     }
     $('chart').replaceChildren(svg,branch,twigs);
@@ -189,7 +212,7 @@
   const params=new URLSearchParams(location.search);
   let mode=['relations','flows','chain','timing','events'].includes(params.get('tab'))?params.get('tab'):'members';
   let windowSize=5, peer='', flowOrder=false;
-  const money=v=>v==null?'未覆盖':(v>0?'+':'')+(v/1e8).toFixed(2)+' 亿';
+  const money=v=>v==null?'未覆盖':(v>0?'+':'')+(Math.abs(v)<1e7?(v/1e4).toFixed(2)+' 万':(v/1e8).toFixed(2)+' 亿');
   function layers(graph,nodes){
     for(const e of graph.edges){
       if(e.type==='SHARES_ISSUERS'){
@@ -307,13 +330,108 @@
     draw();networkObserver=new ResizeObserver(draw);networkObserver.observe(diagram);
   }
   let networkObserver;
-  function flowView(panel){
-    const g=groups.get(category), bar=el('div',null,'flowControls');
-    for(const n of [1,5,20])bar.append(btn(n+' 日',()=>{windowSize=n;render()},n===windowSize?'active':''));
-    bar.append(btn(flowOrder?'返回逐股明细':'比较各业务板块',()=>{flowOrder=!flowOrder;render()}));
+  const metricsBySource={main:'主力净额',margin:'融资净买入',south:'港股通持股变动估值'};
+  let capital,metric=Object.hasOwn(metricsBySource,params.get('metric'))?params.get('metric'):'';
+  function sourcePicker(panel,timing=false){
+    const hk=selected.endsWith('.HK');
+    if(hk)metric='south';
+    else if(!metric||metric==='south')metric=(timing?study.sectors.some(s=>'biz:'+s.id===category):category.startsWith('biz:'))?'main':'margin';
+    const bar=el('div',null,'tags sourceTabs');
+    for(const k of (hk?['south']:['main','margin'])){
+      const b=btn(metricsBySource[k],()=>{metric=k;windowSize=5;point=-1;flowOrder=false;render()},metric===k?'picked':'');
+      b.setAttribute('aria-pressed',String(k===metric));bar.append(b);
+    }
+    const block=capital[metric];
+    bar.append(external('来源 · '+(metric==='main'?(timing||windowSize===20?study.as_of:block.day):block.days.at(-1)),capital.links[metric]));
     panel.append(bar);
-    const suffix='/'+windowSize;
-    const note=el('small','东方财富主力净额 · 大单与超大单，人民币。只合计完整窗口内有记录的股票。板块可能重叠，不能跨板块直接相加。');
+  }
+  function aggregate(g,n,k){
+    const block=capital[k], main=k==='main';
+    if(main && n===20)return totals.get(g.id+'/20');
+    const by={},dates=main?[]:block.days.slice(-n);
+    const daily=dates.map(()=>0);
+    for(const id of g.members){
+      if(main){
+        const v=block.main[id]?.[[1,5,10].indexOf(n)];
+        if(v!=null)by[id]=v;
+      }else{
+        const path=block.series[id]?.slice(-n);
+        if(!path||path.length!==n||!path.every(Boolean))continue;
+        by[id]=path.reduce((a,x,i)=>{daily[i]+=x[0];return a+x[0]},0);
+      }
+    }
+    const amounts=Object.values(by);
+    if(!amounts.length)return;
+    const historic=totals.get(g.id+'/'+n);
+    if(main && historic?.end===block.day && historic.covered===amounts.length)return historic;
+    return {by_symbol_cny:by,covered:amounts.length,members:g.members.length,net_cny:amounts.reduce((a,x)=>a+x,0),
+      dates,start:dates[0],end:main?block.day:dates.at(-1),daily_cny:main?null:daily};
+  }
+  function pulse(panel,g){
+    if(metric==='main')return;
+    const series=capital[metric].series;
+    const rank=[];
+    for(const group of groups.values()){
+      if(group.type!==g.type)continue;
+      const paths=group.members.map(id=>series[id]?.slice(-10)).filter(r=>r?.length===10&&r.every(Boolean));
+      if(paths.length<3)continue;
+      const sum=i=>paths.reduce((n,r)=>n+r.slice(i,i+5).reduce((v,x)=>v+x[0],0),0);
+      rank.push({group,prev:sum(0),last:sum(5),n:paths.length});
+    }
+    if(!rank.length)return;
+    rank.sort((a,b)=>b.prev-a.prev);
+    rank.forEach((r,i)=>r.prior=i+1);
+    rank.sort((a,b)=>b.last-a.last);
+    rank.forEach((r,i)=>r.delta=r.prior-i-1);
+    const top=rank.find(r=>r.group===g);
+    const card=el('details',null,'rotTable');
+    const summary=top?'本板块第 '+(rank.indexOf(top)+1)+' / '+rank.length+' · '+(top.delta===0?'持平':(top.delta>0?'上升 ':'下降 ')+Math.abs(top.delta)+' 位'):'可比板块 '+rank.length+' 个';
+    card.append(el('summary','近 5 期资金排名变化 · '+summary));
+    const ds=capital[metric].days;
+    card.append(el('small','前期 '+ds.at(-10)+' 至 '+ds.at(-6)+'　近期 '+ds.at(-5)+' 至 '+ds.at(-1)+'。按净额从高到低，限两个窗口都有数据的相同成分，至少 3 只。'));
+    const list=el('div',null,'shiftList');
+    rank.forEach((r,i)=>{
+      const b=btn(null,()=>choose(r.group.id),r===top?'picked':'');
+      b.append(el('span',(i+1)+' '+r.group.name+' · '+r.n+' 只'),el('span',money(r.prev)+' → '+money(r.last)),el('b',r.delta===0?'—':(r.delta>0?'↑ ':'↓ ')+Math.abs(r.delta),cls(r.delta)));
+      list.append(b);
+    });
+    card.append(list);panel.append(card);
+  }
+  function priceTable(panel,g){
+    pulse(panel,g);
+    const menu=el('details',null,'rotTable');
+    menu.append(el('summary','多周期强弱排名 · '+(capital.main.dates?.[selected.endsWith('.HK')?'HK':'A']||capital.main.price_day)+' · '+g.type));
+    const table=el('div',null,'rankGrid');
+    const periods=['当日','5 日','10 日','20 日','60 日'];
+    const rows=[...groups.values()].filter(x=>x.type===g.type&&(x.type!=='市场'||x.members[0].endsWith('.HK')===selected.endsWith('.HK'))).map(x=>{
+      const vals=x.members.map(id=>capital.main.momentum[id]).filter(Boolean);
+      return {x,count:vals.length,v:periods.map((_,i)=>vals.length?vals.reduce((v,row)=>v+row[i],0)/vals.length:null)};
+    }).filter(r=>r.count>0);
+    let col=1;
+    function sort(){
+      table.replaceChildren(el('small','板块 / 样本'));
+      periods.forEach((label,i)=>table.append(btn(label+(col===i?' ↓':''),()=>{col=i;sort()})));
+      rows.sort((a,b)=>b.v[col]-a.v[col]);
+      rows.forEach(({x,v,count},idx)=>{
+        const b=btn((idx+1)+' '+x.name+' · '+count,()=>choose(x.id),x===g?'picked':'');
+        table.append(b);
+        v.forEach(y=>table.append(el('span',pct(y),cls(y))));
+      });
+    }
+    sort();
+    menu.append(el('small','点表头按涨跌幅降序排列。腾讯行情区间涨跌等权平均，剔除停牌及字段缺失。新股可能仅含上市后区间。'),table);
+    panel.append(menu);
+  }
+  function flowView(panel){
+    sourcePicker(panel);
+    if(windowSize===20&&metric==='main'&&!category.startsWith('biz:'))windowSize=5;
+    if(windowSize===60&&metric==='main')windowSize=5;
+    const g=groups.get(category), bar=el('div',null,'flowControls');
+    for(const n of (metric==='main'?(g.type==='业务'?[1,5,10,20]:[1,5,10]):[1,5,10,20,60]))bar.append(btn(n+' 日',()=>{windowSize=n;render()},n===windowSize?'active':''));
+    bar.append(btn(flowOrder?'返回逐股明细':'比较'+g.type+'板块',()=>{flowOrder=!flowOrder;render()}));
+    panel.append(bar);
+    const note=el('small',capital.notes[metric]+' 板块重叠勿加总。'+(metric==='main'?'20 日及逐日图为历史档案，分项取整会有尾差。':''));
+    const currency=metric==='south'?'港元':'元';
     function bars(rows,compare){
       const max=Math.max(1,...rows.map(r=>Math.abs(r.value||0)));
       const list=el('div',null,'netList');
@@ -329,38 +447,31 @@
           const fill=el('i',null,r.value>0?'in':'out');
           fill.style.width=Math.abs(r.value)/max*49+'%';
           track.append(fill);
-          b.title=r.value.toLocaleString('zh-CN')+' 元';
+          b.title=r.value.toLocaleString('zh-CN')+' '+currency;
         }
         b.append(title,track,el('b',money(r.value),cls(r.value)));list.append(b);
       }
-      panel.append(el('div',compare?'业务板块 · 左侧为净流出，右侧为净流入':'个股贡献 · 左侧为净流出，右侧为净流入','meta'),list);
+      panel.append(el('div',(compare?'板块对比':'个股贡献')+' · 左侧为负，右侧为正','meta'),list);
     }
     if(flowOrder){
-      const rows=[...groups.values()].filter(x=>x.type==='业务').map(x=>{
-        const f=totals.get(x.id+suffix);
+      const rows=[...groups.values()].filter(x=>x.type===g.type&&(x.type!=='市场'||x.members[0].endsWith('.HK')===selected.endsWith('.HK'))).map(x=>{
+        const f=aggregate(x,windowSize,metric);
         return {id:x.id,label:x.name,value:f?.net_cny,sub:'覆盖 '+(f?.covered||0)+' / '+x.members.length};
       });
       panel.append(el('p','近 '+windowSize+' 个交易日 · 各板块已覆盖样本合计','summaryTitle'),note);
       bars(rows.sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)),true);
       return;
     }
-    let f=totals.get(category+suffix);
-    if(!f&&g.type!=='业务'){
-      const rows=g.members.filter(id=>individual.has(id+suffix));
-      if(rows.length){
-        const first=individual.get(rows[0]+suffix);
-        const by=Object.fromEntries(rows.map(id=>[id,individual.get(id+suffix).cny]));
-        f={by_symbol_cny:by,net_cny:Object.values(by).reduce((a,b)=>a+b,0),covered:rows.length,members:g.members.length,start:first.start,end:first.end};
-      }
-    }
+    const f=aggregate(g,windowSize,metric);
     if(!f){
-      panel.append(el('p','当前分组没有完整的 '+windowSize+' 日主力净额记录，不能判断资金方向。','empty'),explain(category),note);
+      panel.append(el('p','当前分组没有完整的 '+windowSize+' 日'+metricsBySource[metric]+'记录。可换窗口或资金口径。','empty'),note);
+      priceTable(panel,g);
       return;
     }
     const sum=el('div',null,'summary'),left=el('div'),right=el('div');
-    left.append(el('small',f.start+' 至 '+f.end),el('h2',money(f.net_cny),cls(f.net_cny)));
+    left.append(el('small',(f.start?f.start+' 至 ':'截至 ')+f.end+' · '+currency),el('h2',money(f.net_cny),cls(f.net_cny)));
     const amounts=Object.values(f.by_symbol_cny);
-    right.append(el('strong','覆盖 '+f.covered+' / '+f.members+' 只'),el('small','净流入 '+amounts.filter(x=>x>0).length+' 只 · 净流出 '+amounts.filter(x=>x<0).length+' 只'));
+    right.append(el('strong','覆盖 '+f.covered+' / '+f.members+' 只'),el('small','正值 '+amounts.filter(x=>x>0).length+' 只 · 负值 '+amounts.filter(x=>x<0).length+' 只'));
     sum.append(left,right);
     panel.append(sum);
     if(f.covered<f.members)panel.append(el('div','仅为已覆盖股票合计，缺少 '+(f.members-f.covered)+' 只，不能代表全板块。','warning'));
@@ -375,18 +486,29 @@
         b.setAttribute('aria-label',label);b.title=label;
         b.onmouseenter=b.onfocus=()=>{value.textContent=label};
         b.append(mark);
-        if(windowSize===5||[0,5,10,15,19].includes(i))b.append(el('small',f.dates[i].slice(5)));
+        if(windowSize===5||(windowSize<=20&&[0,5,10,15,19].includes(i)))b.append(el('small',f.dates[i].slice(5)));
         daily.append(b);
       });
       value.textContent='逐日净额 · '+f.end+'　'+money(f.daily_cny.at(-1));
       panel.append(value,daily);
     }
+    if(!f.daily_cny&&windowSize>1)panel.append(el('small','仅有区间汇总，逐日数据不完整。'));
+    if(f.daily_refs?.length){
+      const refs=el('div',null,'tags');refs.append(el('small','逐日补充来源'));
+      for(const id of f.daily_refs){
+        const s=id.slice(6);
+        refs.append(external(stockName(s),dataSources.get(id).url));
+      }
+      panel.append(refs);
+    }
+    priceTable(panel,g);
     const ids=g.type==='业务'?g.members:Object.keys(f.by_symbol_cny);
     const rows=ids.map(id=>({id,label:stocks.get(id).name,sub:id,value:f.by_symbol_cny[id]}));
     panel.append(note);
     bars(rows.sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)),false);
   }
   const linksByType={SUPPLIES:'供需',COMPETES_WITH:'竞争对手',QUALIFIED:'集采入围',ADOPTED_BY:'方案采用',PEER:'披露同行'};
+  let dataSources;
   let linksData=[],calendar=[],study,edgeId='',pickedEvent='',kind='政策',mineOnly=false,lag='next',point=-1;
   const stockName=id=>stocks.get(id)?.name||id;
   function external(label,href){
@@ -394,7 +516,7 @@
   }
   function prepareStudy(data){
     study=data.rotation;
-    const src=new Map(data.graph.sources.map(s=>[s.id,s]));
+    const src=dataSources=new Map(data.graph.sources.map(s=>[s.id,s]));
     const ev=new Map(data.graph.nodes.filter(n=>n.type==='Event').map(n=>[n.id,{...n.properties,companies:[]}]));
     for(const e of data.graph.edges){
       if(Object.hasOwn(linksByType,e.type))linksData.push({...e,from:e.source.slice(7),to:e.target.slice(7),ref:src.get(e.source_ids[0])});
@@ -472,25 +594,29 @@
     panel.append(el('small','箭头由供应方指向客户。每段关系独立核验，不能据此推断同一笔订单、持续供货或利润传导。'));
   }
   function timingView(panel){
-    const set=study.sectors.find(s=>'biz:'+s.id===category);
+    sourcePicker(panel,true);
+    priceTable(panel,groups.get(category));
+    const main=metric==='main', block=capital[metric];
+    const set=main?study.sectors.find(s=>'biz:'+s.id===category):block.timing[category];
     const menu=el('select');
     menu.setAttribute('aria-label','轮动研究业务');
     menu.add(new Option('选择有连续资金记录的板块',''));
-    for(const s of study.sectors)menu.add(new Option(s.label,s.id,false,s===set));
-    menu.onchange=()=>{if(menu.value){point=-1;choose('biz:'+menu.value)}};
+    if(main)for(const s of study.sectors)menu.add(new Option(s.label,'biz:'+s.id,false,s===set));
+    else for(const [id,item] of Object.entries(block.timing))menu.add(new Option(groups.get(id).name,id,false,item===set));
+    menu.onchange=()=>{if(menu.value){point=-1;choose(menu.value)}};
     const head=el('div',null,'relationHead');
-    head.append(el('strong','资金净额与价格的时间关系'),menu);panel.append(head);
+    head.append(el('strong','资金与涨跌的时间关系'),menu);panel.append(head);
     if(!set){
-      panel.append(el('p','当前分组不足 3 只可比的资金流样本。请选择上方其他业务。','empty'));
+      panel.append(el('p','当前口径下不足 3 只可比样本。可切换资金口径，或展开多周期排名查看板块表现。','empty'));
       return;
     }
     const rows=set.rows;
     const stats=el('div',null,'statRow');
-    for(const [k,t] of [['same','当日'],['next','次日'],['five','随后 5 日']]){
+    for(const [k,t] of [['same','当日'],['next','下期'],['five','随后 5 期']]){
       const x=set.stats[k];
       const b=btn(null,()=>{lag=k;timingViewReset()},lag===k?'picked':'');
       b.append(el('small',t+' · '+x.n+' 组'),el('strong',x.r==null?'—':x.r.toFixed(3)),
-        el('small','净流入 '+x.in_n+' 日　均涨跌 '+pct(x.in_mean)),el('small','净流出 '+x.out_n+' 日　均涨跌 '+pct(x.out_mean)));
+        el('small','正值 '+x.in_n+' 日　均涨跌 '+pct(x.in_mean)),el('small','负值 '+x.out_n+' 日　均涨跌 '+pct(x.out_mean)));
       stats.append(b);
     }
     function timingViewReset(){point=-1;render()}
@@ -499,13 +625,13 @@
     if(!valid.length)return;
     const idx=point>=0&&point<valid.length?point:valid.length-1;
     const header=el('div',null,'observation');
-    const labels=['主力净额',lag==='same'?'当日涨跌':lag==='next'?'次日涨跌':'随后 5 日涨跌'];
+    const labels=[metric==='south'?'持股变动估值':metricsBySource[metric],lag==='same'?'当日涨跌':lag==='next'?'下期涨跌':'随后 5 期涨跌'];
     const bars=el('div',null,'pairChart');
     const mx=Math.max(...valid.map(x=>Math.abs(x.flow)),1);
     const my=Math.max(...valid.map(x=>Math.abs(x[lag])),0.01);
     function pick(i){
       point=i;const x=valid[i];
-      header.replaceChildren(el('b',x.day),el('span','主力净额 '+money(x.flow),cls(x.flow)),el('span',labels[1]+' '+pct(x[lag]),cls(x[lag])));
+      header.replaceChildren(el('b',x.day),el('span',x.count+' 只 · '+money(x.flow)+(metric==='south'?'港元':'元'),cls(x.flow)),el('span',labels[1]+' '+pct(x[lag]),cls(x[lag])));
       Array.from(bars.children).forEach((b,j)=>b.classList.toggle('reading',i===j));
     }
     valid.forEach((x,i)=>{
@@ -521,7 +647,8 @@
     const axes=el('div',null,'axes');labels.forEach(t=>axes.append(el('small',t)));
     const plot=el('div',null,'researchPlot');plot.append(axes,bars);pick(idx);
     const range=el('div',null,'cap');range.append(el('span',valid[0].day),el('span','红正 · 绿负'),el('span',valid.at(-1).day));
-    panel.append(header,plot,range,el('small',study.basis));
+    panel.append(header,plot,range,el('small',main?study.basis:capital.notes[metric]+capital.basis));
+    if(!main)return;
     panel.append(el('h3','近 5 日净流入占比最高的板块'));
     const rank=el('div',null,'leaders');
     for(const r of study.leaders.slice(-5).reverse()){
@@ -593,7 +720,9 @@
       url.searchParams.set('tab',mode);
       if(category.startsWith('biz:'))url.searchParams.set('sector',category.slice(4));
       else url.searchParams.delete('sector');
-      if(['chain','events'].includes(mode))url.searchParams.set('symbol',selected);else url.searchParams.delete('symbol');
+      url.searchParams.set('symbol',selected);
+      url.searchParams.set('group',category);
+      if(metric)url.searchParams.set('metric',metric);
       window.history.replaceState(null,'',url);
     }
     page=Math.floor(groups.get(category).members.indexOf(selected)/8);
@@ -601,9 +730,12 @@
   function detail(){
     const s=stocks.get(selected),h=history.get(selected)||{},d=$('detail');
     const heading=el('div',null,'heading');
-    heading.append(el('h3',s.name),el('small',s.symbol+' · '+s.currency),star(selected,true));
+    heading.append(el('h3',s.name),el('small',s.symbol+' · '+s.currency+' · '+s.quote_day+(s.stale?' 暂无更新':'')),star(selected,true));
     const metrics=el('div',null,'metrics');
-    for(const [key,val,x] of [['收盘价',s.close.toFixed(selected.endsWith('.HK')?3:2)],['当日涨跌',s.suspended?'停牌':pct(s.day_pct),s.day_pct],['20 日涨跌',h.pct==null?'未覆盖':pct(h.pct),h.pct],['5 日主力净额',h.cny==null?'未覆盖':(h.cny/1e8).toFixed(2)+' 亿',h.cny]]){
+    const hk=selected.endsWith('.HK'),cash=capital.main.main[selected]?.[1],secondary=hk?'south':'margin';
+    const proxy=aggregate({members:[selected]},5,secondary);
+    const price=s.quote_day===capital.main.price_day&&s.check?h.pct??capital.main.momentum[selected]?.[3]:capital.main.momentum[selected]?.[3];
+    for(const [key,val,x] of [['收盘价',s.close.toFixed(selected.endsWith('.HK')?3:2)],['当日涨跌',s.stale?'未更新':s.suspended?'停牌':pct(s.day_pct),s.day_pct],['20 日涨跌',price==null?'未覆盖':pct(price),price],[cash!=null?'5 日主力净额':'5 日'+metricsBySource[secondary],money(cash??proxy?.net_cny),cash??proxy?.net_cny]]){
       const m=el('div');m.append(el('small',key),el('b',val,cls(x)));metrics.append(m);
     }
     const tags=el('div',null,'tags');
@@ -616,6 +748,18 @@
       a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
     }
     d.replaceChildren(heading,links,metrics,tags);
+    const line=el('div',null,'tags');
+    if(cash!=null)line.append(btn('主力 · '+capital.main.day+' · '+money(cash)+'元',()=>{windowSize=5;metric='main';tabChange('flows')}));
+    if(proxy)line.append(btn(metricsBySource[secondary]+' · '+proxy.end+' · '+money(proxy.net_cny)+(hk?'港元':'元'),()=>{windowSize=5;metric=secondary;tabChange('flows')}));
+    if(line.childNodes.length)d.append(el('small','近 5 期资金 · 各口径单独统计'),line);
+    if(capital.partial[selected]!=null)d.append(el('small',(capital.partial_day||'2026-12-11')+' 沪市已披露单日融资净买入 '+money(capital.partial[selected])+'元，未并入跨市场统计。'));
+    const trades=capital.active[selected];
+    if(trades?.length){
+      const list=el('details',null,'rotTable');
+      list.append(el('summary','港股通十大活跃榜 · '+trades.length+' 次上榜'),el('small','只统计该通道上榜当日的成交净买入，未上榜不计零。'));
+      for(const [day,ch,rank,net] of trades)list.append(el('p',day+(ch==='002'?'　沪港通':'　深港通')+' · 第 '+rank+' 名 · '+money(net)+'港元'));
+      d.append(list);
+    }
     if(quoteSymbol!==selected)resetQuote();
     if(s.check){
       const ok=s.close===s.check.close&&s.day_pct===s.check.day_pct;
@@ -630,7 +774,7 @@
       const quote=el('blockquote'),link=el('a',evidence.title+' · 第 '+evidence.page+' 页 ↗');
       link.href=evidence.url;link.target='_blank';link.rel='noopener noreferrer';
       quote.append(link,el('p',evidence.quote));d.append(quote);
-    } else d.append(el('small','该证券仅有名录与行业分类，尚未收录对应的财报业务证据。'));
+    } else d.append(el('small','尚未收录对应的财报业务证据。'));
   }
   function render(){catalog();chart();showLayer();detail()}
   function switchMode(mine){
@@ -717,7 +861,10 @@
     };
     const initial='biz:'+params.get('sector');
     const focus=params.get('symbol');
-    $('workspace').hidden=false;choose(stocks.has(focus)?focus:groups.has(initial)?initial:selected,false);
+    const group=params.get('group');
+    if(groups.has(group))category=group;
+    else if(groups.has(initial))category=initial;
+    $('workspace').hidden=false;choose(stocks.has(focus)?focus:groups.has(group)?group:groups.has(initial)?initial:selected,false);
     new ResizeObserver(connectors).observe($('chart'));
   }
   start().catch(e=>{$('notice').textContent='读取失败 · '+e.message});

@@ -123,7 +123,9 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(comparison["unknown"], ["UNKNOWN"])
             expanded = await query("business_market_graph", category="ups")
             self.assertTrue(any(n["label"] == "科士达" for n in expanded["nodes"]))
-            self.assertIn(["002518.SZ", "flow5"], expanded["missing"])
+            self.assertNotIn(["002518.SZ", "flow5"], expanded["missing"])
+            cash = await query("capital_rotation",metric="main",category="biz:ups")
+            self.assertEqual(cash["sectors"][0]["covered"],4)
             r = await query("sector_rotation", category="foundry")
             self.assertEqual(len(r["members"]), 3)
             self.assertTrue(all(m["filing"]["available_at"] <= r["price_as_of"] for m in r["members"]))
@@ -184,7 +186,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
         async def check(session):
             tools = await session.list_tools()
             self.assertEqual({t.name for t in tools.tools}, {
-                "industry_chain", "market_events", "sector_timing",
+                "industry_chain", "market_events", "sector_timing", "capital_rotation",
                 "sector_connections", "market_quote", "market_directory", "business_market_graph", "sector_fund_flow", "sector_rotation", "cross_listing_returns", "rotation_replay",
                 "overview", "search_entities", "related_stocks", "read_source",
                 "price_history", "company_financials", "entity_relations", "quant_research",

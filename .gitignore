@@ -75,3 +75,6 @@ node_modules/
 /docs/presentation/generated/market.png
 *.zip
 *.webm
+
+# Local independent closing snapshots and update logs
+/data/daily/

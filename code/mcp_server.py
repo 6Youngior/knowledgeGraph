@@ -129,6 +129,13 @@ def industry_chain(symbol: str, as_of: str = "latest", depth: int = 2) -> dict:
 
 
 @mcp.tool()
+def capital_rotation(metric: str = "margin", category: str = "", window: int = 5, limit: int = 20) -> dict:
+    """按独立口径查 A 股主力 main、融资 margin、港股通持仓变动估值 south。category 可用行业名、业务名或 biz:ups，指定时返回成分及可用的时序统计。"""
+    from capital import rotation_report
+    return rotation_report(DATA_DIR,service.as_of,metric,category,window,limit)
+
+
+@mcp.tool()
 def sector_timing(category: str, as_of: str = "latest", limit: int = 10) -> dict:
     """对照资金净额与当日、次日、后五日的相关和分组表现。返回最近1至60个观测及同期领跑板块。"""
     if not 1 <= limit <= 60:

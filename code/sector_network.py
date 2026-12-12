@@ -23,33 +23,55 @@ def add_sector_layers(nodes, edges, sources, flows, calendar):
     for window in (1, 5, 20):
         days = calendar[-window:]
         eligible = {}
-        for symbol, series in flows["series"].items():
+        daily = {}
+        windows = flows.get("windows", {})
+        for symbol in sorted(flows["series"].keys() | windows.keys()):
             stock = "stock:"+symbol
-            if stock not in nodes or not all(d in series["net"] for d in days):
+            series = flows["series"].get(symbol, {})
+            if stock not in nodes:
                 continue
-            values = [series["net"][d] for d in days]
+            if all(d in series.get("net", {}) for d in days):
+                daily[symbol] = [series["net"][d] for d in days]
+            if symbol in windows and window in (1,5):
+                total = windows[symbol][0 if window==1 else 1]
+                url = "https://data.eastmoney.com/zjlx/"+symbol[:6]+".html"
+                provider = "东方财富"
+            elif symbol in daily:
+                total = sum(daily[symbol])
+                url, provider = series["url"], series.get("provider", "东方财富")
+            else:
+                continue
             target = f"flow{window}:{symbol}:{day}"
             sid = "src:"+target
             if target not in nodes:
-                sources[sid] = dict(id=sid, url=series["url"], title=f"{symbol} 东方财富主力净额")
+                sources[sid] = dict(id=sid, url=url, title=f"{symbol} {provider}主力净额")
                 nodes[target] = dict(id=target, label=f"{window}日主力净额", type="FundFlow",
-                                     properties=dict(start=days[0], end=day, cny=sum(values)))
+                                     properties=dict(start=days[0], end=day, cny=total))
                 edges.append(dict(id=f"{stock}->{target}", source=stock, target=target,
                                   type="HAS_FLOW", as_of=day, source_ids=[sid]))
             nodes[target]["properties"]["window"] = window
-            eligible[symbol] = values
+            eligible[symbol] = total
         for sector, members in membership.items():
             present = sorted(members.keys() & eligible.keys())
             if not present:
                 continue
-            by_symbol = {s: sum(eligible[s]) for s in present}
+            by_symbol = {s: eligible[s] for s in present}
             target = f"sector-flow:{sector}:{window}:{day}"
             props = dict(window=window, start=days[0], end=day, dates=days, members=len(members),
                          covered=len(present), missing=sorted(members.keys()-eligible.keys()),
                          net_cny=sum(by_symbol.values()), by_symbol_cny=by_symbol,
-                         daily_cny=[sum(eligible[s][i] for s in present) for i in range(window)])
+                         daily_cny=None)
+            if all(s in daily for s in present):
+                props["daily_cny"] = [sum(daily[s][i] for s in present) for i in range(window)]
+                props["rounding_cny"] = sum(props["daily_cny"]) - props["net_cny"]
+                for s in present:
+                    if "provider" in flows["series"][s]:
+                        ref = "daily:"+s
+                        sources[ref] = dict(id=ref, url=flows["series"][s]["url"],
+                                            title=flows["series"][s]["provider"]+"逐日分项")
+                        props.setdefault("daily_refs", []).append(ref)
             nodes[target] = dict(id=target, type="SectorFlow", label=f"{window}日已覆盖样本净额", properties=props)
-            refs = set()
+            refs = set(props.get("daily_refs", []))
             for s in present:
                 source = f"flow{window}:{s}:{day}"
                 evidence = ["src:"+source, *members[s]["source_ids"]]
@@ -80,6 +102,7 @@ def sector_network(view, category, window):
     day = graph["price_as_of"]
     flow = nodes.get(f"sector-flow:{sector}:{window}:{day}",{}).get("properties")
     if flow:
+        sources.update(flow.get("daily_refs", []))
         sources.update("src:flow"+str(window)+":"+s+":"+day for s in flow["by_symbol_cny"])
     members = {nodes[e["source"]]["properties"]["symbol"]: nodes[e["source"]]["label"]
                for e in graph["edges"] if e["type"]=="DISCLOSES_BUSINESS" and e["target"]==sector}

@@ -40,6 +40,9 @@ def market_graph(view: Rotation, category: str | None = None):
     nodes = {n["id"]: n for n in base["nodes"] if n["id"] in used}
     sources = {s["id"]: s for s in base["sources"] if s["id"] in cited}
     flows = json.loads((view.data/"flows.json").read_text("utf8"))
+    flows["series"].update(json.loads((view.data/"main_supplement.json").read_bytes()))
+    agg = json.loads((view.data/"capital_snapshot.json").read_bytes())
+    flows["windows"] = agg["main"] if day == agg["day"] else {}
     prices = json.loads((view.data/"rotation.json").read_text("utf8"))["series"]
     missing = []
 
@@ -76,12 +79,12 @@ def market_graph(view: Rotation, category: str | None = None):
                 continue
             source = flows["series"].get(s)
             days = view.days[-5:]
-            if not source or not all(d in source["net"] for d in days):
+            if s not in flows["windows"] and (not source or not all(d in source["net"] for d in days)):
                 missing.append([s, "flow5"])
     add_sector_layers(nodes, edges, sources, flows, view.days)
     if category is None:
         add_evidence(view,graph,nodes,edges,sources)
-    meta = dict(view.meta, scope="扩展财报图谱，资金流仅覆盖原研究池，空缺不补零")
+    meta = dict(view.meta, scope="扩展财报图谱，主力资金按窗口独立核验，空缺不补零")
     return dict(**meta, nodes=list(nodes.values()), edges=edges, sources=list(sources.values()),
                 missing=missing, without_evidence=base["unmapped_symbols"], flow_snapshot=flows["snapshot"],
                 basis="两地上市为静态映射。快照日A股用同花顺前复权，港股按各自交易日，资金流仅A股。财报按披露日回放。")

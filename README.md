@@ -82,6 +82,7 @@ python code/audit_industry_coverage.py --as-of 2026-11-12
 ```
 
 - [网页](site/) · [对话和工具](code/research_chat.py) · [FastAPI](code/app.py) · [归档数据](data/)
+- [光通信事件研究](docs/final/OPTICAL_EVENTS.md)：用财报拆分产业链角色，先冻结事前对照，再单独揭晓历史收益。
 - [五分钟现场路线](docs/final/WEB_DEMO.md) · [期末材料及离线复现](docs/final/)：技术报告、原始答卷、演示和实验重跑命令。课程现场为 2026-12-23，5 分钟 Demo + 3 分钟提问。
 - [设计说明](site/DESIGN.md) · [来源与授权](ATTRIBUTIONS.md)
 

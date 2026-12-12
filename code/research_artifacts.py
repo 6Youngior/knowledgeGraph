@@ -62,6 +62,15 @@ def views(name, args, data):
             yield table("逐窗结算 · 第 1 至 5 日收盘", [("signal", "信号日"), ("entry", "建仓日"), ("exit", "结算日"),
                         ("coverage", "股票数"), ("with_graph", "含图谱", "%"), ("price_only", "仅收盘价", "%"),
                         ("equal_weight", "同池等权", "%")], data["windows"], "独立历史模拟，非累计收益。")
+    elif name == "optical_event":
+        if "event" not in data:
+            if data["events"]:
+                yield table("光通信 · 研究日已公开的事件", [("event_date", "公开日"),
+                            ("title", "事件"), ("event_id", "案例编号")], data["events"], "本地案例档案")
+        else:
+            yield table("光通信 · 事件前最后一交易日可查的业务",
+                        [("company", "公司"), ("role_label", "有证据的业务")],
+                        data["companies"], "业务披露不能证明与该事件有订单或交易关系。")
     elif name == "event_path" and data["found"]:
         yield table(f"{data['model']} → {data['product']} → {data['name']} · 自 {data['available_at']} 可核验",
                     [("relation", "环节"), ("quote", "原文"), ("publisher", "来源"),

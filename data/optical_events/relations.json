@@ -1,0 +1,258 @@
+[
+  {
+    "source_id": "src:filing-a7159af452a9e47ac62f9e75",
+    "symbol": "300570.SZ",
+    "available_at": "2024-08-22",
+    "role": "unknown",
+    "evidence": [
+      {
+        "page": 9,
+        "quote": "光有源产品光模块、有源光缆等实现光电信号转换"
+      },
+      {
+        "page": 10,
+        "quote": "光模块、AOC及配套产品的研发也取得了一定进展并逐步打开市场"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-6ac43531094d085fd078eac7",
+    "symbol": "300394.SZ",
+    "available_at": "2024-08-23",
+    "role": "component",
+    "evidence": [
+      {
+        "page": 13,
+        "quote": "公司定位光器件整体解决方案提供商和先进光学封装制造服务商，专业从事高速光器件的研发、规模量产和销售业务。"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+    "symbol": "002281.SZ",
+    "available_at": "2024-08-24",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "公司主营业务为光电子器件、模块和子系统产品的研发、生产及销售。"
+      },
+      {
+        "page": 16,
+        "quote": "公司产品涵盖全系列光通信模块、无源光器件和模块"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-c748eafa16eef8bb5a3502d3",
+    "symbol": "300308.SZ",
+    "available_at": "2024-08-26",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "公司主营业务为高端光通信收发模块的研发、生产及销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-46ba24abe807ae9bcfe52060",
+    "symbol": "300502.SZ",
+    "available_at": "2024-08-29",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 9,
+        "quote": "公司业务主要涵盖全系列光通信应用的光模块，公司一直致力于高性能光模块的研发、生产和销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-814c8c41a20f0f5f2e7bbe9a",
+    "symbol": "688498.SH",
+    "available_at": "2024-08-30",
+    "role": "chip",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "公司聚焦于光芯片行业，主营业务为光芯片的研发、设计、生产与销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-e6025b022613cd1e1efd0cc4",
+    "symbol": "300308.SZ",
+    "available_at": "2025-08-27",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "公司主营业务为高端光通信收发模块的研发、生产及销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-a513c4e60068e006161e139e",
+    "symbol": "688498.SH",
+    "available_at": "2026-03-25",
+    "role": "chip",
+    "evidence": [
+      {
+        "page": 13,
+        "quote": "公司聚焦于光芯片行业，主营业务为光芯片的研发、设计、生产与销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-0290f380253dde79613d43a1",
+    "symbol": "300308.SZ",
+    "available_at": "2026-03-31",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 11,
+        "quote": "公司主营业务为高端光通信收发模块的研发、生产及销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-380dfdf72e08fdfe531a63f8",
+    "symbol": "300570.SZ",
+    "available_at": "2026-03-31",
+    "role": "unknown",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "产品涵盖各种光通信器件及其集成功能模块"
+      },
+      {
+        "page": 11,
+        "quote": "光模块、有源光缆"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-969e5142ee753b68e1f01c26",
+    "symbol": "300394.SZ",
+    "available_at": "2026-04-08",
+    "role": "component",
+    "evidence": [
+      {
+        "page": 16,
+        "quote": "公司主要产品包括光零组件、高速光器件等产品。"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-8363cd690d29f4d6f913339f",
+    "symbol": "002281.SZ",
+    "available_at": "2026-04-23",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "公司主营业务为光电子器件、模块和子系统的的研发、生产及销售。"
+      },
+      {
+        "page": 10,
+        "quote": "传输收发模块包括100G、400G速率的10km/40km/80km的光模块产品"
+      },
+      {
+        "page": 11,
+        "quote": "800G系列光模块主要包括800GVR8、800GDR8"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-3432905a431a8254c2274c21",
+    "symbol": "300502.SZ",
+    "available_at": "2026-04-24",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "业务主要涵盖全系列光通信应用的光模块的研发、生产和销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-5323a0839637da4b12baa2b8",
+    "symbol": "300570.SZ",
+    "available_at": "2026-08-15",
+    "role": "unknown",
+    "evidence": [
+      {
+        "page": 9,
+        "quote": "公司光器件产品以光无源产品为核心，兼具光有源产品布局"
+      },
+      {
+        "page": 10,
+        "quote": "光模块、有源光缆"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-6f508be2da82fb7b1728e2e6",
+    "symbol": "300394.SZ",
+    "available_at": "2026-08-19",
+    "role": "assembly",
+    "evidence": [
+      {
+        "page": 12,
+        "quote": "提供结合无源光器件、有源光器件和光模块代工服务的一站式光互连解决方案。"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-0e13c80bad21db3d4f5ff262",
+    "symbol": "002281.SZ",
+    "available_at": "2026-08-20",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 9,
+        "quote": "公司主营业务为光电子器件、模块产品的研发、生产及销售"
+      },
+      {
+        "page": 9,
+        "quote": "具备从核心器件到高速光模块的产品研发与供应能力"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-e0ecd7c365c65e90b1fa4b46",
+    "symbol": "300308.SZ",
+    "available_at": "2026-08-22",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 10,
+        "quote": "公司光模块产品可通过实现电信号与光信号的相互转换来传输海量数据"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-bc164fb2026947ef377e0f24",
+    "symbol": "300502.SZ",
+    "available_at": "2026-08-25",
+    "role": "module",
+    "evidence": [
+      {
+        "page": 9,
+        "quote": "业务主要涵盖全系列光通信应用的光模块的研发、生产和销售"
+      }
+    ]
+  },
+  {
+    "source_id": "src:filing-031f02dd786aa15008719492",
+    "symbol": "688498.SH",
+    "available_at": "2026-08-29",
+    "role": "chip",
+    "evidence": [
+      {
+        "page": 11,
+        "quote": "主营业务为半导体激光器芯片的研发、设计、生产与销售"
+      }
+    ]
+  }
+]

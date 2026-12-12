@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/desk.css">
   <link rel="stylesheet" href="/static/results.css">
+  <link rel="stylesheet" href="/static/optical.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -387,6 +388,42 @@
         <div id="event-data"></div>
       </section>
 
+      <section class="review-proof reveal" id="optical-events" aria-labelledby="optical-title">
+        <div class="opt-head">
+          <div>
+            <h3 id="optical-title">财报发布后，光模块公司的表现有何不同？</h3>
+            <p>选一期 Coherent 财报。先按公告前一个交易日能查到的材料区分业务，再看两组股票的涨跌。</p>
+          </div>
+          <div>
+            <label for="optical-event">公告日（北京时间）</label>
+            <select id="optical-event" aria-controls="optical-study" disabled></select>
+          </div>
+        </div>
+        <div id="optical-notice" role="status">正在读取公告…</div>
+        <button type="button" id="optical-retry" class="retry-read" hidden>重新读取</button>
+        <div id="optical-study" hidden>
+          <div id="optical-source"></div>
+          <div class="opt-spread">
+            <div>
+              <h4 id="optical-cutoff"></h4>
+              <div id="optical-files"></div>
+            </div>
+            <div>
+              <h4>配对依据 · 公告前 20 个交易日涨跌幅</h4>
+              <div id="optical-pairs"></div>
+              <p class="opt-note">按公告日后的首个交易日收盘价计入，5 个交易日后按收盘价结算。仅模拟收盘价变化，不保证实际可成交。</p>
+              <button type="button" class="button-primary" id="optical-reveal" aria-expanded="false" aria-controls="optical-outcome">揭晓五日表现</button>
+              <div id="optical-outcome" role="status" aria-atomic="true"></div>
+            </div>
+          </div>
+          <details id="optical-limits" hidden>
+            <summary>样本范围与限制</summary>
+            <div></div>
+          </details>
+        </div>
+        <p class="opt-note">同一家公司的少数几次公告，只能用来复盘。组间差异不能证明公告导致了涨跌，也不构成投资建议。</p>
+      </section>
+
       <section class="review-proof reveal" aria-labelledby="backtest-title">
         <h3 id="backtest-title">按同一规则买卖，扣掉费用还赚钱吗？</h3>
         <p>同一股票池，按同一交易规则比较。这里是扣费后的历史模拟，不是模型预测收益。</p>
@@ -550,6 +587,7 @@
   <script src="/static/results.js" defer></script>
   <script src="/static/research-chat.js" defer></script>
   <script src="/static/ledger.js" defer></script>
+  <script src="/static/optical.js" defer></script>
   <script src="/static/app.js" defer></script>
 </body>
 </html>

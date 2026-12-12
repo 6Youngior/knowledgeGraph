@@ -255,6 +255,21 @@ class WebResearchTests(unittest.TestCase):
         reveal.assert_not_called()
         predict.assert_not_called()
 
+    @patch("optical_archive.quant.measure", side_effect=AssertionError("not a model tool"))
+    def test_optical_event_tool_discovers_then_finds_filing_evidence(self, measure):
+        body = {"as_of": "2026-08-13", "messages": [{"role": "user",
+                "content": "Coherent 这次财报发布前，谁做光模块整件？请给财报证据。"}]}
+        self.responses = [call("optical_event"), call("optical_event", event_id="cohr-2026q4"),
+                          {"content": "测试桩：财报证明有整件业务，不能证明跟该事件有采购关系。"}]
+        response = self.client.post(CHAT, json=body)
+        self.assertEqual(response.status_code, 200, response.text)
+        payload = response.json()
+        self.assertEqual([t["name"] for t in payload["tools"]], ["optical_event", "optical_event"])
+        self.assertTrue(payload["evidence"])
+        self.assertTrue(all(e["available_at"] < body["as_of"] for e in payload["evidence"]))
+        self.assertNotIn("net_gap_pp", response.text)
+        measure.assert_not_called()
+
     def test_no_event_path_until_observed_or_when_one_link_is_missing(self):
         args = {"model": "DeepSeek-R1"}
         for day in ("2025-01-20", "2026-11-06"):

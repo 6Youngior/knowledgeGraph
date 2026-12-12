@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,7 +18,8 @@ from graph_store import GraphStore
 from extraction import ExtractionService
 from market import MarketData
 from research import ResearchService
-from research_chat import chat_router
+from research_chat import chat_router, local_request
+import optical_archive
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
@@ -180,6 +181,23 @@ def create_app(data_dir: Path | None = None, persist=True):
     def financial_reports(symbol: str, periods: int = Query(default=4, ge=1, le=8),
                           as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
         return FinancialResearch(store.data_dir / "finance", as_of).company_financials(symbol, periods)
+
+    def optical_ceiling(request: Request):
+        local_request(request)
+        now = datetime.now(CHINA).date()
+        return min(now, date.fromisoformat(os.getenv("FINGRAPH_AS_OF") or now.isoformat())).isoformat()
+
+    @application.get("/api/optical-events")
+    def optical_catalog(request: Request):
+        return {"events": optical_archive.catalog(store.data_dir, optical_ceiling(request))}
+
+    @application.get("/api/optical-events/{event_id}")
+    def optical_event(event_id: str, request: Request):
+        return optical_archive.detail(store.data_dir, event_id, optical_ceiling(request))
+
+    @application.get("/api/optical-events/{event_id}/outcome")
+    def optical_outcome(event_id: str, request: Request):
+        return optical_archive.outcome(store.data_dir, event_id, optical_ceiling(request))
 
     @application.get("/api/research")
     def research_overview():

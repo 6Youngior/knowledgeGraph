@@ -19,7 +19,7 @@ ARCHIVE = (
 ASSET = (
     "site/index.html", "site/style.css", "site/desk.css", "site/results.css",
     "site/ink.js", "site/desk.js", "site/results.js", "site/research-chat.js",
-    "site/ledger.js", "site/app.js",
+    "site/ledger.js", "site/app.js", "site/optical.js", "site/optical.css",
     "site/fonts/fraunces.woff2", "site/fonts/fraunces-italic.woff2",
     "site/fonts/research-serif-sc.woff2", "site/fonts/plex-mono.woff2",
 )
@@ -28,11 +28,11 @@ RESEARCH = (
     "data/final_graph/research_graph.json", "data/final_graph/peer_disclosures.json",
     "data/final_graph/industry_refresh.json", "data/final_forecast/filing_forecast_experiment.json",
     # Homepage ledger: event path, archived shadow study and the RAG audit with its inputs.
-    "data/knowledge_graph.json", "data/sources.json",
+    "data/knowledge_graph.json", "data/sources.json", "data/universe.json",
     "data/shadow_trial/frozen_model.json", "data/shadow_trial/public_signals.json",
     "data/shadow_trial/public_result.json", "data/final_benchmark/rag_pair_audit.json",
     "data/final_benchmark/workflow_results.json", "data/final_benchmark/tasks.json",
-    "data/final_benchmark/peer_financial_results.json", "data/corpus/documents.jsonl",
+    "data/final_benchmark/peer_financial_results.json", "data/corpus/documents.jsonl", "data/optical_events/events.json", "data/optical_events/relations.json",
 )
 
 

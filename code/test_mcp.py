@@ -100,6 +100,19 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 await session.initialize()
                 await callback(session)
 
+    async def test_optical_event_tool_reads_prior_session_only(self):
+        async def check(session):
+            result = await session.call_tool("optical_event_research",
+                                             {"as_of": "2026-08-13", "event_id": "cohr-2026q4"})
+            self.assertFalse(result.isError, result)
+            packet = tool_value(result)
+            self.assertEqual(packet["prior_session"], "2026-08-12")
+            self.assertTrue(packet["companies"])
+            self.assertNotIn("replay", packet)
+            invalid = await session.call_tool("optical_event_research", {"as_of": "2026-08-14"})
+            self.assertTrue(invalid.isError)
+        await self.exercise("2026-08-13", check)
+
     async def test_quant_result_is_hidden_until_its_available_date(self):
         temp, data = make_synthetic_data()
         self.addCleanup(temp.cleanup)
@@ -135,7 +148,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",
                 "search_historical_filings", "read_historical_filing", "historical_filing_financials",
                 "historical_peer_financial_review",
-                "historical_market_context", "historical_business_context", "stock_outlook",
+                "historical_market_context", "historical_business_context", "stock_outlook", "optical_event_research",
             })
             overview = tool_value(await session.call_tool("overview", {}))
             self.assertIn("knowledge", overview)

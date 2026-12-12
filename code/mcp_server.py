@@ -21,6 +21,7 @@ from historical_research import historical_peer_review as review_historical_peer
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
 from stock_research import StockResearch
+import optical_archive
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -271,6 +272,17 @@ def historical_business_context(as_of: str, symbols: list[str]) -> dict:
             "quote": edge["evidence"], "citation": citation,
         })
     return {"as_of": as_of, "relationships": relationships, "without_evidence": snapshot["unmapped_symbols"]}
+
+
+@mcp.tool()
+def optical_event_research(as_of: str, event_id: str = "") -> dict:
+    """查光通信案例、事前财报角色和以事前行情匹配的对照。没有填写 event_id 时列出可用案例。不返回事后收益。"""
+    cutoff = date.fromisoformat(as_of).isoformat()
+    if cutoff != as_of or cutoff > service.as_of:
+        raise ValueError("请提供当前研究时点或之前的日期，格式为 YYYY-MM-DD。")
+    if not event_id:
+        return {"events": optical_archive.catalog(DATA_DIR, cutoff)}
+    return optical_archive.detail(DATA_DIR, event_id, cutoff)
 
 
 @mcp.tool()

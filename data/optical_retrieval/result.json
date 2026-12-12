@@ -1,0 +1,218 @@
+{
+  "scope": "issuer-filtered PDF page retrieval, not role prediction or model QA",
+  "as_of": "2026-04-25",
+  "annual_pages": 1295,
+  "summary": [
+    {
+      "k": 1,
+      "pages_shown": 6,
+      "supported_pages": 4,
+      "insufficient_pages": 2,
+      "page_precision": 0.6667,
+      "covered_issuers": 4,
+      "unknown_issuers": 2,
+      "issuer_coverage": 0.6667,
+      "pages_until_support_or_cap": 6
+    },
+    {
+      "k": 2,
+      "pages_shown": 12,
+      "supported_pages": 9,
+      "insufficient_pages": 3,
+      "page_precision": 0.75,
+      "covered_issuers": 6,
+      "unknown_issuers": 0,
+      "issuer_coverage": 1.0,
+      "pages_until_support_or_cap": 8
+    },
+    {
+      "k": 3,
+      "pages_shown": 18,
+      "supported_pages": 15,
+      "insufficient_pages": 3,
+      "page_precision": 0.8333,
+      "covered_issuers": 6,
+      "unknown_issuers": 0,
+      "issuer_coverage": 1.0,
+      "pages_until_support_or_cap": 8
+    }
+  ],
+  "annual": [
+    {
+      "symbol": "002281.SZ",
+      "id": "src:filing-8363cd690d29f4d6f913339f",
+      "available_at": "2026-04-23",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-23/1225148212.PDF",
+      "pages": 167,
+      "top": [
+        {
+          "page": 10,
+          "role": "module",
+          "reason": "主营研产销及传输收发模块规格。另有器件产品。"
+        },
+        {
+          "page": 14,
+          "role": "unknown",
+          "reason": "产品覆盖和平台能力可见，但单页未把某一模块与销售、供货或客户采用明确对应。"
+        },
+        {
+          "page": 12,
+          "role": "module",
+          "reason": "公司数通光模块已量产，有客户认可和供应商份额。"
+        }
+      ]
+    },
+    {
+      "symbol": "300308.SZ",
+      "id": "src:filing-0290f380253dde79613d43a1",
+      "available_at": "2026-03-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225056459.PDF",
+      "pages": 229,
+      "top": [
+        {
+          "page": 33,
+          "role": "unknown",
+          "reason": "风险段有模块解决方案、量产能力和出口市场，但未明确说明哪类产品已由公司销售或交付。"
+        },
+        {
+          "page": 12,
+          "role": "module",
+          "reason": "自有光模块的订单生产、直销和客户合作。"
+        },
+        {
+          "page": 11,
+          "role": "module",
+          "reason": "主营收发模块的研产销，列出云客户产品。"
+        }
+      ]
+    },
+    {
+      "symbol": "300394.SZ",
+      "id": "src:filing-969e5142ee753b68e1f01c26",
+      "available_at": "2026-04-08",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225082705.PDF",
+      "pages": 265,
+      "top": [
+        {
+          "page": 26,
+          "role": "component",
+          "reason": "按产品列示无源、有源光器件营业收入。"
+        },
+        {
+          "page": 129,
+          "role": "component",
+          "reason": "收入审计事项说明有源和无源光器件产品及销售确认。"
+        },
+        {
+          "page": 155,
+          "role": "component",
+          "reason": "高速光器件量产及销售；先进封装业务本身不证明模块代工。"
+        }
+      ]
+    },
+    {
+      "symbol": "300502.SZ",
+      "id": "src:filing-3432905a431a8254c2274c21",
+      "available_at": "2026-04-24",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-24/1225172598.PDF",
+      "pages": 170,
+      "top": [
+        {
+          "page": 11,
+          "role": "unknown",
+          "reason": "器件列为采购的原材料；另有销售流程和跨页规格表，但未明确把光模块与本公司销售对应。"
+        },
+        {
+          "page": 10,
+          "role": "module",
+          "reason": "明确光模块研产销及客户使用场景。"
+        },
+        {
+          "page": 89,
+          "role": "module",
+          "reason": "主要经营活动明确为光模块研产销。"
+        }
+      ]
+    },
+    {
+      "symbol": "300570.SZ",
+      "id": "src:filing-380dfdf72e08fdfe531a63f8",
+      "available_at": "2026-03-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225061015.PDF",
+      "pages": 225,
+      "top": [
+        {
+          "page": 12,
+          "role": "component",
+          "reason": "连接器等无源器件有市场份额及应用，并介绍直销模式。"
+        },
+        {
+          "page": 10,
+          "role": "component",
+          "reason": "主营制造销售含光通信器件，下列连接器等产品。不能据此排除其他模块业务。"
+        },
+        {
+          "page": 15,
+          "role": "component",
+          "reason": "光器件产品收入及北美销售；大类收入不能拆成独立光模块销售额。"
+        }
+      ]
+    },
+    {
+      "symbol": "688498.SH",
+      "id": "src:filing-a513c4e60068e006161e139e",
+      "available_at": "2026-03-25",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-25/1225028582.PDF",
+      "pages": 239,
+      "top": [
+        {
+          "page": 13,
+          "role": "chip",
+          "reason": "光芯片研产销，列出激光器产品。"
+        },
+        {
+          "page": 14,
+          "role": "chip",
+          "reason": "明确向客户销售激光器芯片，也可封装后销售。"
+        },
+        {
+          "page": 18,
+          "role": "chip",
+          "reason": "CW 激光器芯片批量出货，光模块是下游需求。"
+        }
+      ]
+    }
+  ],
+  "post_hoc_assembly_probe_excluded_from_summary": [
+    {
+      "symbol": "300394.SZ",
+      "id": "src:filing-969e5142ee753b68e1f01c26",
+      "available_at": "2026-04-08",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-08/1225082705.PDF",
+      "pages": 265,
+      "broad_top": [
+        26,
+        129,
+        155
+      ],
+      "assembly_mentions": []
+    },
+    {
+      "symbol": "300394.SZ",
+      "id": "src:filing-6f508be2da82fb7b1728e2e6",
+      "available_at": "2026-08-19",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-19/1225480328.PDF",
+      "pages": 185,
+      "broad_top": [
+        74,
+        35,
+        22
+      ],
+      "assembly_mentions": [
+        12,
+        13,
+        20
+      ]
+    }
+  ]
+}

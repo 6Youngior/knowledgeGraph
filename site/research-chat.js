@@ -15,6 +15,26 @@
     {date:"2026-08-24", label:"哪些公司在做光模块？",
       question:"样本里哪些公司已经披露了光模块业务？请列出同行和财报页码，区分整件产品、整件代工和只提供零部件的公司。没有证据的地方留空。"}
   ];
+  // The first two model examples differ from the offline shortcuts. Match verbatim only:
+  // never infer a company, date or business from free text or a follow-up.
+  const localExamples=[
+    {label:"本地查寒武纪五日曲线",tool:"compare_forecast",args:{stocks:["688256.SH"],include_path:true}},
+    {label:"本地查光模块同行与出处",tool:"peer_evidence",args:{business:"光模块"}},
+    {label:"本地查扣费回测",tool:"backtest",args:{}},
+    {label:"本地查芯片同行排名",tool:"screen_forecast",args:{business:"AI 加速芯片"}}
+  ];
+  function rescue(req) {
+    const as_of=req.body.as_of;
+    const index=prompts.findIndex((item,i)=>
+      (examples[i]?.question ?? item.dataset.chatQuestion)===req.label &&
+      (examples[i]?.date ?? item.dataset.chatDate)===as_of);
+    const local=localExamples[index];
+    if (!local) return;
+    return button("local-rescue",local.label,()=>run({
+      inspect:true,sideLookup:true,label:local.label+" · "+as_of,
+      body:{as_of,tool:local.tool,arguments:local.args}
+    }));
+  }
   const original = prompts.map(b=>b.lastChild.textContent);
   const toolNames = Object.fromEntries([...choice.options].map(opt=>[opt.value,opt.textContent]));
   const lookup = name => Object.hasOwn(toolNames,name) ? toolNames[name] : "研究工具";
@@ -52,7 +72,7 @@
     toggle.hidden=!live;
     toggle.disabled=working;
     toggle.textContent=offline?"切回对话":"直接查证";
-    transcript.querySelectorAll(".compare-leaders").forEach(b=>b.disabled=working);
+    transcript.querySelectorAll(".compare-leaders,.local-rescue").forEach(b=>b.disabled=working);
     choice.disabled=working;
     edit.disabled=working;
     edit.hidden=!offline || noArgs.includes(tool);
@@ -201,6 +221,11 @@
     if (tool==="business_graph" && Array.isArray(data?.common_business) && data.common_business.length &&
         data.common_business.every(x=>typeof x==="string")) return "共同披露的业务："+data.common_business.join("、")+"。";
     if (["compare_forecast","shadow_signal","screen_forecast"].includes(tool) && Array.isArray(data?.rows)) {
+      if (tool==="compare_forecast" && data.rows.length) {
+        const pairs=data.rows.filter(r=>typeof r?.name==="string").map(r=>
+          r.name+"：图谱与量价 "+pct(r.graph_5d_pct)+"，仅量价 "+pct(r.price_volume_5d_pct));
+        if (pairs.length) return "归档模拟 · 第五日累计预测（非涨跌概率）\n"+pairs.join("\n");
+      }
       const parts=data.rows.filter(r=>Number.isFinite(r?.graph_5d_pct)&&typeof r.name==="string")
         .map(r=>r.name+" "+pct(r.graph_5d_pct));
       if (tool==="screen_forecast" && parts.length) return data.business+" · 第五日累计预测从高到低："+parts.join("、")+"。";
@@ -218,7 +243,7 @@
     if (view.artifacts.length) return view.artifacts.map(x=>x.title).join("；")+"。";
     return view.entries.length ? "找到 "+view.entries.length+" 条原文。" : "这个研究日没有匹配的查证结果。";
   }
-  function compareLeaders(payload,asOf) {
+  function compareLeaders(payload,asOf,sideLookup) {
     const {data,research_context:ctx}=payload;
     if (payload.as_of!==asOf || data?.as_of!==asOf || ctx?.as_of!==asOf ||
         !data.forecast_available || !Array.isArray(data.rows) || data.rows.length<2 || !Array.isArray(ctx.stocks)) return;
@@ -230,7 +255,7 @@
     // Keep the displayed order, including ties. Do not change the user's tool settings or draft.
     const stocks=pair.map(r=>r.symbol);
     return button("compare-leaders","本地对比前两家五日曲线",()=>run({
-      inspect:true,focusChart:true,label:"本地五日预测对比 · "+names(stocks)+" · "+asOf,
+      inspect:true,sideLookup,focusChart:true,label:"本地五日预测对比 · "+names(stocks)+" · "+asOf,
       body:{as_of:asOf,tool:"compare_forecast",arguments:{stocks,include_path:true}}
     }));
   }
@@ -267,7 +292,7 @@
         focusFolio();
       });
       if (req.inspect && !partial && req.body.tool==="screen_forecast") {
-        const compare=compareLeaders(payload,req.body.as_of);
+        const compare=compareLeaders(payload,req.body.as_of,req.sideLookup);
         if (compare) actions.append(compare);
       }
       actions.append(openButton);
@@ -333,10 +358,11 @@
         history=[...req.body.messages,{role:"assistant",content:data.answer.slice(0,5900)}];
       }
       // A side lookup must not change which companies a pending question refers to.
-      if ((!req.inspect || !question.value.trim()) && data.research_context?.as_of===req.body.as_of) {
+      if (!req.sideLookup && (!req.inspect || !question.value.trim()) && data.research_context?.as_of===req.body.as_of) {
         context=data.research_context;
       }
-      feedback.textContent=req.inspect ? "查证完成。可切换工具或修改研究对象。" : "按相同研究日追问。切换日期会清空当前对话。";
+      feedback.textContent=req.sideLookup && !offline ? "已读取本地档案，未调用模型。对话仍保留原上下文。" :
+        req.inspect ? "查证完成。可切换工具或修改研究对象。" : "按相同研究日追问。切换日期会清空当前对话。";
     } catch (error) {
       if (!req.inspect) question.value=req.label;
       const warning=controller.signal.aborted ? (controller.signal.reason==="timeout"?"请求等待超时。":"已停止等待。") :
@@ -350,7 +376,12 @@
           form.requestSubmit();
         } else run(req);
       });
-      row.append(retry); moveTo(row);
+      const local=!req.inspect && rescue(req);
+      if (local) {
+        const actions=el("div","turn-actions");
+        actions.append(local,retry); row.append(actions);
+      } else row.append(retry);
+      moveTo(row);
       feedback.textContent=req.inspect?"可调整参数后再查证。":"问题已保留，未写入模型对话历史。";
     } finally {
       clearInterval(interval); clearTimeout(timer); working.remove();

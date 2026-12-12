@@ -311,6 +311,7 @@ def check(browser, base, width, height, out):
     ask.fill("画出刚才两家的曲线。")
     ask.press("Enter")
     expect(at(".failure").last).to_contain_text("限流")
+    expect(at(".local-rescue")).to_have_count(0)
     at("#change-mode").click()
     at("#tool-choice").select_option("screen_forecast")
     at("#edit-args").click()
@@ -336,6 +337,47 @@ def check(browser, base, width, height, out):
     at("#chat-as-of").dispatch_event("change")
     expect(at(".assistant")).to_have_count(0)
     fits(page)
+    # A failed live example must not be confused with the different offline 01/02 presets.
+    failure = 429
+    at("#chat-clear").click()
+    at("[data-chat-question]").first.click()
+    at("#chat-as-of").fill("2026-10-19")
+    at("#chat-as-of").blur()
+    ask.press("Enter")
+    expect(at(".failure")).to_contain_text("限流")
+    expect(at(".local-rescue")).to_have_count(0)
+    for index, date, tool, args in (
+        (0, "2026-10-12", "compare_forecast", {"stocks": ["688256.SH"], "include_path": True}),
+        (1, "2026-08-24", "peer_evidence", {"business": "光模块"}),
+        (2, "2026-11-12", "backtest", {}),
+        (3, "2026-10-12", "screen_forecast", {"business": "AI 加速芯片"}),
+    ):
+        at("#chat-clear").click()
+        at("[data-chat-question]").nth(index).click()
+        draft = ask.input_value()
+        ask.press("Enter")
+        expect(at(".failure")).to_contain_text("限流")
+        count = len(requests)
+        fits(page)
+        with page.expect_response("**/api/research/chat/inspect") as local:
+            at(".local-rescue").click()
+        assert local.value.ok and local.value.request.post_data_json == {
+            "as_of": date, "tool": tool, "arguments": args}
+        expect(at(".assistant")).to_contain_text("离线查证")
+        expect(at("#chat-send")).to_be_visible()
+        if index == 0:
+            expect(at(".assistant")).to_contain_text("寒武纪")
+            expect(at(".assistant")).to_contain_text("图谱与量价 +0.58%")
+            expect(at(".assistant")).to_contain_text("仅量价 +0.40%")
+            expect(at("#tool-folio .ink-chart svg path[stroke]")).to_have_count(2)
+        if index == 3:
+            compare_leaders(local.value.json())
+        expect(ask).to_have_value(draft)
+        assert len(requests) == count
+        at(".retry-request").click()
+        expect(at(".failure")).to_have_count(2)
+        assert requests[-1] == requests[-2]
+        fits(page)
     assert outcomes == ["/api/forecast/2026-10-12/outcome"], outcomes
     assert not errors and not unexpected, (errors, unexpected)
     if out:

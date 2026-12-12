@@ -25,7 +25,7 @@ FinGragh Agent 的课程项目网页展示端：静态叙事 + 本地归档回�
 | `index.html` | 页面结构：Hero、Problem、Method、Evidence、Replay、Reproduce |
 | `style.css` | 暖纸/墨线/红笔视觉系统与响应式 |
 | `app.js` | 回放案例、预测/实际 SVG 图、候选与同行证据切换 |
-| `img/` | 真实工作台截图 |
+| `img/` | 真实工作台截图、FinGragh 金色像素字标 |
 | `fonts/` | Fraunces、Research Serif、IBM Plex Mono |
 | `licenses/` | 字体 OFL 许可证 |
 | `DESIGN.md` | 视觉方向、结构、交互与数据口径 |

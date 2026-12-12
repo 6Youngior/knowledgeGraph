@@ -22,7 +22,10 @@ class ShowcaseTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.headers.get("content-type", ""))
         html = response.text
-        self.assertIn("<h1>FinGragh <em>Agent</em></h1>", html)
+        self.assertIn('class="hero-lockup"', html)
+        self.assertIn('src="/static/img/fingragh-pixel.svg"', html)
+        self.assertIn('alt="FinGragh"', html)
+        self.assertIn("<em>Agent</em>", html)
         self.assertIn("FinGragh Agent", html)
         self.assertNotIn("Paper Trail", html)
         self.assertIn("从财报证据到五日预测", html)

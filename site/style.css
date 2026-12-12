@@ -201,6 +201,31 @@ body.dark-topbar .workbench-link:hover { background: var(--red); border-color: v
   letter-spacing: -.072em;
   text-wrap: balance;
 }
+.hero-lockup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: clamp(10px, 1.4vw, 18px);
+}
+.pixel-plaque {
+  position: relative;
+  display: inline-block;
+  padding: clamp(10px, 1.2vw, 14px);
+  border: 1px solid #635536;
+  background: #171612;
+}
+.pixel-plaque::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(205, 166, 92, .24);
+  pointer-events: none;
+}
+.pixel-plaque img {
+  display: block;
+  height: clamp(40px, 5.2vw, 76px);
+  width: auto;
+}
 .hero h1 em { color: var(--red); font-style: italic; font-weight: 400; }
 .hero-cn {
   margin: 14px 0 20px;
@@ -1125,6 +1150,9 @@ tr.is-best td { color: var(--teal); font-weight: 500; }
   .workbench-link { min-height: 31px; padding: 0 9px; font-size: 11px; }
   .hero { padding-top: 44px; padding-bottom: 36px; }
   .hero h1 { font-size: clamp(52px, 15vw, 82px); }
+  .hero-lockup { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .pixel-plaque { width: 100%; padding: 10px; }
+  .pixel-plaque img { width: 100%; height: auto; max-height: 56px; }
   .hero-cn { font-size: 15px; letter-spacing: .1em; }
   .lede { font-size: 16px; }
   .hero-visual { margin-top: 26px; }

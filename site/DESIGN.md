@@ -22,7 +22,7 @@ Pi 仍是 Agent 后端；网页是课程展示的主入口。终端可以保留�
 - **红笔**：`#9e3c2c`，只用于提问、证据标记、主按钮和关键判断。
 - **预测色**：赭黄 `#a26a33` / `#efd083`，只用于模型预测与预测窗口。
 - **实际色**：鼠尾草绿 `#427362` / 薄荷 `#9dcdbd`，只用于原文证据、实际走势与已揭晓状态。
-- **字体**：英文标题与数字用 Fraunces（含斜体）；中文正文与标题用 Research Serif / Noto Serif SC / 思源宋体 / SimSun；标签和数据用 IBM Plex Mono / Consolas；按钮和导航用 Arial / 微软雅黑。
+- **字体**：`FinGragh` 使用 README 品牌封面里的金色像素字标（`#cda65c`，`site/img/fingragh-pixel.svg`）；`Agent`、章节标题与数字用 Fraunces（含斜体）；中文正文与标题用 Research Serif / Noto Serif SC / 思源宋体 / SimSun；标签和数据用 IBM Plex Mono / Consolas；按钮和导航用 Arial / 微软雅黑。
 - **边框**：1px 墨色或暖灰细线，2–3px 圆角；不使用阴影、玻璃拟态、渐变和嵌套卡片。
 - **节奏**：大部分是纸色叙事；回放区整段翻成近黑，像把研究记录放上灯箱。这是全页唯一的强对比。
 
@@ -31,7 +31,7 @@ Pi 仍是 Agent 后端；网页是课程展示的主入口。终端可以保留�
 ```text
 Topbar
 Hero
-  FinGragh Agent（英文衬线主标题）
+  FinGragh 金色像素字标 + Agent（英文衬线斜体）
   从财报证据到五日预测（中文副标题）
   任务 / 方法 / 结论 三栏
   提问卡 + 真实工作台截图 + 财报证据卡

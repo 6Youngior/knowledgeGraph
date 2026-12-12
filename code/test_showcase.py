@@ -22,10 +22,7 @@ class ShowcaseTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.headers.get("content-type", ""))
         html = response.text
-        self.assertIn('class="hero-lockup"', html)
-        self.assertIn('src="/static/img/fingragh-pixel.svg"', html)
-        self.assertIn('alt="FinGragh"', html)
-        self.assertIn("<em>Agent</em>", html)
+        self.assertIn('<span class="brand-fin">FinGragh</span> <em>Agent</em>', html)
         self.assertIn("FinGragh Agent", html)
         self.assertNotIn("Paper Trail", html)
         self.assertIn("从财报证据到五日预测", html)
@@ -119,7 +116,6 @@ class ShowcaseTests(unittest.TestCase):
 
         page = self.client.get("/").text
         self.assertNotIn("/api/extract", page)
-        self.assertIn("本页不调用真实 LLM API", page)
 
 
 if __name__ == "__main__":

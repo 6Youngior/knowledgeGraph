@@ -48,9 +48,8 @@ def main() -> int:
             timeout=30000,
         )
         assert "FinGragh Agent" in page.title()
-        assert page.locator("h1 img[alt='FinGragh']").count() == 1
         heading = page.locator("h1").inner_text()
-        assert "Agent" in heading, heading
+        assert "FinGragh" in heading and "Agent" in heading, heading
         assert page.locator("#stock-symbol").inner_text() == "300499.SZ"
         assert page.locator("#predicted-value").inner_text() != "—"
         assert page.locator("#chart svg path.forecast-line").count() == 1

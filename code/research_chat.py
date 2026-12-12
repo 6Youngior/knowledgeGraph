@@ -23,7 +23,7 @@ from final_graph import EVIDENCE_DAYS, GraphHistory
 from forecast_replay import ForecastReplay
 from historical_research import historical_peer_financial_review, historical_peer_review
 from llm_budget import TokenBudget
-from research_tools import CHINA
+from research_tools import CHINA, ResearchTools
 from research_artifacts import views, warnings
 from research_supplements import supplement
 from research_trends import filing_trend
@@ -106,6 +106,8 @@ TOOLS = [
     tool("business_graph", "按简称或代码核查公司共同业务、各自业务及逐页证据；无须预测日期。", stocks=STOCKS),
     tool("shadow_signal", "按指定证券查研究日收盘后独立影子模型的五日估计。非原模型，不查结算。", stocks=STOCKS),
     tool("shadow_review", "独立影子实验截至研究日已结算的重叠窗口、待结算数和成交风险，不与原回测拼接。"),
+    tool("event_path", "仅核实 DeepSeek-R1 发布与样本内产品适配的历史证据路径；不估计收益。",
+         model={"type": "string", "enum": ["DeepSeek-R1"]}),
     tool("screen_forecast", "在一个细分业务内筛选并排序，按五日归档预测列出同行与财报依据；无须指定股票。",
          business={"type": "string"}, optional=("top_n",),
          top_n={"type": "integer", "minimum": 1, "maximum": 6, "default": 3}),
@@ -179,6 +181,9 @@ class ResearchTurn:
         if name in {"benchmark", "backtest", "research_scope", "shadow_review"}:
             return
         # Use canonical names and the same order as the rendered result where available.
+        if name == "event_path":
+            self.context = {"as_of": self.cutoff, "stocks": [data["symbol"]] if data["found"] else []}
+            return
         if name == "peer_financials":
             stocks = [r["symbol"] for r in data["ranked"] + data["without_financials"]]
         elif name == "peer_evidence":
@@ -340,6 +345,51 @@ class ResearchTurn:
             rows.append(coverage_row(period + " 营收及归母净利润", periods[period]))
         return rows
 
+    def event_path(self, model):
+        """Join one dated MCP event path to a verified filing, never to realized prices."""
+        if not isinstance(model, str) or model.casefold().replace("-", "").replace(" ", "") != "deepseekr1":
+            raise ValueError("仅支持 DeepSeek-R1 发布案例")
+        service = ResearchTools(self.data_dir, self.cutoff)
+        case = service.related_stocks("event:deepseek-r1-release")
+        unavailable = {"as_of": self.cutoff, "found": False, "rows": [],
+                       "basis": "截至研究日，样本内没有可逐条核实的完整适配路径，不推断公司或收益。"}
+        types = ["RELEASED_MODEL", "SUPPORTS_MODEL", "PRODUCES", "LISTED_AS"]
+        paths = [(stock["symbol"], p) for stock in case["stocks"] if stock["symbol"] in self.graph.companies
+                 for p in stock["paths"] if [e["type"] for e in p["edges"]] == types and len(p["nodes"]) == 5]
+        if len(paths) != 1:
+            return unavailable
+        symbol, path = paths[0]
+        filing = self.graph.business_evidence(self.cutoff, "ai-chip", [symbol]).get(symbol)
+        if not filing or "DCU" not in filing["quote"]:
+            return unavailable
+        # The MCP product edge has a media quote and a filing reference. Use the actual
+        # report excerpt for the latter; never attribute the adaptation claim to the report.
+        rows = []
+        for edge, label in zip(path["edges"], ("发布", "适配报道", "公司产品", "证券代码")):
+            source = next((s for s in edge["sources"] if label != "公司产品" or s["url"] == filing["url"]), None)
+            if not source:
+                return unavailable
+            doc = service.read_source(source["id"])
+            if (not doc["found"] or not doc["published_at"] or not doc["available_at"]
+                    or not doc["published_at"] <= doc["available_at"] <= self.cutoff
+                    or urlsplit(doc["url"]).scheme != "https"):
+                return unavailable
+            quote = filing["quote"] if label == "公司产品" else edge["evidence"]
+            if not quote or "".join(quote.split()) not in "".join(doc["text"].split()):
+                return unavailable
+            if label == "适配报道":
+                quote = next((s.strip() for s in doc["text"].split("。") if quote in s and "R1" in s and "DCU" in s), "")
+                if not quote or len(quote) > 300:
+                    return unavailable
+            row = {k: doc[k] for k in ("title", "publisher", "published_at", "available_at", "url")}
+            rows.append({**row, "relation": label, "quote": quote})
+        self.cite(symbol, filing)
+        return {"as_of": self.cutoff, "found": True, "symbol": symbol, "name": self.graph.companies[symbol]["name"],
+                "model": path["nodes"][1]["label"], "product": path["nodes"][2]["label"], "rows": rows,
+                "available_at": max(r["available_at"] for r in rows),
+                "basis": f"固定样本内的单个历史案例。发布日与网页正文可核验日不同。适配由报道支持；中报第{filing['page']}页只核实产品归属。"
+                         "不能据此断言获得订单、利润增长或股价受益，不计算事件收益。"}
+
     def screen_forecast(self, business, top_n):
         """Rank a dated leaf category, not a text match or a truncated list of graph neighbors."""
         if type(top_n) is not int or not 1 <= top_n <= 6:
@@ -415,6 +465,8 @@ class ResearchTurn:
                     "evidence_days": EVIDENCE_DAYS, "businesses": groups, "forecast_days": len(dates),
                     "recent_shadow_dates": research_shadow.visible_dates(self.cutoff)[-5:],
                     "forecast_available": self.cutoff in dates, "recent_visible_dates": dates[-5:]}
+        if name == "event_path":
+            return self.event_path(args["model"])
         if name == "shadow_review":
             return research_shadow.review(self.data_dir, self.cutoff)
         if name == "backtest":
@@ -507,6 +559,8 @@ class ResearchTurn:
             "五日预测为当日收盘归档模拟，不是实时预测或涨跌概率。并列给出图谱模型与量价模型，说明排名分歧。"
             "用户要画原模型预测图或逐日预测时，调用 compare_forecast 并传 include_path=true。"
             "path_pct 为各交易日相对研究日收盘的累计预测涨跌幅（%），不是单日收益或已实现行情。"
+            "仅 DeepSeek-R1 发布案例用 event_path，先核实完整路径，区分发布日与正文可查日。"
+            "只答已查证的适配关系，区分报道和财报；未找到不得猜测公司。不推断订单、受益或事件回报。"
             "按细分业务筛选、排名或问哪些公司值得关注时，调用 screen_forecast，无需用户给代码。"
             "说明样本覆盖、排名和并列，财报只解释入选业务；没有该日预测时不得换日或拟造排序。"
             "不提供买卖指令。业务含糊先查 research_scope。"

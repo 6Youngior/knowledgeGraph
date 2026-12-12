@@ -88,6 +88,22 @@ def check(browser, base, width, height, out):
     fits(page)
     expect(at("#rag-data tbody tr")).to_have_count(3)
     expect(at("#rag-data")).to_contain_text("11 / 12")
+    expect(at("#event-proof")).to_contain_text("2025-01-20")
+    expect(at("#event-proof")).to_contain_text("2026-11-07")
+    expect(at("#event-data details")).to_have_count(4)
+    at("#event-data summary").nth(1).press("Enter")
+    expect(at("#event-data details").nth(1)).to_contain_text("R1 模型与海光 DCU")
+    expect(at("#event-data a").nth(1)).to_have_attribute("href", "https://www.ithome.com/0/828/487.htm")
+    fits(page)
+    for before in ("2026-11-06", "2025-01-20"):
+        at("#event-date").select_option(before)
+        expect(at("#event-proof")).to_contain_text("还不能")
+        expect(at("#event-data a")).to_have_count(0)
+        expect(at("#event-case")).not_to_contain_text("海光")
+        expect(at("#chat-as-of")).to_have_value("2026-10-12")
+    at("#event-date").select_option("2026-11-07")
+    expect(at("#event-data details")).to_have_count(4)
+    expect(at("#event-proof")).to_contain_text("688041.SH")
     expect(at("#shadow-data")).to_contain_text("4.70%")
     at("#shadow-date").select_option("2026-11-19")
     expect(at("#shadow-proof")).to_contain_text("0 期已结算")
@@ -179,6 +195,7 @@ def check(browser, base, width, height, out):
     fits(page)
     at("#chat-as-of").fill("2026-12-11")
     at("#chat-as-of").blur()
+    assert inspect("event_path")["data"]["found"]
     assert inspect("shadow_signal")["data"]["rows"]
     assert inspect("shadow_review")["data"]["summary"]["scored"] == 16
     assert not requests and not unexpected, unexpected

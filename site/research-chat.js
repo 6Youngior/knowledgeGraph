@@ -19,7 +19,7 @@
   const toolNames = Object.fromEntries([...choice.options].map(opt=>[opt.value,opt.textContent]));
   const lookup = name => Object.hasOwn(toolNames,name) ? toolNames[name] : "研究工具";
   const stockTools=["business_graph","compare_forecast","market_history","filing_metrics","filing_trend","shadow_signal"];
-  const noArgs=["benchmark","backtest","research_scope","shadow_review"];
+  const noArgs=["benchmark","backtest","research_scope","shadow_review","event_path"];
   let currentDay=day.value, companies=[], businesses=[], selected=[], history=[], context, running;
   let business="", period="", days=20, daily=false, live=false, ready=false, offline=true;
   const names=stocks=>stocks.map(symbol=>companies.find(c=>c.symbol===symbol)?.name || symbol).join("、");
@@ -167,6 +167,7 @@
     dialog.close(); sync(); submit.focus();
   };
   function argumentsFor(tool) {
+    if (tool==="event_path") return {model:"DeepSeek-R1"};
     if (stockTools.includes(tool)) {
       if (!selected.length || selected.length>limitFor(tool)) return null;
       if (tool==="filing_trend") return period && period<=day.value ? {stocks:selected,period_end:period} : null;
@@ -193,6 +194,9 @@
   }
   function overview(payload,view,tool) {
     const data=payload.data;
+    if (tool==="event_path") return data?.found===true && Array.isArray(data.rows) && data.rows.length===4 ?
+      "DeepSeek-R1 于 "+data.rows[0].published_at+" 发布。本地档案从 "+data.available_at+" 起能核实 "+data.product+" 的适配报道和产品归属。技术适配不能证明订单或股价受益。" :
+      "截至研究日，现有档案不足以核实完整的适配关系。";
     if (tool==="business_graph" && Array.isArray(data?.common_business) && data.common_business.length &&
         data.common_business.every(x=>typeof x==="string")) return "共同披露的业务："+data.common_business.join("、")+"。";
     if (["compare_forecast","shadow_signal","screen_forecast"].includes(tool) && Array.isArray(data?.rows)) {

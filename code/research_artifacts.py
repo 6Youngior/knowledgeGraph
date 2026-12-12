@@ -62,6 +62,11 @@ def views(name, args, data):
             yield table("逐窗结算 · 第 1 至 5 日收盘", [("signal", "信号日"), ("entry", "建仓日"), ("exit", "结算日"),
                         ("coverage", "股票数"), ("with_graph", "含图谱", "%"), ("price_only", "仅收盘价", "%"),
                         ("equal_weight", "同池等权", "%")], data["windows"], "独立历史模拟，非累计收益。")
+    elif name == "event_path" and data["found"]:
+        yield table(f"{data['model']} → {data['product']} → {data['name']} · 自 {data['available_at']} 可核验",
+                    [("relation", "环节"), ("quote", "原文"), ("publisher", "来源"),
+                     ("published_at", "发布日"), ("available_at", "正文可查日"), ("url", "原文链接")],
+                    data["rows"], data["basis"])
     elif name == "screen_forecast":
         rows = data["rows"]
         label = f"{data['business']} · 同业 {data['eligible_count']} 家，双模型覆盖 {data['covered_count']} 家"
@@ -252,6 +257,8 @@ def warnings(name, data):
             yield data["audit_error"]
         if audit := data.get("audit"):
             yield from audit["limitations"]
+    if name == "event_path" and not data["found"]:
+        yield data["basis"]
     if name == "screen_forecast":
         if not data["eligible_count"]:
             yield "固定样本内暂无该业务的可见财报证据，未作排名。"

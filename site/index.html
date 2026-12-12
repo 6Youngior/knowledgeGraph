@@ -107,6 +107,7 @@
                 <option value="business_graph">业务图谱与原文</option>
                 <option value="compare_forecast">五日预测</option>
                 <option value="screen_forecast">业务内五日排序</option>
+                <option value="event_path">DeepSeek-R1 适配查证</option>
                 <option value="market_history">历史走势与回撤</option>
                 <option value="filing_metrics">财报指标</option>
                 <option value="filing_trend">同口径同比</option>
@@ -366,6 +367,23 @@
           <blockquote id="evidence-cutoff-quote" hidden></blockquote>
         </div>
         <p class="figure-note">当天没有连线，说明当时可见的财报不足以确认这项业务。这里回放的是补录后的图谱，补录内容也只能从原报告披露日开始使用。</p>
+      </section>
+
+      <section class="review-proof reveal proof-spread" id="event-case" aria-labelledby="event-title">
+        <div>
+          <h3 id="event-title">DeepSeek-R1 适配了谁的芯片？</h3>
+          <p>把模型、产品和上市公司连起来，需要几份材料？试着把研究日拨回去。新闻发布时，本地档案里未必已有正文。</p>
+          <div class="week-caption">
+            <label for="event-date">研究日</label>
+            <select id="event-date" aria-controls="event-data">
+              <option>2025-01-20</option>
+              <option>2026-11-06</option>
+              <option selected>2026-11-07</option>
+            </select>
+          </div>
+          <p id="event-proof" role="status">正在核对归档…</p>
+        </div>
+        <div id="event-data"></div>
       </section>
 
       <section class="review-proof reveal" aria-labelledby="backtest-title">

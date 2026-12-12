@@ -1,0 +1,75 @@
+{
+  "schema": "fingragh-f02-fixed-statements-v1",
+  "kind": "conditional_retrospective_no_bm25",
+  "as_of": "2024-09-02",
+  "period_end": "2024-06-30",
+  "verified_reports": [
+    "src:filing-46ba24abe807ae9bcfe52060",
+    "src:filing-4e3f4cbd97f580f4389f8ace",
+    "src:filing-6ac43531094d085fd078eac7",
+    "src:filing-814c8c41a20f0f5f2e7bbe9a",
+    "src:filing-c748eafa16eef8bb5a3502d3",
+    "src:filing-da9c5b92a92e6d776d575a4d"
+  ],
+  "answer_sha256": "ba2a64643b699517abf69c488087fde522b24f5409f637eb28559e4ed091ed6e",
+  "lookup_code": {
+    "extract_filing_financials.py": "00680678c43027ec9c81c6972d41f18453c46061c00fc3890db49ef1d97b233a",
+    "peer_financial_benchmark.py": "8cc1adae5a9e16be5323198ee36eb0d27c2d37bff11c6e33e14ef4f04fb836a2",
+    "filing_financials.py": "a056e5811dbc154873859a2e58e295ea2143599d40353cf97f8271241ab08d23",
+    "historical_research.py": "68de338c7ea0e79420f5598ac7e2e21ca1f02f153abee23b7e81fc625e495e1f"
+  },
+  "ranked": [
+    {
+      "symbol": "300502.SZ",
+      "statement_source_id": "src:filing-46ba24abe807ae9bcfe52060",
+      "title_walk_pages": 137,
+      "statement_inspection_sequence": [
+        45,
+        46,
+        47
+      ],
+      "parent_margin_pct": 31.717201
+    },
+    {
+      "symbol": "300308.SZ",
+      "statement_source_id": "src:filing-c748eafa16eef8bb5a3502d3",
+      "title_walk_pages": 181,
+      "statement_inspection_sequence": [
+        61,
+        62,
+        63
+      ],
+      "parent_margin_pct": 21.840075
+    },
+    {
+      "symbol": "002281.SZ",
+      "statement_source_id": "src:filing-4e3f4cbd97f580f4389f8ace",
+      "title_walk_pages": 140,
+      "statement_inspection_sequence": [
+        47,
+        48,
+        49
+      ],
+      "parent_margin_pct": 6.710715
+    }
+  ],
+  "raw_title_walk_pages": 458,
+  "both_cited": [
+    "src:filing-46ba24abe807ae9bcfe52060#page=9",
+    "src:filing-46ba24abe807ae9bcfe52060#page=45",
+    "src:filing-46ba24abe807ae9bcfe52060#page=46",
+    "src:filing-4e3f4cbd97f580f4389f8ace#page=47",
+    "src:filing-4e3f4cbd97f580f4389f8ace#page=48",
+    "src:filing-c748eafa16eef8bb5a3502d3#page=10",
+    "src:filing-c748eafa16eef8bb5a3502d3#page=61",
+    "src:filing-c748eafa16eef8bb5a3502d3#page=62",
+    "src:filing-da9c5b92a92e6d776d575a4d#page=12"
+  ],
+  "raw_only_extra": [
+    "src:filing-46ba24abe807ae9bcfe52060#page=47",
+    "src:filing-4e3f4cbd97f580f4389f8ace#page=49",
+    "src:filing-c748eafa16eef8bb5a3502d3#page=63"
+  ],
+  "indexed_examined": 9,
+  "raw_examined": 12
+}

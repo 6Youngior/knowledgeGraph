@@ -47,8 +47,43 @@
         rows.map(([name,r]) => [name, pct(r.mean_independent_return_pct), r.positive_windows+" / "+s.scored]))
     ];
   }
+  // Dates belong to this retrospective panel only, never the research conversation.
+  const eventSources = [
+    ["发布","https://api-docs.deepseek.com/news/news250120/","模型发布"],
+    ["适配报道","https://www.ithome.com/0/828/487.htm","产品适配"],
+    ["公司产品","https://static.cninfo.com.cn/finalpage/2026-08-14/1225472510.PDF#page=14","中报第 14 页"],
+    ["证券代码","https://www.sse.com.cn/disclosure/announcement/listing/ipo/c/c_20220811_86447590.shtml","上市公告"]
+  ];
+  function eventCase(data, asOf) {
+    if (data?.as_of !== asOf) throw Error();
+    if (data.found === false) return ["截至这一天，档案还不能把模型、产品和上市公司连起来。",
+      el("p","event-missing","缺少可核对的正文，暂不列出公司。没有足够的证据，不等于没有发生适配。")];
+    const {rows,available_at:available} = data;
+    if (data.found !== true || data.model!=="DeepSeek-R1" || !Array.isArray(rows) ||
+        rows.length!==eventSources.length || !window.FinView.iso(available) || available>asOf ||
+        !rows.some(row=>row?.available_at===available)) throw Error();
+    const list=el("div","event-sources");
+    rows.forEach((row,i)=>{
+      const [relation,url,label]=eventSources[i];
+      if (row?.relation!==relation || row.url!==url ||
+          !window.FinView.iso(row.published_at) || !window.FinView.iso(row.available_at) ||
+          row.published_at>row.available_at || row.available_at>available ||
+          typeof row.quote!=="string" || !row.quote.trim() || typeof row.publisher!=="string") throw Error();
+      const detail=el("details");
+      const summary=el("summary");
+      summary.append(el("span","",label),el("time","",row.published_at),el("span","",row.publisher));
+      const link=el("a","","查看原文 ↗");
+      link.href=url; link.target="_blank"; link.rel="noopener noreferrer";
+      const meta=el("p","","本地可查日 "+row.available_at+" · ");
+      meta.append(link);
+      detail.append(summary,el("blockquote","",row.quote),meta);
+      list.append(detail);
+    });
+    list.append(el("p","figure-note","适配来自报道，中报只核实产品归属。适配不代表拿到订单，也不能据此预测收益。"));
+    return [data.model+" 于 "+rows[0].published_at+" 发布。本地从 "+available+" 起能核实完整关系："+data.product+" 属于"+data.name+"（"+data.symbol+"）。",list];
+  }
   const requests = new Map();
-  async function review(id, tool, asOf, render) {
+  async function review(id, tool, asOf, render, args={}) {
     requests.get(id)?.abort();
     const controller = new AbortController();
     requests.set(id,controller);
@@ -59,12 +94,12 @@
     try {
       const response = await fetch("/api/research/chat/inspect", {
         method:"POST", headers:{"Content-Type":"application/json"}, signal:controller.signal,
-        body:JSON.stringify({tool,as_of:asOf,arguments:{}})
+        body:JSON.stringify({tool,as_of:asOf,arguments:args})
       });
       if (!response.ok) throw Error();
       const payload = await response.json();
       if (payload.as_of !== asOf) throw Error();
-      const [message, output] = render(payload.data);
+      const [message, output] = render(payload.data,asOf);
       if (requests.get(id) !== controller) return;
       status.textContent = message;
       host.replaceChildren(output);
@@ -73,7 +108,7 @@
       status.textContent = "此日期的归档暂时无法核对。";
       const retry = el("button","","重新读取");
       retry.type = "button";
-      retry.onclick = () => review(id,tool,asOf,render);
+      retry.onclick = () => review(id,tool,asOf,render,args);
       host.replaceChildren(retry);
     } finally { clearTimeout(timeout); }
   }
@@ -81,4 +116,7 @@
   date.onchange = () => review("shadow","shadow_review",date.value,shadow);
   date.onchange();
   review("rag","benchmark","2026-11-12",rag);
+  const eventDate=node("event-date");
+  eventDate.onchange=()=>review("event","event_path",eventDate.value,eventCase,{model:"DeepSeek-R1"});
+  eventDate.onchange();
 })();

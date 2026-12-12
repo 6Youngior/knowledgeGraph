@@ -18,6 +18,7 @@ from graph_store import GraphStore
 from extraction import ExtractionService
 from market import MarketData
 from research import ResearchService
+from research_chat import chat_router
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
@@ -64,6 +65,7 @@ def create_app(data_dir: Path | None = None, persist=True):
     research = ResearchService(store, market)
     application.state.store = store
     application.state.extraction = extraction
+    application.include_router(chat_router(store.data_dir))
     application.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                                allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 

@@ -29,6 +29,7 @@ if ($Port -gt 0) {
 $env:FINGRAPH_PORT = $portValue
 
 Write-Host "FinGragh Agent showcase: http://127.0.0.1:$portValue/"
+Write-Host "Ask FinGragh Agent:       http://127.0.0.1:$portValue/#agent"
 Write-Host "Research workbench:      http://127.0.0.1:$portValue/app?view=forecast"
 Write-Host '(Ctrl+C to stop)'
 & $Python (Join-Path $PSScriptRoot 'code\app.py')

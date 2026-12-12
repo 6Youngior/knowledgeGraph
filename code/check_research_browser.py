@@ -283,15 +283,15 @@ def check(browser, base, width, height, out):
     at("#edit-args").click()
     at("#industry-query").fill("1.6T 光模块")
     at("#apply-settings").click()
-    at("#chat-as-of").fill("2026-12-09")
+    at("#chat-as-of").fill("2026-12-10")
     at("#chat-as-of").dispatch_event("change")
     with page.expect_response(lambda response: response.url.endswith("/inspect")) as lookup:
         at("#chat-send").click()
     assert lookup.value.json()["data"]["total"] == 4
     expect(at("#tool-folio .source-book details")).to_have_count(4)
-    expect(at("#tool-folio .source-book a[href$='1225712047.PDF#page=14']")).to_have_count(1)
-    expect(at("#tool-folio .source-book details").first).to_contain_text("公告 2026-12-08")
-    expect(at("#tool-folio .source-book details").first).to_contain_text("自 2026-12-09 起可查")
+    expect(at("#tool-folio .source-book a[href$='1225714602.PDF#page=14']")).to_have_count(1)
+    expect(at("#tool-folio .source-book details").first).to_contain_text("公告 2026-12-09")
+    expect(at("#tool-folio .source-book details").first).to_contain_text("自 2026-12-10 起可查")
     fits(page)
     assert not requests and not unexpected, unexpected
 

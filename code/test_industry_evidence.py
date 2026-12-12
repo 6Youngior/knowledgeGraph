@@ -42,22 +42,22 @@ class IndustryTests(unittest.TestCase):
         self.assertEqual(lookup(product, "2026-04-25").rows[0].relation, "量产出货")
         self.assertEqual(lookup(product, "2026-10-23").total, 1)
         self.assertEqual(lookup(product, "2026-10-24").total, 2)
-        self.assertEqual(lookup(product, "2026-12-08").total, 3)
-        rows = lookup(product, "2026-12-09").rows
+        self.assertEqual(lookup(product, "2026-12-09").total, 3)
+        rows = lookup(product, "2026-12-10").rows
         self.assertEqual(len(rows), 4)
         sample = rows[0]
         self.assertEqual((sample.company, sample.relation, sample.source_kind, sample.page, sample.scope),
                          ("铭普光磁", "样品验证", "exchange_filing", 14, "a_reference"))
-        self.assertEqual(sample.published_on, "2026-12-08")
-        self.assertEqual(sample.available_at, "2026-12-09")
-        self.assertEqual(industry.read(DATA, "2026-12-08", ceiling, sample.evidence_id).total, 0)
-        self.assertEqual(industry.read(DATA, "2026-12-09", ceiling, sample.evidence_id).rows, [sample])
+        self.assertEqual(sample.published_on, "2026-12-09")
+        self.assertEqual(sample.available_at, "2026-12-10")
+        self.assertEqual(industry.read(DATA, "2026-12-09", ceiling, sample.evidence_id).total, 0)
+        self.assertEqual(industry.read(DATA, "2026-12-10", ceiling, sample.evidence_id).rows, [sample])
         self.assertTrue(all(row.claim_scope == "product" and "订单" not in row.relation for row in rows))
 
-        company_orders = lookup("公司总体订单", "2026-12-09")
+        company_orders = lookup("公司总体订单", "2026-12-10")
         self.assertEqual(company_orders.total, 2)
         self.assertTrue(all(row.claim_scope == "company" for row in company_orders.rows))
-        outlook = lookup("NPO", "2026-12-09", relation="预计批量出货").rows[0]
+        outlook = lookup("NPO", "2026-12-10", relation="预计批量出货").rows[0]
         self.assertEqual((outlook.company, outlook.statement), ("新易盛", "outlook"))
         data = industry.Disclosure.model_validate(json.loads((DATA / "ai_atlas/disclosures.json").read_bytes())[0])
         with self.assertRaises(ValueError):

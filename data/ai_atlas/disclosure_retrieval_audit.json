@@ -1,0 +1,275 @@
+{
+  "protocol": "same-original-pdf-page-retrieval-v1",
+  "documents": {
+    "1225185699.PDF": {
+      "symbol": "300308.SZ",
+      "available": "2026-04-25",
+      "pages": 9,
+      "sha256": "2918621c8df8e2f691a76b61cee1a7be8850b188d6be0b2d6cf1cb572307eba9"
+    },
+    "1225617676.pdf": {
+      "symbol": "300502.SZ",
+      "available": "2026-10-24",
+      "pages": 2,
+      "sha256": "ba9b44721b1aa84d6d13b92ed888d58b0ddf155c16a3fd5b99fa4117f7534da8"
+    },
+    "1225678180.PDF": {
+      "symbol": "300502.SZ",
+      "available": "2026-11-19",
+      "pages": 2,
+      "sha256": "180be54c2206dd6a616b107d6e279037ea5b664120fe64357905f27b39e7366f"
+    },
+    "1225714602.PDF": {
+      "symbol": "002902.SZ",
+      "available": "2026-12-10",
+      "pages": 128,
+      "sha256": "f2902d55c5e1e5179447da907a66551d05c74b483e054bd0d1f6e81b6d58e44c"
+    }
+  },
+  "validated_quote_pointers": 8,
+  "cases": [
+    {
+      "group": "product",
+      "as_of": "2026-04-25",
+      "symbols": [],
+      "graph_query": "1.6T 光模块",
+      "bm25_query": "1.6T 光模块 生产 出货 送样",
+      "corpus_pages": 9,
+      "required_pages": [
+        "1225185699:1"
+      ],
+      "bm25": {
+        "top5": [
+          "1225185699:6",
+          "1225185699:5",
+          "1225185699:7",
+          "1225185699:1",
+          "1225185699:3"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 4
+      },
+      "graph": {
+        "top5": [
+          "1225185699:1"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 1
+      }
+    },
+    {
+      "group": "product",
+      "as_of": "2026-10-24",
+      "symbols": [],
+      "graph_query": "1.6T 光模块",
+      "bm25_query": "1.6T 光模块 量产 交付 放量",
+      "corpus_pages": 11,
+      "required_pages": [
+        "1225185699:1",
+        "1225617676:1"
+      ],
+      "bm25": {
+        "top5": [
+          "1225185699:6",
+          "1225185699:3",
+          "1225617676:1",
+          "1225185699:5",
+          "1225185699:2"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 7
+      },
+      "graph": {
+        "top5": [
+          "1225617676:1",
+          "1225185699:1"
+        ],
+        "needed_retrieved_top5": 2,
+        "pages_to_all": 2
+      }
+    },
+    {
+      "group": "product",
+      "as_of": "2026-12-10",
+      "symbols": [],
+      "graph_query": "1.6T 光模块",
+      "bm25_query": "1.6T 光模块 样品 验证 量产 放量 出货",
+      "corpus_pages": 141,
+      "required_pages": [
+        "1225185699:1",
+        "1225617676:1",
+        "1225678180:1",
+        "1225714602:14"
+      ],
+      "bm25": {
+        "top5": [
+          "1225714602:14",
+          "1225714602:21",
+          "1225714602:26",
+          "1225185699:6",
+          "1225714602:27"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 23
+      },
+      "graph": {
+        "top5": [
+          "1225714602:14",
+          "1225678180:1",
+          "1225617676:1",
+          "1225185699:1"
+        ],
+        "needed_retrieved_top5": 4,
+        "pages_to_all": 4
+      }
+    },
+    {
+      "group": "product",
+      "as_of": "2026-12-10",
+      "symbols": [],
+      "graph_query": "NPO",
+      "bm25_query": "NPO 光模块 送样 验证 批量 出货",
+      "corpus_pages": 141,
+      "required_pages": [
+        "1225678180:1",
+        "1225714602:14"
+      ],
+      "bm25": {
+        "top5": [
+          "1225714602:14",
+          "1225714602:21",
+          "1225714602:16",
+          "1225714602:26",
+          "1225714602:29"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 20
+      },
+      "graph": {
+        "top5": [
+          "1225714602:14",
+          "1225678180:1"
+        ],
+        "needed_retrieved_top5": 2,
+        "pages_to_all": 2
+      }
+    },
+    {
+      "group": "orders",
+      "as_of": "2026-12-10",
+      "symbols": [],
+      "graph_query": "公司总体订单",
+      "bm25_query": "公司 总体 在手 取得 订单",
+      "corpus_pages": 141,
+      "required_pages": [
+        "1225185699:2",
+        "1225678180:1"
+      ],
+      "bm25": {
+        "top5": [
+          "1225714602:24",
+          "1225714602:86",
+          "1225714602:102",
+          "1225714602:4",
+          "1225185699:8"
+        ],
+        "needed_retrieved_top5": 0,
+        "pages_to_all": 27
+      },
+      "graph": {
+        "top5": [
+          "1225678180:1",
+          "1225185699:2"
+        ],
+        "needed_retrieved_top5": 2,
+        "pages_to_all": 2
+      }
+    },
+    {
+      "group": "unindexed",
+      "as_of": "2026-12-10",
+      "symbols": [
+        "300502.SZ"
+      ],
+      "graph_query": "股份回购",
+      "bm25_query": "股份 回购 已 回购股数 成交 总金额",
+      "corpus_pages": 4,
+      "required_pages": [
+        "1225678180:2"
+      ],
+      "bm25": {
+        "top5": [
+          "1225678180:2",
+          "1225617676:1",
+          "1225678180:1",
+          "1225617676:2"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 1
+      },
+      "graph": {
+        "top5": [],
+        "needed_retrieved_top5": 0,
+        "pages_to_all": null
+      }
+    },
+    {
+      "group": "unindexed",
+      "as_of": "2026-12-10",
+      "symbols": [
+        "300308.SZ"
+      ],
+      "graph_query": "汇兑损失",
+      "bm25_query": "一季度 汇兑 损益 货币 折算",
+      "corpus_pages": 9,
+      "required_pages": [
+        "1225185699:2"
+      ],
+      "bm25": {
+        "top5": [
+          "1225185699:2",
+          "1225185699:3",
+          "1225185699:7",
+          "1225185699:4",
+          "1225185699:1"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 1
+      },
+      "graph": {
+        "top5": [],
+        "needed_retrieved_top5": 0,
+        "pages_to_all": null
+      }
+    },
+    {
+      "group": "unindexed",
+      "as_of": "2026-12-10",
+      "symbols": [
+        "002902.SZ"
+      ],
+      "graph_query": "400G/800G",
+      "bm25_query": "400G 800G 光模块 小批量 出货",
+      "corpus_pages": 128,
+      "required_pages": [
+        "1225714602:14"
+      ],
+      "bm25": {
+        "top5": [
+          "1225714602:14",
+          "1225714602:21",
+          "1225714602:27",
+          "1225714602:29",
+          "1225714602:26"
+        ],
+        "needed_retrieved_top5": 1,
+        "pages_to_all": 1
+      },
+      "graph": {
+        "top5": [],
+        "needed_retrieved_top5": 0,
+        "pages_to_all": null
+      }
+    }
+  ]
+}

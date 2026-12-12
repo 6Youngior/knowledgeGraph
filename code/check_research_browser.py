@@ -41,6 +41,8 @@ def check(browser, base, width, height, out):
             return route.fulfill(json={"available": available})
         if url.path == "/api/research/chat" and available:
             requests.append(req.post_data_json)
+            if failure == 429:
+                return route.fulfill(status=429, json={"detail": "模型接口限流或额度不足，请稍后重试或核对账户。"})
             if failure:
                 return route.fulfill(status=502, json={"detail": "离线故障演练", "partial": fixture})
             return route.fulfill(json={
@@ -241,6 +243,31 @@ def check(browser, base, width, height, out):
     at(".retry-request").last.click()
     expect(at(".assistant")).to_have_count(4)
     assert len(requests[3]["messages"]) == 5
+    # A rate-limited follow-up must not silently switch companies after an offline lookup.
+    failure = 429
+    ask.fill("画出刚才两家的曲线。")
+    ask.press("Enter")
+    expect(at(".failure").last).to_contain_text("限流")
+    at("#change-mode").click()
+    at("#tool-choice").select_option("screen_forecast")
+    at("#edit-args").click()
+    at("#tool-business").select_option("AI 加速芯片")
+    at("#apply-settings").click()
+    with page.expect_response("**/api/research/chat/inspect") as offline_lookup:
+        at("#chat-send").click()
+    assert offline_lookup.value.json()["research_context"] != requests[4]["research_context"]
+    expect(at("#tool-folio")).to_contain_text("瑞芯微")
+    evidence = at(".assistant").filter(has_text="离线查证").last.locator(".open-results")
+    expect(evidence).to_be_visible()
+    assert len(requests) == 5
+    at("#change-mode").click()
+    expect(ask).to_have_value("画出刚才两家的曲线。")
+    failure = False
+    at(".retry-request").last.click()
+    expect(at("#chat-send")).to_be_visible()
+    assert requests[5] == requests[4], (requests[4]["research_context"], requests[5]["research_context"])
+    evidence.click()
+    expect(at("#tool-folio")).to_contain_text("瑞芯微")
     at("#chat-as-of").fill("2026-08-24")
     at("#chat-as-of").dispatch_event("change")
     expect(at(".assistant")).to_have_count(0)

@@ -20,6 +20,8 @@ class SmokeTests(unittest.TestCase):
         self.assertIn("3/3", stdout.getvalue())
         self.assertIn("未验证真实模型", stdout.getvalue())
         self.assertNotIn("sentinel", stdout.getvalue())
+        self.assertNotIn("offline-fixture", stdout.getvalue())
+        self.assertRegex(stdout.getvalue(), r"离线模拟 6 次模型请求，按顺序的请求体字节数：(\d+, ){5}\d+。单次最高预算预留 \d+，不是实际 token 用量。")
 
     def test_flag_cannot_be_abbreviated_or_bypass_existing_offline_setting(self):
         with (patch.dict(os.environ, {"FINGRAPH_OFFLINE": "1"}, clear=True),

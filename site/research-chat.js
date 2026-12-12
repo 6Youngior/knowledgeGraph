@@ -306,7 +306,10 @@
       if (!req.inspect) {
         history=[...req.body.messages,{role:"assistant",content:data.answer.slice(0,5900)}];
       }
-      if (data.research_context?.as_of===req.body.as_of) context=data.research_context;
+      // A side lookup must not change which companies a pending question refers to.
+      if ((!req.inspect || !question.value.trim()) && data.research_context?.as_of===req.body.as_of) {
+        context=data.research_context;
+      }
       feedback.textContent=req.inspect ? "查证完成。可切换工具或修改研究对象。" : "按相同研究日追问。切换日期会清空当前对话。";
     } catch (error) {
       if (!req.inspect) question.value=req.label;

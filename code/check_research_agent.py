@@ -5,7 +5,9 @@ import argparse
 import asyncio
 import json
 import os
+import sqlite3
 import tempfile
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -117,7 +119,19 @@ def main(argv=None):
                       "LLM_MODEL": "fixture", "LLM_MAX_OUTPUT_TOKENS": "1024", "FINGRAPH_WEB_CHAT": "1", "FINGRAPH_OFFLINE": "0",
                       "FINGRAPH_AS_OF": DAY, "FINGRAPH_LLM_TEST_TOKEN_LIMIT": "1000000"}
             with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, config):
-                asyncio.run(run(httpx.MockTransport(scripted_provider), Path(folder) / "check.sqlite"))
+                budget = Path(folder) / "check.sqlite"
+                sizes = []
+
+                def measure(request):
+                    sizes.append(len(request.content))
+                    return scripted_provider(request)
+
+                asyncio.run(run(httpx.MockTransport(measure), budget))
+                # The ledger retains the original reservation even after mock usage settles.
+                with closing(sqlite3.connect(budget)) as db:
+                    peak = db.execute("SELECT MAX(reserved_tokens) FROM llm_requests").fetchone()[0]
+                print(f"离线模拟 {len(sizes)} 次模型请求，按顺序的请求体字节数：{', '.join(map(str, sizes))}。"
+                      f"单次最高预算预留 {peak}，不是实际 token 用量。")
     except CheckFailed as exc:
         print(f"未通过：{exc}")
         return 1

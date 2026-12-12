@@ -1,14 +1,33 @@
 param(
     [string]$Python = '',
-    [int]$Port = 0
+    [ValidateRange(0, 65535)][int]$Port = 0,
+    [switch]$Setup,
+    [switch]$Check
 )
+
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 if (-not $Python) {
-    $knownPython = 'D:\anaconda3\envs\agent\python.exe'
-    if (Test-Path -LiteralPath $knownPython) { $Python = $knownPython }
-    else { $Python = (Get-Command python -ErrorAction Stop).Source }
+    $localPython = Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
+    if (-not (Test-Path -LiteralPath $localPython)) {
+        $localPython = Join-Path $PSScriptRoot '.venv/bin/python'
+    }
+    if (Test-Path -LiteralPath $localPython) {
+        $Python = $localPython
+    } elseif (Get-Command python -ErrorAction SilentlyContinue) {
+        $Python = (Get-Command python -ErrorAction Stop).Source
+    } else {
+        throw 'Python 3.11+ was not found. Install Python, then rerun start.ps1.'
+    }
+}
+
+& $Python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"
+if ($LASTEXITCODE -ne 0) { throw 'FinGragh requires Python 3.11 or later.' }
+
+if ($Setup) {
+    & $Python -m pip install -r (Join-Path $PSScriptRoot 'code/requirements-lock.txt')
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 if ($Port -gt 0) {
@@ -26,11 +45,16 @@ if ($Port -gt 0) {
         }
     }
 }
-$env:FINGRAPH_PORT = $portValue
+[int]$resolvedPort = 0
+if (-not [int]::TryParse($portValue, [ref]$resolvedPort) -or $resolvedPort -lt 1 -or $resolvedPort -gt 65535) {
+    throw 'FINGRAPH_PORT must be an integer from 1 to 65535. Try .\start.ps1 -Port 8017.'
+}
+$env:FINGRAPH_PORT = [string]$resolvedPort
 
-Write-Host "FinGragh Agent showcase: http://127.0.0.1:$portValue/"
-Write-Host "Ask FinGragh Agent:       http://127.0.0.1:$portValue/#agent"
-Write-Host "Research workbench:      http://127.0.0.1:$portValue/app?view=forecast"
-Write-Host '(Ctrl+C to stop)'
-& $Python (Join-Path $PSScriptRoot 'code\app.py')
+& $Python (Join-Path $PSScriptRoot 'code/check_demo_install.py') --port $resolvedPort
+if ($LASTEXITCODE -ne 0 -or $Check) { exit $LASTEXITCODE }
+
+Write-Host "Open the FinGragh research desk: http://127.0.0.1:$resolvedPort/"
+Write-Host 'Ctrl+C to stop'
+& $Python (Join-Path $PSScriptRoot 'code/app.py')
 exit $LASTEXITCODE

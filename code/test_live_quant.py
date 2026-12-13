@@ -146,3 +146,111 @@ class LiveQuantForecastTests(unittest.TestCase):
             result = forecast()
         self.assertEqual(result["status"], "unavailable")
         self.assertNotIn("predictions", result)
+
+
+def replay(**options):
+    return quant.live_backtest(DATA, END, "latest", **options)
+
+
+class LiveQuantBacktestTests(unittest.TestCase):
+    def test_cap_pi_output_without_corrupting_results(self):
+        result = forecast(symbols=["光迅科技", "长芯博创", "神州数码", "华工科技", "海光信息", "浪潮信息"])
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(len(result["predictions"]), 6)
+        self.assertTrue(result["evidence_truncated"])
+        for row in result["predictions"]:
+            self.assertTrue(any(r["symbol"] == row["symbol"] for r in result["evidence"]))
+        self.assertLessEqual(len(json.dumps(result, indent=2, ensure_ascii=False).encode()), 19 * 1024)
+        names = ["寒武纪", "海光信息", "中际旭创", "光迅科技", "新易盛", "浪潮信息",
+                 "神州数码", "长芯博创", "华工科技", "英威腾", "科士达", "英维克"]
+        long = replay(symbols=names, lookback=120, top_k=10)
+        self.assertEqual(long["status"], "ok")
+        self.assertEqual(len(long["dates"]), 25)
+        self.assertEqual(len(long["results"]["with_graph"]["nav"]), 25)
+        self.assertLessEqual(len(json.dumps(long, indent=2, ensure_ascii=False).encode()), 19 * 1024)
+
+    def test_strategy_decisions_dont_consume_future_prices(self):
+        # Independently price one full trade; gross return is T+1 to T+5, not T to T+5.
+        names = ["寒武纪", "海光信息"]
+        gross = replay(symbols=names, lookback=5, cost_bps=0)
+        net = replay(symbols=names, lookback=5, cost_bps=10)
+        self.assertEqual(gross["windows"], net["windows"])
+        window = gross["windows"][0]
+        self.assertEqual((window["signal"], window["entry"], window["exit"]),
+                         ("2026-12-04", "2026-12-07", "2026-12-11"))
+        quote = json.loads((DATA / "rotation.json").read_bytes())["series"]
+        signal = forecast(window["signal"], names)
+        for mode, field in [("with_graph", "with_graph_5d_pct"), ("price_only", "price_only_5d_pct")]:
+            best = max(signal["predictions"], key=lambda r: r[field])["symbol"]
+            self.assertEqual([best], window[mode])
+            series = dict(quote[best]["closes"])
+            rel = series[window["exit"]] / series[window["entry"]]
+            expected = 95 * (rel - 1)
+            fees = 950000 * .001 * (1 + rel)
+            self.assertAlmostEqual(gross["results"][mode]["net_return_pct"], expected, places=6)
+            self.assertEqual(gross["results"][mode]["cost_cny"], 0)
+            self.assertAlmostEqual(net["results"][mode]["cost_cny"], fees, places=2)
+            self.assertAlmostEqual(net["results"][mode]["net_return_pct"], expected - fees / 10000, places=6)
+
+        def bump(name, doc):
+            if name == "rotation.json":
+                doc["series"]["688041.SH"]["closes"][-1][1] *= 1.1
+
+        with intercept(bump):
+            rerun = replay(symbols=names, lookback=5, cost_bps=10)
+        self.assertEqual(net["windows"], rerun["windows"])
+        self.assertNotEqual(net["results"]["equal_weight"], rerun["results"]["equal_weight"])
+
+    def test_each_period_uses_its_own_graph_and_shared_eligibility(self):
+        result = replay(business="UPS", lookback=120)
+        self.assertEqual(result["window_count"], 24)
+        self.assertGreater(result["cash_windows"], 0)
+        self.assertGreater(result["invested_windows"], 0)
+        self.assertEqual(len(result["windows"]), 24)
+        for i, row in enumerate(result["windows"]):
+            self.assertEqual(row["signal"], result["dates"][i])
+            self.assertEqual(row["exit"], result["dates"][i + 1])
+            self.assertTrue(row["signal"] < row["entry"] < row["exit"] <= END)
+            if row["status"] == "cash":
+                self.assertNotIn("with_graph", row)
+                for stats in result["results"].values():
+                    self.assertEqual(stats["nav"][i], stats["nav"][i + 1])
+            else:
+                self.assertGreater(row["eligible"], 1)
+        self.assertEqual(result["results"]["with_graph"]["orders"], 2 * result["invested_windows"])
+        for stats in result["results"].values():
+            self.assertLessEqual(stats["max_drawdown_pct"], 0)
+            self.assertAlmostEqual(stats["net_return_pct"], 100 * (stats["nav"][-1] - 1), places=5)
+
+    def test_missing_held_close_blocks_whole_comparison(self):
+        def drop(name, doc):
+            if name == "rotation.json":
+                doc["series"]["688256.SH"]["closes"].pop(-3)
+        with intercept(drop):
+            result = replay(symbols=["海光信息", "寒武纪"], lookback=5)
+        self.assertEqual(result["status"], "unavailable")
+        self.assertNotIn("results", result)
+        self.assertIn("688256.SH", result["reason"])
+
+    def test_per_order_minimum_and_daily_drawdown_not_just_terminal_nav(self):
+        marks, cost = quant._round_trip(1000, ["a", "b"], [1, 2, 3],
+                                        {"a": {1: 1, 2: .2, 3: 1}, "b": {1: 1, 2: .2, 3: 1}}, 1)
+        self.assertEqual(cost, 20)
+        for mark, expected in zip(marks, [990, 230, 980], strict=True):
+            self.assertAlmostEqual(mark, expected, places=8)
+        graph = replay(symbols=["海光信息", "寒武纪"], lookback=5, cost_bps=0)["results"]["with_graph"]
+        self.assertGreater(graph["net_return_pct"], 0)
+        self.assertLess(graph["max_drawdown_pct"], 0)
+
+    def test_reject_invalid_strategy_parameters(self):
+        for kw in [{"top_k": 0}, {"top_k": 11}, {"lookback": 121}, {"lookback": 11},
+                   {"cost_bps": -1}, {"cost_bps": 101}, {"cost_bps": False}]:
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                replay(business="AI服务器", **kw)
+        for kw in [{}, {"symbols": ["浪潮信息"]}, {"symbols": ["寒武纪", "海光信息"], "top_k": 2}]:
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                replay(**kw)
+        self.assertEqual(quant.live_backtest(DATA, END, "2026-07-20", business="ups")["status"],
+                         "unavailable")
+        with self.assertRaises(ValueError):
+            quant.live_backtest(DATA, "2026-11-30", END, business="ups")

@@ -93,12 +93,51 @@ async def disclosure(call, visible, require_pdf):
     return result
 
 
+async def peer_comparison(call):
+    company = "transceiver"
+    selection = {"300502.SZ", "002281.SZ", SUPPLIER}
+    result = await call("business_peers", symbol=TARGET, business=company, limit=12)
+    check(result["status"] == "matched" and result.get("next_offset") is None,
+          "同行检索不完整；请先核对快照版本或翻页。")
+    matched = [r for r in result["peers"] if r["symbol"] in selection]
+    codes = [r["symbol"] for r in matched]
+    check(set(codes) == selection - {SUPPLIER}, "供需关系混入同行，或漏掉指定同行。")
+    for row in matched:
+        proof = next(r for r in row["shared"] if r["category_id"] == company)
+        for key, symbol in (("target_evidence", TARGET), ("peer_evidence", row["symbol"])):
+            doc = proof[key]
+            check(doc["symbol"] == symbol and doc["available_at"] <= LATEST and doc["quote"]
+                  and doc["page"] and doc["url"], "缺少双方研究日可见的业务依据。")
+
+    forecasts = []
+    for peers in (codes, [s for s in codes if s == "300502.SZ"]):
+        data = await call("live_forecast", symbols=[TARGET], peers=peers, business=company)
+        check(data["status"] == "ok" and data["computation"] == "on_demand"
+              and data["price_as_of"] == LATEST, "没有在指定研究日现场计算。")
+        row, = data["predictions"]
+        check(row["symbol"] == TARGET and set(row["peers"]) == set(peers)
+              and len(row["forecast_pct"]) == len(row["price_only_forecast_pct"]) == 5,
+              "曲线或实际使用的同行不符。")
+        forecasts.append((row, data["calculation_id"]))
+    (a, first), (b, second) = forecasts
+    check(first != second and a["forecast_pct"] != b["forecast_pct"]
+          and a["price_only_forecast_pct"] == b["price_only_forecast_pct"],
+          "本快照应出现不同的图谱计算结果及相同的收盘价基线。")
+    invalid = await call("live_forecast", symbols=[TARGET], peers=[SUPPLIER], business=company)
+    check(invalid["status"] == "unavailable" and not invalid.get("predictions"),
+          "错误地使用供应商替代光模块同行。")
+    return [{"peers": r["peers"], "graph_5d_pct": r["with_graph_5d_pct"],
+             "close_only_5d_pct": r["price_only_5d_pct"], "calculation_id": cid} for r, cid in forecasts]
+
+
 async def run(require_pdf):
     report = {"scope": "stdio MCP only; no Pi or LLM", "supply_chain": [], "disclosures": [],
               "full_text_requested": require_pdf}
     for day in (LATEST, "2026-08-17"):
         async with snapshot(day) as call:
             report["supply_chain"].append(await supply(call, day == LATEST))
+            if day == LATEST:
+                report["forecasts"] = await peer_comparison(call)
     for day in ("2026-11-19", "2026-11-18"):
         async with snapshot(day) as call:
             report["disclosures"].append(await disclosure(call, day == "2026-11-19", require_pdf))

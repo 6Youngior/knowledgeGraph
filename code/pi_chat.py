@@ -23,6 +23,7 @@ import research_prices
 CHART_MARKER = re.compile(r"(?m)^[ \t]*\[\[图表:([a-z_]{1,48})\]\][ \t]*$")
 SESSION_TTL = 900
 MAX_SESSIONS = 3
+SESSION_ENDED = {"X-Fin-Session": "ended"}
 
 
 class Prompt(DatedRequest):
@@ -77,6 +78,22 @@ def authority(event, day):
             if series:
                 return [chart("line", "按需计算 · 五日累计预测", [f"T+{i}" for i in range(1, 6)],
                               series, "%", f"研究日 {result_date} · 行情至 {price_date} · 相对基准收盘，不是实际涨跌")]
+        if name == "live_backtest":
+            dates = data.get("dates")
+            if (data.get("status") != "ok" or not isinstance(dates, list)
+                    or not 2 <= len(dates) <= 25 or dates != sorted(set(dates))
+                    or any(date.fromisoformat(d).isoformat() != d or d > result_date for d in dates)):
+                return []
+            series = []
+            for key, label in (("with_graph", "收盘价＋图谱"), ("price_only", "仅收盘价"),
+                               ("equal_weight", "同池等权")):
+                nav = data["results"][key]["nav"]
+                if (not isinstance(nav, list) or len(nav) != len(dates) or nav[0] != 1
+                        or not all(type(x) in (float, int) and isfinite(x) and x >= 0 for x in nav)):
+                    return []
+                series.append((label, [round((x - 1) * 100, 6) for x in nav]))
+            return [chart("line", "按需回测 · 累计净收益", dates, series, "%",
+                          f"研究日 {result_date} · 按结算窗口累计 · 历史模拟")]
         if name == "five_day_forecast":
             rows = [{
                 "name": row["name"], "graph_5d_pct": row["with_graph_5d_pct"],
@@ -163,7 +180,7 @@ def package(text, events, day, session_id):
                               if m[1] in by_name else "\n", text)
     answer, blocks = compose_answer(placed, {("图表", i) for i in by_name.values()})
     if not answer:
-        raise HTTPException(502, "Pi 未返回有效文字回答。")
+        raise HTTPException(502, "FinGraghAgent 未生成有效回答。")
     if tools and not any(t["ok"] for t in tools):
         raise HTTPException(422, "当前研究日没有查到可核验结果，不能判断走势或生成图表。")
     return {"session_id": session_id, "as_of": day, "answer": answer, "answer_blocks": blocks,
@@ -215,7 +232,7 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
         local_request(request)
         config = await asyncio.to_thread(worker_type.status)
         if not config.get("available"):
-            raise HTTPException(503, config.get("reason", "Pi 尚未配置。"))
+            raise HTTPException(503, config.get("reason", "研究对话尚未配置。"))
         try:
             query = body.question.strip()
             validate_prompt(query)
@@ -225,16 +242,18 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
         except (ValueError, PiError) as error:
             raise HTTPException(422, "请输入自然语言问题，并使用有效的研究日。") from error
         if gate.locked():
-            raise HTTPException(429, "Pi 正在处理另一条消息，请等待完成后重试。")
+            raise HTTPException(429, "FinGraghAgent 正在处理另一条消息，请等待完成后重试。")
         async with gate:
             await trim()
             key = body.session_id
             if key:
                 session = sessions.get(key)
                 if not session or session.as_of != body.as_of:
-                    raise HTTPException(409, "此对话已结束或研究日已变更，请新建对话。")
+                    raise HTTPException(409, "此对话已结束或研究日已变更，请新建对话。",
+                                        headers=SESSION_ENDED)
                 if session.turns >= 24:
-                    raise HTTPException(409, "当前对话已达本地会话上限，请新建对话。")
+                    await forget(key)
+                    raise HTTPException(409, "当前对话已达本地会话上限，请新建对话。", headers=SESSION_ENDED)
             else:
                 if len(sessions) >= MAX_SESSIONS:
                     await forget(min(sessions, key=lambda k: sessions[k].touched))
@@ -257,18 +276,20 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
                         task.cancel()
                         await asyncio.gather(task, return_exceptions=True)
                         await forget(key)
-                        raise HTTPException(499, "已断开当前 Pi 对话。")
+                        raise HTTPException(499, "已断开当前研究对话。")
                     await asyncio.wait({task}, timeout=0.25)
                 text, events = task.result()
                 session.turns += 1
                 session.touched = monotonic()
                 return package(text, events, body.as_of, key)
-            except HTTPException:
+            except HTTPException as error:
                 await forget(key)
+                error.headers = {**(error.headers or {}), **SESSION_ENDED}
                 raise
             except PiError as error:
                 await forget(key)
-                raise HTTPException(429 if isinstance(error, PiRateLimit) else 502, str(error)) from error
+                raise HTTPException(429 if isinstance(error, PiRateLimit) else 502, str(error),
+                                    headers=SESSION_ENDED) from error
             except asyncio.CancelledError:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)

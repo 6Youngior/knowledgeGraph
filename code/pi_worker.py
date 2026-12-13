@@ -30,7 +30,7 @@ PREFIX = "mcp__fingraph__"
 TOOLS = ("overview", "search_entities", "search_industry_evidence", "read_industry_evidence",
          "search_disclosure_pages", "historical_business_context", "historical_market_context",
          "historical_filing_financials", "five_day_forecast", "stock_outlook", "quant_research",
-         "business_peers", "live_forecast")
+         "business_peers", "live_forecast", "live_backtest")
 TIMEOUT = 150
 
 
@@ -58,7 +58,7 @@ def _runtime(node, python):
     version = subprocess.check_output([node, "--version"], stderr=subprocess.DEVNULL,
                                       env=env, timeout=4).decode().strip()
     if tuple(map(int, version.lstrip("v").split(".")[:2])) < (22, 19):
-        raise PiError("Pi 需要 Node.js 22.19 或更新版本。")
+        raise PiError("对话功能需要 Node.js 22.19 或更新版本。")
     if subprocess.run([python, "-c", "from mcp.server.fastmcp import FastMCP"],
                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                       env=env, timeout=12).returncode:
@@ -88,7 +88,7 @@ def _config():
     node = shutil.which("node")
     python = os.getenv("FINGRAPH_PYTHON") or sys.executable
     if not node or not CLI.is_file() or json.loads((PI / "package.json").read_text())["version"] != "1.5.2":
-        raise PiError("请安装 Node.js 22.19+，并在 code/agent 运行 npm ci 安装锁定版本的 Pi。")
+        raise PiError("缺少对话运行依赖。请安装 Node.js 22.19+ 后重新运行 start.cmd chat。")
     _runtime(node, python)
     return node, python, provider, model, key, base, maximum, window
 
@@ -129,7 +129,7 @@ def _launch(directory, day, data_dir):
         "查询不到结果就说明缺口，不编造数值。只按真实工具结果用 Markdown 引用原文。"
         "用户要求画走势图时，在相关分析后另起一行写 [[图表:historical_market_context]]；"
         "用户问未来五日或要求按新参数计算时先用 live_forecast。要结合指定业务同行，先用 business_peers 核实双方披露，再把选定代码传给 live_forecast；不要把上下游当同行。"
-        "区分收盘价基线与加图谱同行的估算，说明实际行情日；不能把档案或历史结果当最新实盘预测。"
+        "区分收盘价基线与加图谱同行的估算，说明实际行情日；不能把档案或历史结果当最新实盘预测。用户问按指定参数做历史回测时用 live_backtest；明确费率、入场时点、最大回撤和缺失。不要暗示可以下单或保证收益。要展示回测图时写 [[图表:live_backtest]]。"
         "按需计算的预测图用 [[图表:live_forecast]]；只有用户回看旧模型归档时用 five_day_forecast 或 [[图表:five_day_forecast]]。"
         "只可引用本轮已经成功返回相应数据的工具，不可虚构图表、代码、链接或数据。"
     )
@@ -195,8 +195,8 @@ class PiWorker:
         except PiError as exc:
             return {"available": False, "reason": str(exc)}
         except (OSError, TypeError, KeyError, ValueError, subprocess.SubprocessError):
-            return {"available": False, "reason": "请检查 Pi 依赖、Python 环境和模型配置。"}
-        return {"available": True, "reason": "已配置 Pi；发送问题将调用模型服务。"}
+            return {"available": False, "reason": "请检查对话依赖、Python 环境和模型配置。"}
+        return {"available": True, "reason": "研究对话已就绪。发送问题将调用模型服务。"}
 
     @classmethod
     def configured(cls):
@@ -224,7 +224,7 @@ class PiWorker:
                     self.closed = True
                     if isinstance(exc, (PiError, asyncio.CancelledError)):
                         raise
-                    raise PiError("无法启动 Pi，请检查模型与依赖配置。") from None
+                    raise PiError("无法启动研究对话，请检查模型与依赖配置。") from None
         return self
 
     async def _send(self, command):
@@ -250,7 +250,7 @@ class PiWorker:
                 remaining = deadline - asyncio.get_running_loop().time()
                 line = await asyncio.wait_for(self._proc.stdout.readline(), timeout=remaining)
                 if not line or self.closed:
-                    raise PiError("Pi 会话已中断，请开启新对话。")
+                    raise PiError("研究对话已中断，请开启新对话。")
                 event = json.loads(line, parse_float=_finite, parse_constant=_finite)
                 kind = event["type"]
                 if kind == "response":
@@ -258,7 +258,7 @@ class PiWorker:
                         continue
                     accepted = event.get("success") and event.get("data", {}).get("disposition") == "started"
                     if not accepted:
-                        raise PiError("Pi 未接受这次研究问题。")
+                        raise PiError("本次问题未能开始处理，请重试。")
                 elif kind == "message_update":
                     part = event.get("assistantMessageEvent", {})
                     if part.get("type") == "text_delta" and isinstance(part.get("delta"), str):
@@ -270,35 +270,35 @@ class PiWorker:
                             exact = str(msg.get("errorMessage", ""))[:500]
                             if re.search(r"(?i)(?:^429\b|HTTP(?: error)?[ :]+429\b|\b429 (?:status|too many requests))", exact):
                                 raise PiRateLimit("模型服务暂时限流，请稍后在新对话重试。")
-                            raise PiError("Pi 未完成回答，请检查模型服务或缩短问题。")
+                            raise PiError("FinGraghAgent 未完成回答，请检查模型服务或缩短问题。")
                         answer = "".join(c["text"] for c in msg["content"] if c["type"] == "text").strip()
                 elif kind in ("tool_execution_start", "tool_execution_end"):
                     name = event["toolName"]
                     key = event["toolCallId"]
                     if not name.startswith(PREFIX) or name[len(PREFIX):] not in TOOLS or not isinstance(key, str):
-                        raise PiError("Pi 返回了非研究工具。")
+                        raise PiError("对话请求超出了可用的研究工具范围。")
                     if kind == "tool_execution_start":
                         args = event["args"]
                         if not isinstance(args, dict) or key in calls:
-                            raise PiError("Pi 工具调用记录不完整。")
+                            raise PiError("研究工具调用未完成。")
                         calls[key] = {"id": key, "name": name[len(PREFIX):], "args": args}
                         yield {"type": "tool_start", **calls[key]}
                     else:
                         call = calls.pop(key)
                         if name != PREFIX + call["name"]:
-                            raise PiError("Pi 工具结果不匹配。")
+                            raise PiError("研究工具返回了不匹配的结果。")
                         data = _data(event)
                         yield {"type": "tool_end", **call, "ok": data is not None, "data": data}
                 elif kind == "agent_settled":
                     if event.get("aborted") or not accepted or calls or not answer:
-                        raise PiError("Pi 本轮未产生完整回答。")
+                        raise PiError("本轮没有生成完整回答。")
                     settled = True
                     yield {"type": "done", "text": answer}
                     return
         except asyncio.TimeoutError:
-            raise PiError("Pi 响应超时，请开启新对话。") from None
+            raise PiError("本轮回答超时，请开启新对话。") from None
         except (ValueError, TypeError, KeyError, AttributeError, OSError, RecursionError, IndexError):
-            raise PiError("Pi 通信中断，请开启新对话。") from None
+            raise PiError("研究对话连接中断，请开启新对话。") from None
         finally:
             if not settled:
                 await self.close()

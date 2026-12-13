@@ -376,6 +376,16 @@ def live_forecast(as_of: str, symbols: list[str], peers: list[str] | None = None
 
 
 @mcp.tool()
+def live_backtest(as_of: str, symbols: list[str] | None = None, business: str = "",
+                  lookback: Annotated[int, Field(strict=True, ge=5, le=120, multiple_of=5)] = 60,
+                  top_k: Annotated[int, Field(strict=True, ge=1, le=10)] = 1,
+                  cost_bps: Annotated[int, Field(strict=True, ge=0, le=100)] = 10) -> dict:
+    """按本次参数模拟历史选股，对比收盘价加图谱、仅收盘价和同池等权。指定财报业务或至少两只候选，回看 5–120 个交易日（五的倍数）；cost_bps 为单边基点。结果包含扣费收益、最大回撤、净值和成交窗口，不可视为真实成交或收益承诺。"""
+    return live_quant_module.live_backtest(DATA_DIR, service.as_of, as_of, symbols, business,
+                                           lookback, top_k, cost_bps)
+
+
+@mcp.tool()
 def five_day_forecast(as_of: str = "latest", limit: int | None = None, symbols: list[str] | None = None,
                       include_context: bool = True) -> dict:
     """查指定交易日或最近一日的五日预测。

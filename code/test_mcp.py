@@ -346,7 +346,7 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 "overview", "search_entities", "related_stocks", "read_source",
                 "search_industry_evidence", "read_industry_evidence", "search_disclosure_pages",
                 "price_history", "company_financials", "entity_relations", "quant_research",
-                "screen_stocks", "analyze_portfolio", "five_day_forecast", "historical_peer_review",
+                "screen_stocks", "analyze_portfolio", "five_day_forecast", "business_peers", "live_forecast", "live_backtest", "historical_peer_review",
                 "search_historical_filings", "read_historical_filing", "historical_filing_financials",
                 "historical_peer_financial_review",
                 "historical_market_context", "historical_business_context", "stock_outlook", "optical_event_research",

@@ -12,11 +12,36 @@ import json
 import math
 from pathlib import Path
 
+from audit_signal_stress import CASH, EXPOSURE, MIN_COST
 from final_graph import GraphHistory
 from forward_receipt import digest
 from market_catalog import expanded_graph
 from shadow_model import FEATURES, features, infer
 from shadow_trial import COEFFICIENTS
+
+# Pi's model-facing MCP text is cut in the middle after 20 KiB. Drop whole
+# detail rows (with an explicit count) rather than handing Pi broken JSON.
+MAX_BYTES = 19 * 1024
+HORIZON = 5
+
+
+def _bounded(result, key, minimum=0):
+    def size():
+        return len(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False).encode("utf8"))
+
+    rows = result[key]
+    while len(rows) > minimum and size() > MAX_BYTES:
+        result[f"{key}_truncated"] = True
+        rows.pop(0 if key == "windows" else -1)
+    if key == "evidence" and size() > MAX_BYTES:
+        # Preserve a complete page reference; mark shortened quotations explicitly.
+        for item in rows:
+            if len(item["quote"]) > 80:
+                item["quote"] = item["quote"][:80] + "…"
+                item["quote_truncated"] = True
+    if size() > MAX_BYTES:
+        return _missing(result["requested_as_of"], "计算结果过长，请缩小研究范围。", result["as_of"])
+    return result
 
 
 @dataclass
@@ -79,12 +104,14 @@ def _market(data_dir: Path, cutoff: str) -> _Market:
             if symbol in prices or item["field"] not in ("day", "qfqday"):
                 raise ValueError("证券代码重复或行情口径未知。")
             adjustments[symbol] = "前复权" if item["field"] == "qfqday" else "普通日线"
+            seen = set()
             values = prices[symbol] = {}
             for day, close in item["closes"]:
                 if day > cutoff:
                     continue
-                if date.fromisoformat(day).isoformat() != day or day in values:
+                if date.fromisoformat(day).isoformat() != day or day in seen:
                     raise ValueError("行情日期无效或有重复。")
+                seen.add(day)
                 if filename == "rotation.json":  # same base A-share calendar as business_peers
                     calendar.add(day)
                 if type(close) in (int, float) and math.isfinite(close) and close > 0:
@@ -208,9 +235,9 @@ def live_forecast(data_dir: Path, ceiling: str, as_of: str, symbols: list[str],
         row.update(name=graph.companies[symbol]["name"], adjustment=market.adjustments[symbol],
                    close=market.prices[symbol][day],
                    peer_names=[graph.companies[s]["name"] for s in row["peers"]])
-        for key, source in _proof(graph, day, signal[1], row, category):
+        for index, (key, source) in enumerate(_proof(graph, day, signal[1], row, category)):
             sources[key] = source
-            if key[0] in (symbol, row["peers"][0]):
+            if index < 2:
                 primary[key] = source
         predictions.append(row)
     if not predictions:
@@ -218,12 +245,138 @@ def live_forecast(data_dir: Path, ceiling: str, as_of: str, symbols: list[str],
     # Guarantee at least one two-sided citation per target, even in a long comparison.
     evidence = list({**primary, **sources}.values())
     used = {s for row in predictions for s in [row["symbol"], *row["peers"]]}
-    adjusted = sorted(s for s in used if market.adjustments[s] == "普通日线")
-    return {
+    ordinary = sorted(s for s in used if market.adjustments[s] == "普通日线")
+    return _bounded({
         **info, "status": "partial" if excluded else "ok", "predictions": predictions, "excluded": excluded,
         "business": category, "peer_mode": "specified" if selected else "all_eligible",
-        "feature_start": market.days[-21], "ordinary_close_symbols": adjusted,
+        "feature_start": market.days[-21], "ordinary_close_symbols": ordinary,
         "units": "预测为相对研究日收盘的累计涨跌百分比，不是上涨概率。inputs 为小数收益及波动、同行股数。",
         "evidence": evidence[:18], "evidence_count": len(evidence), "evidence_truncated": len(evidence) > 18,
         "calculation_id": digest([day, COEFFICIENTS, category, predictions, evidence]),
-    }
+    }, "evidence", minimum=len(primary))
+
+
+def _plan(market, index, candidates, category, k):
+    """Fix all three portfolios with the same eligible names *before* pricing exits."""
+    signal = _signal(market, index)
+    rows = []
+    for symbol in candidates:
+        row, _ = _predict(market.model, signal, symbol, category)
+        if row is not None:
+            rows.append(row)
+    day = market.days[index]
+    plan = {"signal": day, "eligible": len(rows)}
+    if len(rows) <= k:
+        plan["status"] = "cash"
+        return plan, {}
+
+    def top(field):
+        return [row["symbol"] for row in sorted(rows, key=lambda r: (-r[field], r["symbol"]))[:k]]
+
+    plan.update(status="invested", with_graph=top("with_graph_5d_pct"), price_only=top("price_only_5d_pct"))
+    return plan, {"with_graph": plan["with_graph"], "price_only": plan["price_only"],
+                  "equal_weight": sorted(r["symbol"] for r in rows)}
+
+
+def _round_trip(cash, selected, days, prices, bps):
+    """Enter once on T+1, mark every held close, exit fully on T+5; no margin."""
+    if not selected:
+        return [cash] * len(days), 0.0
+
+    def fee(amount):
+        return max(MIN_COST, amount * bps / 10000) if bps else 0.0
+
+    nominal = cash * EXPOSURE / len(selected)
+    units = {s: nominal / prices[s][days[0]] for s in selected}
+    costs = len(selected) * fee(nominal)
+    remaining = cash * (1 - EXPOSURE) - costs
+    if remaining < 0:
+        raise ValueError("组合现金不足以覆盖费用。")
+    marks = []
+    for day in days:
+        values = [q * prices[s][day] for s, q in units.items()]
+        marks.append(remaining + math.fsum(values))
+    exit_cost = math.fsum(fee(v) for v in values)
+    marks[-1] -= exit_cost
+    return marks, costs + exit_cost
+
+
+def _ledger(market, plans, mode, bps):
+    cash = peak = float(CASH)
+    costs = drawdown = 0.0
+    orders = 0
+    nav = [1.0]
+    for sessions, selection in plans:
+        selected = selection.get(mode, [])
+        marks, fee = _round_trip(cash, selected, sessions, market.prices, bps)
+        for marked in marks:
+            peak = max(peak, marked)
+            drawdown = min(drawdown, marked / peak - 1)
+        cash = marks[-1]
+        orders += 2 * len(selected)
+        costs += fee
+        nav.append(round(cash / CASH, 9))
+    return {"net_return_pct": round((cash / CASH - 1) * 100, 6),
+            "max_drawdown_pct": round(drawdown * 100, 6), "cost_cny": round(costs, 2),
+            "net_change_cny": round(cash - CASH, 2), "orders": orders, "nav": nav}
+
+
+def live_backtest(data_dir: Path, ceiling: str, as_of: str, symbols: list[str] | None = None,
+                  business: str = "", lookback: int = 60, top_k: int = 1, cost_bps: int = 10) -> dict:
+    """Simulate non-overlapping, after-fee historical selection; no brokerage or arbitrary code."""
+    if type(lookback) is not int or not 5 <= lookback <= 120 or lookback % HORIZON:
+        raise ValueError("回测交易日数需在 5 至 120 之间且为 5 的倍数。")
+    if type(top_k) is not int or not 1 <= top_k <= 10:
+        raise ValueError("选股数量须是 1 至 10 的整数。")
+    if type(cost_bps) is not int or not 0 <= cost_bps <= 100:
+        raise ValueError("单边费率须是 0 至 100 的整数，单位为基点。")
+    market, info = _prepare(data_dir, ceiling, as_of, lookback)
+    if market is None:
+        return info
+    category = _category(market.graph, business)
+    if symbols is None and not category:
+        raise ValueError("请指定业务类别或候选股票。")
+    candidates = sorted(market.graph.companies if symbols is None else _symbols(market.graph, symbols, 2, 12))
+    if len(candidates) <= top_k:
+        raise ValueError("候选数量需要多于选股数量，才能比较两种排序。")
+
+    days = market.days
+    start = len(days) - 1 - lookback
+    windows, plans = [], []
+    for i in range(start, len(days) - 1, HORIZON):
+        row, selected = _plan(market, i, candidates, category, top_k)
+        held = days[i + 1:i + HORIZON + 1]
+        row.update(entry=held[0], exit=held[-1])
+        windows.append(row)
+        plans.append((held, selected))
+    count = sum(bool(selected) for _, selected in plans)
+    if not count:
+        return _missing(info["requested_as_of"], "各期可核验且有足够行情的候选都不足，未模拟交易。", days[-1])
+    # Never remove a security because its later price is missing. Include the
+    # equal-weight baseline in this check so all methods face exactly the same periods.
+    for held, selected in plans:
+        for symbol in selected.get("equal_weight", []):
+            for day in held:
+                if day not in market.prices[symbol]:
+                    return _missing(info["requested_as_of"], f"{symbol} 于 {day} 缺少收盘价，整段不计收益。",
+                                    days[-1])
+    results = {mode: _ledger(market, plans, mode, cost_bps)
+               for mode in ("with_graph", "price_only", "equal_weight")}
+    rules = {"top_k": top_k, "cost_bps": cost_bps, "min_cost_cny": MIN_COST if cost_bps else 0,
+             "initial_cash_cny": CASH, "exposure": EXPOSURE, "lookback": lookback,
+             "business": category, "symbols": candidates if symbols else None}
+    return _bounded({
+        **info, "rules": rules, "results": results,
+        "dates": [days[start]] + [row["exit"] for row in windows],
+        "graph_minus_price_pp": round(results["with_graph"]["net_return_pct"]
+                                      - results["price_only"]["net_return_pct"], 6),
+        "windows": windows, "window_count": len(windows), "windows_truncated": False,
+        "invested_windows": count, "cash_windows": len(windows) - count,
+        "calculation_id": digest([COEFFICIENTS, rules, windows, results]),
+        "method": ("每 5 个交易日按信号日收盘时可见的业务、同行及连续 21 日行情筛选；"
+                   "候选名单只限制可选股票，同行来自当日完整业务图谱。"
+                   "同池比较两模型的五日预测前 K 名及全体等权；同分按代码，候选不多于 K 则持币。"
+                   "T+1 收盘等权买入、T+5 收盘全部卖出，持有 4 个收盘区间；逐单双边扣费，费率 0 不收费。"
+                   "净值为起点及每期末，回撤按逐日净值计算。允许零股，未模拟涨跌停、冲击或成交限制，"
+                   "非实盘。若明细截断，仅保留最近几期；统计仍覆盖所有窗口。"),
+    }, "windows", minimum=1)

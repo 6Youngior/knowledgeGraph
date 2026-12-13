@@ -40,7 +40,10 @@ class ScriptedModel(BaseHTTPRequestHandler):
         elif n in (2, 4):
             tool, args = "live_forecast", {"as_of": DAY, "symbols": [TARGET], "business": "transceiver",
                                           "peers": PEERS if n == 2 else PEERS[:1]}
-        elif n not in (3, 5):
+        elif n == 6:
+            tool, args = "live_backtest", {"as_of": DAY, "symbols": ["688256.SH", "688041.SH"],
+                                           "lookback": 60, "top_k": 1, "cost_bps": 10}
+        elif n not in (3, 5, 7):
             self.send_error(400)
             return
         else:
@@ -49,7 +52,8 @@ class ScriptedModel(BaseHTTPRequestHandler):
             delta = {"tool_calls": [{"id": f"call_{n}", "index": 0, "type": "function",
                                      "function": {"name": PREFIX + tool, "arguments": json.dumps(args)}}]}
         else:
-            delta = {"content": "按本轮工具结果绘制。\n[[图表:live_forecast]]"}
+            delta = {"content": "按本轮工具结果绘制。\n[[图表:" +
+                     ("live_backtest" if n == 7 else "live_forecast") + "]]"}
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
@@ -103,4 +107,14 @@ class QuantFlow(unittest.TestCase):
         self.assertEqual(second["tools"], [{"name": "live_forecast", "ok": True}])
         self.assertEqual(lines1["仅收盘价"], lines2["仅收盘价"])
         self.assertNotEqual(lines1["收盘价＋图谱"], lines2["收盘价＋图谱"])
-        self.assertEqual(len(model.calls), 5)
+        backtest = client.post("/api/research/pi-chat", json={"as_of": DAY, "session_id": second["session_id"],
+            "question": "用寒武纪和海光信息回测过去60个交易日，每五日选一只、单边10个基点并画图。"})
+        self.assertEqual(backtest.status_code, 200, backtest.text)
+        payload = backtest.json()
+        self.assertEqual(payload["tools"], [{"name": "live_backtest", "ok": True}])
+        artifact = payload["artifacts"][payload["answer_blocks"][-1]["artifact_index"]]
+        self.assertEqual(len(artifact["labels"]), 13)
+        self.assertLessEqual(artifact["labels"][-1], DAY)
+        self.assertTrue(all(len(row["values"]) == 13 for row in artifact["series"]))
+        self.assertEqual({row["name"] for row in artifact["series"]}, {"收盘价＋图谱", "仅收盘价", "同池等权"})
+        self.assertEqual(len(model.calls), 7)

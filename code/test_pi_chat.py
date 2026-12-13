@@ -62,6 +62,7 @@ class PiWebTests(unittest.TestCase):
         self.assertEqual(len(FakeWorker.made[0].messages), 2)
         switch = self.client.post(PATH, json={"as_of": "2026-12-10", "question": "旧研究日", "session_id": key})
         self.assertEqual(switch.status_code, 409)
+        self.assertEqual(switch.headers["x-fin-session"], "ended")
         new = self.client.post(PATH, json={"as_of": "2026-12-10", "question": "新的研究问题"})
         self.assertNotEqual(new.json()["session_id"], key)
 
@@ -96,6 +97,37 @@ class PiWebTests(unittest.TestCase):
         future = package("没有可放的图。\n[[图表:historical_market_context]]", events, "2026-12-10", "key")
         self.assertFalse(future["artifacts"])
         self.assertEqual(len(future["answer_blocks"]), 1)
+
+    def test_failure_signals_only_when_a_session_is_ended(self):
+        from pi_worker import PiRateLimit
+
+        established = self.client.post(PATH, json={"as_of": DAY, "question": "已开始。"})
+        key = established.json()["session_id"]
+        malformed = self.client.post(PATH, json={"as_of": DAY, "question": "/web", "session_id": key})
+        self.assertNotIn("x-fin-session", malformed.headers)
+
+        async def fail(worker, question):
+            raise PiRateLimit("限流")
+            yield  # async generator
+
+        with patch.object(FakeWorker, "prompt", fail):
+            failed = self.client.post(PATH, json={"as_of": DAY, "question": "继续。", "session_id": key})
+        self.assertEqual(failed.status_code, 429)
+        self.assertEqual(failed.headers["x-fin-session"], "ended")
+        retry = self.client.post(PATH, json={"as_of": DAY, "question": "重试。", "session_id": key})
+        self.assertEqual(retry.status_code, 409)
+
+    def test_backtest_chart_is_net_return_and_does_not_place_future_data(self):
+        data = {"as_of": DAY, "status": "ok", "dates": ["2026-12-04", DAY],
+                "results": {"with_graph": {"nav": [1, 0.96]}, "price_only": {"nav": [1, 0.98]},
+                            "equal_weight": {"nav": [1, 1.01]}}}
+        event = {"type": "tool_end", "name": "live_backtest", "ok": True, "data": data}
+        answer = "历史模拟。\n[[图表:live_backtest]]"
+        rendered = package(answer, [event], DAY, "key")
+        self.assertEqual(rendered["artifacts"][0]["series"][0]["values"], [0, -4])
+        self.assertEqual(rendered["answer_blocks"][-1]["type"], "artifact")
+        data["dates"][-1] = "2026-12-14"
+        self.assertFalse(package(answer, [event], DAY, "key")["artifacts"])
 
     def test_live_forecast_uses_latest_successful_parameters_and_real_paths(self):
         start = {"as_of": DAY, "price_as_of": DAY, "status": "ok"}

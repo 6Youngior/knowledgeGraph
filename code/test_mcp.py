@@ -136,6 +136,105 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(invalid.isError)
         await self.exercise("2026-08-13", check)
 
+    async def test_market_listing_and_source_respect_cutoff(self):
+        async def check(session):
+            async def query(name, **kwargs):
+                reply = await session.call_tool(name, kwargs)
+                self.assertFalse(reply.isError, reply.content)
+                return tool_value(reply)
+
+            before = await query("business_market_graph", category="foundry", as_of="2025-12-31")
+            self.assertIn("stock:688347.SH", {n["id"] for n in before["nodes"]})
+            self.assertNotIn("stock:01347.HK", {n["id"] for n in before["nodes"]})
+            self.assertFalse(any("/2026-06-04/" in row["url"] for row in before["sources"]))
+            current = await query("business_market_graph", category="foundry", as_of="2026-12-11")
+            self.assertIn("stock:01347.HK", {n["id"] for n in current["nodes"]})
+            sid = "src:stock:01347.HK"
+            self.assertTrue((await query("read_source", source_id=sid, as_of="2026-12-11"))["found"])
+            self.assertFalse((await query("read_source", source_id=sid, as_of="2025-12-31"))["found"])
+            self.assertFalse((await query("read_source", source_id=sid, as_of="2026-06-04"))["found"])
+            ups = await query("business_market_graph", category="ups", as_of="2026-12-11")
+            flow = next(row for row in ups["sources"] if row["id"].startswith("src:flow"))
+            reference = await query("read_source", source_id=flow["id"], as_of="2026-12-11")
+            self.assertTrue(reference["found"])
+            self.assertEqual(reference["body_status"], "link_only")
+            self.assertEqual(reference["url"], flow["url"])
+            self.assertFalse((await query("read_source", source_id=flow["id"], as_of="2025-12-31"))["found"])
+        await self.exercise("2026-12-11", check)
+
+    async def test_rotation_replay_and_cutoff(self):
+        async def check(session):
+            async def query(name, **kwargs):
+                result = await session.call_tool(name, kwargs)
+                self.assertFalse(result.isError, result.content)
+                return tool_value(result)
+
+            chain = await query("industry_chain", symbol="国芯科技")
+            self.assertTrue(chain["paths"])
+            recent = await query("industry_chain",symbol="002334",since="2026-01-01",depth=1)
+            self.assertIn("org:苏州新联电机有限公司",recent["suppliers"])
+            self.assertNotIn("301120.SZ",recent["suppliers"])
+            self.assertFalse(recent["paths"])
+            cross = await query("industry_chain", symbol="00763.HK", path_limit=2)
+            self.assertEqual(cross["symbol"],"000063.SZ")
+            self.assertEqual(cross["next_path_offset"],2)
+            self.assertTrue(any(e["confidence"]=="low" for e in cross["direct"]))
+            strict=await query("industry_chain",symbol="00763.HK",include_low_confidence=False)
+            self.assertEqual(strict["direct"],[e for e in cross["direct"] if e["confidence"]=="standard"])
+            self.assertTrue(strict["paths"])
+            self.assertTrue(all(p["confidence"]=="standard" for p in strict["paths"]))
+            timing = await query("sector_timing",category="AI 服务器")
+            self.assertEqual(timing["stats"]["next"]["n"],59)
+            policy = await query("market_events",kind="政策")
+            self.assertEqual(policy["total"],2)
+            network = await query("sector_connections", category="AI 服务器", window=5)
+            self.assertEqual(network["flow"]["covered"],6)
+            self.assertEqual(network["overlaps"][0]["category"], "server")
+            matches = await query("market_directory", query="00700")
+            self.assertEqual([r["symbol"] for r in matches["stocks"]], ["00700.HK"])
+            comparison = await query("market_directory", symbols=["600519", "920001.BJ", "00700", "unknown"])
+            self.assertEqual(comparison["total"], 3)
+            self.assertEqual(comparison["unknown"], ["UNKNOWN"])
+            expanded = await query("business_market_graph", category="ups")
+            self.assertTrue(any(n["label"] == "科士达" for n in expanded["nodes"]))
+            self.assertNotIn(["002518.SZ", "flow5"], expanded["missing"])
+            cash = await query("capital_rotation",metric="main",category="biz:ups")
+            self.assertEqual(cash["sectors"][0]["covered"],4)
+            detail = await query("sector_connections",category="ups",window=20)
+            archived = await query("capital_rotation",metric="main",category="biz:ups",window=20)
+            self.assertEqual(archived["sectors"][0]["net"], detail["flow"]["net_cny"])
+            expanded_time = await query("sector_timing", category="ups",pool="expanded",limit=20)
+            self.assertEqual(len(expanded_time["recent"]),20)
+            r = await query("sector_rotation", category="foundry")
+            self.assertEqual(len(r["members"]), 3)
+            self.assertTrue(all(m["filing"]["available_at"] <= r["price_as_of"] for m in r["members"]))
+            graph = await query("business_market_graph", category="晶圆代工")
+            ids = {n["id"] for n in graph["nodes"]}
+            self.assertIn("stock:00981.HK", ids)
+            sources = {s["id"] for s in graph["sources"]}
+            for e in graph["edges"]:
+                self.assertTrue({e["source"], e["target"]} <= ids)
+                self.assertTrue(set(e["source_ids"]) <= sources)
+            early = await query("business_market_graph", category="foundry", as_of="2026-08-31")
+            self.assertFalse(any(e["type"] == "HAS_FLOW" for e in early["edges"]))
+            flows = await query("sector_fund_flow")
+            for row in flows["sectors"]:
+                self.assertAlmostEqual(row["net_cny"], sum(row["by_symbol_cny"].values()))
+            pairs = await query("cross_listing_returns")
+            self.assertEqual(len(pairs["pairs"]), 3)
+            for pair in pairs["pairs"]:
+                self.assertAlmostEqual(pair["gap_pp"], pair["a_pct"] - pair["hk_pct"])
+            result = await query("rotation_replay", year=2025, period=1)
+            self.assertIsNone(result["net_pct"]["equal"])
+            self.assertLess(result["detail"]["signal"], result["detail"]["entry"])
+            self.assertEqual(len(result["detail"]["graph"]["symbols"]),
+                             len(result["detail"]["momentum"]["symbols"]))
+            expensive = await query("rotation_replay", year=2025, cost_bps=30)
+            self.assertLess(expensive["net_pct"]["graph"], result["net_pct"]["graph"])
+            self.assertTrue((await session.call_tool("sector_rotation", {"as_of": "2026-12-12"})).isError)
+
+        await self.exercise("2026-12-11", check)
+
     async def test_quant_result_is_hidden_until_its_available_date(self):
         temp, data = make_synthetic_data()
         self.addCleanup(temp.cleanup)
@@ -242,6 +341,8 @@ class McpIntegrationTests(unittest.IsolatedAsyncioTestCase):
         async def check(session):
             tools = await session.list_tools()
             self.assertEqual({t.name for t in tools.tools}, {
+                "industry_chain", "market_events", "sector_timing", "capital_rotation",
+                "sector_connections", "market_quote", "market_directory", "business_market_graph", "sector_fund_flow", "sector_rotation", "cross_listing_returns", "rotation_replay",
                 "overview", "search_entities", "related_stocks", "read_source",
                 "search_industry_evidence", "read_industry_evidence", "search_disclosure_pages",
                 "price_history", "company_financials", "entity_relations", "quant_research",

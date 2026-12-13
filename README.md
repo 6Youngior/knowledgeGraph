@@ -15,6 +15,12 @@
 
 </details>
 
+**[A 股与港股市场图谱 · 产业链和 GraphMCP](docs/market-branch/README.md)** · [99 家公司披露清单](docs/market-branch/coverage.md) · [下载 Word 版](docs/market-branch/FinGraph-分支开发说明.docx)
+
+[市场图谱与自选](docs/MarketWatch.md) · 启动后打开 `/watchlist`，查产业链、板块关联、资金和历史轮动。默认使用归档，联网报价需主动请求。
+
+[原始行情研究与五个 GraphMCP 工具](docs/GraphMCP.md)
+
 ## 在 Windows 打开网页
 
 克隆仓库或将 GitHub 的源码 ZIP 解压到普通目录，再打开 PowerShell，进入包含 `start.ps1` 的目录。需要 Python 3.11+。首次使用请先联网装依赖；已有可用环境时可跳过创建与安装：

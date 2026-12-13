@@ -13,6 +13,13 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field, StrictFloat
 
 from final_graph import GraphHistory
+from rotation import Rotation
+from market_catalog import expanded_graph
+from industry_study import company_paths, events, rotation_study
+from market_graph import market_graph
+from sector_network import sector_network
+from market_catalog import search_market
+from market_quotes import latest_quote
 from filing_archive import FilingArchive, archive_directory, filing_snapshot
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
@@ -122,6 +129,100 @@ mcp = FastMCP("FinGraph")
 
 
 @mcp.tool()
+def industry_chain(symbol: str, as_of: str = "latest", depth: int = 2, since: str = "",
+                   path_offset: int = 0, path_limit: int = 100, include_low_confidence: bool = True) -> dict:
+    """按证券代码、公司名或 org:机构全名查供应商、客户及其他点名关系与原页。since 为披露起始日 YYYY-MM-DD，仅供需参与两跳。自动提取标记 confidence=low，两跳取较低等级。include_low_confidence=false 排除低置信度。路径默认返回 100 条，按 next_path_offset 续查。港股同发行人映射见 matched_hk_listing。"""
+    return company_paths(Rotation(DATA_DIR,service.as_of,as_of),symbol,depth,since,path_offset,path_limit,include_low_confidence)
+
+
+@mcp.tool()
+def capital_rotation(metric: str = "margin", category: str = "", window: int = 5, limit: int = 20) -> dict:
+    """按独立口径查 A 股主力 main（1/5/10 日快照或固定历史 20 日）、融资 margin、港股通持仓变动估值 south。category 可用行业名、业务名或 biz:ups，指定时返回成分及可用的时序统计。"""
+    from capital import rotation_report
+    return rotation_report(DATA_DIR,service.as_of,metric,category,window,limit)
+
+
+@mcp.tool()
+def sector_timing(category: str, as_of: str = "latest", limit: int = 10, pool: str = "original") -> dict:
+    """对照资金净额与当日、次日、后五日的相关和分组表现。pool 选 original 原38股或 expanded 扩展99股共同20日。返回最近1至60个观测及同期领跑板块。"""
+    if not 1 <= limit <= 60:
+        raise ValueError("limit 限 1 到 60")
+    result=rotation_study(Rotation(DATA_DIR,service.as_of,as_of),pool)
+    sector=next((s for s in result['sectors'] if category in (s['id'],s['label'])),None)
+    if not sector:
+        raise ValueError("板块没有足够样本，至少需要三只资金流覆盖的成分")
+    return dict(pool=pool,as_of=result['as_of'],basis=result['basis'],category=sector['label'],stats=sector['stats'],
+                recent=sector['rows'][-limit:],leaders=result['leaders'][-limit:])
+
+
+@mcp.tool()
+def market_events(symbol: str = "", kind: str = "", as_of: str = "latest", limit: int = 8) -> dict:
+    """按完整证券代码、类型（政策、财报、技术）筛选事件。仅披露可见的关联与已走完的观察窗。"""
+    if kind not in ("", "政策", "财报", "技术") or not 1 <= limit <= 30:
+        raise ValueError("事件类型或条数不合法")
+    view=Rotation(DATA_DIR,service.as_of,as_of)
+    rows=[e for e in events(view,expanded_graph(DATA_DIR)) if (not kind or e["kind"]==kind)
+          and (not symbol or any(p["symbol"]==symbol.strip().upper() for p in e["companies"]))]
+    return dict(as_of=view.days[-1],events=rows[:limit],total=len(rows),
+                basis="政策关联是按披露日主题筛选。观察从公开后首个交易日收盘至五个交易日后，缺行情留空，不代表事件导致收益。")
+
+
+@mcp.tool()
+def sector_connections(category: str, as_of: str = "latest", window: int = 5) -> dict:
+    """查财报板块重合公司、两边原页，以及覆盖样本1/5/10/20日主力净额、逐日逐股贡献。非资金转移。"""
+    return sector_network(Rotation(DATA_DIR, service.as_of, as_of), category, window)
+
+
+@mcp.tool()
+def market_quote(symbol: str, provider: str = "tencent") -> dict:
+    """用户要求联网查价时按完整代码读取最近报价，可能延迟。ifind 需授权，可能消耗额度。历史研究禁用。"""
+    return latest_quote(DATA_DIR, service.as_of, symbol, provider)
+
+
+@mcp.tool()
+def market_directory(query: str = "", market: str = "", industry: str = "",
+                     symbols: list[str] | None = None, offset: int = 0, limit: int = 30) -> dict:
+    """搜索沪深北和港股快照，按行业、交易市场 A/HK 或传入的自选代码分页查询。分类不代表财报证据。"""
+    return search_market(DATA_DIR, service.as_of, query, market, industry, symbols, offset, limit)
+
+
+@mcp.tool()
+def business_market_graph(category: str, as_of: str = "latest") -> dict:
+    """按业务ID或中文名取财报业务、公司、A股及对应港股、20日涨幅和A股5日资金流子图，附来源与缺失。"""
+    return market_graph(Rotation(DATA_DIR, service.as_of, as_of), category)
+
+
+@mcp.tool()
+def sector_fund_flow(as_of: str = "latest", window: int = 5) -> dict:
+    """查原38股研究池财报业务组最近1、5、20日主力净额、净流入家数和逐股明细。仅限资金流归档覆盖期。"""
+    return Rotation(DATA_DIR, service.as_of, as_of).flows(window)
+
+
+@mcp.tool()
+def sector_rotation(as_of: str = "latest", category: str = "") -> dict:
+    """仅按原38股池财报业务分组查A股20日涨幅、上涨家数和五日前排名。category 留空附榜首财报，或传类别ID、中文名。"""
+    return Rotation(DATA_DIR, service.as_of, as_of).sectors(category)
+
+
+@mcp.tool()
+def cross_listing_returns(as_of: str = "latest") -> dict:
+    """比较三个同发行人两地上市样本最近20个共同交易日的本币收益率及业务标签。"""
+    return Rotation(DATA_DIR, service.as_of, as_of).pairs_view()
+
+
+@mcp.tool()
+def rotation_replay(year: int, as_of: str = "latest", cost_bps: int = 10, period: int = 0) -> dict:
+    """回放2025或2026板块轮动、同数量动量和等权。单边成本0至100基点。period=0仅摘要，正数查第几期。quote_gaps 提供缺报价日期及已公开的停牌公告。"""
+    result = Rotation(DATA_DIR, service.as_of, as_of).replay(year, cost_bps)
+    ledger = result.pop("ledger")
+    if not 0 <= period <= len(ledger):
+        raise ValueError("期数超出范围")
+    if period:
+        result["detail"] = ledger[period-1]
+    return result
+
+
+@mcp.tool()
 def overview() -> dict:
     """查看当前研究日期、资料范围和可查询的产业事件。"""
     return {**research_cache.get().overview(), "financial_data": financial.overview(),
@@ -192,9 +293,31 @@ def related_stocks(event_id: str) -> dict:
 
 
 @mcp.tool()
-def read_source(source_id: str) -> dict:
-    """读取当前研究时点可见来源的正文片段、发布日期和采集日期。"""
-    return research_cache.get().read_source(source_id)
+def read_source(source_id: str, as_of: str = "latest") -> dict:
+    """读取可见来源。跟查市场图谱时传同一次查询返回的日期与 source_id。"""
+    ceiling = service.as_of
+    cutoff = ceiling if as_of == "latest" else date.fromisoformat(as_of).isoformat()
+    if cutoff > ceiling:
+        raise ValueError("超出服务日期上限")
+    research = research_cache.get() if cutoff == ceiling else ResearchTools(DATA_DIR, cutoff)
+    result = research.read_source(source_id)
+    if result["found"]:
+        return result
+    if not source_id.startswith(("src:", "chain:", "ref:", "daily:")) or not (DATA_DIR / "rotation.json").is_file():
+        return result
+    # Market IDs live in a distinct, derived graph. Rebuild at the requested
+    # cutoff rather than resolving IDs through a current-snapshot dictionary.
+    try:
+        view = Rotation(DATA_DIR, ceiling, cutoff)
+    except ValueError:
+        return result
+    source = next((row for row in market_graph(view)["sources"] if row["id"] == source_id), None)
+    if not source:
+        return result
+    if source.get("available_at", view.days[-1]) > cutoff:
+        return result
+    return {"as_of": cutoff, "found": True, "kind": "market_reference",
+            **source, "text": "", "body_status": "link_only"}
 
 
 @mcp.tool()

@@ -17,11 +17,13 @@ from pydantic import BaseModel, Field, StrictFloat
 from graph_store import GraphStore
 from extraction import ExtractionService
 from market import MarketData
+from market_catalog import capital_details, explorer
 from research import ResearchService
 from research_chat import chat_router, local_request
 import optical_archive
 import profit_case
 import ai_atlas
+from market_quotes import latest_quote
 from filing_financials import filing_financials
 from financial_tools import FinancialResearch
 from final_graph import GraphHistory
@@ -184,10 +186,13 @@ def create_app(data_dir: Path | None = None, persist=True):
                           as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
         return FinancialResearch(store.data_dir / "finance", as_of).company_financials(symbol, periods)
 
-    def optical_ceiling(request: Request):
-        local_request(request)
+    def market_ceiling():
         now = datetime.now(CHINA).date()
         return min(now, date.fromisoformat(os.getenv("FINGRAPH_AS_OF") or now.isoformat())).isoformat()
+
+    def optical_ceiling(request: Request):
+        local_request(request)
+        return market_ceiling()
 
     @application.get("/api/ai-atlas")
     def product_atlas(request: Request, as_of: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
@@ -293,6 +298,25 @@ def create_app(data_dir: Path | None = None, persist=True):
             )
         return FileResponse(dist / "index.html")
 
+    @application.get("/api/market-explorer")
+    def market_explorer(compact: bool = False):
+        result = explorer(store.data_dir, market_ceiling(), compact=compact)
+        result['updater'] = getattr(application.state,'daily',False)
+        return result
+
+    @application.get("/api/market-capital")
+    def market_capital():
+        return capital_details(store.data_dir, market_ceiling())
+
+    @application.post("/api/market-quote")
+    def quote(request: Request, symbol: str, provider: Literal["tencent","ifind"]="tencent"):
+        local_request(request)
+        return latest_quote(store.data_dir, market_ceiling(), symbol, provider)
+
+    @application.get("/watchlist")
+    def watchlist():
+        return FileResponse(site / "watchlist.html")
+
     @application.get("/app")
     def workbench():
         return workbench_page()
@@ -315,4 +339,6 @@ app = create_app()
 
 if __name__ == "__main__":
     import uvicorn
+    from refresh_capital import start_watcher
+    app.state.daily = start_watcher()
     uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("FINGRAPH_PORT", "8000")))

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>市场图谱与自选 · FinGraghAgent</title>
+<link rel="stylesheet" href="/static/watchlist.css">
+</head>
+<body>
+<header><a href="/" id="home"><i></i>FinGragh<em>Agent</em></a><span>市场图谱</span><small id="date">读取本地快照…</small></header>
+<main>
+<div class="intro"><div><h1>我的市场图谱</h1><p id="coverage"></p></div>
+<div class="files"><button id="export">导出自选 ↓</button><button id="import">导入自选 ↑</button><input type="file" hidden accept=".json" id="file"></div></div>
+<p id="notice" role="status"></p>
+<div class="layout" id="workspace" hidden>
+<aside>
+<div class="actions"><button id="browse">全部市场</button><button id="mine">我的自选</button></div>
+<input type="search" id="search" aria-label="搜索股票或板块" placeholder="搜名称、代码、行业或业务">
+<div id="filters"></div>
+<div id="catalog"></div>
+<div id="catalogPager" class="pager"></div>
+<small>自选保存在当前浏览器，可导出备份。</small>
+</aside>
+<section id="map">
+<div id="group"></div>
+<div class="actions" id="views"></div>
+<div id="layer"></div>
+<div id="chart"></div>
+<div id="pager" class="pager"></div>
+<div id="detail"></div>
+<div id="quotes" hidden>
+<div class="tags">
+<label for="provider">联网报价</label>
+<select id="provider"><option value="tencent">腾讯行情</option><option value="ifind">同花顺 iFinD（需授权）</option></select>
+<button id="refresh">查最新价</button>
+<label><input type="checkbox" id="auto"> 每 60 秒刷新</label>
+</div>
+<p id="live" role="status"></p>
+<small>仅向所选行情源查询当前代码。可能延迟，iFinD 会消耗账号额度。切换股票会停止刷新，快照不变。</small>
+</div>
+</section>
+</div>
+<footer>数据口径　巨潮资讯披露 · 东方财富行业及主力净额 · 腾讯收盘行情 · 同花顺 A 股日线抽检 · 港交所股本名录。行情为本币快照，停牌不计涨跌。同一发行人的不同交易代码独立收藏。行业分类仅用于筛选，不能代替财报业务证据。</footer>
+</main>
+<script src="/static/watchlist.js"></script>
+</body></html>

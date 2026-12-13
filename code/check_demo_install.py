@@ -19,7 +19,7 @@ ARCHIVE = (
 )
 ASSET = (
     "site/index.html", "site/style.css", "site/desk.css", "site/results.css",
-    "site/chat.html", "site/chat.css", "site/agent-chat.js", "site/chat-markdown.js",
+    "site/chat.html", "site/chat.css", "site/agent-chat.js", "site/chat-markdown.js", "site/chat-today.js",
     "site/watchlist.html", "site/watchlist.js", "site/watchlist.css",
     "site/vendor/marked.umd.js", "site/vendor/purify.min.js",
     "site/ink.js", "site/desk.js", "site/results.js", "site/research-chat.js",

@@ -6,9 +6,12 @@ import os
 import re
 from datetime import datetime
 from http.client import HTTPConnection, HTTPException
+from threading import Lock
 from urllib.parse import urlsplit
 
 from research_tools import CHINA
+
+_CLAIM_LOCK = Lock()
 
 
 def now():
@@ -62,21 +65,34 @@ def _text(value, limit):
     return " ".join("".join(c if c.isprintable() else " " for c in value[:2048]).split())[:limit]
 
 
-def search(cutoff, as_of, query, graph):
-    base = {"as_of": cutoff, "found": False, "results": [], "untrusted": True}
-    mode = search_mode(cutoff)
-    if mode != "open-websearch" or as_of != cutoff:
-        return {**base, "status": "disabled", "note": mode if mode != "open-websearch" else "只允许今天的查询。"}
+def query_allowed(query, graph):
     # Never send arbitrary model/user text, file paths, history or provider settings.
     if not isinstance(query, str) or not re.fullmatch(r"[a-zA-Z0-9.\u4e00-\u9fff]{1,20}(?: [a-zA-Z0-9.\u4e00-\u9fff]{1,20}){0,3}", query):
-        return {**base, "status": "invalid", "note": "仅支持空格分隔的公开公司和行业关键词。"}
+        return False
     subjects = {"AI", "人工智能", "算力", "光模块", "芯片", "半导体", "英伟达", "NVIDIA", "DeepSeek", "大模型"}
     subjects.update(graph.companies)
     subjects.update(c["name"] for c in graph.companies.values())
     subjects.update(c["label"] for c in graph.categories.values())
     terms = set(query.split(" "))
     if not terms & subjects or terms - subjects - {"今天", "最新", "公告", "新闻", "业绩", "财报", "订单", "发布", "合作"}:
-        return {**base, "status": "invalid", "note": "使用研究池公司简称、完整代码或业务名，搭配最新、公告、新闻、业绩、财报等。"}
+        return False
+    return True
+
+
+def search(cutoff, as_of, query, graph):
+    base = {"as_of": cutoff, "found": False, "results": [], "untrusted": True}
+    mode = search_mode(cutoff)
+    if mode != "open-websearch" or as_of != cutoff:
+        return {**base, "status": "disabled", "note": mode if mode != "open-websearch" else "只允许今天的查询。"}
+    if os.getenv("FINGRAPH_WEB_RPC") == "1":
+        # A web profile is disposable. Claim before I/O, including requests
+        # that fail below, so a retry cannot spend the same click twice.
+        with _CLAIM_LOCK:
+            approved = os.environ.pop("FINGRAPH_APPROVED_SEARCH", None)
+        if approved != query or not query:
+            return {**base, "status": "disabled", "note": "本次检索词未经确认或确认已用过。"}
+    if not query_allowed(query, graph):
+        return {**base, "status": "invalid", "note": "仅支持研究池公司简称、完整代码或业务名，搭配最新、公告、新闻、业绩、财报等。"}
     try:
         envelope = _request(query)
         data = envelope.get("data") if isinstance(envelope, dict) and envelope.get("status") == "ok" else None

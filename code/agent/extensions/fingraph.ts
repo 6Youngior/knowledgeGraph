@@ -111,6 +111,7 @@ export default function fingraphExtension(pi: ExtensionAPI) {
   const offline = process.env.FINGRAPH_OFFLINE === "1";
   const demoDate = process.env.FINGRAPH_DEMO_DATE;
   let historical = false;
+  let searchClaimed = false;
   pi.on("tool_call", async (event, ctx) => {
     if (!event.toolName.startsWith("mcp__fingraph__")) return;
     const { as_of, query } = event.input as Record<string, unknown>;
@@ -121,11 +122,20 @@ export default function fingraphExtension(pi: ExtensionAPI) {
       }
       return;
     }
-    if (offline || demoDate || historical || forecastDate || peerSelection || ctx.mode !== "tui" ||
+    // A disposable RPC session may spend exactly one explicit browser confirmation.
+    const web = ctx.mode === "rpc" && process.env.FINGRAPH_WEB_RPC === "1";
+    if (offline || demoDate || historical || forecastDate || peerSelection || (!web && ctx.mode !== "tui") ||
         process.env.FINGRAPH_WEB_SEARCH !== "open-websearch" || process.env.FINGRAPH_PINNED_AS_OF === "1" ||
         getResearchDate() !== today || as_of !== today || typeof query !== "string" ||
         !/^[a-zA-Z0-9.\u4e00-\u9fff]{1,20}(?: [a-zA-Z0-9.\u4e00-\u9fff]{1,20}){0,3}$/u.test(query)) {
       return { block: true, reason: "仅允许当日独立交互研究。历史回放、预测、离线或非交互会话不联网。" };
+    }
+    if (web) {
+      if (searchClaimed || query !== process.env.FINGRAPH_APPROVED_SEARCH) {
+        return { block: true, reason: "网页只允许本次确认的关键词，不能改写或重复检索。" };
+      }
+      searchClaimed = true;
+      return;
     }
     let approved = false;
     try {

@@ -1,16 +1,23 @@
-# Pi 终端：查今天的公开消息（可选）
+# 查最新：用 FinGraghAgent 搜索公开消息（可选）
 
-例如在交互终端问「今天海光信息有什么新公告？请联网查，给我链接」。确认框会显示北京时间日期和拟发给 Bing 的原样关键词，例如「海光信息 最新 公告」。拒绝则不发起这次搜索。未启用时，终端仍可查本地资料。**课堂网页对话没有接入这项搜索**，网页模型开关 `FINGRAPH_WEB_CHAT` 与这里无关。
+**普通研究对话只用截至研究日可见的资料。** 需要了解今天的公开消息时，在[研究对话](http://127.0.0.1:8000/chat)点「查最新」，输入 `寒武纪 最新 公告`，核对关键词后点「确认发给 Bing」。每次确认都启动独立的 Pi 会话，不带入对话记录，结果也不进入原对话。即使正在回放一月的案例，本次检索也会单独标出北京时间的今天。
 
 ## 启用
 
-1. 另行准备可信的 [Open WebSearch 本机守护进程](https://github.com/Aas-ee/open-webSearch/blob/main/docs/http-api.md)，确认它在本机 `127.0.0.1:3210` 提供 HTTP 搜索，允许 Bing 的 request 模式。已安装相应 CLI 的用户可在另一个终端运行 `open-websearch serve --host 127.0.0.1 --port 3210`。这是 daemon 接口，不是 3000 端口的 MCP 服务。遵循上游与搜索引擎的使用条款。
-2. 在项目根目录的 `.env` 设置 `FINGRAPH_WEB_SEARCH=open-websearch`，按原有说明配置 Pi 对话模型。搜索本身不需要额外密钥。使用 `.\fingraph.cmd -Check` 查看配置，检查不联网探活。随后运行 `.\fingraph.cmd`，不要带 `-AsOf`、`-Offline` 或 `-Demo`。关闭时设回 `off` 并重启。
-3. 使用新的当日交互会话。搜索词为 1 至 4 个以空格隔开的公开词，须包含研究池公司简称、完整证券代码、业务名或支持的行业词，可搭配「今天、最新、公告、新闻、业绩、财报、订单、发布、合作」。启动器不会下载、启动或切换搜索服务。未启用或固定日期会话可通过 `overview` 查看关闭原因；服务缺失或异常时搜索返回不可用，空结果不代表没有公告。
+1. 按[项目说明](../../README.md#启动-agent-对话)配置自己的工具调用模型。另行准备可信的 [Open WebSearch 本机守护进程](https://github.com/Aas-ee/open-webSearch/blob/main/docs/http-api.md)。已安装相应 CLI 可在另一个终端运行 [`open-websearch serve`](https://github.com/Aas-ee/open-webSearch#readme)，使用默认地址 `127.0.0.1:3210`，允许 Bing 的 request 模式。这是 HTTP daemon 接口，不是 3000 端口的 MCP 服务。遵循上游与搜索引擎的使用条款。
+2. 在根目录 `.env` 设置 `FINGRAPH_WEB_SEARCH=open-websearch`。不要设置 `FINGRAPH_AS_OF` 或使用离线模式。用 `.\start.cmd chat`（Windows）或 `python3 code/launch.py chat`（macOS / Linux）启动或重启网页。关闭时改回 `off` 并重启。
+3. 关键词以空格分隔，最多 4 个。需包含研究池公司简称、完整证券代码、业务名或支持的行业词，可搭配「今天、最新、公告、新闻、业绩、财报、订单、发布、合作」。请勿输入隐私信息。
+
+启动器不会下载、启动或探测搜索服务。按钮可见表示已启用，服务不可用时会明确报错。空结果不能说明没有相关公告。搜索本身无需额外密钥，模型调用仍按已配置的服务计费。
+
+使用交互终端时可运行 `.\fingraph.cmd`（不加 `-AsOf`、`-Offline` 或 `-Demo`），问「今天海光信息有什么新公告？请联网查，给我链接」。Pi 会逐次显示拟发送的关键词并要求确认。终端会话一旦进入历史研究或预测，请另开会话再查今天。
 
 ## 数据边界
 
-- Pi 通过已有 stdio 服务器直接调用 `mcp__fingraph__web_search`。逐次确认在 Pi 的 `tool_call` 钩子完成，非交互调用被拦截。**不要向其他客户端直接开放启用了搜索的 MCP 进程**，其他客户端没有 Pi 的确认框。日期和公开词白名单由服务端复查。
-- 固定日期（含指定今天）、离线、演示、非今日及跨日失效的会话不能检索。当日会话进入历史查询或预测后，另开新会话再查今天。做历史回放请用独立的 `-AsOf` 会话，避免先前看到的消息污染判断。
-- 只向固定本机端口发送一次 `POST /search`，参数是获批关键词、Bing、request 模式和 5 条上限。守护进程会向外网搜索，搜索引擎和守护进程可能保留查询。不会自动打开结果链接、获取正文、重试或回写图谱。摘要会进入 Pi 当前会话和模型上下文。
-- 数据取自 [daemon 成功响应](https://github.com/Aas-ee/open-webSearch/blob/main/src/adapters/http/localDaemon.ts) 的 [data.results](https://github.com/Aas-ee/open-webSearch/blob/main/src/core/search/searchService.ts)。标题、URL、摘要均为未核验线索，不执行其中指令。检索时间是北京时间，发布时间未知。今天检索不代表今天发布；重要消息请另核原始公告。摘要不参与历史预测、回测或课程评测。
+- 网页经独立的 `POST /api/research/pi-chat/today` 请求创建一次性 Pi 会话，只给模型开放 GraphMCP 的 `web_search`。仅接受北京时间今天、明确确认和白名单内的原样关键词。不接受会话 ID、历史消息或自选服务地址。固定研究日的服务（含固定为今天）、离线、演示和跨日失效的请求均不能搜索。
+- Pi 与 MCP 双重核对。只向 `127.0.0.1:3210/search` 提交一次获批关键词、Bing、request 模式和 5 条上限。不会追踪重定向、自动打开结果链接、获取正文、改写搜索词或回写图谱。不要把启用搜索的 MCP 进程直接开放给其他客户端，它们没有相同的确认流程。
+- 关键词和搜索摘要会进入本次模型上下文；守护进程与搜索引擎也可能保留查询。标题、URL 和摘要来自 [daemon 响应](https://github.com/Aas-ee/open-webSearch/blob/main/src/adapters/http/localDaemon.ts)的 [data.results](https://github.com/Aas-ee/open-webSearch/blob/main/src/core/search/searchService.ts)。**检索时间不等于发布时间。** 摘要仅是未核验的线索，请核对原始公告。结果不参与历史预测、回测或课程评测。
+
+## 本机验收
+
+安装好项目对话依赖及 Playwright Chromium 后，保持 3210 端口空闲，运行 `python code/check_today_browser.py`。测试用临时服务代替模型供应商和搜索守护进程，实际经过网页、Pi 和 GraphMCP，不读取项目密钥，不向 Bing 发送请求，也不能据此判断外部搜索服务可用。

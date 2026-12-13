@@ -16,6 +16,7 @@ from audit_signal_stress import CASH, EXPOSURE, MIN_COST
 from final_graph import GraphHistory
 from forward_receipt import digest
 from market_catalog import expanded_graph
+from shadow_ledger import block
 from shadow_model import FEATURES, features, infer
 from shadow_trial import COEFFICIENTS
 
@@ -23,6 +24,8 @@ from shadow_trial import COEFFICIENTS
 # detail rows (with an explicit count) rather than handing Pi broken JSON.
 MAX_BYTES = 19 * 1024
 HORIZON = 5
+# Verified against the pinned fit, not the later evaluation sample (audit_live_quant.py).
+TRAIN_PEER_MAX = 6
 
 
 def _bounded(result, key, minimum=0):
@@ -92,6 +95,13 @@ def _symbols(graph, values, minimum, maximum):
 
 def _market(data_dir: Path, cutoff: str) -> _Market:
     graph = expanded_graph(data_dir)
+    for report in graph.reports.values():
+        published, available = report["published_at"], report["available_at"]
+        if available > cutoff:
+            continue
+        if (published > available or date.fromisoformat(published).isoformat() != published
+                or date.fromisoformat(available).isoformat() != available):
+            raise ValueError("披露日或可见日无效。")
     model = json.loads((data_dir / "shadow_trial/frozen_model.json").read_bytes())
     if digest(model) != COEFFICIENTS or model["features"] != list(FEATURES):
         raise ValueError("收盘价模型版本校验失败。")
@@ -146,8 +156,12 @@ def _prepare(data_dir, ceiling, as_of, lookback=0):
             "method": "收盘价岭回归，分别计算含图谱同行特征和仅收盘价两个模型",
             "schema": market.model["schema"], "sha256": COEFFICIENTS,
             "train": market.model["train"], "last_label_allowed": market.model["last_label_allowed"],
+            "training_peer_count_range": [0, TRAIN_PEER_MAX],
+            "warning": ("实验性对照，未经方向校准。正值不代表大概率上涨。"
+                        "同行均值不变时，单是同行数量增加也会抬高估算；超出训练范围属外推。"),
         },
         "basis": ("腾讯日线归档（非实时、前复权为事后快照，部分普通日线）；"
+                  "披露按日末可见，不保证当日收盘瞬间已公开。"
                   "用原 38 股池训练的固定参数在扩展图谱上重算，不是原量价模型或已经发布的预测。"
                   "存在事后选样及复权修订偏差；业务关联不代表因果。"),
     }
@@ -161,6 +175,16 @@ def _signal(market, index):
         raise ValueError("日期与训练期重叠。")
     frame = features(market.prices, market.graph, market.days, index)
     return frame, market.graph.categories_at(day)
+
+
+def _attribution(model, values):
+    """Linear decomposition vs the other fit, not a causal effect of adding the graph."""
+    beta = model["coefficients"]
+    z = [(x - mu) / sd for x, mu, sd in zip(values, model["mean"], model["sd"])]
+    graph = [100 * x * b[-1] for x, b in zip(z, beta["with_graph"])]
+    price = [100 * x * b[-1] for x, b in zip(z, beta["price_only"])]
+    return {"own_refit": round(math.fsum(graph[:4]) - math.fsum(price), 7),
+            **{key: round(value, 7) for key, value in zip(FEATURES[4:], graph[4:])}}
 
 
 def _predict(model, signal, symbol, category, peers=None):
@@ -195,6 +219,8 @@ def _predict(model, signal, symbol, category, peers=None):
         "forecast_pct": paths["with_graph"], "price_only_forecast_pct": paths["price_only"],
         "with_graph_5d_pct": paths["with_graph"][-1], "price_only_5d_pct": paths["price_only"][-1],
         "graph_minus_price_pp": round(paths["with_graph"][-1] - paths["price_only"][-1], 7),
+        "attribution_5d_pp": _attribution(model, values),
+        "peer_count_extrapolated": len(selected) > TRAIN_PEER_MAX,
         "inputs": {key: round(value, 10) for key, value in zip(FEATURES, values)},
     }, None
 
@@ -250,7 +276,8 @@ def live_forecast(data_dir: Path, ceiling: str, as_of: str, symbols: list[str],
         **info, "status": "partial" if excluded else "ok", "predictions": predictions, "excluded": excluded,
         "business": category, "peer_mode": "specified" if selected else "all_eligible",
         "feature_start": market.days[-21], "ordinary_close_symbols": ordinary,
-        "units": "预测为相对研究日收盘的累计涨跌百分比，不是上涨概率。inputs 为小数收益及波动、同行股数。",
+        "units": ("预测为相对研究日收盘的累计涨跌百分比，不是上涨概率。inputs 为小数收益及波动、同行股数。"
+                  "五日模型差（百分点）≈ 自身特征系数变化 own_refit + 同行 5 日、20 日、数量三个标准化项。"),
         "evidence": evidence[:18], "evidence_count": len(evidence), "evidence_truncated": len(evidence) > 18,
         "calculation_id": digest([day, COEFFICIENTS, category, predictions, evidence]),
     }, "evidence", minimum=len(primary))
@@ -265,7 +292,8 @@ def _plan(market, index, candidates, category, k):
         if row is not None:
             rows.append(row)
     day = market.days[index]
-    plan = {"signal": day, "eligible": len(rows)}
+    plan = {"signal": day, "eligible": len(rows),
+            "peer_count_extrapolated": sum(r["peer_count_extrapolated"] for r in rows)}
     if len(rows) <= k:
         plan["status"] = "cash"
         return plan, {}
@@ -304,10 +332,19 @@ def _round_trip(cash, selected, days, prices, bps):
 def _ledger(market, plans, mode, bps):
     cash = peak = float(CASH)
     costs = drawdown = 0.0
-    orders = 0
+    orders = review_orders = 0
+    prior = {b: a for a, b in zip(market.days, market.days[1:])}
     nav = [1.0]
     for sessions, selection in plans:
         selected = selection.get(mode, [])
+        # Screen only *after* fixing all portfolios. Adjusted closes are not an
+        # order book. A suspect fill is reported, never silently dropped.
+        for symbol in selected:
+            p = market.prices[symbol]
+            for day, side in ((sessions[0], "buy"), (sessions[-1], "sell")):
+                before, now = round(p[prior[day]] * 100), round(p[day] * 100)
+                if min(before, now) <= 0 or block(symbol, before, now, None, side):
+                    review_orders += 1
         marks, fee = _round_trip(cash, selected, sessions, market.prices, bps)
         for marked in marks:
             peak = max(peak, marked)
@@ -318,7 +355,8 @@ def _ledger(market, plans, mode, bps):
         nav.append(round(cash / CASH, 9))
     return {"net_return_pct": round((cash / CASH - 1) * 100, 6),
             "max_drawdown_pct": round(drawdown * 100, 6), "cost_cny": round(costs, 2),
-            "net_change_cny": round(cash - CASH, 2), "orders": orders, "nav": nav}
+            "net_change_cny": round(cash - CASH, 2), "orders": orders, "nav": nav,
+            "orders_needing_review": review_orders}
 
 
 def live_backtest(data_dir: Path, ceiling: str, as_of: str, symbols: list[str] | None = None,
@@ -372,11 +410,13 @@ def live_backtest(data_dir: Path, ceiling: str, as_of: str, symbols: list[str] |
                                       - results["price_only"]["net_return_pct"], 6),
         "windows": windows, "window_count": len(windows), "windows_truncated": False,
         "invested_windows": count, "cash_windows": len(windows) - count,
+        "extrapolated_candidate_windows": sum(w["peer_count_extrapolated"] for w in windows),
         "calculation_id": digest([COEFFICIENTS, rules, windows, results]),
         "method": ("每 5 个交易日按信号日收盘时可见的业务、同行及连续 21 日行情筛选；"
                    "候选名单只限制可选股票，同行来自当日完整业务图谱。"
                    "同池比较两模型的五日预测前 K 名及全体等权；同分按代码，候选不多于 K 则持币。"
                    "T+1 收盘等权买入、T+5 收盘全部卖出，持有 4 个收盘区间；逐单双边扣费，费率 0 不收费。"
-                   "净值为起点及每期末，回撤按逐日净值计算。允许零股，未模拟涨跌停、冲击或成交限制，"
-                   "非实盘。若明细截断，仅保留最近几期；统计仍覆盖所有窗口。"),
+                   "净值为起点及每期末，回撤按逐日净值计算。同行数外推按候选×窗口计数。"
+                   "待复核订单仅按归档收盘粗筛价格边界，不改变模拟成交；零条也不代表能成交。"
+                   "允许零股，未模拟涨跌停、冲击或成交限制，非实盘。若明细截断，仅保留最近几期；统计仍覆盖所有窗口。"),
     }, "windows", minimum=1)

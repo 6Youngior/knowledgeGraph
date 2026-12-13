@@ -59,7 +59,8 @@
     }
     return ["line","bar"].includes(a.type) && size(a.labels,512) && a.labels.every(c=>valid(c,120)) &&
       size(a.series,12) && a.series.every(s=>valid(s?.name,120) && list(s.values).length===a.labels.length &&
-        s.values.every(v=>v===null || (number(v) && (v===0 || Math.abs(v)>=1e-10))));
+        s.values.every(v=>v===null || (number(v) && (v===0 || Math.abs(v)>=1e-10)))) &&
+      a.series.some(s=>s.values.some(number));
   }
   function amount(v,unit) {
     if (v==null || v==="") return "—";
@@ -189,10 +190,22 @@
     const host=el("div","ink-chart");
     const show=new Set(a.series.map((_,i)=>i));
     const unit=string(a.unit,12);
+    const format=v=>v===null ? "缺失" : amount(v,unit)+unit;
+    // In chat the readout lives outside the plot, so tapping a point never
+    // hides it under a tooltip. The accessible slider also announces the data.
+    const cursor=el("span","ink-cursor");
+    const readings=[];
+    function inspect(i) {
+      cursor.textContent=a.labels[i];
+      readings.forEach((node,k)=>{
+        node.textContent=show.has(k) ? format(a.series[k].values[i]) : "—";
+      });
+    }
     const draw=()=>{
       if (!host.isConnected || !host.clientWidth) return;
       const visible=a.series.map((s,ink)=>({...s,ink})).filter(s=>show.has(s.ink));
-      plot(host,{...a,unit,series:visible,format:v=>v===null ? "缺失" : amount(v,unit)+unit});
+      plot(host,{title:a.title,type:a.type,labels:a.labels,unit,series:visible,format,
+        onInspect:workspace ? inspect : undefined});
     };
     const renderLabels=()=>{
       legend.querySelectorAll("button").forEach((b,i)=>{
@@ -200,21 +213,28 @@
         b.setAttribute("aria-disabled",String(show.size===1 && show.has(i)));
       });
     };
-    // Preserve all four independent switches with one row per issuer.
-    const pairs=workspace && a.type==="line" && a.series.length===4 && [0,2].every(i=>{
-      const left=a.series[i].name, name=left.split(" · ")[0];
-      return left===name+" · 图谱与量价" && a.series[i+1].name===name+" · 仅量价";
+    // The archive compares price + *volume*; live estimates only have closes.
+    // Group actual pairs without assigning a method to an unrelated series.
+    const pairs=workspace && a.type==="line" && a.series.length%2===0 && a.series.every((s,i)=>{
+      if (i%2) return true;
+      const [issuer,method]=s.name.split(" · ");
+      const other=method==="图谱与量价" ? "仅量价" : method==="仅收盘价" ? "收盘价＋图谱" : "";
+      return other && s.name===issuer+" · "+method && a.series[i+1].name===issuer+" · "+other;
     });
     if (pairs) legend.classList.add("paired-legend");
     a.series.forEach((series,i)=>{
       const [issuer,method]=series.name.split(" · ");
-      if (pairs && !(i%2)) legend.append(el("span","",issuer));
+      if (pairs && !(i%2)) legend.append(el("span","ink-issuer",issuer));
       const b=button("",pairs ? method : series.name,()=>{
         if (show.has(i) && show.size===1) return;
         if (show.has(i)) show.delete(i); else show.add(i);
         renderLabels(); draw();
       });
-      if (pairs) b.setAttribute("aria-label",series.name);
+      if (workspace) {
+        b.setAttribute("aria-label",series.name);
+        const value=el("span","ink-value");
+        readings.push(value); b.append(value);
+      }
       const line=el("i"); line.dataset.ink=String(i%6); b.prepend(line); legend.append(b);
     });
     renderLabels();
@@ -222,7 +242,12 @@
     details.append(el("summary","","查看数据 · "+a.labels.length+" 行"),
       tabulate(["项目"+(unit?"（"+unit+"）":""),...a.series.map(s=>s.name)],
         a.labels.map((label,i)=>[label,...a.series.map(s=>s.values[i]==null?"—":String(s.values[i]))]),a.title));
-    box.append(legend,host,details);
+    if (workspace) {
+      const track=el("div","ink-readout");
+      track.append(legend,cursor);
+      box.append(track);
+    } else box.append(legend);
+    box.append(host,details);
     if ("ResizeObserver" in window) {
       const observer=new ResizeObserver(draw); observer.observe(host); observers.push(observer);
     }
@@ -305,10 +330,9 @@
     if (!Array.isArray(blocks) || !blocks.length || blocks.length>60 ||
         !blocks.some(b=>b?.type==="markdown" && typeof b.text==="string" && b.text.trim()) ||
         !blocks.every(b=>b?.type==="markdown" ? typeof b.text==="string" :
-          b?.type==="source" ? Number.isInteger(b.evidence_index) && b.evidence_index>=0 && b.evidence_index<120 &&
-            sources([data.evidence?.[b.evidence_index]],view.day).length===1 :
-          b?.type==="artifact" && Number.isInteger(b.artifact_index) &&
-          view.artifacts.includes(data.artifacts?.[b.artifact_index]))) return prose(data.answer);
+          b?.type==="source" ? Number.isInteger(b.evidence_index) && b.evidence_index>=0 && b.evidence_index<120 :
+          b?.type==="artifact" && Number.isInteger(b.artifact_index) && b.artifact_index>=0 && b.artifact_index<28))
+      return prose(data.answer);
     const answer=el("div","agent-answer");
     for (const block of blocks) {
       if (block.type==="markdown") {
@@ -316,13 +340,15 @@
         continue;
       }
       if (block.type==="source") {
-        const [ref]=sources([data.evidence[block.evidence_index]],view.day);
+        const [ref]=sources([data.evidence?.[block.evidence_index]],view.day);
+        if (!ref) continue;
         const link=el("a","answer-source",ref.title+" · "+(ref.page ? "第 "+ref.page+" 页" : "原文")+" ↗");
         link.href=ref.url; link.target="_blank"; link.rel="noopener noreferrer";
         answer.append(link);
         continue;
       }
-      const a=data.artifacts[block.artifact_index];
+      const a=data.artifacts?.[block.artifact_index];
+      if (!view.artifacts.includes(a)) continue;
       const figure=figureFor(a,[],{},inlineCharts);
       if (string(a.source)) figure.append(el("p","origin-note",string(a.source,500)));
       answer.append(figure);

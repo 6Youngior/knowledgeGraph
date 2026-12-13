@@ -33,6 +33,28 @@ def intercept(change):
 
 
 class LiveQuantForecastTests(unittest.TestCase):
+    def test_own_refit_and_peer_terms_reconcile_without_forecast_calibration_claims(self):
+        result = forecast(symbols=["中际旭创", "寒武纪"])
+        self.assertEqual(result["model"]["training_peer_count_range"], [0, 6])
+        self.assertIn("方向校准", result["model"]["warning"])
+        self.assertEqual([r["peer_count_extrapolated"] for r in result["predictions"]], [True, False])
+        for row in result["predictions"]:
+            self.assertAlmostEqual(sum(row["attribution_5d_pp"].values()), row["graph_minus_price_pp"], 5)
+        a = forecast(peers=["新易盛", "光迅科技"])["predictions"][0]["attribution_5d_pp"]
+        b = forecast(peers=["新易盛"])["predictions"][0]["attribution_5d_pp"]
+        self.assertEqual(a["own_refit"], b["own_refit"])
+        self.assertAlmostEqual(a["peer_count"] - b["peer_count"], .214013, 6)
+
+    def test_reject_backdated_filing_only_once_visible(self):
+        graph = quant.expanded_graph(DATA)
+        last = max(graph.reports.values(), key=lambda x: x["available_at"])
+        self.assertGreater(last["available_at"], "2026-08-25")
+        last["published_at"] = "2027-01-01"
+        with patch.object(quant, "expanded_graph", return_value=graph):
+            self.assertEqual(forecast("2026-08-25", ["寒武纪"])["status"], "ok")
+            self.assertEqual(forecast()["status"], "unavailable")
+            self.assertEqual(replay(business="transceiver")["status"], "unavailable")
+
     def test_recompute_peer_subset_on_same_price_path(self):
         both = forecast(peers=["新易盛", "光迅科技"], business="transceiver")
         one = forecast(peers=["300502"], business="光模块")
@@ -153,6 +175,17 @@ def replay(**options):
 
 
 class LiveQuantBacktestTests(unittest.TestCase):
+    def test_review_flags_do_not_rewrite_simulated_fills(self):
+        case = replay(business="transceiver", top_k=2)
+        self.assertGreater(case["extrapolated_candidate_windows"], 0)
+        self.assertGreater(case["results"]["equal_weight"]["orders_needing_review"], 0)
+        with patch.object(quant, "block", return_value=None):
+            unchecked = replay(business="transceiver", top_k=2)
+        self.assertEqual(case["windows"], unchecked["windows"])
+        for mode, row in case["results"].items():
+            self.assertEqual(unchecked["results"][mode]["orders_needing_review"], 0)
+            self.assertEqual(row["nav"], unchecked["results"][mode]["nav"])
+
     def test_cap_pi_output_without_corrupting_results(self):
         result = forecast(symbols=["光迅科技", "长芯博创", "神州数码", "华工科技", "海光信息", "浪潮信息"])
         self.assertEqual(result["status"], "ok")

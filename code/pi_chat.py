@@ -191,11 +191,13 @@ def package(text, events, day, session_id):
 
 def pi_chat_router(data_dir: Path, *, worker_type=None):
     from pi_worker import PiError, PiRateLimit, PiWorker, validate_prompt
+    import pi_today_search
 
     worker_type = worker_type or PiWorker
     router = APIRouter(prefix="/api/research/pi-chat")
     gate = asyncio.Lock()
     sessions: dict[str, Session] = {}
+    pi_today_search.install(router, gate, worker_type, data_dir)
 
     async def forget(key):
         if (session := sessions.pop(key, None)) is not None:
@@ -225,7 +227,8 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
         if not gate.locked():
             async with gate:
                 await trim()
-        return {**config, "ceiling": bound, "default_as_of": latest, "universe": universe, "engine": "pi"}
+        return {**config, "ceiling": bound, "default_as_of": latest, "universe": universe, "engine": "pi",
+                "today_search": pi_today_search.capability(config.get("available"))}
 
     @router.post("")
     async def prompt(body: Prompt, request: Request):

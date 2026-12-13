@@ -75,6 +75,10 @@ def check(browser, base, width, height, out=None):
             assert live and not offline and req.method=="POST"
             body = req.post_data_json
             model.append(body)
+            if fail == "expired":
+                return route.fulfill(status=409, json={"detail": "Pi 对话已结束。"})
+            if fail == "interrupted":
+                return route.fulfill(status=429, json={"detail": "模型请求过多。"}, headers={"X-Fin-Session": "ended"})
             if fail:
                 return route.fulfill(status=429, json={"detail": "模拟模型限流。"})
             if len(model)==2:
@@ -121,7 +125,7 @@ def check(browser, base, width, height, out=None):
     expect(loc("#chat-transcript > article")).to_have_count(0)
     offline=False
     loc("#check-again").click()
-    expect(loc("#setup-reason")).to_have_text("Pi 未配置")
+    expect(loc("#setup-reason")).to_have_text("FinGraghAgent 未配置")
     expect(loc("#chat-form")).to_be_visible()
     assert not model
     fits()
@@ -145,7 +149,8 @@ def check(browser, base, width, height, out=None):
     expect(answer).to_be_visible()
     expect(loc("#tool-folio")).to_be_hidden()
     expect(loc(".research-turn .artifact, .research-turn .source-book")).to_have_count(0)
-    expect(loc(".research-tools")).to_contain_text("compare_forecast")
+    expect(loc(".research-tools")).to_contain_text("预测对照")
+    expect(loc(".research-tools")).not_to_contain_text("compare_forecast")
     loc(".open-results").click()
     expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
     assert loc("#tool-folio a[href*='#page=']").count() > 0
@@ -209,6 +214,47 @@ def check(browser, base, width, height, out=None):
     loc("#chat-send").click()
     expect(loc(".research-turn.assistant")).to_have_count(1)
     assert model[-1] == {"as_of":"2026-10-12","question":"新的问题"}
+    # The gate (429) preserves the session. A forgotten or expired session
+    # requires an explicit retry without the old handle, even on the same day.
+    for error in (True, "expired", "interrupted"):
+        fail=error
+        question="比较过去和现在的同行"
+        loc("#chat-question").fill(question)
+        loc("#chat-send").click()
+        expect(loc(".retry-request")).to_be_visible()
+        assert model[-1].get("session_id") == session
+        if error is True:
+            expect(loc(".retry-request")).to_have_text("重试原问题")
+        else:
+            expect(loc(".retry-request")).to_have_text("用新对话重试")
+            expect(loc("#chat-context")).to_contain_text("不含上文")
+        expect(loc(".failure").last).not_to_contain_text("Pi")
+        fail=False
+        loc(".retry-request").click()
+        expect(loc("#chat-stop")).to_be_hidden()
+        assert model[-1].get("session_id") == (session if error is True else None)
+        assert model[-1]["question"] == question
+        fits()
+
+    # A second draft is never replaced by the failed message or auto-submitted.
+    page.evaluate("""() => {
+      const actual=window.fetch;
+      window.fetch=(url,opts)=>{
+        window.fetch=actual;
+        return new Promise(resolve=>{ window.failDraft=()=>resolve(
+          new Response(JSON.stringify({detail:"请稍后重试。"}), {status:429})); });
+      };
+    }""")
+    loc("#chat-question").fill("原问题")
+    loc("#chat-send").click()
+    expect(loc("#chat-stop")).to_be_visible()
+    loc("#chat-question").fill("尚未发送的下一问")
+    page.evaluate("window.failDraft()")
+    expect(loc(".retry-request")).to_be_visible()
+    sent=len(model)
+    loc(".retry-request").click()
+    expect(loc("#chat-question")).to_have_value("尚未发送的下一问")
+    assert len(model)==sent
     # Emulate a late transport that ignores abort. Restarting on the same date
     # must drop the stale answer and cannot interrupt the next session.
     page.evaluate("""() => {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>研究对话 · FinGraghAgent</title>
-  <meta name="description" content="FinGraghAgent 把财报里的业务关系、行情与五日预测放在同一张研究桌上。给一个历史交易日和一句问题，查看可回查的同行证据与真实走势。">
+  <meta name="description" content="向 FinGraghAgent 提问，查阅产业关系与原始公告，分析历史行情，比较五日预测。">
   <meta name="theme-color" content="#f4f0e7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2321241d'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%239e3c2c'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23f4f0e7'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23f4f0e7'/%3E%3Crect x='18' y='18' width='8' height='8' fill='%239e3c2c'/%3E%3C/svg%3E">
   <link rel="preload" href="/static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,9 +32,13 @@
         <button type="button" id="chat-history" aria-haspopup="dialog" hidden>本次提问</button>
         <button type="button" id="chat-clear">＋ 新对话</button>
       </div>
-      <nav aria-label="项目导航"><button type="button" id="to-latest" hidden>最新 ↓</button><a href="/#agent">案例工作台</a><a href="/watchlist">市场监控</a><details class="resource-links"><summary>资料</summary><div>
+      <nav aria-label="项目导航">
+        <button type="button" id="chat-today" aria-haspopup="dialog" hidden>查最新</button>
+        <details class="resource-links"><summary>研究资料</summary><div>
+          <a href="/#agent">案例工作台</a><a href="/watchlist">市场监控</a>
           <a href="/#ai-atlas">产业图谱</a><a href="/#evidence">证据评测</a><a href="/#profit-case">扣费模拟</a>
-        </div></details></nav>
+        </div></details>
+      </nav>
   </header>
   <main class="workspace-grid" id="workspace">
     <dialog id="turn-list" aria-labelledby="history-heading">
@@ -50,11 +54,12 @@
           <div id="chat-empty">
             <div class="empty-kicker">人工智能行业股票 Lab</div>
             <h1>今天，研究什么？</h1>
-            <p class="workspace-intro">可以自由提问，也可以接着上一轮追问。工具仅查询研究日及以前的资料。</p>
-            <p class="preset-label">试试这些问题，选中后可编辑</p>
+            <p class="workspace-intro">查行情、读公告、比较同行。切换研究日，回看当时已公开的资料。</p>
+            <p class="preset-label">示例问题，点选后可编辑</p>
             <div class="quick-asks" role="group" aria-label="研究选题">
-              <button type="button" data-chat-question="寒武纪最近 20 个交易日走势如何？请画图。"><span>01</span>寒武纪最近 20 个交易日走势如何？请画图。</button>
-              <button type="button" data-chat-question="哪些公司做光模块？区分整件产品和零部件，并列出原文出处。"><span>02</span>哪些公司做光模块？</button>
+              <button type="button" data-chat-question="寒武纪最近 20 个交易日走势如何？请画图。"><span>行情</span>画出寒武纪近 20 个交易日的走势</button>
+              <button type="button" data-chat-question="中际旭创和新易盛的 1.6T 光模块分别进展到哪一步？请区分送样和量产出货，给出公告原文。"><span>公告</span>1.6T 光模块，谁在送样，谁已出货？</button>
+              <button type="button" data-chat-question="查中际旭创的光模块同行，用新易盛和光迅科技作参照，现场估算未来五个交易日的走势。把仅收盘价和加入同行的结果画在一张图上。"><span>预测</span>考虑同行后，中际旭创的预测会变吗？</button>
             </div>
           </div>
           <div id="chat-transcript" class="research-thread" role="log" aria-label="研究对话记录" aria-live="polite"></div>
@@ -65,10 +70,11 @@
             <div id="chat-context" hidden></div>
             <div id="model-compose">
               <label for="chat-question" class="sr-only">研究问题</label>
-              <textarea id="chat-question" name="question" rows="1" maxlength="1500" placeholder="输入问题，查同行、读财报或比较预测…"></textarea>
+              <textarea id="chat-question" name="question" rows="1" maxlength="1500" placeholder="问 FinGraghAgent…"></textarea>
             </div>
             <div class="research-submit">
               <span id="chat-status" role="status" data-mode="archive">正在检查连接…</span>
+              <button type="button" id="to-latest" aria-label="跳到最新消息" hidden>最新 ↓</button>
               <button type="submit" id="chat-send" disabled>发送 ↑</button>
               <button type="button" id="chat-stop" hidden>停止等待</button>
             </div>
@@ -88,12 +94,14 @@
     </section>
     <button type="button" class="folio-overlay" id="folio-overlay" aria-label="关闭研究底稿" hidden></button>
     <section id="tool-folio" class="tool-folio" aria-label="本轮研究底稿" hidden></section>
+    <dialog id="today-search" aria-label="查最新"></dialog>
   </main>
   <script src="/static/ink.js" defer></script>
   <script src="/static/vendor/marked.umd.js" defer></script>
   <script src="/static/vendor/purify.min.js" defer></script>
   <script src="/static/chat-markdown.js" defer></script>
   <script src="/static/results.js" defer></script>
+  <script src="/static/chat-today.js" defer></script>
   <script src="/static/agent-chat.js" defer></script>
 </body>
 </html>

@@ -46,7 +46,38 @@
     for (const key of ["onpointermove","onpointerdown","onpointerleave","onblur","onfocus","onkeydown"]) host[key] = null;
     for (const attr of ["tabindex","role","aria-label","aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext"]) host.removeAttribute(attr);
   }
-  function plot(host, { labels, series, title, unit = "", type = "line", format, editorial = false }) {
+  // Measure with the actual axis font. Uniform steps alone are insufficient:
+  // the first and last labels have different anchors near the plot edges.
+  function labelWidths(root, texts) {
+    const nodes = new Map([...new Set(texts)].map(text=>[text,svg("text",{},text)]));
+    root.append(...nodes.values());
+    const widths = new Map([...nodes].map(([text,node])=>[text,Math.ceil(node.getComputedTextLength())]));
+    nodes.forEach(node=>node.remove());
+    return widths;
+  }
+  function horizontalTicks(root, labels, x, w, h) {
+    const n = labels.length;
+    const sameYear = labels.every(t=>iso(t) && t.slice(0,4)===labels[0].slice(0,4));
+    const text = labels.map(t=>sameYear ? t.slice(5) : t.length>10 ? t.slice(0,8)+"…" : t);
+    const width = labelWidths(root,text);
+    const gap = 14;
+    // Space candidates by data index, retaining both ends when they fit.
+    // Clamp text, not points. The readout and table retain every original label.
+    for (let count=Math.min(n, Math.floor(w/32)); count>=1; count--) {
+      const ticks=[];
+      let end=-gap;
+      for (let j=0; j<count; j++) {
+        const i = count===1 ? n-1 : Math.round(j*(n-1)/(count-1));
+        const half = width.get(text[i])/2;
+        const center = Math.max(half+2,Math.min(w-2-half,x(i)));
+        if (center-half < end+gap) break;
+        ticks.push(svg("text",{class:"axis-label",x:center,y:h-6,"text-anchor":"middle"},text[i]));
+        end=center+half;
+      }
+      if (ticks.length===count) { root.append(...ticks); return; }
+    }
+  }
+  function plot(host, { labels, series, title, unit = "", type = "line", format, editorial = false, onInspect }) {
     resetPlot(host);
     const values = series.flatMap(s => s.values).filter(finite);
     if (!labels.length || !values.length) {
@@ -56,27 +87,24 @@
     const n = labels.length, compact = host.clientWidth < 450;
     const w = Math.max(212, Math.round(host.clientWidth)), h = Math.max(150, Math.round(host.clientHeight));
     const scale = ticks(values, h > 260 ? 5 : 4);
-    const axis = value => (Math.abs(value) >= 10000 ? Number(value.toPrecision(3)).toExponential(1) :
+    const root = svg("svg", { viewBox: "0 0 " + w + " " + h, "aria-hidden": "true" });
+    host.replaceChildren(root);
+    const axis = value => (Math.abs(value) >= 10000 || (value!==0 && Math.abs(value)<1e-5) ?
+      Number(value.toPrecision(3)).toExponential(1) :
       value.toLocaleString("zh-CN", { maximumFractionDigits: 6 })) + unit;
-    const left = Math.min(w / 3, Math.max(...scale.map(a => axis(a).length)) * 7 + 14);
+    const widths = labelWidths(root,scale.map(axis));
+    const left = Math.min(w / 3, Math.max(...widths.values()) + 13);
     const right = w - (editorial ? (compact ? 78 : 103) : compact ? 17 : 27), top = editorial ? 22 : 14, floor = h - 30;
     const x = i => type === "bar" ? left + (right - left) * (i + 0.5) / n :
       left + (right - left) * (n === 1 ? .5 : i / (n - 1));
     const y = value => floor - (floor - top) * (value - scale[0]) / (scale.at(-1) - scale[0]);
-    const root = svg("svg", { viewBox: "0 0 " + w + " " + h, "aria-hidden": "true" });
     const colors = editorial ? ["#9f3825","#252820"] : ["#98402a","#176654","#7c5d19","#4c5889","#793e77","#12647b"];
     for (const v of scale) {
       root.append(svg("path", { class: v === 0 ? "axis-zero" : "axis-grid", d: "M" + left + " " + y(v) + "H" + right }),
-        svg("text", {x:left - 10, y:y(v) + 4, "text-anchor":"end"}, axis(v)));
+        svg("text", {x:left - 8, y:y(v) + 4, "text-anchor":"end",
+          ...(widths.get(axis(v))>left-9 ? {textLength:left-9,lengthAdjust:"spacingAndGlyphs"} : {})}, axis(v)));
     }
-    const maxLabels = Math.max(2, Math.floor((right - left) / (labels.some(s => s.length > 5) ? 85 : editorial && labels[0].length === 5 ? 76 : 44)) + 1);
-    const shown = Math.min(n, maxLabels);
-    for (let j = 0; j < shown; j++) {
-      const i = Math.round(j * (n - 1) / Math.max(1, shown - 1));
-      const text = labels[i].length > 10 ? labels[i].slice(0, 8) + "…" : labels[i];
-      const anchor = n === 1 || type === "bar" ? "middle" : j === 0 ? "start" : j === shown - 1 ? "end" : "middle";
-      root.append(svg("text", {x:x(i), y:h - 6, "text-anchor":anchor}, text));
-    }
+    horizontalTicks(root,labels,x,w,h);
     series.forEach((s, k) => {
       const color = colors[(s.ink ?? k) % colors.length];
       let path = "", start = true;
@@ -89,7 +117,7 @@
             y:Math.min(y(0),y(a)), width:Math.max(.2,stride * .87), height:Math.abs(y(a)-y(0)), fill:color }));
         } else {
           path += (start ? "M" : "L") + x(i) + " " + y(a);
-          if (editorial ? i===n-1 : n <= 14 || (start && !finite(s.values[i + 1]))) {
+          if (i===n-1 || (!editorial && (n<=14 || (start && !finite(s.values[i + 1]))))) {
             root.append(svg("circle",{cx:x(i),cy:y(a),r:editorial ? 3.3 : i === n-1 ? 4.6 : 3.1,fill:color}));
           }
           start = false;
@@ -117,7 +145,7 @@
     const tooltip = el("div","ink-tooltip");
     tooltip.setAttribute("aria-hidden","true");
     root.append(guide);
-    host.replaceChildren(root,tooltip);
+    if (!onInspect) host.append(tooltip);
     host.tabIndex = 0;
     host.setAttribute("role","slider");
     host.setAttribute("aria-label",title + "，按左右方向键查看明细");
@@ -126,6 +154,7 @@
     let index = n - 1;
     function show(i,visible=true) {
       index = Math.min(n-1,Math.max(0,i));
+      if (onInspect) onInspect(index);
       guide.setAttribute("x1",x(index));
       guide.setAttribute("x2",x(index));
       guide.style.display = visible ? "" : "none";
@@ -135,18 +164,22 @@
       tooltip.textContent = lines.join("\n");
       host.setAttribute("aria-valuenow",String(index+1));
       host.setAttribute("aria-valuetext",lines.join("，"));
-      tooltip.style.left = Math.max(2,Math.min(w-tooltip.offsetWidth-2,x(index)+8))+"px";
+      if (!onInspect) tooltip.style.left = Math.max(2,Math.min(w-tooltip.offsetWidth-2,x(index)+8))+"px";
     }
     show(index,false);
     host.onpointermove = host.onpointerdown = event => {
-      const ratio = (event.clientX-host.getBoundingClientRect().left-left)/(right-left);
+      const bounds=host.getBoundingClientRect();
+      const ratio = ((event.clientX-bounds.left)*w/bounds.width-left)/(right-left);
       show(type === "bar" ? Math.floor(ratio*n) : Math.round(ratio*(n-1)));
     };
-    host.onpointerleave = host.onblur = () => show(index,false);
+    host.onpointerleave = event => {
+      if (event.pointerType!=="touch") show(onInspect ? n-1 : index,false);
+    };
+    host.onblur = () => show(onInspect ? n-1 : index,false);
     host.onfocus = () => show(index);
     host.onkeydown = event => {
       const key = event.key;
-      if (key === "Escape") { show(index,false); return; }
+      if (key === "Escape") { show(onInspect ? n-1 : index,false); return; }
       if (!["ArrowRight","ArrowLeft","Home","End","ArrowDown","ArrowUp"].includes(key)) return;
       event.preventDefault();
       show(key === "Home" ? 0 : key === "End" ? n - 1 :

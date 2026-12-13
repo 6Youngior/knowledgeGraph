@@ -94,7 +94,7 @@ def _config():
     return node, python, provider, model, key, base, maximum, window
 
 
-def _launch(directory, day, data_dir):
+def _launch(directory, day, data_dir, *, approved_search=None):
     node, python, provider, model, key, base, maximum, window = _config()
     limits = {"maxTokens": maximum, "contextWindow": window}
     if provider == "opencode-go":
@@ -107,10 +107,17 @@ def _launch(directory, day, data_dir):
     settings = {"defaultProvider": provider, "defaultModel": model, "defaultThinkingLevel": "off",
                 "retry": {"enabled": False}, "defaultTools": [], "quietStartup": True}
     pin = {"FINGRAPH_AS_OF": day, "FINGRAPH_PINNED_AS_OF": "1", "FINGRAPH_WEB_SEARCH": "off"}
-    server = {"command": python, "args": [str(CODE / "mcp_server.py"), "--as-of", day,
+    tools, binding, offline = TOOLS, ["--as-of", day], "1"
+    if approved_search is not None:
+        from pi_today_search import check_terms
+        check_terms(data_dir, day, approved_search)
+        tools, binding, offline = ("web_search",), [], "0"
+        pin.update(FINGRAPH_WEB_SEARCH="open-websearch", FINGRAPH_PINNED_AS_OF="0",
+                   FINGRAPH_APPROVED_SEARCH=approved_search)
+    server = {"command": python, "args": [str(CODE / "mcp_server.py"), *binding,
                                          "--data-dir", str(data_dir)], "cwd": str(CODE.parent),
-              "env": {**pin, "FINGRAPH_OFFLINE": "1", "FINGRAPH_WEB_RPC": "1"}, "exposure": "hidden",
-              "toolExposure": {name: "direct" for name in TOOLS}}
+              "env": {**pin, "FINGRAPH_OFFLINE": offline, "FINGRAPH_WEB_RPC": "1"}, "exposure": "hidden",
+              "toolExposure": {name: "direct" for name in tools}}
     mcp = {"mcpServers": {"fingraph": server}, "autoEnableCodemode": False}
     for name, value in (("settings", settings), ("models", {"providers": {provider: spec}}), ("mcp", mcp)):
         (profile / f"{name}.json").write_text(json.dumps(value), encoding="utf-8")
@@ -137,14 +144,17 @@ def _launch(directory, day, data_dir):
         "按需计算的预测图用 [[图表:live_forecast]]；只有用户回看旧模型归档时用 five_day_forecast 或 [[图表:five_day_forecast]]。"
         "只可引用本轮已经成功返回相应数据的工具，不可虚构图表、代码、链接或数据。"
     )
+    system = ["--system-prompt", str(AGENT / "config/research.md"), "--append-system-prompt", instruction]
+    if approved_search is not None:
+        from pi_today_search import search_instructions
+        system = ["--system-prompt", search_instructions(day)]
     # Run the pinned CLI itself: no shell, no CLI arguments from user text, no
     # terminal launcher that might load .env or share a mutable date profile.
     cmd = [node, str(CLI), "--mode", "rpc", "--no-session", "--no-extensions", "--no-skills",
            "--no-context-files", "--no-prompt-templates", "--no-themes", "--no-builtin-tools",
            "-e", "builtin:mcp", "-e", str(AGENT / "extensions/fingraph.ts"),
-           "-e", str(AGENT / "extensions/usage.mjs"), "--tools", ",".join(PREFIX + t for t in TOOLS),
-           "--model", f"{provider}/{model}", "--thinking", "off",
-           "--system-prompt", str(AGENT / "config/research.md"), "--append-system-prompt", instruction]
+           "-e", str(AGENT / "extensions/usage.mjs"), "--tools", ",".join(PREFIX + t for t in tools),
+           "--model", f"{provider}/{model}", "--thinking", "off", *system]
     return cmd, env
 
 
@@ -176,7 +186,7 @@ def _finite(number):
 class PiWorker:
     """Use start(), then one prompt iterator at a time. Close on disconnect/date change."""
 
-    def __init__(self, as_of: str, data_dir=None):
+    def __init__(self, as_of: str, data_dir=None, *, approved_search=None):
         try:
             parsed = date.fromisoformat(as_of)
             ceiling = datetime.now(ZoneInfo("Asia/Shanghai")).date()
@@ -186,6 +196,8 @@ class PiWorker:
                 raise ValueError
         except (TypeError, ValueError):
             raise PiError("无效的研究截止日。") from None
+        self.approved_search = approved_search
+        self.tools = ("web_search",) if approved_search is not None else TOOLS
         self.as_of = as_of
         self.data_dir = Path(data_dir or CODE.parent / "data").resolve()
         self.closed = self._busy = False
@@ -218,7 +230,8 @@ class PiWorker:
                     status = await asyncio.to_thread(self.status)
                     if not status["available"]:
                         raise PiError(status["reason"])
-                    cmd, env = _launch(self._tmp.name, self.as_of, self.data_dir)
+                    cmd, env = _launch(self._tmp.name, self.as_of, self.data_dir,
+                                       approved_search=self.approved_search)
                     self._proc = await asyncio.create_subprocess_exec(
                         *cmd, cwd=self._tmp.name, env=env, limit=4 * 1024 * 1024,
                         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
@@ -279,7 +292,7 @@ class PiWorker:
                 elif kind in ("tool_execution_start", "tool_execution_end"):
                     name = event["toolName"]
                     key = event["toolCallId"]
-                    if not name.startswith(PREFIX) or name[len(PREFIX):] not in TOOLS or not isinstance(key, str):
+                    if not name.startswith(PREFIX) or name[len(PREFIX):] not in self.tools or not isinstance(key, str):
                         raise PiError("对话请求超出了可用的研究工具范围。")
                     if kind == "tool_execution_start":
                         args = event["args"]

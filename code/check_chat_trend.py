@@ -171,6 +171,24 @@ def check(browser, base, width, height):
     assert curve.get_attribute("d").count("L") == len(days) - 1
     expect(answer.locator(".ink-chart svg")).to_be_visible()
     expect(get("#tool-folio")).to_be_hidden()
+    axis=answer.locator(".axis-label")
+    labels=axis.evaluate_all("""ticks=>ticks.map(node=>{
+        const {left,right}=node.getBoundingClientRect();
+        return {left,right,label:node.textContent};
+    })""")
+    assert len(labels)>=2 and labels[0]["label"]==days[0][5:] and labels[-1]["label"]==days[-1][5:]
+    assert all(a["right"]+6<=b["left"] for a,b in zip(labels,labels[1:])), labels
+    # Compact ticks do not replace full dates or remove any samples.
+    chart_ui=answer.locator(".ink-chart")
+    chart_ui.press("Home")
+    expect(answer.locator(".ink-cursor")).to_have_text(days[0])
+    expect(answer.locator(".ink-value")).to_have_text("0.00%")
+    chart_ui.press("ArrowRight")
+    expect(answer.locator(".ink-cursor")).to_have_text(days[1])
+    expect(answer.locator(".ink-value")).to_have_text(f"{changes[1]:.2f}%")
+    chart_ui.press("End")
+    expect(answer.locator(".ink-cursor")).to_have_text(days[-1])
+    expect(answer.locator(".ink-value")).to_have_text(f"{changes[-1]:.2f}%")
     answer.locator(".chart-data summary").click()
     rows = answer.locator(".chart-data tbody tr").evaluate_all(
         "rows => rows.map(r => [r.cells[0].innerText, Number(r.cells[1].innerText)])")

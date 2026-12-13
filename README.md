@@ -4,7 +4,7 @@
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
-[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [工作原理](#工作原理) · [实验结果](#实验结果) · [模块与分工](#模块与分工) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
+[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
 
 ## 在 Windows 打开网页
 
@@ -83,28 +83,34 @@ Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 Li
 
 </details>
 
-## 模块与分工
+## 项目模块
 
-### 01 / 项目原型与整体协调 · 组长
+### 知识图谱与 GraphMCP
 
-负责整体设计与集成、网页入口和前端设计，以及 Agent 调用量化工具的接口。建议从本页的系统图和快速启动开始，再看 [FastAPI 入口](code/app.py) 与 [网页源码](site/)。
+按公司、产品和业务关系检索，按研究日过滤披露，并回查原始公告和财报页。市场图谱另提供产业链、板块轮动和资金观察。
 
-### 02 / 知识图谱与 Graph MCP · 成员一
+[产业证据 MCP](docs/industry-mcp.md) · [GraphMCP 接口](docs/GraphMCP.md) · [市场监控](docs/MarketWatch.md) · [数据来源与覆盖](docs/market-branch/README.md)
 
-负责扩充数据、核对业务关系和披露日期、维护 Graph MCP 接口。[产业证据 MCP](docs/industry-mcp.md) · [市场 GraphMCP](docs/GraphMCP.md) · [市场图谱来源与覆盖](docs/market-branch/README.md) · [市场监控](docs/MarketWatch.md)
+### Agent 与研究工作台
 
-### 03 / Agent 与交互界面 · 成员二
+在网页提问、追问，查看财报证据和五日预测曲线。用工作台对比量价基线与加入同行信息的预测，或用离线查证直接跑示例。
 
-负责网页对话窗口、消息和证据渲染、图表与交互体验。[网页对话](site/research-chat.js) · [后端对话与工具](code/research_chat.py) · [可选 Pi 终端](code/agent/)
+[网页对话](site/research-chat.js) · [工具调度](code/research_chat.py) · [服务入口](code/app.py) · [可选 Pi 终端](code/agent/)
 
-### 04 / 对比实验与评测 · 成员三
+### 对比实验与评测
 
-负责评测 FinGraghAgent、组织 Codex 与 RAG 对照，核对答题、证据和回测口径。[逐题证据](data/final_benchmark/ANSWER_PROOF.md) · [RAG 对照](data/final_benchmark/RAG_PAIR.md) · [量化结果与基线](data/final_forecast/)
+查看同业问答、Codex 直接查档、RAG 对照及历史模拟的原始记录。检索评测看答案和出处，量化评测看预测、基线和扣费结果。
 
-### 05 / Poster 与技术报告 · 成员四
+[问答与证据](data/final_benchmark/ANSWER_PROOF.md) · [RAG 对照](data/final_benchmark/RAG_PAIR.md) · [量化结果与基线](data/final_forecast/)
 
-负责制作 Poster、优化课程技术报告，统一图表、数据口径和引用。[期末材料与复现](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
+### Poster 与技术报告
 
-### 06 / 课程展示 · 成员五
+从期末材料目录查找报告、图表和复现说明；核对引用和数据口径时，可回到各模块的原始记录。
 
-负责现场汇报、Demo 演示与答辩准备。[五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
+[期末材料与复现](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
+
+### Demo 与课程展示
+
+五分钟路线从一个股票问题出发，依次展示预测、财报证据和扣费账单；没配模型时可按同一路线走离线查证。
+
+[五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)

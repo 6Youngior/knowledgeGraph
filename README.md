@@ -4,7 +4,7 @@
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
-[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [看输出样例](docs/output-examples.md) · [独立 MCP](docs/industry-mcp.md) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [界面实拍](#界面实拍)
+[快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [看输出样例](docs/output-examples.md) · [独立 MCP](docs/industry-mcp.md) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [界面实拍](#界面实拍)
 
 不安装也可以直接看首页全貌：[桌面整页](docs/assets/showcase-full.webp?raw=1) · [手机整页](docs/assets/showcase-mobile.webp?raw=1)。
 
@@ -12,44 +12,27 @@
 
 **FinGraghAgent = Pi + 知识图谱 MCP + 量化工具。** [研究对话](http://127.0.0.1:8000/chat)是它的网页客户端。消息由 Pi 接收，Pi 选择工具并生成回答，网页展示回复和图表。[案例工作台](http://127.0.0.1:8000/#agent)可以离线查看归档数据，离线查询不代表 Agent 的回答。
 
-网页在本机运行。只看离线工作台需要 **Python 3.11+**；要与 Agent 对话，还要按下文安装 **Node.js 22.19+** 和 Pi 依赖。
-
-1. [下载当前演示分支 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/dot/fingragh-course-polish.zip) 并解压，或使用已同步此版本的本地仓库。
-2. 在包含 `start.ps1` 的目录打开 PowerShell。首次运行：
-
-   ```powershell
-   if (-not (Test-Path '.venv\Scripts\python.exe')) { python -m venv .venv }
-   .\start.ps1 -Setup -Check
-   ```
-
-3. 检查通过后，按用途选择下面的一种启动方式。保持窗口开启。下文统一使用 8000 端口，如被占用可改用 `.\start.ps1 -Port 8017`，并把下文链接的端口改为 8017。按 **Ctrl+C** 停止服务。
-
-### 启动 Agent 对话
-
-安装 **Node.js 22.19+** 后，在仓库根目录运行一次：
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r .\code\requirements-agent.txt
-npm ci --prefix .\code\agent
-```
-
-首次使用时，复制 `.env.example` 为 `.env`。如果已有 `.env`，直接编辑，不要覆盖。填入支持工具调用的 OpenAI 兼容接口地址 `LLM_BASE_URL`、密钥 `LLM_API_KEY` 和模型名 `LLM_MODEL`；通用兼容接口设置 `LLM_PROVIDER=openai-compatible`。最后开启 `FINGRAPH_WEB_CHAT=1`。不要提交 `.env`。
-
-```powershell
-Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue
-.\start.ps1 -Port 8000
-```
-
-打开[研究对话](http://127.0.0.1:8000/chat)，选择研究日，自由输入问题。提交问题会调用你配置的模型服务，可能产生费用。切换研究日会开启新 Pi 会话；网页不继承终端的聊天记录。
+[下载 GitHub 主分支 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/main.zip) 并解压。在仓库根目录打开终端，先走下面任意一条路径。
 
 ### 只看本地归档
 
-没有模型接口时，运行以下命令，打开[案例工作台](http://127.0.0.1:8000/#agent)。可以核对同行业务、财报页码和预测曲线，不调用模型。
+需要 **Python 3.11+**。首次运行会联网安装 Python 依赖，不用装 Node.js、Pi，也不用 API 密钥。
 
-```powershell
-$env:FINGRAPH_OFFLINE = '1'
-.\start.ps1 -Port 8000
-```
+- Windows：`.\start.cmd`
+- macOS / Linux：`python3 code/launch.py`
+
+按终端给出的地址打开[案例工作台](http://127.0.0.1:8000/#agent)，可看图谱、财报页码和预测回放。此模式不调用模型。Windows 入口不需要调整 PowerShell 执行策略。
+
+### 启动 Agent 对话
+
+另需 **Node.js 22.19+**。先把 `.env.example` 复制为 `.env`（已有则编辑，不要覆盖），填入自己的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。通用兼容接口使用 `LLM_PROVIDER=openai-compatible`。不要提交 `.env`。
+
+- Windows：`.\start.cmd chat`
+- macOS / Linux：`python3 code/launch.py chat`
+
+首次运行会安装 Pi 和 GraphMCP，启动时不会调用模型。打开[研究对话](http://127.0.0.1:8000/chat)后，发送消息才会使用模型服务，可能产生费用。切换研究日会开启新 Pi 会话，不继承终端历史。
+
+如端口被占用，追加 `--port 8017`；只安装并检查、不启动时，追加 `--check`。按 **Ctrl+C** 停止服务。
 
 其他入口：[项目首页](http://127.0.0.1:8000/)查看实验对照和历史案例，[市场监控](http://127.0.0.1:8000/watchlist)查看产业链、板块轮动和资金流。
 

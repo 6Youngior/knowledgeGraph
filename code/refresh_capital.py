@@ -240,10 +240,13 @@ def due(now,last):
 
 
 def start_watcher():
-    if os.getenv('FINGRAPH_DAILY')=='1' and not os.getenv('FINGRAPH_AS_OF') and os.getenv('FINGRAPH_OFFLINE')!='1':
+    mode=os.getenv('FINGRAPH_DAILY','0')
+    if mode in ('1','cloud') and not os.getenv('FINGRAPH_AS_OF') and os.getenv('FINGRAPH_OFFLINE')!='1':
         from threading import Thread
-        Thread(target=watch,daemon=True,name='market-daily').start()
-        return True
+        from cloud_capital import watch_cloud
+        target=watch_cloud if mode=='cloud' else watch
+        Thread(target=target,daemon=True,name='market-daily').start()
+        return mode
     return False
 
 

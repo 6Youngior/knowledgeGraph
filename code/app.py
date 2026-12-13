@@ -264,7 +264,7 @@ def create_app(data_dir: Path | None = None, persist=True):
     def market_explorer():
         ceiling = os.getenv("FINGRAPH_AS_OF") or datetime.now(CHINA).date()
         result = explorer(store.data_dir, ceiling)
-        result['updater'] = bool(getattr(application.state,'daily',False))
+        result['updater'] = getattr(application.state,'daily',False)
         return result
 
     @application.post("/api/market-quote")

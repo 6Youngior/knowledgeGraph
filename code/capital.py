@@ -1,5 +1,6 @@
 """Separate, dated panels for orders, margin trading and southbound holdings."""
 from collections import defaultdict
+import os
 import json
 from math import prod
 from statistics import mean
@@ -18,6 +19,12 @@ LINKS = {'main':'https://data.eastmoney.com/zjlx/detail.html',
 
 
 def load_capital(data, ceiling):
+    release = data / 'daily/github.json'
+    if release.exists() and os.getenv('FINGRAPH_DAILY')!='1':
+        doc = json.loads(release.read_bytes())
+        if doc['status']['checked'][:10] <= str(ceiling):
+            return dict(doc['history'], main=doc['snapshot'], notes=NOTES, links=LINKS,
+                        last=doc['status'], cloud=True)
     def load(name):
         path = data / name
         base = json.loads(path.read_bytes())

@@ -68,7 +68,11 @@
     }
     info.append(el('small','行情名录与财报图谱按原快照展示。资金数据独立更新，各项按自己的截止日计算。'));
     info.append(el('p','固定财报图谱与主力相关性研究截至 '+data.as_of+'，资金和行情面板单独更新。'));
-    if(data.updater)info.append(el('p','服务运行时自动检查 · 北京时间 08:45、18:30 · 刷新本页可加载新数据。'));
+    if(data.updater==='1')info.append(el('p','本机日更 · 北京时间 08:45、18:30 检查。'));
+    if(data.updater==='cloud'||capital.cloud){
+      info.append(el('p',capital.cloud?'GitHub Actions · 计划每天北京时间 08:45、18:30 更新。':'正在等待 GitHub 快照，当前展示本机数据。'));
+      if(data.updater==='cloud')info.append(el('small','服务每 30 分钟同步一次，刷新页面加载最新快照。'));
+    }
     if(capital.last){
       const names={...metricsBySource,prices:'行情',active:'港股通活跃榜'};
       info.append(el('p','上次检查 '+capital.last.checked.slice(0,16).replace('T',' ')+' · 北京时间'));

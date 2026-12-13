@@ -68,3 +68,22 @@ FINGRAPH_DAILY=1 python code/app.py
 第一条单次检查全部来源，第二条只更新融资（另可指定 main、prices、south、active）。第三条随网页服务启用自动检查，或独立执行 `python code/refresh_capital.py --watch`。只运行一份更新进程。北京时间 08:45 复查上一交易日的延迟披露，18:30 检查当日收盘，轮询间隔 5 分钟。启动或唤醒后补查最近已到时间点。服务关闭期间不会运行。FINGRAPH_OFFLINE=1 或设置 FINGRAPH_AS_OF 时禁用联网更新。
 
 在「资金数据覆盖与更新时间」中查看各项日期及更新状态，更新后刷新网页。日更写入本机 data/daily，按来源校验和原子替换，不提交、不修改原始快照。融资与南向估值按日期补缺并滚动保留 60 期，任一交易所记录少于上期 95% 时暂停该窗口并稍后重查。95% 是防止缺页的阈值，无法保证每只股票都有数据。主力按原研究代码全批校验，成功后将当日区间快照另存 daily/orders。主力与腾讯行情只取最新快照，无法补齐停机期间错过的逐日记录。股价按 A、港两地分别核对收盘日，覆盖不足或来源失败时保留前值。该功能不自动纳入新上市证券、新财报、产业链关系或新事件。静态 HTML 和冻结回测不联网更新。
+
+### GitHub Actions 迁移与分支测试
+
+工作流模板位于 `ops/market-daily.yml`。GitHub 仅识别 `.github/workflows/market-daily.yml`。提交到个人分支后，首次添加该工作流文件或修改相关采集代码的 push 只执行 collect，测试产物保留 7 天。collect 只需 contents: read。测试不创建远端数据分支，不修改 main，不要求个人令牌或 iFinD 账户。模板和生效文件若同时存在，修改时需同步两份。
+
+[GitHub 的定时触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)要求工作流位于默认分支。只有在团队批准合入 main 后，定时和手动调用才会进入 publish。计划按 UTC 00:45 和 10:30 执行，对应北京时间 08:45、18:30，实际时间会受 GitHub 排队影响。公开仓库长期无活动可能暂停定时任务。标准 Ubuntu runner 使用系统 Python、Git 和 curl，无需本机开机。
+
+发布作业单独申请 contents: write。远端仅写 zhang-l-i-n-market-daily，首次生成独立根提交。market.json 含独立的行情和历史快照以及各来源状态，orders 仅记录成功获取的主力区间。该仓库为公开仓库，发布前应确认行情数据的再分发权限。不得放入任何自选、私有配置或密钥。工作流只从旧分支提取 JSON，校验时间、样本和数据结构。遇到单项失败保留该项旧值并发出警告，全部失败或旧任务试图覆盖较新版本时停止发布。采集和发布之间的交接使用本次运行产物。
+
+首次发布确认成功后，再将网页服务的 FINGRAPH_DAILY 从 1 改为 cloud，并重启。服务启动时及其后每 30 分钟从 GitHub 同步，失败后 10 分钟重试。数据先校验后原子写入 data/daily/github.json。可单独运行 `python code/cloud_capital.py` 手动拉取。回退时把 FINGRAPH_DAILY 改回 1 并重启，恢复本机旧缓存和原定时采集。固定历史日期及离线模式均不自动联网。仅在个人分支准备期间继续用本机日更。
+
+本地测试命令如下，在仓库根目录执行，测试目录无需提交。
+
+```sh
+(cd code && python -B -m unittest test_capital test_cloud_capital)
+actionlint ops/market-daily.yml
+bash -n ops/market-state.sh
+python -B code/cloud_capital.py --publish /tmp/market-daily-local-test
+```

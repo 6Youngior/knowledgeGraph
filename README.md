@@ -4,7 +4,7 @@
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
-[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [看输出样例](docs/output-examples.md) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
+[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [看输出样例](docs/output-examples.md) · [独立 MCP](docs/industry-mcp.md) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
 
 ## 在 Windows 打开网页
 
@@ -96,7 +96,7 @@ Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 Li
 
 ### 知识图谱与 GraphMCP
 
-按公司、产品和业务关系检索，按研究日过滤披露，并回查原始公告和财报页。市场图谱另提供产业链、板块轮动和资金观察。
+按公司、产品和业务关系检索，按研究日过滤披露，并回查原始公告和财报页。同一个 GraphMCP 可通过 stdio 独立接入客户端，不用先开网页或配置模型；也可以直接运行本地样例，查看日期前后两次查询的返回差别。市场图谱另提供产业链、板块轮动和资金观察。
 
 [产业证据 MCP](docs/industry-mcp.md) · [GraphMCP 接口](docs/GraphMCP.md) · [市场监控](docs/MarketWatch.md) · [数据来源与覆盖](docs/market-branch/README.md)
 

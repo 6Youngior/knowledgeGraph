@@ -35,6 +35,8 @@
 
 ## 三分钟上手
 
+![FinGraghAgent 工作台：在同一页对照五日曲线和同行证据](docs/assets/workspace-paper.png)
+
 1. **先看预测。** 到工作台点「直接查证」或「离线查证」，选「AI 加速芯片，五日预测谁排前三？」。打开前两家公司曲线，对照「量价＋图谱」与「仅量价」，再点「揭晓实际走势」。
 2. **再看依据。** 点开同行证据，核对是谁、做什么、何时披露，以及财报第几页。把研究日移到披露之前，可以看到后来披露的证据不再出现。财报外链需要联网。
 3. **最后看交易账单。** 在[浪潮信息复盘](http://127.0.0.1:8000/#profit-case)里，先看五日预测，再揭晓走势和扣费账单。页面同时保留亏损反例。
@@ -67,6 +69,8 @@ Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue
 
 Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 LightGBM** 的量化流程，不是语言模型现场猜的。工业和市场图谱可以提供更广的参照，**五日排序使用独立的 38 只 A 股研究池**；港股、未上市主体和池外公司不参与该排序。[查看样本覆盖](docs/final/INDUSTRY_COVERAGE.md)
 
+![产业图谱实拍：按公司、产品和披露时点查原始证据](docs/assets/ai-atlas.webp)
+
 ## 实验结果
 
 | 要回答的问题 | 实测结果 | 结论边界 |
@@ -74,8 +78,12 @@ Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 Li
 | **比文本检索少翻多少页？** | 双方都答对的 7 道同业题，图谱流程核查 **65 页**，BM25 流程 **118 页**。 | 首轮全部 9 题分别答对 **7/9 和 8/9**。页数是整条流程的结果，不等于图谱单独贡献或 API 省费。 |
 | **历史上有没有算得准、扣费后赚钱的案例？** | 浪潮信息 2026-04-07：图谱组预测五日 **+2.27%**，实际 **+14.34%**；按归档价格模拟一笔，扣费后 **+517.94 元（+8.26%）**。 | 这是事后选例，两种模型都看对方向、都低估幅度。不能推断未来收益，也不能归因于图谱；同股另有亏损反例。 |
 
+![浪潮信息历史回放实拍：核对五日预测、实际走势与扣费账单](docs/assets/profit-demo.webp)
+
 <details>
-<summary>展开实验口径与原始记录</summary>
+<summary>展开 RAG 对照截图与实验原始记录</summary>
+
+![光模块同业题实拍：比较图谱与 BM25 的财报核查页数](docs/assets/f02-proof.webp)
 
 - **光模块案例：** 图谱流程核验 9 页，旧 BM25 记录 34 页。固定三家同行和业务引文再对照，预建表核验 9 页，临时读表核验 12 页。[逐页复核](data/final_benchmark/F02_REPLAY.md) · [9 题明细](data/final_benchmark/PEER_FINANCIAL.md)
 - **生成式 RAG：** 另一组 12 题，冻结的 BM25+LLM 答卷 10/12；图谱首轮 8/12；对旧答卷补图谱线索并重算后 11/12。不是独立重跑模型。[复核记录](data/final_benchmark/RAG_PAIR.md)
@@ -103,14 +111,15 @@ Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 Li
 
 [问答与证据](data/final_benchmark/ANSWER_PROOF.md) · [RAG 对照](data/final_benchmark/RAG_PAIR.md) · [量化结果与基线](data/final_forecast/)
 
-### Poster 与技术报告
+## 演示与复现
 
-从期末材料目录查找报告、图表和复现说明；核对引用和数据口径时，可回到各模块的原始记录。
+[五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [技术报告、Poster 与复现材料](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
 
-[期末材料与复现](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
+<details>
+<summary>看手机上的完整页面和交易复盘</summary>
 
-### Demo 与课程展示
+![FinGraghAgent 手机上的交易复盘](docs/assets/profit-demo-mobile.webp)
 
-五分钟路线从一个股票问题出发，依次展示预测、财报证据和扣费账单；没配模型时可按同一路线走离线查证。
+[查看手机整页实拍](docs/assets/showcase-mobile.webp)
 
-[五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
+</details>

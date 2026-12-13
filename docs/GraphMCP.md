@@ -4,7 +4,7 @@
 
 新增 `sector_timing(category="ups",pool="expanded",limit=20)` 可查看扩展 99 股池。主力 20 日用 `capital_rotation(metric="main",category="biz:ups",window=20)` 查固定归档，或用 `sector_connections(category="ups",window=20)` 追溯分项。2025 等权缺报价的复牌公告见 `rotation_replay(year=2025)` 的 quote_gaps。
 
-基于 dot/fingragh-course-polish 的 184abb7。保留原图谱和预测归档，用 GraphHistory.snapshot 拼接市场子图。新增内容供 GraphMCP 调用，原网页不会自动展示。日期为 2026-12-11，快照采集于次日。
+[先接入本地 MCP](industry-mcp.md#接入自己的-mcp-客户端)。市场工具和产业证据用同一个 `code/mcp_server.py`。下文示例需要把配置里的 `--as-of` 改为 `2026-12-11` 后重启客户端中的服务。这个市场快照采集于次日；[市场监控网页](http://127.0.0.1:8000/watchlist)需要单独启动网页服务。
 
 ## 联调顺序
 
@@ -30,7 +30,7 @@ data/rotation.json 保存腾讯行情 38 只 A 股和 3 只港股的 19,282 条�
 
 ## 展示边界
 
-图谱可让 Codex 或 RAG 复用同一组有日期、可回查原页的关系，再算行情。原仓库同答对的 7 道题查档 65 对 118 页，9 题首轮正确数为图谱 7、BM25 加核对 8。没有直接测过 Codex，不能声称普遍更准。
+图谱可让 Codex 或 RAG 复用同一组有日期、可回查原页的关系，再算行情。原仓库同答对的 7 道题查档 65 对 118 页，9 题首轮正确数为图谱 7、BM25 加核对 8。这组页数对照不衡量市场轮动工具的准确率。
 
 附加回放每年独立起算，取最强业务组等权，次日收盘进入，每 5 个交易日全换。对照在相同有财报和报价的池中取相同数量的个股动量前列，也使用图谱定义的池。单边 10 基点，均为历史模拟。
 

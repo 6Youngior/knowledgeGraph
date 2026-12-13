@@ -1,6 +1,75 @@
-# FinGraghAgent · 产业关系与证据 MCP
+# 用 MCP 查产业证据
 
-这层回答「截至某天，哪家公司对哪项产品做了什么，原文在哪」。证券池内和池外采用同一查询格式，只有固定的 38 只 A 股进入原预测工具。
+**中际旭创的 1.6T 光模块已量产出货。能说它拿到了 1.6T 全年订单吗？**
+
+不能仅凭这份记录下结论。同一场业绩说明会上，两次回答说的是不同对象：
+
+| 工具查到的关系 | 中际旭创原文 | 能确认什么 |
+| --- | --- | --- |
+| 1.6T 光模块 → 量产出货 | [「公司的 1.6T 产品已经在量产出货」](https://static.cninfo.com.cn/finalpage/2026-04-24/1225185699.PDF#page=1) | 第 1 页，明确说到产品 |
+| 公司总体订单 → 取得订单 | [「公司已接到部分客户 2026 年全年的订单。」](https://static.cninfo.com.cn/finalpage/2026-04-24/1225185699.PDF#page=2) | 第 2 页，没说订单属于哪个产品 |
+
+记录表落款 **2026-04-24**。归档没有精确的公开时刻，为避免用到收盘后才可见的信息，这批公告到**下一自然日**才纳入查询。换研究日重查同一家公司，就能看出区别。
+
+## 在 Windows 上跑一遍
+
+不需要模型、API Key、网页服务器或 PDF 全文索引。首次安装依赖需要联网。用 Python 3.11+，在项目根目录打开 PowerShell：
+
+```powershell
+if (-not (Test-Path '.venv\Scripts\python.exe')) { python -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r code/requirements-lock.txt -r code/requirements-agent.txt
+.\.venv\Scripts\python.exe -X utf8 docs/examples/industry_mcp.py --as-of 2026-04-24
+.\.venv\Scripts\python.exe -X utf8 docs/examples/industry_mcp.py --as-of 2026-04-25
+```
+
+[示例客户端](examples/industry_mcp.py) 每次独立启动一个本地 MCP 进程，按证券代码 `300308.SZ` 分别查询「量产出货」和「取得订单」，再用返回的证据编号核对原文。实测结果：
+
+| 研究日 | 量产出货 | 取得订单 |
+| --- | --- | --- |
+| 04-24 | `not_found`，0 条 | `not_found`，0 条 |
+| 04-25 | `matched`，1 条，产品级 | `matched`，1 条，公司级 |
+
+未命中只说明当时的归档里查不到。要在网页核对，另行[启动项目](../README.md#在-windows-打开网页)，在[研究对话](http://127.0.0.1:8000/chat)的「离线查证」选「产业关系与出处」，输入 `300308.SZ`。网页按公司查询，还会列出其他已披露的业务。
+
+## 接入自己的 MCP 客户端
+
+对支持 `mcpServers` 的客户端，在同一窗口运行以下命令，复制输出中的 `fingraph` 项到现有配置。命令会填入本机的绝对路径，不会改动客户端设置。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 docs/examples/industry_mcp.py --config
+```
+
+例如，项目位于 `D:\FinGraghAgent` 时，配置如下：
+
+```json
+{
+  "mcpServers": {
+    "fingraph": {
+      "command": "D:\\FinGraghAgent\\.venv\\Scripts\\python.exe",
+      "args": ["-X", "utf8", "D:\\FinGraghAgent\\code\\mcp_server.py", "--as-of", "2026-04-25"],
+      "env": {"FINGRAPH_OFFLINE": "1"}
+    }
+  }
+}
+```
+
+客户端通过标准输入输出（stdio）启动[本地服务](../code/mcp_server.py)，不用填网址。产业证据和[市场图谱工具](GraphMCP.md)共用这个进程。网页上的研究日不控制它。
+
+**验证接入。** 在客户端选择 `search_industry_evidence`，传入：
+
+```json
+{"query":"300308.SZ","relation":"量产出货","as_of":"2026-04-25"}
+```
+
+取结果的 `rows[0].evidence_id` 调用 `read_industry_evidence`。当前归档可直接用：
+
+```json
+{"evidence_id":"industry:a9d02a070a98d362e9ff7bee","as_of":"2026-04-25"}
+```
+
+应当读回第 1 页原文。把工具参数 `as_of` 改为 `2026-04-24`，同一个编号只会返回未命中。改为 `2026-04-26` 则超过进程的 `--as-of` 上限，调用会报错。**做严格的历史演示时，先把进程上限设成研究日，重启服务并新开对话**，避免客户端保留后来看到的内容。
+
+## 工具参数与范围
 
 | 操作 | 参数 | 返回 |
 | --- | --- | --- |
@@ -11,7 +80,7 @@
 
 状态区分：`matched`、研究日无命中 `not_found`、未安装产业归档 `archive_unavailable`。没有命中不等价于没有这门业务；不跨过进程的研究日期、不会返回未来的源链接。日粒度不能支持盘中时序推断。交易所文件有已知页码才返回页码；官网原文没有 PDF 页码，直接指向来源。
 
-## 最小验收样例
+## 再查其他公司和产品
 
 启动项目页面，在离线「产业关系与出处」或在模型对话中查 DeepSeek-R1：
 
@@ -20,17 +89,15 @@
 - **2025-02-05**：DeepSeek 发布；百度集团千帆上架。产品名相同，角色不同，不推断供货、订单、营收或股价因果。
 - **2026-11-14**：输入 `01810.HK` 可查小米集团、MiMo-V2-Pro、发布、港交所原文页码；它不进入 A 股预测排名。
 
-MCP 客户端可用标准 stdio 配置，命令是项目环境的 Python，参数为 `<项目>/code/mcp_server.py --as-of 2026-11-14`。网页对话和 MCP 使用同一查询实现；无需另起服务、联网或配置模型即可实测离线路径。不要把启用可选联网搜索的 stdio 进程开放给任意客户端。
-
 ## 设计参考
 
 - [MCP 官方参考 Memory 源码](https://github.com/modelcontextprotocol/servers/blob/main/src/memory/index.ts)：分开搜索与精确读取；发布结构化输出、只读声明和大小边界。这里不采用全图倾倒或通用写入工具。
 - [Neo4j 官方 MCP 的工具设计](https://neo4j.com/docs/mcp/current/tools/)：使用可发现的关系和只读查询边界。这里把领域关系和作用域公开到工具参数与返回结果，不把无界查询或 Cypher 交给模型。
 - [SEC EDGAR MCP](https://github.com/stefanoamorelli/sec-edgar-mcp)：把可核查的文件链接附到返回结果。这里附到单条关系，同时保存引文、日期、页码（如果存在），而非只给网页搜索摘要。
 
-用 `cd code; python -m unittest test_industry_evidence test_mcp test_research_chat` 复核。包含真实 stdio MCP、真实网页查证 HTTP 对照与本地模拟模型的逐条取证。模型供应商在线质量不是这份测试的结论。
+在项目根目录用 `.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s code -p test_mcp.py` 复核。包含真实 stdio MCP、真实网页查证 HTTP 对照与本地模拟模型的逐条取证。模型供应商在线质量不是这份测试的结论。
 
-### 追加：公告与产品进展
+## 公告与产品进展
 
 离线工具查询 **1.6T 光模块**，研究日选 **2026-12-10**。归档包含 3 家公司、4 份原始披露、8 条分类关系（该查询返回其中 4 条）。打开每项可复核相应 PDF 页。此为精选样例，不能把查不到解释为行业没有披露。
 

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_demo_install import ARCHIVE, ASSET, RESEARCH, ROOT, check_archive
+from check_demo_install import ARCHIVE, ASSET, MARKET, RESEARCH, ROOT, check_archive
 
 
 class StartCheckTests(unittest.TestCase):
@@ -28,6 +28,10 @@ class StartCheckTests(unittest.TestCase):
             if path.name == "history.json":
                 doc.update(calendar=["2026-11-10"], series={"A": []})
             path.write_text(json.dumps(doc), encoding="utf-8")
+        for name in MARKET:
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((ROOT / name).read_bytes())
         return root
 
     def test_released_snapshot_companions_match(self):
@@ -36,13 +40,28 @@ class StartCheckTests(unittest.TestCase):
         self.assertIsNotNone(date)
 
     def test_asset_list_covers_page_and_stylesheet_fonts(self):
-        entries = {"site/index.html", "site/chat.html"}
+        entries = {"site/index.html", "site/chat.html", "site/watchlist.html"}
         page = "\n".join((ROOT / name).read_text(encoding="utf-8") for name in entries)
         styles = re.findall(r'/static/([\w./-]+\.css)', page)
         for style in styles:
             page += (ROOT / "site" / style).read_text(encoding="utf-8")
         refs = re.findall(r'/static/([\w./-]+\.(?:js|css|woff2))', page)
         self.assertEqual(set(ASSET), entries | {"site/" + ref for ref in refs})
+
+    def test_market_files_and_deferred_funding_are_checked_without_optional_caches(self):
+        root = self.snapshot()
+        self.assertFalse((root / "data/daily").exists())
+        self.assertFalse((root / "data/runtime").exists())
+        self.assertEqual(check_archive(root), ("2026-11-12", []))
+        (root / "data/chain_evidence.json").write_bytes(b"[")
+        path = root / "data/capital_history.json"
+        history = json.loads(path.read_bytes())
+        history["south"]["series"] = {}
+        path.write_text(json.dumps(history), encoding="utf-8")
+        errors = check_archive(root)[1]
+        self.assertEqual(len(errors), 2)
+        for name in ("chain_evidence.json", "capital_history.json"):
+            self.assertIn(name, " ".join(errors))
 
     def test_rejects_mixed_and_missing_release(self):
         root = self.snapshot()
@@ -93,7 +112,9 @@ class StartCheckTests(unittest.TestCase):
         (root / ARCHIVE[1]).write_bytes(b"{")
         missing = ("site/ledger.js", "site/results.css", "site/fonts/plex-mono.woff2",
                    "data/final_graph/research_graph.json", "data/shadow_trial/public_result.json",
-                   "data/final_benchmark/rag_pair_audit.json")
+                   "data/final_benchmark/rag_pair_audit.json", "site/watchlist.js",
+                   "site/watchlist.html", "site/watchlist.css", "data/market_directory.json",
+                   "data/capital_snapshot.json")
         for name in missing:
             (root / name).unlink()
         (root / ARCHIVE[2]).write_bytes(b"")

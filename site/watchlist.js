@@ -1047,5 +1047,15 @@
     $('workspace').hidden=false;choose(stocks.has(focus)?focus:groups.has(group)?group:groups.has(initial)?initial:selected,false);
     new ResizeObserver(connectors).observe($('chart'));
   }
-  start().catch(e=>{$('notice').textContent='读取失败 · '+e.message});
+  // Only the initialized view has an import/export target. A fresh reload also
+  // resets any maps that were partially populated before a malformed response.
+  $('export').disabled=$('import').disabled=true;
+  start().then(()=>{
+    $('export').disabled=$('import').disabled=false;
+  }).catch(()=>{
+    $('date').textContent='快照不可用';
+    $('workspace').hidden=$('quotes').hidden=true;
+    $('notice').replaceChildren('市场快照读取失败，请检查本地服务、研究日期和数据目录。 ',
+      btn('重新加载',()=>location.reload()));
+  });
 })();

@@ -20,6 +20,7 @@ ARCHIVE = (
 ASSET = (
     "site/index.html", "site/style.css", "site/desk.css", "site/results.css",
     "site/chat.html", "site/chat.css", "site/chat-markdown.js",
+    "site/watchlist.html", "site/watchlist.js", "site/watchlist.css",
     "site/vendor/marked.umd.js", "site/vendor/purify.min.js",
     "site/ink.js", "site/desk.js", "site/results.js", "site/research-chat.js",
     "site/ledger.js", "site/app.js", "site/profit-case.js", "site/ai-atlas.js", "site/optical.js", "site/optical.css",
@@ -39,6 +40,40 @@ RESEARCH = (
     "data/final_benchmark/workflow_results.json", "data/final_benchmark/tasks.json",
     "data/final_benchmark/peer_financial_results.json", "data/corpus/documents.jsonl", "data/optical_events/events.json", "data/optical_events/relations.json",
 )
+
+# Required by the bundled market explorer and its deferred funding tab.
+# The daily refresh, a local disclosure index and provider credentials are optional.
+MARKET = {
+    "data/market_directory.json": {"stocks": list, "as_of": str},
+    "data/market_check.json": {"rows": dict, "as_of": str},
+    "data/market_disclosures.json": {"companies": list, "reports": list, "observations": list},
+    "data/market_prices_history.json": {"series": dict},
+    "data/chain_cross_listings.json": {"aliases": dict, "as_of": str},
+    "data/chain_evidence.json": {},
+    "data/capital_history.json": {"margin": dict, "south": dict, "as_of": str},
+    "data/capital_snapshot.json": {"main": dict, "momentum": dict, "price_day": str, "day": str},
+    "data/event_prices.json": {"series": dict},
+    "data/rotation.json": {"series": dict, "pairs": dict},
+    "data/flows.json": {"series": dict},
+    "data/main_supplement.json": {},
+}
+
+
+def check_market_file(path: Path, fields: dict[str, type]) -> None:
+    doc = json.loads(path.read_bytes(), parse_constant=reject_constant)
+    expected = list if path.name == "chain_evidence.json" else dict
+    if not isinstance(doc, expected) or not doc:
+        raise ValueError("empty or invalid market snapshot")
+    for key, kind in fields.items():
+        if not isinstance(doc.get(key), kind) or not doc[key]:
+            raise ValueError(f"invalid or empty {key}")
+        if kind is str and date.fromisoformat(doc[key]).isoformat() != doc[key]:
+            raise ValueError(f"invalid {key}")
+    if path.name == "capital_history.json":
+        for block in (doc["margin"], doc["south"]):
+            if (not isinstance(block.get("days"), list) or not block["days"]
+                    or not isinstance(block.get("series"), dict) or not block["series"]):
+                raise ValueError("missing funding history")
 
 
 def reject_constant(value: str):
@@ -67,17 +102,20 @@ def archive_stamp(path: Path) -> tuple[str, str, int]:
 def check_archive(root: Path) -> tuple[str | None, list[str]]:
     errors = []
     stamps = []
-    for name in (*ARCHIVE, *RESEARCH, *ASSET):
+    for name in (*ARCHIVE, *RESEARCH, *ASSET, *MARKET):
         path = root / name
         try:
             if not path.is_file() or path.stat().st_size == 0:
                 errors.append(f"Missing or empty showcase file: {name}")
             elif name in ARCHIVE:
                 stamps.append(archive_stamp(path))
+            elif name in MARKET:
+                check_market_file(path, MARKET[name])
         except OSError:
             errors.append(f"Unreadable showcase file: {name}")
         except (ValueError, RecursionError):
-            errors.append(f"Invalid forecast archive: {name}. Re-sync the branch.")
+            kind = "market snapshot" if name in MARKET else "forecast archive"
+            errors.append(f"Invalid {kind}: {name}. Re-sync the branch.")
     if len(stamps) != len(ARCHIVE):
         return None, errors
     if any(stamp != stamps[0] for stamp in stamps[1:]):
@@ -132,7 +170,7 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Local files and dependencies verified. Market archive ends {archive_date}. No model request was made.")
+    print(f"Local files and dependencies verified. Forecast archive ends {archive_date}. No model request was made.")
     return 0
 
 

@@ -13,28 +13,91 @@ def chains(view):
     return [e for e in load(view, 'chain_evidence.json') if e['day'] <= view.days[-1]]
 
 
-def company_paths(view, symbol, depth=2):
+def cross_listings(view):
+    data = load(view, 'chain_cross_listings.json')
+    return data['aliases'] if view.days[-1] >= data['as_of'] else {}
+
+
+def chain_identity(view, symbol, rows):
+    """Resolve names only from known issuers and evidence visible at the cutoff."""
+    from market_catalog import expanded_graph
+    companies = expanded_graph(view.data).companies
+    names = {s: c['name'] for s,c in companies.items()}
+    participants = {r[k]: r[k+'_name'] for r in rows for k in ('source','target')}
+    names.update(participants)
+    query = symbol.strip().upper()
+
+    def match(options):
+        hits = [s for s,name in options.items()
+                if query in (s.upper(), s.split('.')[0].upper(), name.upper())]
+        if len(hits)>1:
+            raise ValueError('有多个匹配，请指定代码或完整实体 ID')
+        return hits[0] if hits else None
+
+    aliases = {s:r for s,r in cross_listings(view).items() if r['issuer'] in participants}
+    alias = match({s:r['hk_name'] for s,r in aliases.items()})
+    start = match(names)
+    if start is None and alias:
+        start = aliases[alias]['issuer']
+    else:
+        alias = None
+    if not start:
+        directory = load(view,'market_directory.json')
+        if directory['as_of'] <= view.days[-1]:
+            listing = {r['symbol']:r['name'] for r in directory['stocks']}
+            start = match(listing)
+            if start:
+                names[start] = listing[start]
+    if not start:
+        raise ValueError('未匹配到公司，请提供证券代码、准确名称或已披露机构 ID')
+    return start, names, alias
+
+
+def company_paths(view, symbol, depth=2, since='', path_offset=0, path_limit=100):
+    from datetime import date
+    if path_offset < 0 or not 1 <= path_limit <= 500:
+        raise ValueError('两跳路径偏移量须非负，单次返回 1 至 500 条')
     if depth not in (1,2):
         raise ValueError('支持一跳或两跳')
-    from market_catalog import expanded_graph
-    graph = expanded_graph(view.data)
-    start = graph.resolve_symbols([symbol])[0]
-    rows = chains(view)
-    direct = [r for r in rows if start in (r['source'],r['target'])]
-    # Procurement eligibility and product adoption never create supply paths.
+    if since:
+        since = date.fromisoformat(since).isoformat()
+        if since > view.days[-1]:
+            raise ValueError('披露起始日不能晚于查询截止日')
+    visible = chains(view)
+    start, labels, alias = chain_identity(view,symbol,visible)
+    rows = [r for r in visible if r['day']>=since]
+    direct = sorted((r for r in rows if start in (r['source'],r['target'])),
+                    key=lambda r:r['day'],reverse=True)
+    suppliers = [r['source'] for r in direct if r['type']=='SUPPLIES' and r['target']==start]
+    customers = [r['target'] for r in direct if r['type']=='SUPPLIES' and r['source']==start]
     paths = []
+    total = 0
     if depth == 2:
-        supply = [r for r in rows if r['type']=='SUPPLIES']
-        for a in supply:
-            for b in supply:
+        outgoing = defaultdict(list)
+        for r in rows:
+            if r['type']=='SUPPLIES':
+                outgoing[r['source']].append(r)
+        for a in rows:
+            if a['type']!='SUPPLIES':
+                continue
+            for b in outgoing.get(a['target'],()):
                 ids = [a['source'],a['target'],b['target']]
-                if a['target']==b['source'] and start in ids and len(set(ids))==3:
-                    paths.append(dict(symbols=ids, evidence=[a,b]))
-    names = {s:graph.companies[s]['name'] for s in {start} |
+                if start in ids and len(set(ids))==3:
+                    if path_offset <= total < path_offset + path_limit:
+                        paths.append(dict(symbols=ids, evidence=[a,b]))
+                    total += 1
+    names = {s:labels[s] for s in {start} |
              {r[k] for r in direct for k in ('source','target')} |
              {s for p in paths for s in p['symbols']}}
-    return dict(as_of=view.days[-1],symbol=start,names=names,direct=direct,paths=paths,
-                basis='仅按披露连接。上下游两段各自成立，未验证同一批次、订单金额或盈利传导。')
+    ids = {r[k] for r in rows for k in ('source','target')}
+    orgs = sum(s.startswith('org:') for s in ids)
+    return dict(as_of=view.days[-1],since=since,symbol=start,names=names,direct=direct,paths=paths,
+                suppliers=suppliers,customers=customers,matched_hk_listing=alias,
+                path_total=total,path_offset=path_offset,
+                next_path_offset=path_offset+path_limit if path_offset+path_limit < total else None,
+                coverage=dict(securities=len(ids)-orgs,organizations=orgs,relations=len(rows)),
+                basis='仅供需边参与路径。公司按披露的发行人、品牌或集团归集，可能涉及子公司。'
+                      '历史披露不保证持续供货、同一订单或盈利传导。空结果表示暂无点名证据。')
 
 
 POLICIES = [
@@ -136,20 +199,33 @@ def events(view, graph):
 def add_evidence(view, graph, nodes, edges, sources):
     names={n['properties']['symbol']:n['properties']['company_name']
            for n in load(view,'knowledge_graph.json')['nodes'] if n['type']=='Stock'}
+    rows = chains(view)
+    names.update({r[k]:r[k+'_name'] for r in rows for k in ('source','target')})
+
     def issuer(s):
         key='issuer:'+s
         if key not in nodes:
             label=graph.companies[s]['name'] if s in graph.companies else names[s]
-            nodes[key]=dict(id=key,type='Company',label=label,properties=dict(symbol=s))
+            if s.startswith('org:'):
+                nodes[key]=dict(id=key,type='Organization',label=label,properties=dict(entity_id=s))
+            else:
+                nodes[key]=dict(id=key,type='Company',label=label,properties=dict(symbol=s))
         return key
 
-    for r in chains(view):
+    aliases = {r['issuer']:dict(hk_symbol=s,**r) for s,r in cross_listings(view).items()}
+    for r in rows:
         a,b=issuer(r['source']),issuer(r['target'])
+        for k in ('source','target'):
+            if r[k] in aliases:
+                nodes['issuer:'+r[k]]['properties']['cross_listing'] = aliases[r[k]]
         sid='chain:'+r['reporter']+':'+r['day']+':'+str(r['page'])
         sources[sid]=dict(id=sid,title=r['title'],url=r['url'],page=r['page'],available_at=r['day'])
+        if r.get('pdf_sha256'):
+            sources[sid]['pdf_sha256']=r['pdf_sha256']
         edges.append(dict(id=f"{a}:{r['type']}:{b}",source=a,target=b,type=r['type'],source_ids=[sid],
-                          directed=r['type'] not in ('PEER','COMPETES_WITH'),available_at=r['day'],
-                          evidence=r['quote'],product=r['product'],reporter=r['reporter']))
+                          directed=r['type'] not in ('PEER','COMPETES_WITH','PARTNERS_WITH'),available_at=r['day'],
+                          evidence=r['quote'],product=r['product'],reporter=r['reporter'],
+                          extraction=r.get('basis','curated')))
     for ev in events(view,graph):
         eid=ev['id']
         sid='ref:'+eid
@@ -181,14 +257,26 @@ def summarize(rows, key):
                 out_mean=round(mean(outflow),4) if outflow else None)
 
 
-def rotation_study(view):
+def rotation_study(view, pool="original"):
     from market_catalog import expanded_graph
     graph = expanded_graph(view.data)
     series = load(view,'flows.json')['series']
+    if pool not in ("original", "expanded"):
+        raise ValueError("pool 限 original 或 expanded")
+    prices = view.price
+    basis = '原38股资金池'
+    start = None
+    if pool == "expanded":
+        extra = load(view, "main_supplement.json")
+        series.update(extra)
+        prices = view.expanded_prices()
+        # Fix the common start to the archived window, never roll it back with as_of.
+        start = max(min(row['net']) for row in series.values())
+        basis = '扩展99股资金池，逐日补充数据按百元取整，仅用共同覆盖期。'
     by_sector=defaultdict(list)
     leaders=[]
     for i,d in enumerate(view.days):
-        if not i or not any(d in r['net'] for r in series.values()):
+        if not i or (start and d < start) or not any(d in r['net'] for r in series.values()):
             continue
         groups=defaultdict(list)
         for s, cats in graph.categories_at(d).items():
@@ -203,9 +291,9 @@ def rotation_study(view):
                 if i+horizon>=len(view.days):
                     return None
                 left,right=(view.days[i-1],d) if not horizon else (d,view.days[i+horizon])
-                if any(left not in view.price[s] or right not in view.price[s] for s in stocks):
+                if any(left not in prices[s] or right not in prices[s] for s in stocks):
                     return None
-                return round(mean(view.change(s,left,right) for s in stocks)*100,4)
+                return round(mean(prices[s][right]/prices[s][left]-1 for s in stocks)*100,4)
             values=[series[s]['net'][d] for s in stocks]
             row=dict(day=d,flow=sum(values),positive=sum(x>0 for x in values),count=len(values),
                      same=change(0),next=change(1),five=change(5),symbols=sorted(stocks))
@@ -219,4 +307,4 @@ def rotation_study(view):
         sectors.append(dict(id=c,label=graph.categories[c]['label'],rows=rows,
                             stats={k:summarize(rows,k) for k in ('same','next','five')}))
     return dict(as_of=view.days[-1],sectors=sectors,leaders=leaders,
-                basis='原38股资金池内当日有财报关系且至少3只的业务组。比较当日主力净额与同期、随后1日和5日等权涨跌，未来缺价不补。领跑按净流入家数占比，并列保留。五日窗口重叠，相关不代表因果或可交易收益。')
+                pool=pool, basis=basis+'按当日财报关系至少3只的业务组。比较当日主力净额与同期、随后1日和5日等权涨跌，未来缺价不补。领跑按净流入家数占比，并列保留。五日窗口重叠，相关不代表因果或可交易收益。')

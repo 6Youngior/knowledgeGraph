@@ -61,7 +61,22 @@ def attach_quotes(stocks, snap, base_day):
             row.update(day_pct=None,stale=True)
 
 
-def stock_metrics(selected, cap):
+def archived_main(data, ceiling):
+    """Fixed 20-day sums only. Do not roll the archive forward with a daily update."""
+    snap = json.loads((data/'capital_snapshot.json').read_bytes())
+    day = snap['day']
+    if day > str(ceiling):
+        raise ValueError("历史主力归档晚于查询上限")
+    series = json.loads((data/'flows.json').read_bytes())['series']
+    series.update(json.loads((data/'main_supplement.json').read_bytes()))
+    days = sorted({d for item in series.values() for d in item['net'] if d <= day})[-20:]
+    if len(days)!=20 or days[-1]!=day:
+        raise ValueError("历史主力归档不足 20 日")
+    return day, {s:sum(item['net'][d] for d in days) for s,item in series.items()
+                 if all(d in item['net'] for d in days)}
+
+
+def stock_metrics(selected, cap, archive=None):
     snap=cap['main']
     for stock in selected:
         sym=stock['symbol']
@@ -70,6 +85,9 @@ def stock_metrics(selected, cap):
         if sym in snap['main']:
             stock['capital']['main']=dict(day=snap['day'],unit='CNY',
                 windows=dict(zip(('1','5','10'),snap['main'][sym])))
+            if archive and archive[0]==snap['day'] and sym in archive[1]:
+                stock['capital']['main']['windows']['20']=archive[1][sym]
+                stock['capital']['main']['window20_basis']='固定历史逐日加总，补充数据按百元取整'
         for metric in ('margin','south'):
             seq=cap[metric]['series'].get(sym)
             if not seq:continue
@@ -151,7 +169,8 @@ def rotation_report(data, ceiling, metric, category, window, limit):
     if not 1<=limit<=100:
         raise ValueError('limit 限 1 到 100')
     cap=load_capital(data,ceiling)
-    day, by_stock=values(cap,metric,window)
+    historic = metric=='main' and window==20
+    day, by_stock=archived_main(data,ceiling) if historic else values(cap,metric,window)
     graph=expanded_graph(data)
     groups=groups_for(directory(data,ceiling)['stocks'],graph,day)
     rows=[]
@@ -176,5 +195,7 @@ def rotation_report(data, ceiling, metric, category, window, limit):
                 row['timing']=timing(cap[metric],members)
         rows.append(row)
     rows.sort(key=lambda r:-r['net'])
+    note = ('固定历史20日逐日净额，人民币元。东方财富原值及准上市转引的东财口径百元值。'
+            if historic else NOTES[metric]+BASIS)
     return dict(day=day,metric=LABELS[metric],window=window,total=len(rows),sectors=rows[:limit],
-                source=LINKS[metric],note=NOTES[metric]+BASIS+'板块可能重叠，勿跨组累加。')
+                source=LINKS[metric],note=note+'板块可能重叠，勿跨组累加。')

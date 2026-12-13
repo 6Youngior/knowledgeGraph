@@ -177,3 +177,32 @@ footer{padding:20px 0 34px}
 .shiftList button{display:grid;grid-template-columns:1fr 1fr 42px;text-align:left;width:100%;border:0;border-radius:0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums;padding:8px 3px}
 .shiftList b{text-align:right}
 #layer select{padding:5px 8px;background:var(--white);border:1px solid var(--rule);border-radius:6px;color:var(--ink);max-width:100%}
+
+.chainControls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 5px}
+.chainControls select{min-width:0;max-width:100%;border:1px solid var(--rule);background:var(--white);font:inherit;color:var(--ink);border-radius:7px;padding:7px}
+.chainControls select:first-child{flex:1 1 180px}
+.counterparties{display:grid;gap:6px;max-height:285px;overflow:auto;padding:2px}
+#layer .otherEdges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));align-items:stretch;margin-bottom:15px}
+#layer .proof{background:#f4f6f2;margin:12px 0 18px;padding:12px 15px;border-left:3px solid var(--teal);overflow-wrap:anywhere}
+.proof .excerpt{font-size:13px;color:var(--muted);max-height:108px;overflow:auto}
+.proof .tags{margin:8px 0 0;justify-content:space-between}
+.proof a{font-size:12px;color:var(--teal)}
+.proof button,.paths button,.chainControls button{min-width:0;overflow-wrap:anywhere}
+.paths{max-height:380px;overflow:auto}
+@media(max-width:540px){
+  #layer .supply{grid-template-columns:minmax(0,1fr);gap:20px;padding:12px}
+  #layer .supply>div:nth-child(2){padding:9px}
+  #layer .supply>div:nth-child(2):before,#layer .supply>div:nth-child(2):after{content:'↓';left:50%;right:auto;top:-11px;transform:translate(-50%,-50%)}
+  #layer .supply>div:nth-child(2):after{top:calc(100% + 10px)}
+  .counterparties{max-height:178px}
+  .paths>div{gap:3px;font-size:11px}
+}
+.chainScope{margin-top:4px;font-size:12px;color:var(--teal)}
+.chainScope summary{cursor:pointer}
+#layer .older{color:#875311}
+
+#layer .chainControls input[type=search]{flex:1 1 170px;margin:0;min-width:0;padding:6px 10px}
+#layer .chainControls select:first-of-type{flex:1 1 180px;width:0;min-width:145px}
+.chainNotice{color:var(--teal);margin:5px 0;font-size:13px}
+.chainScope .tags{max-height:175px;overflow:auto}
+#layer .proof .excerpt{white-space:pre-wrap}

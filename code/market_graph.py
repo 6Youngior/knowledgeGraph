@@ -44,6 +44,8 @@ def market_graph(view: Rotation, category: str | None = None):
     agg = json.loads((view.data/"capital_snapshot.json").read_bytes())
     flows["windows"] = agg["main"] if day == agg["day"] else {}
     prices = json.loads((view.data/"rotation.json").read_text("utf8"))["series"]
+    prices.update(json.loads((view.data/"market_prices_history.json").read_bytes())["series"])
+    bars = view.expanded_prices()
     missing = []
 
     def link(parent, target, label, kind, relation, url, **props):
@@ -65,14 +67,15 @@ def market_graph(view: Rotation, category: str | None = None):
             if s in quotes:
                 nodes[stock]["properties"].update(quotes[s])
                 sources["src:"+stock]["quote_url"] = quote
-            dates = sorted(view.price.get(s, {}))
+            dates = sorted(bars.get(s, {}))
             if s in checks and "return_pct" in checks[s]:
                 link(stock, f"return20:{s}:{day}", "20日涨跌", "Return", "HAS_RETURN", checks[s]["qfq_url"],
                      start=verified["start"], end=day, pct=checks[s]["return_pct"], provider="同花顺前复权")
             elif len(dates) >= 21 and dates[-1] == day:
                 start = dates[-21]
                 link(stock, f"return20:{s}:{day}", "20日涨跌", "Return", "HAS_RETURN", quote,
-                     start=start, end=day, pct=100*view.change(s, start, day))
+                     start=start, end=day, pct=100*(bars[s][day]/bars[s][start]-1),
+                     provider="腾讯前复权" if prices[s]["field"]=="qfqday" else "腾讯普通日线")
             else:
                 missing.append([s, "return20"])
             if s != a:

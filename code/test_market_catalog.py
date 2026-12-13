@@ -53,8 +53,12 @@ class MarketTests(unittest.TestCase):
     def test_cutoff_partial_and_missing_flows(self):
         view = Rotation(DATA,DAY)
         result = sector_network(view,"ups",20)
-        self.assertEqual(result["flow"]["covered"],2)
-        self.assertEqual(len(result["flow"]["missing"]),2)
+        self.assertEqual(result["flow"]["covered"],4)
+        self.assertEqual(result["flow"]["missing"],[])
+        self.assertEqual(len(result["flow"]["daily_cny"]),20)
+        partial = sector_network(Rotation(DATA,DAY,"2026-12-10"),"ups",20)["flow"]
+        self.assertEqual(partial["covered"],2)
+        self.assertEqual(set(partial["missing"]),{"002518.SZ","300376.SZ"})
         self.assertEqual(sector_network(view,"ups",5)["flow"]["covered"],4)
         self.assertFalse(sector_network(view,"data-center",5)["flow"]["missing"])
         old = Rotation(DATA,DAY,"2026-08-31")
@@ -100,3 +104,63 @@ class MarketTests(unittest.TestCase):
         with patch.dict(os.environ,{"FINGRAPH_AS_OF":DAY}):
             self.assertEqual(client.get('/api/market-explorer').json()['as_of'],DAY)
         self.assertEqual(client.post('/api/market-quote?symbol=00700.HK').status_code,403)
+
+    def test_expanded_history(self):
+        from market_graph import market_graph
+        from industry_study import rotation_study
+        from capital import rotation_report
+        view=Rotation(DATA,DAY)
+        prices=view.expanded_prices()
+        self.assertEqual(len(prices),102)
+        self.assertEqual(len(view.price),41)
+        self.assertEqual(sum(len(prices[s]) for s in prices.keys()-view.price.keys()),28691)
+        raw=explorer(DATA,DAY)
+        self.assertEqual(sum(s['industry']=='未分类' for s in raw['stocks']),0)
+        hits=search_market(DATA,DAY,symbols=['688613.SH','920085.BJ','002518.SZ'])
+        self.assertEqual({s['industry'] for s in hits['stocks'] if 'industry_source' in s},{'医疗器械','自动化设备'})
+        extra=next(s for s in hits['stocks'] if s['symbol']=='002518.SZ')
+        archive=rotation_report(DATA,DAY,'main','biz:ups',20,1)
+        self.assertEqual(extra['capital']['main']['windows']['20'],archive['sectors'][0]['by_symbol']['002518.SZ'])
+        for window in (1,5,10,20):
+            totals=[n['properties'] for n in raw['graph']['nodes'] if n['type']=='SectorFlow' and n['properties']['window']==window]
+            self.assertEqual(len(totals),28)
+            self.assertTrue(all(r['members']==r['covered'] and len(r['daily_cny'])==window for r in totals))
+        mid=Rotation(DATA,DAY,'2026-09-21')
+        self.assertLessEqual(max(mid.expanded_prices()['002518.SZ']),'2026-09-21')
+        g=market_graph(mid,'ups')
+        self.assertFalse(any(k=='return20' for _,k in g['missing']))
+        self.assertTrue(any(k=='flow5' for _,k in g['missing']))
+        early=Rotation(DATA,DAY,'2026-12-01')
+        ups=next(x for x in rotation_study(early,'expanded')['sectors'] if x['id']=='ups')
+        self.assertEqual(ups['rows'][-1]['day'],'2026-12-01')
+        self.assertIsNone(ups['rows'][-1]['next'])
+        self.assertEqual(len(rotation_study(view)['sectors']),11)
+        with self.assertRaises(ValueError):
+            rotation_study(view,'invalid')
+
+    def test_suspensions_are_explained_not_filled(self):
+        current=Rotation(DATA,DAY).replay(2025)
+        self.assertIsNone(current['net_pct']['equal'])
+        self.assertEqual(len(current['missing_quotes']['equal']),7)
+        gaps=current['quote_gaps']
+        self.assertEqual(len(gaps),10)
+        self.assertEqual(len({r['symbol'] for r in gaps}),6)
+        for r in gaps:
+            self.assertEqual(r['reason'],'停牌')
+            self.assertLessEqual(r['evidence']['start'],r['day'])
+            self.assertLess(r['day'],r['evidence']['resumed'])
+        earlier=Rotation(DATA,DAY,'2025-12-31').replay(2025)
+        self.assertTrue(any(r['symbol']=='002049.SZ' and 'evidence' not in r for r in earlier['quote_gaps']))
+
+    def test_supplement_matches_provider_windows(self):
+        snap=json.loads((DATA/'capital_snapshot.json').read_bytes())
+        rows=json.loads((DATA/'main_supplement.json').read_bytes())
+        self.assertEqual(len(rows),61)
+        calendar=Rotation(DATA,DAY).days[-20:]
+        for s,item in rows.items():
+            dates=sorted(item['net'])
+            self.assertEqual(dates[-1],snap['day'])
+            self.assertEqual(dates[-20:],calendar)
+            for n,value in zip((1,5,10),snap['main'][s]):
+                delta=sum(item['net'][d] for d in dates[-n:])-value
+                self.assertLessEqual(abs(delta),50*n)

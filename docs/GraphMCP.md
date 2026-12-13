@@ -1,6 +1,8 @@
 # A 股与港股业务图谱接入说明
 
-[扩展版图谱与自选](MarketWatch.md) 已更新。下文的节点数和排名为初版口径，历史轮动仍按原池计算。
+[扩展版图谱与自选](MarketWatch.md) 已更新。下文的节点数和排名为初版口径。2026-12-11 扩展快照含 6,067 个节点、6,985 条边和 2,055 条来源记录，其中产业链覆盖 5,213 个主体、5,404 条关系。原轮动回放仍使用 38 股。
+
+新增 `sector_timing(category="ups",pool="expanded",limit=20)` 可查看扩展 99 股池。主力 20 日用 `capital_rotation(metric="main",category="biz:ups",window=20)` 查固定归档，或用 `sector_connections(category="ups",window=20)` 追溯分项。2025 等权缺报价的复牌公告见 `rotation_replay(year=2025)` 的 quote_gaps。
 
 基于 dot/fingragh-course-polish 的 184abb7。保留原图谱和预测归档，用 GraphHistory.snapshot 拼接市场子图。新增内容供 GraphMCP 调用，原网页不会自动展示。日期为 2026-12-11，快照采集于次日。
 

@@ -20,7 +20,7 @@ def add_sector_layers(nodes, edges, sources, flows, calendar):
                           directed=False, as_of=day, symbols=common, source_ids=refs,
                           citations=citations, union_count=len(membership[a].keys() | membership[b].keys())))
 
-    for window in (1, 5, 20):
+    for window in (1, 5, 10, 20):
         days = calendar[-window:]
         eligible = {}
         daily = {}
@@ -32,8 +32,8 @@ def add_sector_layers(nodes, edges, sources, flows, calendar):
                 continue
             if all(d in series.get("net", {}) for d in days):
                 daily[symbol] = [series["net"][d] for d in days]
-            if symbol in windows and window in (1,5):
-                total = windows[symbol][0 if window==1 else 1]
+            if symbol in windows and window in (1,5,10):
+                total = windows[symbol][(1,5,10).index(window)]
                 url = "https://data.eastmoney.com/zjlx/"+symbol[:6]+".html"
                 provider = "东方财富"
             elif symbol in daily:
@@ -84,8 +84,8 @@ def add_sector_layers(nodes, edges, sources, flows, calendar):
 
 def sector_network(view, category, window):
     from market_graph import market_graph
-    if window not in (1, 5, 20):
-        raise ValueError("窗口支持 1、5、20 个交易日")
+    if window not in (1, 5, 10, 20):
+        raise ValueError("窗口支持 1、5、10、20 个交易日")
     graph = market_graph(view)
     nodes = {n["id"]: n for n in graph["nodes"]}
     sector = next((k for k, n in nodes.items() if n["type"] == "Product" and category in (k,n["label"])),None)
@@ -109,4 +109,4 @@ def sector_network(view, category, window):
     return dict(as_of=day, category=sector, label=nodes[sector]["label"], members=members,
                 overlaps=sorted(links,key=lambda r:-len(r["shared"])), window=window, flow=flow,
                 sources=[s for s in graph["sources"] if s["id"] in sources],
-                basis="同一公司披露两项业务形成无向关联。东方财富主力净额仅按覆盖样本汇总，板块重叠勿相加，不能推断资金转移。")
+                basis="同一公司披露两项业务形成无向关联。快照日1/5/10日用东方财富区间值，20日按有完整记录的成分逐日加总，准上市转引数据精度为百元，板块重叠勿相加，不能推断资金转移。")

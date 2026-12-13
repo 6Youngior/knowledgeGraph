@@ -123,28 +123,29 @@ mcp = FastMCP("FinGraph")
 
 
 @mcp.tool()
-def industry_chain(symbol: str, as_of: str = "latest", depth: int = 2) -> dict:
-    """按公司简称或代码查已披露的供应、客户、竞争、入围、两跳供需路径和原页。"""
-    return company_paths(Rotation(DATA_DIR,service.as_of,as_of),symbol,depth)
+def industry_chain(symbol: str, as_of: str = "latest", depth: int = 2, since: str = "",
+                   path_offset: int = 0, path_limit: int = 100) -> dict:
+    """按证券代码、公司名或 org:机构全名查供应商、客户及其他点名关系与原页。since 为披露起始日 YYYY-MM-DD，仅供需参与两跳。路径默认返回 100 条，按 next_path_offset 续查。港股同发行人映射见 matched_hk_listing。"""
+    return company_paths(Rotation(DATA_DIR,service.as_of,as_of),symbol,depth,since,path_offset,path_limit)
 
 
 @mcp.tool()
 def capital_rotation(metric: str = "margin", category: str = "", window: int = 5, limit: int = 20) -> dict:
-    """按独立口径查 A 股主力 main、融资 margin、港股通持仓变动估值 south。category 可用行业名、业务名或 biz:ups，指定时返回成分及可用的时序统计。"""
+    """按独立口径查 A 股主力 main（1/5/10 日快照或固定历史 20 日）、融资 margin、港股通持仓变动估值 south。category 可用行业名、业务名或 biz:ups，指定时返回成分及可用的时序统计。"""
     from capital import rotation_report
     return rotation_report(DATA_DIR,service.as_of,metric,category,window,limit)
 
 
 @mcp.tool()
-def sector_timing(category: str, as_of: str = "latest", limit: int = 10) -> dict:
-    """对照资金净额与当日、次日、后五日的相关和分组表现。返回最近1至60个观测及同期领跑板块。"""
+def sector_timing(category: str, as_of: str = "latest", limit: int = 10, pool: str = "original") -> dict:
+    """对照资金净额与当日、次日、后五日的相关和分组表现。pool 选 original 原38股或 expanded 扩展99股共同20日。返回最近1至60个观测及同期领跑板块。"""
     if not 1 <= limit <= 60:
         raise ValueError("limit 限 1 到 60")
-    result=rotation_study(Rotation(DATA_DIR,service.as_of,as_of))
+    result=rotation_study(Rotation(DATA_DIR,service.as_of,as_of),pool)
     sector=next((s for s in result['sectors'] if category in (s['id'],s['label'])),None)
     if not sector:
         raise ValueError("板块没有足够样本，至少需要三只资金流覆盖的成分")
-    return dict(as_of=result['as_of'],basis=result['basis'],category=sector['label'],stats=sector['stats'],
+    return dict(pool=pool,as_of=result['as_of'],basis=result['basis'],category=sector['label'],stats=sector['stats'],
                 recent=sector['rows'][-limit:],leaders=result['leaders'][-limit:])
 
 
@@ -162,7 +163,7 @@ def market_events(symbol: str = "", kind: str = "", as_of: str = "latest", limit
 
 @mcp.tool()
 def sector_connections(category: str, as_of: str = "latest", window: int = 5) -> dict:
-    """查财报板块重合公司、两边原页，以及覆盖样本1/5/20日主力净额、逐日逐股贡献。非资金转移。"""
+    """查财报板块重合公司、两边原页，以及覆盖样本1/5/10/20日主力净额、逐日逐股贡献。非资金转移。"""
     return sector_network(Rotation(DATA_DIR, service.as_of, as_of), category, window)
 
 
@@ -205,7 +206,7 @@ def cross_listing_returns(as_of: str = "latest") -> dict:
 
 @mcp.tool()
 def rotation_replay(year: int, as_of: str = "latest", cost_bps: int = 10, period: int = 0) -> dict:
-    """回放2025或2026板块轮动、同数量动量和等权。单边成本0至100基点。period=0仅摘要，正数查第几期。"""
+    """回放2025或2026板块轮动、同数量动量和等权。单边成本0至100基点。period=0仅摘要，正数查第几期。quote_gaps 提供缺报价日期及已公开的停牌公告。"""
     result = Rotation(DATA_DIR, service.as_of, as_of).replay(year, cost_bps)
     ledger = result.pop("ledger")
     if not 0 <= period <= len(ledger):

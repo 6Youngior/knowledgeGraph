@@ -24,6 +24,13 @@ class Rotation:
         self.meta = dict(price_as_of=self.days[-1], snapshot=raw["snapshot"],
                          scope="38只AI样本，腾讯历史快照回放，非当时留存或实盘")
 
+    def expanded_prices(self):
+        """For market research only. The frozen replay universe stays unchanged."""
+        extra = json.loads((self.data / "market_prices_history.json").read_bytes())["series"]
+        cutoff = self.days[-1]
+        return {**self.price, **{s: {day: price for day, price in row["closes"] if day <= cutoff}
+                                 for s, row in extra.items()}}
+
     def change(self, s, start, end):
         return self.price[s][end] / self.price[s][start] - 1
 
@@ -101,6 +108,8 @@ class Rotation:
             raise ValueError("无完整持有期")
         ledger = []
         missing = {}
+        halts = json.loads((self.data / "replay_halts.json").read_bytes())
+        gaps = []
         nav = dict(graph=1., momentum=1., equal=1.)
         peak, dd = nav.copy(), dict.fromkeys(nav, 0.)
         for i in indices[::5]:
@@ -113,8 +122,17 @@ class Rotation:
             period = dict(signal=self.days[i], entry=entry, exit=exit_day, category=leader["category"])
             for key, stocks in dict(graph=basket, momentum=sorted(returns, key=lambda s: (-returns[s], s))[:len(basket)],
                                     equal=sorted(returns)).items():
-                if any(entry not in self.price[s] or exit_day not in self.price[s] for s in stocks):
+                absent = [(s, d) for s in stocks for d in (entry, exit_day) if d not in self.price[s]]
+                if absent:
                     missing.setdefault(key, []).append([entry, exit_day])
+                    for s, d in absent:
+                        gap = dict(portfolio=key, period=len(ledger)+1, symbol=s, day=d,
+                                   side="entry" if d == entry else "exit", reason="缺报价")
+                        halt = halts.get(s)
+                        if (halt and halt["start"] <= d < halt["resumed"]
+                                and halt["available_at"] <= self.days[-1]):
+                            gap.update(reason="停牌", evidence=halt)
+                        gaps.append(gap)
                 if key in missing:
                     period[key] = None
                     continue
@@ -126,7 +144,7 @@ class Rotation:
                 period[key] = dict(symbols=stocks, net_pct=net*100, nav=nav[key])
             ledger.append(period)
         return dict(**self.meta, cost_bps=cost_bps, periods=len(ledger), first=ledger[0]["entry"],
-                    last=ledger[-1]["exit"], missing_quotes=missing, net_pct={k: None if k in missing else (v-1)*100 for k,v in nav.items()},
+                    last=ledger[-1]["exit"], missing_quotes=missing, quote_gaps=gaps, net_pct={k: None if k in missing else (v-1)*100 for k,v in nav.items()},
                     period_drawdown_pct={k: None if k in missing else v*100 for k,v in dd.items()}, ledger=ledger,
                     assumptions="20日等权最强业务组，次日收盘入场，每5日全换；同池同数动量及同池等权。忽略整手、涨跌停及冲击，仅期末回撤。")
 

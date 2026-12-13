@@ -67,14 +67,15 @@ def search_market(data, ceiling, query="", market="", industry="", symbols=None,
             continue
         rows.append(stock)
     selected = [dict(r,links=links(r["symbol"])) for r in rows[offset:offset+limit]]
-    from capital import load_capital, attach_quotes, stock_metrics
+    from capital import load_capital, attach_quotes, stock_metrics, archived_main
     cap=load_capital(data,ceiling)
     attach_quotes(selected,cap['main'],raw['as_of'])
-    stock_metrics(selected,cap)
+    stock_metrics(selected,cap,archived_main(data,ceiling))
     return dict(as_of=raw["as_of"], total=len(rows), stocks=selected, capital_notes=cap['notes'],
                 next_offset=offset+limit if offset+limit < len(rows) else None,
                 unknown=sorted(wanted-matched), source="腾讯行情快照、东方财富行业分类",
                 edges=[dict(source="stock:"+r["symbol"], type="CLASSIFIED_IN",
+                            **({"url":r["industry_source"], "report_date":r["industry_report"]} if "industry_source" in r else {}),
                             target="industry:"+("HK" if r["symbol"].endswith(".HK") else "A")+":"+r["industry"])
                        for r in selected if r["industry"] != "未分类"] +
                       [dict(source="stock:"+r['symbol'], type={'margin':'HAS_MARGIN_NET',
@@ -93,6 +94,7 @@ def explorer(data: Path, ceiling):
     view = Rotation(data, ceiling, raw["as_of"])
     raw["graph"] = market_graph(view)
     raw["rotation"] = rotation_study(view)
+    raw["expanded_rotation"] = rotation_study(view, "expanded")
     from capital import panel, attach_quotes
     raw["capital"] = panel(data, ceiling, raw["stocks"], expanded_graph(data))
     attach_quotes(raw["stocks"],raw["capital"]["main"],raw["as_of"])

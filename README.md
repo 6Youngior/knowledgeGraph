@@ -1,101 +1,110 @@
 # FinGraghAgent
 
-**人工智能行业股票 Lab。** 「寒武纪未来五天会涨吗？」「AI 加速芯片里，哪些公司值得关注？」查财报、找同行、跑预测。有疑问，接着问。每条业务关系都可以点回当时已披露的财报原页。
+**从财报证据到五日预测。** 面向人工智能产业链的股票研究 Agent。你可以问「寒武纪未来五个交易日怎么看？」也可以问「哪些公司真在做光模块，依据是什么？」Agent 先按研究日查当时已披露的资料，再调用量化工具比较预测和基线。业务判断可以点回财报原页。
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
-[查看整页实拍（桌面）](docs/assets/showcase-full.webp) · [查看整页实拍（手机）](docs/assets/showcase-mobile.webp) · [芯片同行排序实拍](docs/assets/shortlist.webp)
-
-《知识图谱》课程项目「股票量化情报」。从「向 Agent 提问」进入工作台。
-
-<details>
-<summary>看研究台截图：寒武纪、海光信息和财报证据</summary>
-
-![暖纸底研究台：可切换预测与量价，各曲线末端直接标注公司和数值](docs/assets/workspace-paper.png)
-
-</details>
-
-**[A 股与港股市场图谱 · 产业链和 GraphMCP](docs/market-branch/README.md)** · [99 家公司披露清单](docs/market-branch/coverage.md) · [下载 Word 版](docs/market-branch/FinGraph-分支开发说明.docx)
-
-[市场图谱与自选](docs/MarketWatch.md) · 启动后打开 `/watchlist`，查产业链、板块关联、资金和历史轮动。默认使用归档，联网报价需主动请求。
-
-[原始行情研究与五个 GraphMCP 工具](docs/GraphMCP.md)
+[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [工作原理](#工作原理) · [实验结果](#实验结果) · [模块与分工](#模块与分工) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
 
 ## 在 Windows 打开网页
 
-克隆仓库或将 GitHub 的源码 ZIP 解压到普通目录，再打开 PowerShell，进入包含 `start.ps1` 的目录。需要 Python 3.11+。首次使用请先联网装依赖；已有可用环境时可跳过创建与安装：
+**没有配置模型也能演示。** 网页在本机运行，GitHub 上的截图可以直接看，互动功能需要先启动服务。不用打开 Pi 或安装 Node.js。首次安装依赖需要联网和 **Python 3.11+**。
+
+1. [下载当前演示分支 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/dot/fingragh-course-polish.zip) 并解压，或使用已同步此版本的本地仓库。
+2. 在包含 `start.ps1` 的目录打开 PowerShell。首次运行：
+
+   ```powershell
+   if (-not (Test-Path '.venv\Scripts\python.exe')) { python -m venv .venv }
+   .\start.ps1 -Setup -Check
+   ```
+
+3. 检查通过后，在同一个窗口启动并保持窗口开着。以后依赖没变，直接从这步开始：
+
+   ```powershell
+   $env:FINGRAPH_OFFLINE = '1'
+   .\start.ps1
+   ```
+
+| 启动后打开 | 可以做什么 |
+| --- | --- |
+| [项目首页](http://127.0.0.1:8000/) | 看项目介绍、实验对照和历史案例 |
+| [Agent 研究工作台](http://127.0.0.1:8000/#agent) | 查证据、看同行排序和预测曲线；配置模型后可自由提问 |
+| [市场监控](http://127.0.0.1:8000/watchlist) | 查产业链、板块轮动和资金流 |
+
+地址以终端打印为准。默认端口被占用时，可用 `.\start.ps1 -Port 8017`。终端按 **Ctrl+C** 停止服务。
+
+## 三分钟上手
+
+1. **先看预测。** 到工作台点「直接查证」或「离线查证」，选「AI 加速芯片，五日预测谁排前三？」。打开前两家公司曲线，对照「量价＋图谱」与「仅量价」，再点「揭晓实际走势」。
+2. **再看依据。** 点开同行证据，核对是谁、做什么、何时披露，以及财报第几页。把研究日移到披露之前，可以看到后来披露的证据不再出现。财报外链需要联网。
+3. **最后看交易账单。** 在[浪潮信息复盘](http://127.0.0.1:8000/#profit-case)里，先看五日预测，再揭晓走势和扣费账单。页面同时保留亏损反例。
+
+<details>
+<summary>开启网页自由对话</summary>
+
+复制 `.env.example` 为 `.env`，填入支持工具调用的 OpenAI 兼容接口：`LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`，并设置 `FINGRAPH_WEB_CHAT=1`。停止当前服务，在同一窗口运行：
 
 ```powershell
-python -m venv .venv
-.\start.ps1 -Setup -Check
-```
-
-断网演示前启动，并打开终端打印的本机地址：
-
-```powershell
-$env:FINGRAPH_OFFLINE = '1'
+Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue
 .\start.ps1
 ```
 
-**不用打开 Pi，不需要模型密钥。** `-Check` 会试导入依赖，检查沪港时区数据、本地文件和端口，不启动服务、不调用模型。若提示缺少依赖或时区数据（`tzdata`），请联网重跑 `.\start.ps1 -Setup -Check`。端口被占用可试 `.\start.ps1 -Port 8017`。财报引用在档案中可看，点击外部原文链接需要网络。要恢复真实模型，结束服务后在同一窗口运行 `Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue`，再重新启动。
+模型只在提交问题时调用。同一研究日可以追问，切换研究日会开启新对话。没配模型时仍可用归档和查证工具，但不会生成模拟聊天答案。不要提交 `.env`。
 
-1. 选 AI 芯片、服务器、光模块或模型应用案例；比较两种预测曲线，点击财报页核查依据。
-2. 拖动披露时间轴，确认 8 月 19 日新增的证据在拖回 8 月 18 日时同步消失。另可对照 [DeepSeek-R1 的发布与海光适配档案](docs/assets/event-proof.webp)，区分事件发生、新闻披露和证据进入归档。
-3. 点「揭晓实际走势」再和预测比；浏览器此前不会请求实际结果。
+</details>
 
-**开启真实对话：** 复制 `.env.example` 到 `.env`，配置支持工具调用的 OpenAI-compatible 接口（`LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`），设 `FINGRAPH_WEB_CHAT=1`，重新运行 `start.ps1`。模型只在提交问题时调用。同一天可以追问；切日期就新开对话。没有配置时只显示离线工具及归档，不生成模拟聊天答案。聊天仅允许本机访问，勿提交 `.env`。行业筛选先按当日图谱找齐候选，再对整个候选池分别比较图谱和纯量价的五日排名；有缺失会列出。
+## 工作原理
 
-## 老师的两个问题
-
-### 同一道题，图谱比 RAG 少翻了几页？
-
-例如光模块同业题，图谱和 BM25 都答对，图谱查 **9 页**，BM25 查 **34 页**。网页可展开核对 9 页原文；旧 BM25 归档只保留总数。两组既换了选同行的方法，也换了查表方式。[固定三家同行和业务引文后重算](data/final_benchmark/F02_REPLAY.md)，预建财务表核对 **9 页**，临时查表核对 **12 页**。不能把原来相差的 25 页都归功于图谱。
-
-- **9 道同业财务题：** 同一批财报、同一披露时点。图谱工具首轮 **7/9**；BM25 检索加核对原表 **8/9**。双方都答对的 7 题，去重核查 **65 vs 118 页**。这里比的是整套流程在查询时核对的页数，没算建库成本、耗时或费用。
-- **另 12 道生成式 RAG 对照：** 冻结的 BM25+LLM 答卷 **10/12**，首轮图谱工具 **8/12**；保留 RAG 答卷，再用当时可见的图谱候选补漏并重算，得到 **11/12**。这是旧题的事后回放，不是假装又跑了一次独立模型，也不等同 API 费用。
-
-[光模块对照实拍](docs/assets/f02-proof.webp) · [21 题逐题证据](data/final_benchmark/ANSWER_PROOF.md) · [财务题对照与原页](data/final_benchmark/PEER_FINANCIAL.md) · [生成式 RAG 逐题复核](data/final_benchmark/RAG_PAIR.md)
-
-### 能不能投资赚钱？
-
-**这段历史模拟赚了钱，还不能把收益归因于图谱。** 在 2026-11-13 至 12-11 的延伸检验里，用五个换仓起点分别模拟，图谱组扣费后五条路径均盈利，但只有三条跑赢仅用收盘价的模型。按日拆分净值变化，有四条路径在同池涨幅最大的两天以外合计亏损。五条路径使用同一段行情，不是五次独立验证。[完整模拟账本](data/shadow_trial/ACCOUNT_LEDGER.md)
-
-另一次旧实验中，2026 年同池同规则的补录图谱组扣费净收益是 **+37.66%**，仅量价是 **+6.73%**；但 2025 年图谱落后于量价，2026 年一次模拟随机置换也达 **+36.66%**，两年的五日排序改善区间都跨零。
-
-用初版公开逐日信号复查：10 bp 单边费用下五个换仓起点中三个盈利；只比等长完整持仓后，中位收益为负。这组压力测试与上面的 Qlib 原模拟是两种不同的实验。
-
-[原模拟、费用与最大回撤](data/final_forecast/) · [换仓起点和费用压力测试](data/final_forecast/SIGNAL_STRESS.md)
-
-## 样本和覆盖
-
-固定的 **38 只国内 AI 产业链 A 股**，覆盖寒武纪、海光信息的计算芯片，浪潮信息、工业富联的服务器，中际旭创的光互联及科大讯飞、金山办公的应用。阿里、腾讯是港股参照，不进 A 股量化池。
-
-截至 2026-11-12，归档含 **299 份财报、49,814 条证券日线**。补齐工业富联、神州数码中报后，38 只都有至少一条有效业务边；31 个细分业务仅 16 个有至少两家公司。有证据不等于有收益，固定研究池也不代表全行业。
-
-```powershell
-python code/audit_industry_coverage.py --as-of 2026-11-12
-```
-
-[覆盖审计与缺口](docs/final/INDUSTRY_COVERAGE.md) · [行业参照与扩池候选](docs/final/INDUSTRY_WATCHLIST.md) · [构图与财务抽取](data/final_graph/) · [逐边溯源与原件核验](data/final_graph/LINEAGE.md)
-
-## 实现和复现
+**同一个行业标签，不代表做同一门生意。** 例如，销售整机光模块、供货器件和做激光芯片，是产业链上的不同角色。FinGraghAgent 用财报把关系记成「公司 → 产品或业务 → 行业角色」，同时保留**披露时间、原文引句和页码**。
 
 ```text
-网页研究台 → 本机 FastAPI → 模型选择只读工具
-              ├─ 时序图谱、财报 → 同行业务、净利率与原文页
-              ├─ Qlib Alpha158 + LightGBM → 五日预测与量价基线
-              └─ 历史回测 → 扣费收益、回撤、基准及压力测试
+自然语言问题 + 研究日
+  → Agent 选择工具
+  → 时序图谱只查当日已披露的关系 → 同行候选 + 财报页
+  → 量化工具比较仅量价、量价 + 同行信息 → 五日预测和排序
+  → 历史回放单独揭晓实际行情 → 核对预测与扣费模拟
 ```
 
-- [网页](site/) · [对话和工具](code/research_chat.py) · [FastAPI](code/app.py) · [归档数据](data/)
-- [光通信事件研究](docs/final/OPTICAL_EVENTS.md)：用财报拆分产业链角色，先冻结事前对照，再单独揭晓历史收益。
-- [产业图谱](data/ai_atlas/README.md)：网页 Method 区可按公司、产品和披露日查证据。归档快照覆盖 67 个主体；池外 A 股、港股和未映射主体独立展示，不参与 38 只 A 股预测。
-- [产业证据 MCP](docs/industry-mcp.md)：网页与 stdio 查询同一批带日期和出处的关系，可对照发布、上架和业务披露；图谱未覆盖的子问可按证券和原公告补查正文。[同源公告找页测试](data/ai_atlas/disclosure_retrieval_audit.json) 同时记录图谱命中和未收录时的全文检索优势。
-- [浪潮信息历史案例](data/final_forecast/PROFIT_CASE.md) · [桌面实拍](docs/assets/profit-demo.webp) · [手机宽度](docs/assets/profit-demo-mobile.webp)：网页揭晓模拟账单，也能检查全部八笔及亏损反例。
-- [Pi 公开搜索](code/agent/README.md)：可选本机 Open WebSearch，确认关键词后才查今天的公开消息，不向历史回放提供搜索结果；网页搜索不因此开启。
-- [五分钟现场路线](docs/final/WEB_DEMO.md) · [期末材料及离线复现](docs/final/)：技术报告、原始答卷、演示和实验重跑命令。课程现场为 2026-12-23，5 分钟 Demo + 3 分钟提问。
-- [设计说明](site/DESIGN.md) · [来源与授权](ATTRIBUTIONS.md)
+Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 LightGBM** 的量化流程，不是语言模型现场猜的。工业和市场图谱可以提供更广的参照，**五日排序使用独立的 38 只 A 股研究池**；港股、未上市主体和池外公司不参与该排序。[查看样本覆盖](docs/final/INDUSTRY_COVERAGE.md)
 
-### 在终端做研究
+## 实验结果
 
-网页是主入口。[Pi 终端](code/agent/)只作可选开发入口：`.\fingraph.cmd -Setup -Demo`。可选 React 工作台的构建命令是在 `visualization` 中执行 `npm ci` 和 `npm run build`，不影响首页研究台。
+| 要回答的问题 | 实测结果 | 结论边界 |
+| --- | --- | --- |
+| **比文本检索少翻多少页？** | 双方都答对的 7 道同业题，图谱流程核查 **65 页**，BM25 流程 **118 页**。 | 首轮全部 9 题分别答对 **7/9 和 8/9**。页数是整条流程的结果，不等于图谱单独贡献或 API 省费。 |
+| **历史上有没有算得准、扣费后赚钱的案例？** | 浪潮信息 2026-04-07：图谱组预测五日 **+2.27%**，实际 **+14.34%**；按归档价格模拟一笔，扣费后 **+517.94 元（+8.26%）**。 | 这是事后选例，两种模型都看对方向、都低估幅度。不能推断未来收益，也不能归因于图谱；同股另有亏损反例。 |
+
+<details>
+<summary>展开实验口径与原始记录</summary>
+
+- **光模块案例：** 图谱流程核验 9 页，旧 BM25 记录 34 页。固定三家同行和业务引文再对照，预建表核验 9 页，临时读表核验 12 页。[逐页复核](data/final_benchmark/F02_REPLAY.md) · [9 题明细](data/final_benchmark/PEER_FINANCIAL.md)
+- **生成式 RAG：** 另一组 12 题，冻结的 BM25+LLM 答卷 10/12；图谱首轮 8/12；对旧答卷补图谱线索并重算后 11/12。不是独立重跑模型。[复核记录](data/final_benchmark/RAG_PAIR.md)
+- **盈利与亏损：** [单股账单与反例](data/final_forecast/PROFIT_CASE.md) · [跨期结果和量价基线](data/final_forecast/) · [换仓与费用压力测试](data/final_forecast/SIGNAL_STRESS.md) · [延伸回测账本](data/shadow_trial/ACCOUNT_LEDGER.md)。2025 年旧模拟图谱组未跑赢量价；延伸检验五条路径有三条胜过仅收盘价模型，且共享同一段行情。
+
+</details>
+
+## 模块与分工
+
+### 01 / 项目原型与整体协调 · 组长
+
+负责整体设计与集成、网页入口和前端设计，以及 Agent 调用量化工具的接口。建议从本页的系统图和快速启动开始，再看 [FastAPI 入口](code/app.py) 与 [网页源码](site/)。
+
+### 02 / 知识图谱与 Graph MCP · 成员一
+
+负责扩充数据、核对业务关系和披露日期、维护 Graph MCP 接口。[产业证据 MCP](docs/industry-mcp.md) · [市场 GraphMCP](docs/GraphMCP.md) · [市场图谱来源与覆盖](docs/market-branch/README.md) · [市场监控](docs/MarketWatch.md)
+
+### 03 / Agent 与交互界面 · 成员二
+
+负责网页对话窗口、消息和证据渲染、图表与交互体验。[网页对话](site/research-chat.js) · [后端对话与工具](code/research_chat.py) · [可选 Pi 终端](code/agent/)
+
+### 04 / 对比实验与评测 · 成员三
+
+负责评测 FinGraghAgent、组织 Codex 与 RAG 对照，核对答题、证据和回测口径。[逐题证据](data/final_benchmark/ANSWER_PROOF.md) · [RAG 对照](data/final_benchmark/RAG_PAIR.md) · [量化结果与基线](data/final_forecast/)
+
+### 05 / Poster 与技术报告 · 成员四
+
+负责制作 Poster、优化课程技术报告，统一图表、数据口径和引用。[期末材料与复现](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
+
+### 06 / 课程展示 · 成员五
+
+负责现场汇报、Demo 演示与答辩准备。[五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)

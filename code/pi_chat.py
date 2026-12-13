@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 import re
+from math import isfinite
 import secrets
 from time import monotonic
 from urllib.parse import urlsplit
@@ -16,7 +17,7 @@ from pydantic import Field
 from final_graph import EVIDENCE_DAYS, GraphHistory
 from research_tools import CHINA
 from research_chat import DatedRequest, compose_answer, local_request
-from research_artifacts import views
+from research_artifacts import chart, views
 import research_prices
 
 CHART_MARKER = re.compile(r"(?m)^[ \t]*\[\[图表:([a-z_]{1,48})\]\][ \t]*$")
@@ -56,6 +57,26 @@ def authority(event, day):
             if not dates or len(dates) > 61 or dates != sorted(set(dates)) or dates[-1] > day:
                 return []
             return list(views("market_history", {}, data))
+        if name == "live_forecast":
+            price_date = data.get("price_as_of")
+            if (data.get("status") not in {"ok", "partial"} or not isinstance(price_date, str)
+                    or date.fromisoformat(price_date).isoformat() != price_date
+                    or price_date > result_date):
+                return []
+            def five_points(series):
+                return (isinstance(series, list) and len(series) == 5
+                        and all(type(x) in (float, int) and isfinite(x) for x in series))
+            series = []
+            for row in data["predictions"][:6]:
+                label, prices, peers = row["name"], row["price_only_forecast_pct"], row.get("forecast_pct")
+                if not isinstance(label, str) or not label or not five_points(prices):
+                    continue
+                series.append((label[:80] + " · 仅收盘价", prices))
+                if five_points(peers):
+                    series.append((label[:80] + " · 收盘价＋图谱", peers))
+            if series:
+                return [chart("line", "按需计算 · 五日累计预测", [f"T+{i}" for i in range(1, 6)],
+                              series, "%", f"研究日 {result_date} · 行情至 {price_date} · 相对基准收盘，不是实际涨跌")]
         if name == "five_day_forecast":
             rows = [{
                 "name": row["name"], "graph_5d_pct": row["with_graph_5d_pct"],
@@ -82,6 +103,25 @@ def sources(event, day):
                 if isinstance(r, dict) and isinstance(r.get("evidence"), dict)]
     elif event["name"] in {"search_industry_evidence", "read_industry_evidence"}:
         rows = data.get("rows", [])
+    elif event["name"] == "live_forecast":
+        rows = data.get("evidence", [])
+    elif event["name"] == "industry_chain":
+        rows = [*data.get("direct", []), *(ref for path in data.get("paths", [])
+                if isinstance(path, dict) for ref in path.get("evidence", []))]
+    elif event["name"] == "business_peers":
+        rows = list(data.get("target_evidence", []))
+        for peer in data.get("peers", []):
+            if not isinstance(peer, dict):
+                continue
+            for shared in peer.get("shared", []):
+                if isinstance(shared, dict):
+                    rows.extend(shared.get(k) for k in ("target_evidence", "peer_evidence"))
+    elif event["name"] == "sector_connections":
+        rows = data.get("sources", [])
+    elif event["name"] == "market_events":
+        rows = data.get("events", [])
+    elif event["name"] == "sector_rotation":
+        rows = [r.get("filing") for r in data.get("members", []) if isinstance(r, dict)]
     else:
         return []
     return [r for r in rows[:60] if isinstance(r, dict) and isinstance(r.get("url"), str)
@@ -98,6 +138,9 @@ def package(text, events, day, session_id):
         valid = event["ok"] and not (isinstance(event.get("data"), dict) and
                                      event["data"].get("status") == "unavailable")
         tools.append({"name": name, "ok": valid})
+        # When a tool is called again in the same turn (e.g. after a peer
+        # change), a chart marker must not point back to the old parameters.
+        by_name.pop(name, None)
         if not valid:
             continue
         for item in authority(event, day):

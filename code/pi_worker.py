@@ -107,7 +107,7 @@ def _launch(directory, day, data_dir):
     pin = {"FINGRAPH_AS_OF": day, "FINGRAPH_PINNED_AS_OF": "1", "FINGRAPH_WEB_SEARCH": "off"}
     server = {"command": python, "args": [str(CODE / "mcp_server.py"), "--as-of", day,
                                          "--data-dir", str(data_dir)], "cwd": str(CODE.parent),
-              "env": {**pin, "FINGRAPH_OFFLINE": "1"}, "exposure": "hidden",
+              "env": {**pin, "FINGRAPH_OFFLINE": "1", "FINGRAPH_WEB_RPC": "1"}, "exposure": "hidden",
               "toolExposure": {name: "direct" for name in TOOLS}}
     mcp = {"mcpServers": {"fingraph": server}, "autoEnableCodemode": False}
     for name, value in (("settings", settings), ("models", {"providers": {provider: spec}}), ("mcp", mcp)):

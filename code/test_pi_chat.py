@@ -97,6 +97,25 @@ class PiWebTests(unittest.TestCase):
         self.assertFalse(future["artifacts"])
         self.assertEqual(len(future["answer_blocks"]), 1)
 
+    def test_live_forecast_uses_latest_successful_parameters_and_real_paths(self):
+        start = {"as_of": DAY, "price_as_of": DAY, "status": "ok"}
+        def call(values, *, ok=True, **changes):
+            return {"type": "tool_end", "name": "live_forecast", "ok": ok,
+                    "data": {**start, **changes, "predictions": [{
+                        "name": "目标", "price_only_forecast_pct": [0, 1, 2, 3, 4],
+                        "forecast_pct": values,
+                    }]}}
+        text = "本次重算。\n[[图表:live_forecast]]"
+        old, latest = call([1]*5), call([2]*5)
+        got = package(text, [old, latest], DAY, "key")
+        idx = got["answer_blocks"][-1]["artifact_index"]
+        self.assertEqual(got["artifacts"][idx]["series"][1]["values"], [2]*5)
+        self.assertIn("收盘价＋图谱", got["artifacts"][idx]["series"][1]["name"])
+        for invalid in (call([2]*5, ok=False), call([2]*5, price_as_of="2026-12-12"),
+                        call([2]*5, status="unavailable")):
+            got = package(text, [old, invalid], DAY, "key")
+            self.assertEqual(got["answer_blocks"], [{"type": "markdown", "text": "本次重算。"}])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 /* Model prose is sanitized separately; figures are built only from validated tool records. */
 (() => {
   "use strict";
-  const { el, iso, sourceURL, plot } = window.FinView;
+  const { el, iso, sourceURL, plot, seriesColor } = window.FinView;
   const list = a => Array.isArray(a) ? a : [];
   const string = (s, max = 240) => typeof s === "string" ? s.trim().slice(0,max) : "";
   const valid = (s, max = 240) => typeof s === "string" && s.trim().length > 0 && s.length <= max;
@@ -118,7 +118,8 @@
   }));
   function relationNote(row) {
     if (!relations.has(row.type) || !valid(row.source_name) || !valid(row.target_name)) return "";
-    const label=[row.source_name,relations.get(row.type),row.target_name].join(" · ");
+    const label=row.type==="SUPPLIES" ? "供需："+row.source_name+" → "+row.target_name :
+      [row.source_name,relations.get(row.type),row.target_name].join(" · ");
     const basis=row.basis==="rank" ? "前五名表" : row.basis==="related" ? "关联交易表" : "";
     const caveat=row.confidence==="low" || basis ? "。"+basis+"自动提取，置信度低，不能据此判断持续供货。" : "";
     return label+(valid(row.product) ? "（"+row.product+"）" : "")+caveat;
@@ -126,7 +127,7 @@
   function sources(entries,day) {
     const out=[], keys = new Set();
     for (const row of list(entries).slice(0,120)) {
-      if (!row || (iso(row.published_on) && row.published_on>day)) continue;
+      if (!row || (iso(row.published_on) && row.published_on>day) || (iso(row.day) && row.day>day)) continue;
       // Some technology tests provide a page only through the exchange PDF's fragment.
       const page=row.page ?? (row.kind==="技术" && /^test:/.test(row.id) ?
         Number(string(row.url,1500).match(/#page=(\d+)$/)?.[1]) : undefined);
@@ -240,6 +241,7 @@
     const draw=()=>{
       if (!host.isConnected || !host.clientWidth) return;
       const visible=a.series.map((s,ink)=>({...s,ink})).filter(s=>show.has(s.ink));
+      if (workspace && !visible.some(s=>s.values.some(number))) inspect(a.labels.length-1);
       plot(host,{title:a.title,type:a.type,labels:a.labels,unit,series:visible,format,
         onInspect:workspace ? inspect : undefined});
     };
@@ -269,9 +271,15 @@
       if (workspace) {
         b.setAttribute("aria-label",series.name);
         const value=el("span","ink-value");
+        // Reserve the series' longest reading to prevent the legend jumping
+        // between rows as the pointer crosses zero on narrow screens.
+        value.style.minInlineSize=Math.max(...series.values.map(v=>format(v).length))+"ch";
         readings.push(value); b.append(value);
       }
-      const line=el("i"); line.dataset.ink=String(i%6); b.prepend(line); legend.append(b);
+      const line=el("i");
+      line.dataset.ink=String(i%6);
+      line.style.borderTopColor=seriesColor(i);
+      b.prepend(line); legend.append(b);
     });
     renderLabels();
     const details=el("details","chart-data");

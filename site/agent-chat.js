@@ -45,10 +45,12 @@
     question.style.height="auto";
     question.style.height=question.scrollHeight+"px";
     const stocks=context?.as_of===day.value && context.stocks;
-    subject.hidden=!ended && (!Array.isArray(stocks) || !stocks.length);
+    const companies=Array.isArray(stocks) ? stocks.map(s=>names.get(s)||s) : [];
+    subject.hidden=!ended && !companies.length;
+    const list=companies.length>2 ? companies.slice(0,2).join("、")+"等 "+companies.length+" 家" : companies.join("、");
     subject.textContent=ended ? "对话已结束。再次发送会开启新对话，不含上文。" :
-      subject.hidden ? "" : "上一问："+stocks.map(s=>names.get(s)||s).join("、");
-    subject.title=subject.textContent;
+      subject.hidden ? "" : "上一问："+list;
+    subject.title=companies.join("、");
   }
   function reset() {
     clear();

@@ -95,6 +95,17 @@ def check(browser, base, width, height, out=None):
                 return route.fulfill(status=429, json={"detail": "模型请求过多。"}, headers={"X-Fin-Session": "ended"})
             if fail:
                 return route.fulfill(status=429, json={"detail": "模拟模型限流。"})
+            if body["question"]=="多家同行":
+                many={"type":"line","title":"十二条线","as_of":DAY,"unit":"%",
+                      "labels":["2026-01-02","2026-04-17","2026-10-19"],
+                      "series":[{"name":f"同行{i//2} · "+("收盘价＋图谱" if i%2 else "仅收盘价"),
+                                 "values":[None if i==0 else 0, -i, i]} for i in range(12)]}
+                return route.fulfill(json={**fixture,"answer":"多家对照。", "answer_blocks":[
+                    {"type":"markdown","text":"多家对照。"},
+                    {"type":"artifact","artifact_index":0},
+                    {"type":"artifact","artifact_index":1},
+                ], "artifacts":[{**many,"as_of":"2099-01-01","title":"过期曲线"},many],
+                   "research_context":{"as_of":DAY,"stocks":[f"00000{i}.SZ" for i in range(6)]}})
             if len(model)==2:
                 chart=next(i for i,a in enumerate(fixture["artifacts"]) if a["type"]=="line")
                 return route.fulfill(json={**fixture,"answer":"按日比较。注意预测误差。", "answer_blocks":[
@@ -172,7 +183,7 @@ def check(browser, base, width, height, out=None):
     expect(refs.nth(1).locator("a")).to_have_attribute("href",event["url"])
     expect(refs.nth(1)).to_contain_text("摘要：技术公告摘要")
     expect(refs.nth(1).locator("blockquote")).to_have_count(0)
-    expect(refs.nth(2)).to_contain_text("甲 · 供需 · 乙")
+    expect(refs.nth(2)).to_contain_text("供需：甲 → 乙")
     expect(refs.nth(2)).to_contain_text("置信度低")
     expect(refs.nth(3).locator("a")).to_have_attribute("href",test["url"])
     loc(".paired-legend button").first.click()
@@ -216,6 +227,22 @@ def check(browser, base, width, height, out=None):
     expect(loc("#to-latest")).to_be_visible()
     loc("#to-latest").click()
     expect(loc("#chat-question")).to_be_focused()
+    fits()
+    loc("#chat-question").fill("多家同行")
+    loc("#chat-send").click()
+    answer=loc(".assistant").last
+    expect(answer.locator(".artifact")).to_have_count(1)
+    expect(answer.locator("figcaption")).to_contain_text("十二条线")
+    expect(answer).not_to_contain_text("过期曲线")
+    expect(loc("#chat-context")).to_contain_text("等 6 家")
+    expect(answer.locator(".ink-chart svg path[stroke]")).to_have_count(12)
+    colors=answer.locator(".ink-chart svg path[stroke]").evaluate_all(
+        "lines=>lines.map(line=>getComputedStyle(line).stroke)")
+    keys=answer.locator(".ink-legend i").evaluate_all(
+        "marks=>marks.map(mark=>getComputedStyle(mark).borderTopColor)")
+    assert len(set(colors))==12 and colors==keys, (colors,keys)
+    answer.locator(".ink-chart").press("Home")
+    expect(answer.locator(".ink-value").first).to_have_text("缺失")
     fits()
     loc("#chat-as-of").fill("2026-10-12")
     expect(loc("#chat-transcript > article")).to_have_count(0)

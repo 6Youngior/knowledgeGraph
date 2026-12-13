@@ -3,6 +3,10 @@
   "use strict";
   const ns = "http://www.w3.org/2000/svg";
   const finite = Number.isFinite;
+  // A paired comparison can contain six issuers, hence twelve curves.
+  const inks = ["#98402a","#176654","#7c5d19","#4c5889","#793e77","#12647b",
+                "#34442b","#94344e","#237f74","#6743a0","#b35d0e","#455d6f"];
+  const seriesColor = i => inks[i%inks.length];
   function el(tag, name = "", text) {
     const element = document.createElement(tag);
     if (name) element.className = name;
@@ -98,7 +102,7 @@
     const x = i => type === "bar" ? left + (right - left) * (i + 0.5) / n :
       left + (right - left) * (n === 1 ? .5 : i / (n - 1));
     const y = value => floor - (floor - top) * (value - scale[0]) / (scale.at(-1) - scale[0]);
-    const colors = editorial ? ["#9f3825","#252820"] : ["#98402a","#176654","#7c5d19","#4c5889","#793e77","#12647b"];
+    const colors = editorial ? ["#9f3825","#252820"] : inks;
     for (const v of scale) {
       root.append(svg("path", { class: v === 0 ? "axis-zero" : "axis-grid", d: "M" + left + " " + y(v) + "H" + right }),
         svg("text", {x:left - 8, y:y(v) + 4, "text-anchor":"end",
@@ -186,5 +190,5 @@
         index + (["ArrowRight","ArrowUp"].includes(key) ? 1 : -1));
     };
   }
-  window.FinView = Object.freeze({el, iso, sourceURL, pct, plot, resetPlot});
+  window.FinView = Object.freeze({el, iso, sourceURL, pct, plot, resetPlot, seriesColor});
 })();

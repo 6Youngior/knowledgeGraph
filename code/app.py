@@ -20,6 +20,7 @@ from market import MarketData
 from market_catalog import capital_details, explorer
 from research import ResearchService
 from research_chat import chat_router, local_request
+from pi_chat import pi_chat_router
 import optical_archive
 import profit_case
 import ai_atlas
@@ -70,7 +71,10 @@ def create_app(data_dir: Path | None = None, persist=True):
     research = ResearchService(store, market)
     application.state.store = store
     application.state.extraction = extraction
-    application.include_router(chat_router(store.data_dir))
+    application.include_router(chat_router(store.data_dir, allow_model=False))
+    pi_router, close_pi = pi_chat_router(store.data_dir)
+    application.include_router(pi_router)
+    application.router.add_event_handler("shutdown", close_pi)
     application.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                                allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 

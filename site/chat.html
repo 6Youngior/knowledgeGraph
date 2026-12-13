@@ -46,11 +46,10 @@
     </dialog>
     <section id="chat-setup" aria-labelledby="setup-heading">
       <div class="empty-kicker">FinGraghAgent · 研究对话</div>
-      <h1 id="setup-heading">正在检查模型配置…</h1>
+      <h1 id="setup-heading">正在检查 Pi 连接…</h1>
       <p id="setup-reason" role="status"></p>
       <div id="setup-actions" hidden>
-        <p>在项目的 <code>.env</code> 中配置支持工具调用的模型接口，填写 <code>LLM_BASE_URL</code>、<code>LLM_API_KEY</code> 和 <code>LLM_MODEL</code>。</p>
-        <p>设置 <code>FINGRAPH_WEB_CHAT=1</code>，关闭离线模式（<code>FINGRAPH_OFFLINE=0</code>），重启本机服务后再检查。</p>
+        <p>研究对话需要 Pi。请在本机安装项目的 Pi 依赖，配置可调用工具的模型，并关闭离线模式。重启服务后再检查。</p>
         <button type="button" id="check-again">重新检查</button>
         <a href="/#agent">不使用模型，打开案例工作台 ↗</a>
       </div>
@@ -64,7 +63,7 @@
             <p class="workspace-intro">可以自由提问，也可以接着上一轮追问。工具仅查询研究日及以前的资料。</p>
             <p class="preset-label">试试这些问题，选中后可编辑</p>
             <div class="quick-asks" role="group" aria-label="研究选题">
-              <button type="button" data-chat-question="寒武纪未来五个交易日会涨吗？"><span>01</span>寒武纪未来五个交易日会涨吗？</button>
+              <button type="button" data-chat-question="寒武纪最近 20 个交易日走势如何？请画图。"><span>01</span>寒武纪最近 20 个交易日走势如何？请画图。</button>
               <button type="button" data-chat-question="哪些公司做光模块？区分整件产品和零部件，并列出原文出处。"><span>02</span>哪些公司做光模块？</button>
             </div>
           </div>
@@ -79,7 +78,7 @@
               <textarea id="chat-question" name="question" rows="1" maxlength="1500" placeholder="输入问题，查同行、读财报或比较预测…"></textarea>
             </div>
             <div class="research-submit">
-              <span id="chat-status" role="status">模型对话</span>
+              <span id="chat-status" role="status" data-mode="live">Pi 对话</span>
               <button type="submit" id="chat-send" disabled>发送 ↑</button>
               <button type="button" id="chat-stop" hidden>停止等待</button>
             </div>

@@ -1,0 +1,102 @@
+"""Server session contract; worker doubles do not replace the Pi integration smoke."""
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from pi_chat import pi_chat_router, package
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+BASE = "http://127.0.0.1:8760"
+PATH = "/api/research/pi-chat"
+DAY = "2026-12-11"
+
+
+class FakeWorker:
+    active = True
+    made = []
+
+    @classmethod
+    def status(cls):
+        return {"available": cls.active, "reason": "model not configured"}
+
+    def __init__(self, as_of, data_dir=None):
+        self.as_of, self.data_dir = as_of, data_dir
+        self.closed = False
+        self.messages = []
+        self.made.append(self)
+
+    async def start(self):
+        pass
+
+    async def prompt(self, question):
+        self.messages.append(question)
+        yield {"type": "done", "text": "Pi 测试回答。"}
+
+    async def close(self):
+        self.closed = True
+
+
+class PiWebTests(unittest.TestCase):
+    def setUp(self):
+        FakeWorker.active = True
+        FakeWorker.made.clear()
+        self.enterContext(patch.dict("os.environ", {"FINGRAPH_AS_OF": "2026-12-13"}))
+        router, close = pi_chat_router(DATA, worker_type=FakeWorker)
+        app = FastAPI()
+        app.include_router(router)
+        app.router.add_event_handler("shutdown", close)
+        self.client = self.enterContext(TestClient(app, base_url=BASE, client=("127.0.0.1", 40000)))
+
+    def test_agent_session_reuses_same_pi_with_same_cutoff(self):
+        first = self.client.post(PATH, json={"as_of": DAY, "question": "最近表现如何？"})
+        self.assertEqual(first.status_code, 200, first.text)
+        receipt = first.json()
+        self.assertEqual(receipt["engine"], "pi")
+        key = receipt["session_id"]
+        follow = self.client.post(PATH, json={"as_of": DAY, "question": "刚提到那只，和基线比呢？", "session_id": key})
+        self.assertEqual(follow.json()["session_id"], key)
+        self.assertEqual(len(FakeWorker.made), 1)
+        self.assertEqual(len(FakeWorker.made[0].messages), 2)
+        switch = self.client.post(PATH, json={"as_of": "2026-12-10", "question": "旧研究日", "session_id": key})
+        self.assertEqual(switch.status_code, 409)
+        new = self.client.post(PATH, json={"as_of": "2026-12-10", "question": "新的研究问题"})
+        self.assertNotEqual(new.json()["session_id"], key)
+
+    def test_transport_rejects_external_requests_invalid_date_and_client_rpc(self):
+        req = {"as_of": DAY, "question": "你好"}
+        for data in ({**req, "type": "bash"}, {**req, "question": "/web"},
+                     {**req, "as_of": "2099-01-01"}):
+            self.assertEqual(self.client.post(PATH, json=data).status_code, 422)
+        self.assertEqual(self.client.post(PATH, json=req, headers={"origin": "https://elsewhere.example"}).status_code, 403)
+        self.assertEqual(FakeWorker.made, [])
+
+    def test_unconfigured_does_not_start_worker(self):
+        FakeWorker.active = False
+        r = self.client.get(PATH + "/status")
+        self.assertFalse(r.json()["available"])
+        self.assertEqual(r.json()["default_as_of"], DAY)
+        assert r.json()["engine"] == "pi"
+        self.assertEqual(self.client.post(PATH, json={"as_of": DAY, "question": "问一个研究问题"}).status_code, 503)
+        self.assertFalse(FakeWorker.made)
+
+    def test_only_requested_tool_artifacts_are_in_answer(self):
+        result = {"as_of": DAY, "dates": ["2026-12-10", DAY], "lookback": 20, "source": "腾讯日线归档",
+                  "stocks": [{"name": "寒武纪", "symbol": "688256.SH", "adjustment": "前复权",
+                              "change_pct": [0, 0.8], "window_return_pct": None, "max_drawdown_pct": None}]}
+        events = [{"type": "tool_end", "name": "historical_market_context", "ok": True, "data": result}]
+        plain = package("收盘略有上行。", events, DAY, "key")
+        self.assertTrue(plain["artifacts"])
+        self.assertEqual(plain["answer_blocks"], [{"type": "markdown", "text": "收盘略有上行。"}])
+        chart = package("先看走势。\n[[图表:historical_market_context]]", events, DAY, "key")
+        self.assertEqual(chart["answer_blocks"][-1], {"type": "artifact", "artifact_index": 0})
+        self.assertEqual(chart["artifacts"][0]["series"][0]["values"], [0, 0.8])
+        future = package("没有可放的图。\n[[图表:historical_market_context]]", events, "2026-12-10", "key")
+        self.assertFalse(future["artifacts"])
+        self.assertEqual(len(future["answer_blocks"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

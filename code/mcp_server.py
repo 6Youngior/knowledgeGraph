@@ -34,6 +34,7 @@ import disclosure_search
 import industry_evidence
 import optical_archive
 import public_search
+import research_prices
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -419,10 +420,13 @@ def historical_market_context(as_of: str, symbols: list[str], lookback: int = 20
     lookback 取 5 至 60。涨跌按共同交易日历计算，缺报价保留空值，price_as_of 是最后一个可用交易日。
     """
     graph = GraphHistory.for_peer_research(DATA_DIR)
-    result = ForecastReplay(DATA_DIR, service.as_of).market_context(as_of, graph.resolve_symbols(symbols), lookback)
-    for row in result["stocks"]:
-        row["name"] = graph.companies[row["symbol"]]["name"]
-    return result
+    cutoff = service.as_of if as_of == "latest" else date.fromisoformat(as_of).isoformat()
+    if (as_of != "latest" and cutoff != as_of) or cutoff > service.as_of:
+        raise ValueError("研究日无效或超过当前研究时点。")
+    if not 1 <= len(symbols) <= 6:
+        raise ValueError("请选择 1 至 6 只证券。")
+    return research_prices.history_result(ForecastReplay(DATA_DIR, service.as_of), cutoff, graph.companies,
+                                          graph.resolve_symbols(symbols), lookback)
 
 
 @mcp.tool()

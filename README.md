@@ -10,9 +10,9 @@
 
 ## 在 Windows 打开网页
 
-**想和 FinGraghAgent 对话，请先接入模型。** [研究对话](http://127.0.0.1:8000/chat)支持自由提问和追问，由模型根据问题选择工具。[案例工作台](http://127.0.0.1:8000/#agent)可以离线查看归档数据，离线查询不代表 Agent 的回答。
+**FinGraghAgent = Pi + 知识图谱 MCP + 量化工具。** [研究对话](http://127.0.0.1:8000/chat)是它的网页客户端。消息由 Pi 接收，Pi 选择工具并生成回答，网页展示回复和图表。[案例工作台](http://127.0.0.1:8000/#agent)可以离线查看归档数据，离线查询不代表 Agent 的回答。
 
-网页在本机运行，不需要 Pi 或 Node.js。首次安装依赖需要联网和 **Python 3.11+**。
+网页在本机运行。只看离线工作台需要 **Python 3.11+**；要与 Agent 对话，还要按下文安装 **Node.js 22.19+** 和 Pi 依赖。
 
 1. [下载当前演示分支 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/dot/fingragh-course-polish.zip) 并解压，或使用已同步此版本的本地仓库。
 2. 在包含 `start.ps1` 的目录打开 PowerShell。首次运行：
@@ -26,14 +26,21 @@
 
 ### 启动 Agent 对话
 
-首次使用时，复制 `.env.example` 为 `.env`。如果已有 `.env`，直接编辑，不要覆盖。填入支持工具调用的 OpenAI 兼容接口地址 `LLM_BASE_URL`、密钥 `LLM_API_KEY` 和模型名 `LLM_MODEL`，设置 `FINGRAPH_WEB_CHAT=1`。不要提交 `.env`。
+安装 **Node.js 22.19+** 后，在仓库根目录运行一次：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r .\code\requirements-agent.txt
+npm ci --prefix .\code\agent
+```
+
+首次使用时，复制 `.env.example` 为 `.env`。如果已有 `.env`，直接编辑，不要覆盖。填入支持工具调用的 OpenAI 兼容接口地址 `LLM_BASE_URL`、密钥 `LLM_API_KEY` 和模型名 `LLM_MODEL`；通用兼容接口设置 `LLM_PROVIDER=openai-compatible`。最后开启 `FINGRAPH_WEB_CHAT=1`。不要提交 `.env`。
 
 ```powershell
 Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue
 .\start.ps1 -Port 8000
 ```
 
-打开[研究对话](http://127.0.0.1:8000/chat)，选择研究日，自由输入问题。提交问题会调用你配置的模型服务，可能产生费用。切换研究日会开启新对话。
+打开[研究对话](http://127.0.0.1:8000/chat)，选择研究日，自由输入问题。提交问题会调用你配置的模型服务，可能产生费用。切换研究日会开启新 Pi 会话；网页不继承终端的聊天记录。
 
 ### 只看本地归档
 
@@ -116,9 +123,9 @@ Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 Li
 
 ### Agent 与研究工作台
 
-FinGraghAgent 根据问题选择图谱或量化工具，再解释工具结果。需要图表时，Agent 可以把工具数据画在回答里；需要印证业务事实时，可以引用对应的财报原页。离线工作台按选定的案例或参数读取本地数据，可以独立复核预测和披露时间。
+Pi 根据问题选择图谱 MCP 或量化工具，再解释工具结果。需要图表时，Agent 可以把工具数据画在回答里；需要印证业务事实时，可以引用对应的财报原页。离线工作台按选定的案例或参数读取本地数据，可以独立复核预测和披露时间。[近期走势数据口径](docs/agent-market-history.md)
 
-[独立对话界面](site/chat.html) · [对话消息与展示](site/agent-chat.js) · [工具调度](code/research_chat.py) · [服务入口](code/app.py) · [可选 Pi 终端](code/agent/)
+[独立对话界面](site/chat.html) · [对话消息与展示](site/agent-chat.js) · [Pi 会话服务](code/pi_chat.py) · [知识图谱 MCP 实现](code/mcp_server.py) · [服务入口](code/app.py) · [可选 Pi 终端](code/agent/)
 
 ### 对比实验与评测
 

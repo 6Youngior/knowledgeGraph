@@ -139,7 +139,12 @@ def views(name, args, data):
                         ("page", "页码")], facts, "同一业务不能证明彼此有供货或交易关系")
     elif name == "market_history":
         dates, stocks = data["dates"], data["stocks"]
-        source = f"归档前复权快照 · {dates[0]} 至 {dates[-1]} · 首日为基准"
+        if not dates:
+            return
+        basis = "、".join(dict.fromkeys(r["adjustment"] for r in stocks))
+        if len({r["adjustment"] for r in stocks})>1:
+            basis = "、".join(r["name"] + r["adjustment"] for r in stocks)
+        source = f"{data['source']} · {basis} · {dates[0]} 至 {dates[-1]} · 首日为基准"
         yield chart("line", "区间累计涨跌", dates,
                     [(r["name"], r["change_pct"]) for r in stocks], "%", source)
         yield table(f"回看 {data['lookback']} 个交易日", [company, ("window_return_pct", "区间涨跌", "%"),
@@ -311,8 +316,13 @@ def warnings(name, data):
         if len(data["rows"]) > 1 and not data["common_business"]:
             yield "在当前图谱内未验证所有候选共有的业务，这不代表实际业务一定不同。"
     elif name == "market_history":
-        if data["price_as_of"] != data["as_of"]:
-            yield "研究日无完整行情，最近可见交易日为 " + data["price_as_of"] + "。"
+        if data["status"] == "unavailable":
+            yield data["note"]
+            return
+        if data["status"] == "stale":
+            yield "行情归档仅到 " + data["price_as_of"] + "，不能代表研究日走势。"
+        elif data["status"] == "weekend":
+            yield "研究日为周末，最近可见交易日为 " + data["price_as_of"] + "。"
         if not data["full_calendar"]:
             yield "可用交易日不足指定窗口，仅展示已有走势。"
         if any(None in row["close"] for row in data["stocks"]):

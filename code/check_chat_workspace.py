@@ -1,4 +1,4 @@
-"""Check /chat against an offline local service, with model responses intercepted.
+"""Exercise the browser → Pi HTTP contract with synthetic, local-only responses.
 
     FINGRAPH_OFFLINE=1 python code/app.py
     python code/check_chat_workspace.py --browser chromium
@@ -44,7 +44,18 @@ def check(browser, base, width, height, out=None):
     page.on("pageerror", lambda e: errors.append(str(e)))
     loc = page.locator
     mobile = width <= 1050
-    live, fail, fixture = False, False, {}
+    live, fail, offline = False, False, True
+    api = "/api/research/pi-chat"
+    session = "opaque-unit-session:1"
+    fixture = {
+        "as_of": DAY, "session_id": session, "research_context": {"as_of":DAY,"stocks":["300499.SZ"]},
+        "tools": [{"name":"compare_forecast","ok":True}],
+        "artifacts": [{"type":"line","title":"测试曲线","labels":["T+1","T+2"],"unit":"%",
+                       "series":[{"name":name+" · "+method, "values":[1,2]}
+                                 for name in ("甲","乙") for method in ("图谱与量价","仅量价")]}],
+        "evidence": [{"title":"测试报告","page":5,"url":"https://static.cninfo.com.cn/test.pdf",
+                      "available_at":"2026-01-01"}],
+    }
 
     def intercept(route):
         req = route.request
@@ -52,11 +63,16 @@ def check(browser, base, width, height, out=None):
         if url.netloc != urlsplit(base).netloc:
             external.append(req.url)
             return route.abort()
-        assert urlsplit(page.url).path!="/chat" or not url.path.endswith("/inspect"), "Agent page attempted an offline lookup"
-        if live and url.path == "/api/research/chat/status":
-            return route.fulfill(json={"available": True})
-        if url.path == "/api/research/chat" and req.method == "POST":
-            assert live, "Offline mode attempted a model call"
+        if url.path.startswith("/api/") and url.path not in (api, api+"/status"):
+            errors.append("Non-Pi request: "+url.path)
+            return route.abort()
+        if url.path == api+"/status":
+            assert req.method=="GET"
+            return route.fulfill(json={"available": live, "offline": offline,
+                                       "reason":"离线模式" if offline else "Pi 未配置",
+                                       "default_as_of":"2026-12-11","ceiling":"2026-12-13"})
+        if url.path == api:
+            assert live and not offline and req.method=="POST"
             body = req.post_data_json
             model.append(body)
             if fail:
@@ -90,33 +106,29 @@ def check(browser, base, width, height, out=None):
         expect(loc("#tool-folio")).to_be_hidden()
 
     page.route("**/*", intercept)
-    page.goto(base + "/")
-    expect(loc(".workbench-link")).to_have_attribute("href", "/chat")
-    loc(".workbench-link").click()
-    page.wait_for_url(base + "/chat")
+    page.goto(base + "/chat")
     expect(loc("#setup-actions")).to_be_visible()
+    expect(loc("#setup-heading")).to_contain_text("Pi")
+    expect(loc("#setup-reason")).to_have_text("离线模式")
     expect(loc("#setup-actions a")).to_have_attribute("href", "/#agent")
     expect(loc("#chat-question")).to_be_hidden()
     expect(loc("[data-chat-question]").first).to_be_hidden()
     expect(loc("#chat-transcript > article")).to_have_count(0)
+    offline=False
+    loc("#check-again").click()
+    expect(loc("#setup-reason")).to_have_text("Pi 未配置")
+    expect(loc("#chat-form")).to_be_hidden()
     assert not model
     fits()
-    # Prepare typed tool data outside the browser; /chat itself must never
-    # issue a local lookup. Use incidental charts and citations to test isolation.
-    archive=page.request.post(base+"/api/research/chat/inspect", data={
-        "as_of": DAY, "tool": "compare_forecast",
-        "arguments": {"stocks":["300499.SZ","603019.SH"],"include_path":True},
-    })
-    assert archive.ok
-    fixture=archive.json()
-
-    # Same route, controlled response, real interaction and date-bounded context.
     live=True
     loc("#check-again").click()
-    expect(loc("#chat-status")).to_have_text("模型对话")
+    expect(loc("#chat-status")).to_be_visible()
+    expect(loc("#chat-status")).to_have_text("Pi 对话")
     if out:
         page.screenshot(path=str(out / f"compose-{width}.png"))
     loc("[data-chat-question]").first.click()
+    expect(loc("#chat-as-of")).to_have_value("2026-12-11")
+    expect(loc("#chat-as-of")).to_have_attribute("max", "2026-12-13")
     expect(loc("#chat-question")).to_have_value(re.compile("寒武纪"))
     assert not model
     loc("#chat-as-of").fill(DAY)
@@ -161,9 +173,10 @@ def check(browser, base, width, height, out=None):
     expect(loc(".agent-answer .source-book")).to_have_count(0)
     expect(loc(".agent-answer .artifact + .markdown-answer strong")).to_have_text("预测误差")
     expect(loc("#tool-folio")).to_be_hidden()
-    assert model[-1]["as_of"] == DAY and [m["role"] for m in model[-1]["messages"]] == [
-        "user", "assistant", "user"]
-    assert model[-1]["research_context"] == fixture["research_context"]
+    assert model == [
+        {"as_of":DAY,"question":"比较两家公司"},
+        {"as_of":DAY,"question":"画出两家公司逐日预测曲线","session_id":session},
+    ], model
     loc("#chat-history").click()
     expect(loc("#turn-list li")).to_have_count(2)
     loc("#turn-list li button").first.click()
@@ -180,10 +193,38 @@ def check(browser, base, width, height, out=None):
     loc("#chat-send").click()
     expect(loc(".turn-warning")).to_have_text("模拟模型限流。")
     expect(loc("#chat-question")).to_have_value("只看该日")
-    assert model[-1] == {"as_of":"2026-10-12","messages":[{"role":"user","content":"只看该日"}]}
+    assert model[-1] == {"as_of":"2026-10-12","question":"只看该日"}
+    fail=False
+    loc(".retry-request").click()
+    expect(loc(".research-turn.assistant")).to_have_count(1)
+    loc("#chat-clear").click()
+    loc("#chat-question").fill("新的问题")
+    loc("#chat-send").click()
+    expect(loc(".research-turn.assistant")).to_have_count(1)
+    assert model[-1] == {"as_of":"2026-10-12","question":"新的问题"}
+    # Emulate a late transport that ignores abort. Restarting on the same date
+    # must drop the stale answer and cannot interrupt the next session.
+    page.evaluate("""() => {
+      const actual=window.fetch;
+      window.fetch=(url,opts)=>{
+        window.fetch=actual;
+        return new Promise(resolve=>{ window.releaseLate=()=>resolve(new Response(
+          JSON.stringify({as_of:"2026-10-12",session_id:"stale",answer:"过期回答"}))); });
+      };
+    }""")
+    loc("#chat-question").fill("稍后才返回")
+    loc("#chat-send").click()
+    expect(loc("#chat-stop")).to_be_visible()
+    loc("#chat-clear").click()
+    page.evaluate("window.releaseLate()")
+    loc("#chat-question").fill("全新会话")
+    loc("#chat-send").click()
+    expect(loc(".research-turn.assistant")).to_have_count(1)
+    expect(loc("#chat-transcript")).not_to_contain_text("过期回答")
+    assert model[-1] == {"as_of":"2026-10-12","question":"全新会话"}
     assert not external and not errors, (external,errors)
     page.close()
-    print(f"{width}×{height}: setup, model-only chat, optional chart/source, Markdown, cutoff, error recovery passed")
+    print(f"{width}×{height}: Pi only, session reset, late response, optional chart/source, Markdown, cutoff, error recovery passed")
 
 
 def main():

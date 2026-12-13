@@ -105,6 +105,46 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual(weekend["data"]["price_as_of"], "2026-10-16")
         self.assertIn("2026-10-16", str(weekend["warnings"]))
 
+    def test_trend_latest_stale_and_mixed_sources(self):
+        stats=self.client.get("/api/research/chat/status").json()
+        self.assertEqual(stats["default_as_of"], "2026-12-11")
+        args = {"stocks": ["寒武纪", "中芯国际"]}
+        body = self.inspect("market_history", args, "2026-12-11")
+        data = body["data"]
+        self.assertEqual(data["status"], "current")
+        self.assertFalse(data["volume_available"])
+        self.assertEqual(data["dates"][0], "2026-11-13")
+        self.assertEqual(data["price_as_of"], "2026-12-11")
+        row = data["stocks"][0]
+        self.assertEqual(row["close"][-1], 1001.55)
+        self.assertEqual(row["return_5d_pct"], -0.933738)
+        self.assertEqual(row["return_20d_pct"], 2.315912)
+        self.assertEqual(row["window_return_pct"], row["return_20d_pct"])
+        self.assertEqual(data["stocks"][1]["adjustment"], "普通日线")
+        self.assertIn("腾讯日线", body["artifacts"][0]["source"])
+        self.assertIn("中芯国际普通日线", body["artifacts"][0]["source"])
+        weekend=self.inspect("market_history", args, "2026-12-06")
+        self.assertEqual(weekend["data"]["status"], "weekend")
+        self.assertEqual(weekend["data"]["price_as_of"], "2026-12-04")
+        self.assertNotIn("2026-12-11",str(weekend))
+        self.assertNotIn("1001.55",str(weekend))
+        with patch.dict(os.environ, {"FINGRAPH_AS_OF":"2026-12-06"}):
+            limited = self.client.get("/api/research/chat/status").json()
+            self.assertEqual(limited["default_as_of"], "2026-12-04")
+            self.assertEqual(limited["ceiling"], "2026-12-06")
+            response = self.client.post(PATH, json={"as_of": "2026-12-07", "tool": "market_history", "arguments": args})
+            self.assertEqual(response.status_code, 422)
+        with patch("research_prices._visible", side_effect=FileNotFoundError):
+            old=self.inspect("market_history", args, "2026-12-11")
+            self.assertEqual(old["data"]["price_as_of"], "2026-11-12")
+            self.assertEqual(old["data"]["status"], "stale")
+            self.assertIn("不能代表研究日", str(old["warnings"]))
+        empty=self.inspect("market_history", args, "2020-12-30")
+        self.assertEqual(empty["data"]["status"], "unavailable")
+        self.assertIsNone(empty["data"]["price_as_of"])
+        self.assertFalse(empty["artifacts"])
+        self.assertFalse(empty["tools"][0]["ok"])
+
     def test_missing_prices_do_not_create_fake_zero_returns(self):
         context = {"dates": [f"2026-10-{day}" for day in (12, 13, 14, 15, 16, 19)],
                    "price_as_of": "2026-10-19", "as_of": "2026-10-19",

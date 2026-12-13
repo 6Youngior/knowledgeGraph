@@ -1,13 +1,18 @@
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { TokenBudget } from '../src/budget.mjs';
 
 export function createUsageExtension(options = {}) {
  return function usageExtension(pi) {
   const provider = options.provider ?? (process.env.LLM_PROVIDER || 'opencode-go');
   const profile = process.env.PI_CODING_AGENT_DIR;
+  // Ephemeral web profiles share the project ledger across dates/sessions.
+  // Only a trusted server-side test runner can supply an isolated absolute path.
+  const web = process.env.FINGRAPH_WEB_RPC === '1';
+  const ledger = web ? process.env.FINGRAPH_PI_USAGE_DB :
+    provider === 'openai-compatible' && profile ? join(profile, 'usage.sqlite') : undefined;
   const budget = options.budget ?? new TokenBudget({
-    ...(provider === 'openai-compatible' && profile ? { path: join(profile, 'usage.sqlite') } : {}),
+    ...(ledger && (!web || isAbsolute(ledger)) ? { path: ledger } : {}),
     ...options.budgetOptions,
   });
   const outputLimit = Math.max(128, Math.min(Number(options.maxOutputTokens ?? process.env.LLM_MAX_OUTPUT_TOKENS ?? 1024), 4096));

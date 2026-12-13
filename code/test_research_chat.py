@@ -53,6 +53,38 @@ class WebResearchTests(unittest.TestCase):
         self.client = self.enterContext(TestClient(app, base_url=LOCAL, client=("127.0.0.1", 5000)))
         self.body = {"as_of": "2026-10-19", "messages": [{"role": "user", "content": "高澜股份和中科曙光谁强？"}]}
 
+    def test_unavailable_history_does_not_authorize_model_answer(self):
+        self.body["as_of"] = "2020-12-30"
+        self.responses = [
+            call("market_history", stocks=["寒武纪"]),
+            {"role": "assistant", "content": "虚构涨幅 80%。"},
+        ]
+        result = self.client.post(CHAT, json=self.body)
+        self.assertEqual(result.status_code, 422, result.text)
+        self.assertIn("不能判断走势", result.json()["detail"])
+        self.assertNotIn("虚构", result.text)
+        self.assertNotIn("partial", result.json())
+        data = json.loads(self.requests[-1]["messages"][-1]["content"])
+        self.assertEqual(data["status"], "unavailable")
+        self.assertNotIn("presentation", data)
+
+    def test_latest_observed_trend_chart_not_forecast(self):
+        self.body["as_of"] = "2026-12-11"
+        self.body["messages"][0]["content"] = "寒武纪最近走势如何？画图。"
+        self.responses = [
+            call("market_history", stocks=["寒武纪"]),
+            {"role": "assistant", "content": "近五个交易日下跌 0.93%。\n\n[[图表:1]]"},
+        ]
+        result = self.client.post(CHAT, json=self.body)
+        self.assertEqual(result.status_code, 200, result.text)
+        body = result.json()
+        self.assertEqual(body["answer_blocks"][-1], {"type": "artifact", "artifact_index": 0})
+        self.assertEqual(body["artifacts"][0]["labels"][-1], "2026-12-11")
+        self.assertEqual(body["artifacts"][0]["series"][0]["values"][-1], 2.315912)
+        data = json.loads(self.requests[-1]["messages"][-1]["content"])
+        self.assertEqual(data["stocks"][0]["return_5d_pct"], -0.933738)
+        self.assertEqual(data["stocks"][0]["last_observation"], "2026-12-11")
+
     def test_prediction_keeps_unselected_tool_output_out_of_answer(self):
         self.body["as_of"] = "2026-10-12"
         self.body["messages"][0]["content"] = "寒武纪接下来五个交易日方向如何？"

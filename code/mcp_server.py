@@ -30,6 +30,7 @@ from historical_research import historical_peer_review as review_historical_peer
 from research_tools import ResearchTools
 from quant_tools import QuantResearch
 from stock_research import StockResearch
+import agent_graph
 import disclosure_search
 import industry_evidence
 import optical_archive
@@ -127,6 +128,21 @@ service = _ServiceProxy()
 financial = FinancialResearch(DATA_DIR / "finance", service.as_of)
 
 mcp = FastMCP("FinGraph")
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
+                                      idempotentHint=True, openWorldHint=False))
+def business_peers(
+    symbol: Annotated[str, Field(min_length=1, max_length=80)], as_of: str = "latest",
+    business: Annotated[str, Field(max_length=80)] = "",
+    limit: Annotated[int, Field(strict=True, ge=1, le=12)] = 8,
+    offset: Annotated[int, Field(strict=True, ge=0)] = 0,
+) -> dict:
+    """查扩展财报池中的同行，按研究日及此前最近交易日对齐；symbol 可用简称或代码。
+    business 可选业务名或类别 ID；peers[].symbol 是候选代码，shared 给出双方原文、日期和页码。
+    按共同业务数排序，不能当作买入排名；next_offset 非空时可续查。上下游另查 industry_chain。
+    """
+    return agent_graph.peer_evidence(DATA_DIR, service.as_of, symbol, as_of, business, limit, offset)
 
 
 @mcp.tool()

@@ -29,7 +29,8 @@ CLI = PI / "dist/bundle/cli.js"
 PREFIX = "mcp__fingraph__"
 TOOLS = ("overview", "search_entities", "search_industry_evidence", "read_industry_evidence",
          "search_disclosure_pages", "historical_business_context", "historical_market_context",
-         "historical_filing_financials", "five_day_forecast", "stock_outlook", "quant_research")
+         "historical_filing_financials", "five_day_forecast", "stock_outlook", "quant_research",
+         "business_peers")
 TIMEOUT = 150
 
 
@@ -124,7 +125,8 @@ def _launch(directory, day, data_dir):
         f"本次网页会话的研究截止日固定为 {day}（北京时间）。不能更改截止日，严禁使用之后的材料。"
         "只使用本次实际开放的研究工具，不执行终端命令、不联网，不建议使用 /web。"
         "普通对话直接回答，不要附无关图表或财报。行情问题先查 historical_market_context，"
-        "注明实际区间。查询不到结果就说明缺口，不编造数值。只按真实工具结果用 Markdown 引用原文。"
+        "注明实际区间。用户问同一业务下的财报可比公司时优先用 business_peers；共同业务只是候选理由，不等于同一产品或供需关系。"
+        "查询不到结果就说明缺口，不编造数值。只按真实工具结果用 Markdown 引用原文。"
         "用户要求画走势图时，在相关分析后另起一行写 [[图表:historical_market_context]]；"
         "要求画五日预测图时，先调用 five_day_forecast，再另起一行写 [[图表:five_day_forecast]]。"
         "只可引用本轮已经成功返回相应数据的工具，不可虚构图表、代码、链接或数据。"

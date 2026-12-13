@@ -118,7 +118,7 @@ Pi 根据问题选择图谱 MCP 或量化工具，再解释工具结果。需要
 
 ## 演示与复现
 
-[五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [技术报告、Poster 与复现材料](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
+[Agent 验收与 RAG 对照口径](docs/agent-acceptance.md) · [五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [技术报告、Poster 与复现材料](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
 
 ## 界面实拍
 

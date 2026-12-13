@@ -99,32 +99,68 @@
     if (Number.isInteger(row.page) && row.page>0 && /\.pdf$/i.test(url.pathname)) url.hash="page="+row.page;
     return url.href;
   }
+  // market_events has its own dated record shape, distinct from industry:…
+  // entries. Only permit the audited origins for that kind of event.
+  const releaseHosts=new Set(["z.ai","www.mthreads.com","www.minimax.io","www.ithome.com","www.bjnews.com.cn"]);
+  function eventURL(row,day) {
+    if (!iso(day) || !iso(row.day) || row.day!==row.available_at || row.day>day ||
+        !valid(row.url,1500) || !valid(row.id)) return "";
+    let url;
+    try { url=new URL(row.url); } catch { return ""; }
+    if (url.protocol!=="https:" || url.username || url.password) return "";
+    if (row.kind==="政策" && row.id==="policy:"+row.day && url.host==="www.miit.gov.cn") return url.href;
+    if (row.kind==="技术" && /^event:[a-z0-9-]+$/i.test(row.id) && releaseHosts.has(url.host)) return url.href;
+    return "";
+  }
+  const relations=new Map(Object.entries({
+    SUPPLIES:"供需", COMPETES_WITH:"竞争对手", QUALIFIED:"入围或定点", BID_WON:"项目中标",
+    PARTNERS_WITH:"合作", VALIDATED_BY:"验证或适配", ADOPTED_BY:"方案采用", PEER:"披露同行"
+  }));
+  function relationNote(row) {
+    if (!relations.has(row.type) || !valid(row.source_name) || !valid(row.target_name)) return "";
+    const label=[row.source_name,relations.get(row.type),row.target_name].join(" · ");
+    const basis=row.basis==="rank" ? "前五名表" : row.basis==="related" ? "关联交易表" : "";
+    const caveat=row.confidence==="low" || basis ? "。"+basis+"自动提取，置信度低，不能据此判断持续供货。" : "";
+    return label+(valid(row.product) ? "（"+row.product+"）" : "")+caveat;
+  }
   function sources(entries,day) {
     const out=[], keys = new Set();
     for (const row of list(entries).slice(0,120)) {
-      const href=sourceURL(row,day)||industryURL(row,day);
-      const quote=string(row?.quote,1600).replace(/\s+/g," ");
-      const key=href+"\n"+quote;
-      if (!href || keys.has(key)) continue;
+      if (!row || (iso(row.published_on) && row.published_on>day)) continue;
+      // Some technology tests provide a page only through the exchange PDF's fragment.
+      const page=row.page ?? (row.kind==="技术" && /^test:/.test(row.id) ?
+        Number(string(row.url,1500).match(/#page=(\d+)$/)?.[1]) : undefined);
+      const href=sourceURL({...row,page},day)||industryURL(row,day)||eventURL(row,day);
+      if (!href) continue;
+      const quote=string(row.quote,1600).replace(/\s+/g," ");
+      const relation=relationNote(row);
+      const key=[href,quote,relation].join("\n");
+      if (keys.has(key)) continue;
       keys.add(key);
-      out.push({url:href,page:row.page,title:string(row.title)||"原始公告",date:row.available_at,symbol:string(row.symbol,16),industry:Boolean(row.evidence_id),published:iso(row.published_on) ? row.published_on : "",
-        meaning:string(row.meaning,180),kind:string(row.report_type,40),quote});
+      const host=new URL(href).hostname;
+      const origin=host==="static.cninfo.com.cn" ? "巨潮资讯" : host;
+      const summary=quote ? "" : string(row.summary,800);
+      out.push({url:href,page,title:string(row.title)||"原始公告",date:row.available_at,
+        symbol:string(row.symbol,16),published:iso(row.published_on) ? row.published_on : "",
+        meaning:string(row.meaning,180),kind:string(row.report_type,40),quote,summary,relation,origin});
     }
     return out;
   }
   function sourceList(entries,focus) {
     const block=el("section","source-book");
-    block.append(el("h4","","原文与页码 · "+entries.length));
+    block.append(el("h4","",(entries.some(s=>!s.page)?"资料来源":"原文与页码")+" · "+entries.length));
     const data = entries.map((s,i)=>{
       const item = el("details","report-ref");
       const label = el("summary");
       const page=Number.isInteger(s.page)&&s.page>0 ? "第 "+s.page+" 页" : "";
       label.append(el("span","",String(i+1).padStart(2,"0")),
         el("b","",(s.symbol ? s.symbol+" · " : "")+s.title),el("small","",page || "网页"));
-      const src = el("a","",(s.industry ? new URL(s.url).hostname : "巨潮资讯")+" · "+s.date+" · 打开"+(page||"原文")+" ↗");
+      const src = el("a","",s.origin+" · "+s.date+" · 打开"+(page||"原文")+" ↗");
       src.href=s.url; src.target="_blank"; src.rel="noreferrer noopener";
       item.append(label);
+      if (s.relation) item.append(el("p","origin-note",s.relation));
       if (s.quote) item.append(el("blockquote","",s.quote));
+      if (s.summary) item.append(el("p","origin-note","摘要："+s.summary));
       if (s.meaning) item.append(el("p","origin-note",s.meaning));
       if (s.published && s.published!==s.date)
         item.append(el("p","origin-note",s.kind+" · 公告 "+s.published+" · 自 "+s.date+" 起可查"));

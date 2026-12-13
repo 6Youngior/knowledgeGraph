@@ -33,6 +33,24 @@ def intercept(change):
 
 
 class LiveQuantForecastTests(unittest.TestCase):
+    def test_cut_training_archive_reproduces_the_frozen_fit(self):
+        from audit_live_quant import fit_proof
+        from shadow_model import read_archive
+        proof = fit_proof(quant._market(DATA, END).model, *read_archive(DATA))
+        self.assertEqual(proof["model_sha256"], quant.COEFFICIENTS)
+        self.assertEqual(proof["last_label"], "2024-12-30")
+        self.assertEqual(proof["rows"], sum(proof["peer_counts"].values()))
+
+    def test_diagnostic_direction_uses_all_paired_labels_and_does_not_reward_ties(self):
+        from audit_live_quant import score
+        row = {"with_graph_5d_pct": 2, "price_only_5d_pct": -1}
+        audit = score([(END, row, y) for y in (-1, 0, 1)])
+        self.assertEqual(audit["n"], 3)
+        self.assertEqual(audit["graph"]["hits"], 1)
+        self.assertEqual(audit["price"]["hits"], 1)
+        self.assertIsNone(audit["graph"]["mean_spearman"])
+        self.assertEqual(audit["graph"]["mae_pp"], 2.0)
+
     def test_own_refit_and_peer_terms_reconcile_without_forecast_calibration_claims(self):
         result = forecast(symbols=["中际旭创", "寒武纪"])
         self.assertEqual(result["model"]["training_peer_count_range"], [0, 6])

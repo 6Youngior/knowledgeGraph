@@ -57,6 +57,20 @@ def check(browser, base, width, height, out=None):
                       "available_at":"2026-01-01"}],
     }
 
+    # These are loopback response fixtures, not pre-generated user answers.
+    event={"id":"event:sample","kind":"技术","day":DAY,"available_at":DAY,"title":"测试发布",
+           "url":"https://z.ai/blog/example","summary":"技术公告摘要"}
+    chain={"title":"供应关系","url":"https://static.cninfo.com.cn/example.pdf",
+           "available_at":DAY,"quote":"供货记录","page":12,"type":"SUPPLIES","source_name":"甲",
+           "target_name":"乙","basis":"rank","confidence":"low"}
+    test={"kind":"技术","id":"test:000000.SZ","available_at":DAY,"day":DAY,
+          "url":"https://static.cninfo.com.cn/lab.PDF#page=8","summary":"原型试验"}
+    fixture["evidence"].extend([event,chain,test,
+        {**event,"url":"https://z.ai.evil.invalid/never"},
+        {**event,"url":"https://z.ai/future","day":"2026-10-20","available_at":"2026-10-20"},
+        {**event,"url":"https://z.ai/undated","available_at":None},
+        {**chain,"url":"https://static.cninfo.com.cn/future.pdf","published_on":"2026-11-01"}])
+
     def intercept(route):
         req = route.request
         url = urlsplit(req.url)
@@ -153,7 +167,14 @@ def check(browser, base, width, height, out=None):
     expect(loc(".research-tools")).not_to_contain_text("compare_forecast")
     loc(".open-results").click()
     expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
-    assert loc("#tool-folio a[href*='#page=']").count() > 0
+    refs=loc("#tool-folio .report-ref")
+    expect(refs).to_have_count(4)
+    expect(refs.nth(1).locator("a")).to_have_attribute("href",event["url"])
+    expect(refs.nth(1)).to_contain_text("摘要：技术公告摘要")
+    expect(refs.nth(1).locator("blockquote")).to_have_count(0)
+    expect(refs.nth(2)).to_contain_text("甲 · 供需 · 乙")
+    expect(refs.nth(2)).to_contain_text("置信度低")
+    expect(refs.nth(3).locator("a")).to_have_attribute("href",test["url"])
     loc(".paired-legend button").first.click()
     expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(3)
     fits()

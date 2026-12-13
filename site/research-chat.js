@@ -8,6 +8,8 @@
   const submit=id("chat-send"), stop=id("chat-stop"), toggle=id("change-mode"), feedback=id("chat-feedback");
   const choice=id("tool-choice"), edit=id("edit-args"), dialog=id("tool-options");
   const prompts=[...document.querySelectorAll("[data-chat-question]")];
+  const workspace=id("workspace"), compactFolio=window.matchMedia("(max-width:1050px)");
+  const presetMode=id("preset-mode");
   // In chat mode these fill an editable prompt; they never send a model request on click.
   const examples=[
     {date:"2026-10-12", label:"寒武纪未来五天会涨吗？",
@@ -83,6 +85,7 @@
     toggle.hidden=!live;
     toggle.disabled=working;
     toggle.textContent=offline?"切回对话":"直接查证";
+    if (presetMode) presetMode.textContent=!ready ? "研究示例" : offline ? "本地归档示例 · 不调用模型" : "问题示例 · 选中后可编辑";
     transcript.querySelectorAll(".compare-leaders,.local-rescue,.retry-request").forEach(b=>b.disabled=working);
     choice.disabled=working;
     edit.disabled=working;
@@ -330,9 +333,9 @@
     view.warnings.forEach(text=>row.append(el("p","turn-warning",text)));
     const actions=el("div","turn-actions");
     if (view.entries.length || view.artifacts.length) {
-      const show=()=>open(view,req.label,partial);
+      const show=trigger=>open(view,req.label,partial,trigger);
       const openButton=button("open-results","查看底稿 · "+view.artifacts.length+" 图表 / "+view.entries.length+" 条原文",()=>{
-        show();
+        show(openButton);
         focusFolio();
       });
       if (req.inspect && !partial && req.body.tool==="screen_forecast") {
@@ -340,7 +343,7 @@
         if (compare) actions.append(compare);
       }
       actions.append(openButton);
-      show();
+      if (!workspace || !compactFolio.matches || req.focusChart) show(openButton);
     } else clear();
     if (!partial && !req.inspect) {
       const copy=button("copy-turn","复制回答",async()=>{
@@ -354,7 +357,7 @@
     }
     row.append(actions);
     moveTo(row);
-    if (req.focusChart && view.artifacts.length) requestAnimationFrame(()=>{ if (row.isConnected) focusFolio(); });
+    if (req.focusChart && view.artifacts.length) requestAnimationFrame(()=>{ if (row.isConnected && !id("tool-folio").hidden) focusFolio(); });
     return row;
   }
   function modelRequest(text) {

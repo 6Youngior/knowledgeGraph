@@ -5,6 +5,7 @@
 | 入口 | 能做什么 |
 | --- | --- |
 | [首页](http://127.0.0.1:8000/) | 阅读项目问题、方法、检索实验与模拟策略边界 |
+| [研究对话](http://127.0.0.1:8000/chat) | 单独提问、追问或离线查证。桌面端并排显示底稿，窄屏点「查看底稿」打开原文和图表 |
 | [研究台](http://127.0.0.1:8000/#agent) | 默认案例为寒武纪与海光信息；切换行业、对照量价、打开原文 |
 | [液冷案例](http://127.0.0.1:8000/?date=2026-10-19#agent) | 高澜股份与中科曙光，同一研究日比较两条预测 |
 | [同题查档](http://127.0.0.1:8000/#f02) | 展开光模块题，核验图谱的 9 个原文页码；BM25 留有总页数，没有逐页记录 |
@@ -23,9 +24,9 @@
 
 ## 架构与验证
 
-首页直接用 HTML、CSS、JavaScript，无需前端构建。API 路径均为同源。图形由浏览器根据服务器的结构化记录绘制；阅读 [DESIGN.md](DESIGN.md) 了解控件和验收范围。更改案例时同步更新 `app.js` 的 `CASES` 与 `index.html` 的两个选择器和行业按钮。
+首页和独立研究对话随本地服务启动，不需要安装 Node 或访问 CDN。回答使用本地 [Marked 和 DOMPurify](vendor/README.md) 解析、净化 Markdown。正文中的站外图片需点击后打开，不自动请求；核验资料请以底稿的原文页码为准。API 路径均为同源。图形由浏览器根据服务器的结构化记录绘制；阅读 [DESIGN.md](DESIGN.md) 了解控件和验收范围。更改案例时同步更新 `app.js` 的 `CASES` 与 `index.html` 的两个选择器和行业按钮。
 
-另开终端，保持本机服务运行，以下脚本均在仓库根目录执行。将端口改为实际值。第一项使用本机 Edge 或 Playwright Chromium；第二、三项只用本地查证和模拟模型回包，不能证明真实模型推理质量。
+另开终端，保持本机服务运行，以下脚本均在仓库根目录执行。将端口改为实际值。第一项使用本机 Edge 或 Playwright Chromium；其余浏览器检查只用本地查证和模拟模型回包，不能证明真实模型推理质量。
 
 ```powershell
 python -m pip install playwright
@@ -33,4 +34,6 @@ python -m playwright install chromium firefox
 python code/check_showcase_browser.py --base http://127.0.0.1:8000
 python code/check_research_browser.py --base http://127.0.0.1:8000 --browser chromium
 python code/check_research_browser.py --base http://127.0.0.1:8000 --browser firefox
+python code/check_chat_workspace.py --base http://127.0.0.1:8000 --browser chromium
+python code/check_chat_workspace.py --base http://127.0.0.1:8000 --browser firefox
 ```

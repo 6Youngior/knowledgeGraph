@@ -119,7 +119,9 @@ def check(browser, base, width, height, out):
     expect(at("#shadow-proof")).to_contain_text("1 期已结算")
     expect(at("#shadow-data tbody tr")).to_have_count(3)
     fits(page)
-    at(".workbench-link").click()
+    expect(at(".workbench-link")).to_have_attribute("href", "/chat")
+    expect(at('.nav a[href="#agent"]')).to_have_count(1)
+    at("#agent").evaluate("el => el.scrollIntoView({block: 'start'})")
     # Hold one old response across a failed date change. Neither the chart nor its
     # pressed state should still advertise the actual result from the previous date.
     actual = at('[data-compare="actual"]')

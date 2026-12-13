@@ -19,6 +19,8 @@ ARCHIVE = (
 )
 ASSET = (
     "site/index.html", "site/style.css", "site/desk.css", "site/results.css",
+    "site/chat.html", "site/chat.css", "site/chat-markdown.js",
+    "site/vendor/marked.umd.js", "site/vendor/purify.min.js",
     "site/ink.js", "site/desk.js", "site/results.js", "site/research-chat.js",
     "site/ledger.js", "site/app.js", "site/profit-case.js", "site/ai-atlas.js", "site/optical.js", "site/optical.css",
     "site/fonts/fraunces.woff2", "site/fonts/fraunces-italic.woff2",

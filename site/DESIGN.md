@@ -13,11 +13,11 @@
 
 `app.js` 管理归档、行情回放和实测结果；`desk.js` 读取同一快照绘制双公司底稿；`ink.js` 负责 SVG、数据光标和公告网址检查。仅在揭晓后访问对应的结算数据。研究日与归档案例日期分别标出。
 
-`research-chat.js` 管理模型状态、工具参数、历史和取消。模型正文在 `results.js` 中只渲染有限的排版语法，不执行 HTML，不接受模型提供的外链或可执行图表配置。可交互图表来自服务端记录。链接按研究日、页码与巨潮资讯 HTTPS 主机检查。数据缺口显示为缺失，不画成零值。
+`research-chat.js` 管理模型状态、工具参数、历史和取消。首页和 `/chat` 共用 `chat-markdown.js`。本地 Marked 解析回答正文，禁用原始 HTML，再用 DOMPurify 按允许列表净化；无法安全渲染时回退到纯文本。允许 HTTP(S) 链接，站外图片仅显示为链接；只有同源 `/static/img/` 下符合规则的图片可内嵌。正文链接不视为已核验的证据。可交互图表只来自服务端记录，底稿的财报链接另行检查研究日、页码和来源主机。数据缺口显示为缺失，不画成零值。
 
 ## 本轮设计复核
 
-参考 [Impeccable](https://github.com/pbakaus/impeccable) 的 shape、critique、audit 与 polish 方法，以及 [assistant-ui 的会话与输入边界](https://www.assistant-ui.com/docs/primitives/thread) 和 [ECharts 的可访问性机制](https://github.com/apache/echarts/blob/master/src/visual/aria.ts)。没有把第三方运行时加入首页。
+参考 [Impeccable](https://github.com/pbakaus/impeccable) 的 shape、critique、audit 与 polish 方法，以及 [assistant-ui 的会话与输入边界](https://www.assistant-ui.com/docs/primitives/thread) 和 [ECharts 的可访问性机制](https://github.com/apache/echarts/blob/master/src/visual/aria.ts)。Markdown 依赖和许可见 [vendor](vendor/README.md)，不从 CDN 加载。
 
 1. 针对课堂投屏与手机核验，去掉独立深色面板、超大涨幅数字和脱离折线的图例。保留题目、公司和依据的邻接关系。
 2. Impeccable 4.13.11 对实际页面（1440 × 900）初次报告 12 项：九处重复编号、一处边框过紧、暖纸和斜体标题。移除重复编号并加内容留白，复扫剩后两项，均为保留原版视觉识别的主动取舍。静态文件扫描无法按 FastAPI 规则解析 /static/，不将该模式的字号推断用作依据。

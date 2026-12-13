@@ -317,6 +317,10 @@ def create_app(data_dir: Path | None = None, persist=True):
     def watchlist():
         return FileResponse(site / "watchlist.html")
 
+    @application.get("/chat")
+    def conversation():
+        return FileResponse(site / "chat.html")
+
     @application.get("/app")
     def workbench():
         return workbench_page()

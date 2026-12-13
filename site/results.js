@@ -1,4 +1,4 @@
-/* Model prose is text; interactive figures are built only from validated tool records. */
+/* Model prose is sanitized separately; figures are built only from validated tool records. */
 (() => {
   "use strict";
   const { el, iso, sourceURL, plot } = window.FinView;
@@ -15,16 +15,7 @@
     return b;
   };
 
-  // Only typographic Markdown. No raw HTML, links, MDX, images or executable code.
-  function inline(host, text) {
-    const chunks = text.split(/(\*\*[^*\n]{1,500}\*\*|`[^`\n]{1,500}`)/g);
-    for (const [i,chunk] of chunks.entries()) {
-      if (i % 2 === 0) host.append(chunk);
-      else if (chunk.startsWith("**")) host.append(el("strong","",chunk.slice(2,-2)));
-      else host.append(el("code","",chunk.slice(1,-1)));
-    }
-  }
-  function tabulate(headers, rows, title, formatted = false) {
+  function tabulate(headers, rows, title) {
     const pane = el("div","data-scroll");
     pane.tabIndex = 0;
     pane.setAttribute("role","region");
@@ -40,8 +31,7 @@
       values.forEach((cell,i) => {
         const td = el(i ? "td" : "th");
         if (!i) td.scope = "row";
-        if (formatted) inline(td,cell);
-        else td.textContent = cell;
+        td.textContent = cell;
         if (/^[+−\-\d.,%]+$/.test(cell) || /^\d{4}-\d\d-\d\d$/.test(cell)) td.classList.add("numeric");
         row.append(td);
       });
@@ -50,49 +40,7 @@
     return pane;
   }
   function prose(text) {
-    const host = el("div","research-answer formatted");
-    const lines = text.replace(/\r\n?/g,"\n").split("\n");
-    const cells = line => line.trim().replace(/^\||\|$/g,"").split("|").map(s=>s.trim());
-    let block;
-    for (let i=0;i<lines.length;i++) {
-      const line = lines[i].trim();
-      if (!line) { block = null; continue; }
-      if (line.startsWith("```")) {
-        const content = [];
-        while (++i<lines.length && !lines[i].trim().startsWith("```")) content.push(lines[i]);
-        const pre = el("pre");
-        pre.append(el("code","",content.join("\n"))); host.append(pre); block = null;
-        continue;
-      }
-      if (line.includes("|") && lines[i+1]?.includes("|")) {
-        const cols = cells(line), sep = cells(lines[i+1]);
-        if (cols.length <= 16 && sep.length === cols.length && sep.every(c=>/^:?-{2,}:?$/.test(c))) {
-          const rows = [];
-          i++;
-          while (lines[i+1]?.includes("|") && cells(lines[i+1]).length === cols.length) rows.push(cells(lines[++i]));
-          host.append(tabulate(cols,rows,"回答中的表格",true)); block = null; continue;
-        }
-      }
-      const heading = line.match(/^#{1,6}\s+(.+)/);
-      const bullet = line.match(/^([-*+]\s+|\d+[.)、]\s*)(.+)/);
-      if (heading) {
-        const h = el("h4"); inline(h,heading[1]); host.append(h); block=null;
-      } else if (bullet) {
-        const tag = /^\d/.test(bullet[1]) ? "ol" : "ul";
-        if (block?.localName !== tag) {
-          block = el(tag);
-          if (tag==="ol") block.start = Number.parseInt(bullet[1],10) || 1;
-          host.append(block);
-        }
-        const li=el("li"); inline(li,bullet[2]); block.append(li);
-      } else {
-        const tag = line.startsWith("> ") ? "blockquote" : "p";
-        if (block?.localName !== tag) { block=el(tag); host.append(block); }
-        else block.append(el("br"));
-        inline(block,tag==="p" ? line : line.slice(2));
-      }
-    }
-    return host;
+    return window.FinMarkdown?.render(text) ?? el("p","research-answer",text);
   }
 
   function goodArtifact(a, day) {
@@ -263,11 +211,56 @@
   }
   const artifactLabels={line:"走势",bar:"对比",table:"数据",graph:"图谱"};
   const observers=[];
+  const workspace=byId("workspace");
+  const overlay=byId("folio-overlay");
+  const compact=window.matchMedia("(max-width: 1050px)");
+  let returnFocus;
+  const background=[document.querySelector(".workspace-header"), document.querySelector(".notebook"), byId("conversation")];
+  function arrangeFolio(visible) {
+    if (!workspace) return;
+    workspace.classList.toggle("has-folio",visible);
+    overlay.hidden=!visible || !compact.matches;
+    background.forEach(node=>node.inert=!overlay.hidden);
+    const area=byId("tool-folio");
+    if (!overlay.hidden) {
+      area.setAttribute("role","dialog");
+      area.setAttribute("aria-modal","true");
+    } else {
+      area.removeAttribute("role");
+      area.removeAttribute("aria-modal");
+    }
+  }
+  function dismiss() {
+    const target=returnFocus?.isConnected && !returnFocus.disabled ? returnFocus : byId("chat-viewport");
+    clear();
+    target?.focus({preventScroll:true});
+  }
+  if (workspace) {
+    overlay.addEventListener("click",dismiss);
+    compact.addEventListener("change",()=>{
+      const open=!byId("tool-folio").hidden;
+      arrangeFolio(open);
+      if (open && compact.matches) byId("tool-folio").querySelector(".back-to-case")?.focus();
+    });
+    document.addEventListener("keydown",event=>{
+      if (overlay.hidden) return;
+      if (event.key==="Escape") { event.preventDefault(); dismiss(); }
+      if (event.key==="Tab") {
+        const area=byId("tool-folio");
+        const controls=[...area.querySelectorAll("button:not([disabled]), summary, a[href], [tabindex='0']")]
+          .filter(node=>node.getClientRects().length);
+        const first=controls[0], last=controls.at(-1);
+        if (event.shiftKey && document.activeElement===first) { event.preventDefault(); last?.focus(); }
+        if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first?.focus(); }
+      }
+    });
+  }
   function clear() {
     observers.splice(0).forEach(o=>o.disconnect());
     const area=byId("tool-folio");
     area.replaceChildren(); area.hidden=true;
-    byId("dossier").hidden=false;
+    if (workspace) { arrangeFolio(false); returnFocus=undefined; }
+    else byId("dossier").hidden=false;
   }
   function snapshot(payload,day) {
     const items=list(payload.artifacts).slice(0,28);
@@ -277,13 +270,15 @@
     if (items.length!==artifacts.length) warnings.push("个别图表缺少有效记录或研究日不符，未展示。");
     return {artifacts,entries,warnings,day};
   }
-  function open(view,request,partial=false) {
+  function open(view,request,partial=false,trigger) {
     clear();
+    returnFocus=trigger;
     const area=byId("tool-folio");
     const {entries,artifacts,day}=view;
     const head=el("div","folio-bar");
-    const back=button("back-to-case","← 归档案例",()=>{
-      clear(); byId("folio-case").focus({preventScroll:true});
+    const back=button("back-to-case",workspace?"关闭 ×":"← 归档案例",()=>{
+      if (workspace) dismiss();
+      else { clear(); byId("folio-case").focus({preventScroll:true}); }
     });
     head.append(el("b","",(partial?"已查证部分":"研究底稿")+" · "+day),back);
     const content=el("div","folio-scroll");
@@ -305,8 +300,9 @@
     if (entries.length) content.append(references);
     if (!artifacts.length && !entries.length) content.append(el("p","origin-note","本轮没有可展示的图表或财报原文。"));
     area.append(head,content);
-    byId("dossier").hidden=true;
+    if (!workspace) byId("dossier").hidden=true;
     area.hidden=false;
+    arrangeFolio(true);
   }
   window.FinResults = Object.freeze({ prose, snapshot, open, clear, button });
 })();

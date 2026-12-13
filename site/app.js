@@ -818,8 +818,8 @@
   }
 
   function initNav() {
-    const links = $$(".nav a");
-    const sections = links.map(link => document.querySelector(link.getAttribute("href")));
+    const links = $$('.nav a[href^="#"]');
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
     let scheduled = false;
     function sync() {
       scheduled = false;

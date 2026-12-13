@@ -77,7 +77,8 @@ def main() -> int:
           await frame(); await frame();
         }""")
         page.screenshot(path=str(out / "showcase-full.png"), full_page=True)
-        page.locator(".workbench-link").click()
+        page.locator('.nav a[href="#agent"]').click()
+        assert page.url.endswith("#agent")
         page.mouse.move(1, 1)
         page.screenshot(path=str(out / "research-desk.png"))
         page.goto(f"{args.base}/?date=2026-10-19", wait_until="networkidle", timeout=90000)

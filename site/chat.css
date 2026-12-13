@@ -1,0 +1,146 @@
+/* The research desk: a writing surface, a margin of scope, and a dated folio. */
+.chat-workspace {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  height:100vh;
+  height:100dvh;
+  --chat-inset:clamp(22px,4.8vw,76px);
+}
+.workspace-header {
+  display:flex; align-items:center; gap:24px; min-width:0; min-height:68px;
+  padding:0 clamp(18px,3.2vw,50px); border-bottom:1px solid var(--ink);
+}
+.workspace-header .brand { flex:none; }
+.workspace-header .brand-name { font-size:24px; }
+.workspace-header .brand-mark { width:22px; height:22px; }
+.workspace-caption { border-left:1px solid var(--line); padding-left:20px; color:var(--muted); font:13px/1.4 var(--mono); }
+.workspace-caption i { color:var(--red); font-style:normal; padding:0 .35em; }
+.workspace-header nav { display:flex; align-items:center; gap:18px; margin-left:auto; font:14px/1.4 var(--sans); }
+.workspace-header nav a { text-decoration:none; white-space:nowrap; }
+.workspace-header nav a:hover { color:var(--red); text-decoration:underline; }
+.workspace-grid {
+  display:grid; grid-template-columns:clamp(180px,16vw,228px) minmax(0,1fr); min-height:0; min-width:0;
+}
+.notebook {
+  min-width:0; overflow:auto; display:flex; flex-direction:column; justify-content:space-between;
+  padding:30px clamp(18px,2.15vw,32px) 18px; border-right:1px solid var(--line);
+  background:#efe9dd;
+}
+.notebook-index { padding-bottom:16px; color:var(--muted); font:13px/1.55 var(--mono); }
+.notebook-index span { color:var(--red); padding:0 .4em; }
+.notebook #chat-clear {
+  width:100%; padding:.65em .75em; border:1px solid var(--line-strong); border-radius:4px;
+  background:transparent; color:var(--red-2); text-align:left; white-space:nowrap; font:500 14px/1.4 var(--sans);
+}
+.notebook #chat-clear:hover:enabled { background:var(--paper-light); border-color:var(--red); }
+.notebook .taskbar { margin-top:24px; padding-bottom:5px; flex-wrap:wrap; gap:2px; border-bottom:0; }
+.notebook .taskbar label { width:100%; color:var(--muted); font-size:13px; }
+.notebook #chat-as-of {
+  background:var(--paper-light); border:1px solid var(--line-strong); border-radius:4px; width:100%;
+  max-width:none; padding:7px 8px; height:38px;
+}
+#cutoff-note,.notebook-foot,.notebook-scale { font:13px/1.6 var(--sans); color:var(--muted); }
+.notebook-scale { display:grid; margin-top:30px; border-top:1px solid var(--line); padding-top:16px; gap:10px; }
+.notebook-scale span { color:var(--muted); font-size:12px; }
+.notebook-scale a { text-decoration:none; color:var(--ink); }
+.notebook-scale a:hover { color:var(--red); text-decoration:underline; }
+.notebook-foot { margin:18px 0 0; }
+.chat-workspace .desk-thread {
+  display:flex; min-height:0; padding:0; background:var(--paper-light);
+  grid-column:2; grid-row:1;
+}
+.chat-workspace #chat-viewport {
+  flex:1 1 0; overflow:auto; min-height:0; padding:0 var(--chat-inset) 20px;
+  overscroll-behavior:contain; scrollbar-gutter:stable;
+}
+.thread-page,.workspace-compose { width:min(100%,780px); margin-inline:auto; min-width:0; }
+.chat-workspace #chat-empty:not([hidden]) { display:block; }
+.thread-page { padding-top:clamp(26px,8vh,90px); }
+#chat-empty[hidden] + .research-thread { padding-bottom:8px; }
+.empty-kicker { color:var(--muted); font:14px/1.5 var(--mono); display:flex; align-items:center; gap:7px; }
+.empty-kicker span { height:1px; width:22px; background:var(--red); margin-right:2px; }
+.empty-kicker em { color:var(--red); font:italic 18px/1.2 var(--serif); }
+#chat-empty h1 {
+  margin:14px 0 10px;
+  font:600 clamp(34px,4.1vw,62px)/1.17 var(--cn-serif); letter-spacing:-.035em; text-wrap:balance;
+}
+.workspace-intro { max-width:36em; margin:0; color:var(--muted); font:16px/1.7 var(--cn-serif); }
+.preset-label { margin:clamp(22px,5vh,50px) 0 9px; color:var(--muted); font:12px/1.45 var(--mono); }
+.chat-workspace .quick-asks { width:min(100%,580px); }
+.chat-workspace .quick-asks button { min-height:46px; padding:8px 10px 8px 0; font-size:15px; }
+.chat-workspace .quick-asks button::after { color:var(--red); }
+.chat-workspace .research-turn { padding:15px 0 20px; }
+.chat-workspace .research-turn.user { border-bottom:0; padding-block:17px 12px; margin-left:clamp(5px,5vw,60px); }
+.chat-workspace .research-turn.user .research-answer {
+  background:#eee8da; border-left:2px solid #ad8d73; padding:10px 14px;
+}
+.chat-workspace .research-turn.user > h3 { color:var(--muted); font-size:12px; }
+.chat-workspace .research-turn.assistant > h3 {
+  letter-spacing:.015em; color:#285046; margin-bottom:10px;
+}
+.chat-workspace .research-turn .turn-actions { margin-top:10px; }
+.chat-workspace .open-results {
+  padding:.4rem .65rem; border:1px solid var(--line-strong); border-radius:3px; text-decoration:none;
+}
+.chat-workspace .open-results:hover:enabled { background:var(--paper-2); }
+.workspace-compose {
+  padding:0 var(--chat-inset) 11px;
+  box-sizing:content-box;
+  width:min(calc(100% - 2 * var(--chat-inset)),780px);
+  background:var(--paper-light);
+}
+.chat-workspace #chat-form { margin-top:4px; border-color:var(--line-strong); }
+.chat-workspace #chat-form:focus-within { border-color:var(--teal); }
+.chat-workspace #chat-question { min-height:48px; }
+.chat-workspace #chat-feedback:not(:empty) { min-height:0; padding:5px 0 0; max-height:7em; overflow:auto; }
+.research-disclaimer { margin:7px 0 0; color:var(--muted); font:12px/1.35 var(--sans); }
+.chat-workspace .tool-folio { min-width:0; min-height:0; border-inline:1px solid var(--line); border-right:0; }
+.chat-workspace .folio-bar { flex:none; }
+.chat-workspace .folio-scroll { flex:1 1 0; max-height:none; scrollbar-gutter:stable; }
+.chat-workspace #jump-compose { display:none; }
+.chat-workspace .folio-overlay { display:none; }
+@media (min-width:1051px) {
+  .workspace-grid.has-folio { grid-template-columns:clamp(170px,14vw,214px) minmax(0,1fr) minmax(325px,32vw); }
+  .workspace-grid.has-folio .desk-thread { --chat-inset:clamp(20px,3.2vw,49px); }
+}
+@media (max-width:1050px) {
+  .chat-workspace .tool-folio {
+    position:fixed; inset:0 0 0 auto; width:min(92vw,590px); z-index:12; border-left:1px solid var(--line-strong);
+    box-shadow:-15px 0 48px #28231333;
+  }
+  .chat-workspace .folio-overlay:not([hidden]) {
+    display:block; position:fixed; z-index:11; inset:0; border:0; background:#24211763; cursor:default;
+  }
+}
+@media (max-width:700px) {
+  .chat-workspace { --chat-inset:16px; }
+  .workspace-header { min-height:52px; gap:10px; padding-inline:14px; }
+  .workspace-header .brand-name { font-size:20px; }
+  .workspace-header .brand-mark { width:18px; height:18px; }
+  .workspace-caption { display:none; }
+  .workspace-header nav { gap:12px; font-size:12px; }
+  .workspace-grid { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .notebook { padding:6px 16px; border-right:0; border-bottom:1px solid var(--line); overflow:visible; }
+  .notebook-inner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; column-gap:8px; }
+  .notebook-index,.notebook-scale,.notebook-foot { display:none; }
+  .notebook #chat-clear { width:auto; order:2; padding:.38em .58em; }
+  .notebook .taskbar { margin:0; gap:6px; padding:0; }
+  .notebook .taskbar label { width:auto; }
+  .notebook #chat-as-of { width:130px; height:34px; padding:4px 5px; font:13px/1.5 var(--mono); }
+  #cutoff-note { order:3; flex-basis:100%; font-size:11px; margin:3px 0 0; }
+  .chat-workspace .desk-thread { grid-column:1; grid-row:2; }
+  .chat-workspace #chat-viewport { padding-bottom:12px; }
+  .thread-page { padding-top:clamp(17px,4vh,40px); }
+  #chat-empty h1 { margin:9px 0 5px; }
+  .workspace-intro { font-size:14px; }
+  .preset-label { margin-top:18px; }
+  .chat-workspace .quick-asks button { min-height:42px; font-size:14px; gap:10px; }
+  .chat-workspace #chat-form { padding:8px 9px; }
+  .workspace-compose { padding-bottom:7px; }
+  .research-disclaimer { font-size:11px; }
+}
+@media (max-width:355px) {
+  .workspace-header nav { gap:10px; }
+  .workspace-header .brand-name { font-size:18px; }
+  .chat-workspace #inspect-compose { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}

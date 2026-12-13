@@ -126,3 +126,20 @@ button.issuer-link:hover small { text-decoration:underline }
  .taskbar input { width:127px }
  .research-submit { flex-wrap:wrap; line-height:1.25 }
 }
+
+/* The trusted data-table renderer is separate from GFM reply formatting. */
+.research-answer.markdown-answer { white-space:normal; line-height:1.8; }
+.markdown-answer > :first-child { margin-top:0; }
+.markdown-answer > :last-child { margin-bottom:0; }
+.markdown-answer :is(h1,h2,h3,h4,h5,h6) { margin:1.15em 0 .45em; color:var(--ink); font:650 1.1em/1.5 var(--cn-serif); }
+.markdown-answer :is(h1,h2) { font-size:1.28em; }
+.markdown-answer a { color:var(--red-2); }
+.markdown-answer img { display:block; max-width:100%; height:auto; margin:.8em 0; border:1px solid var(--line); }
+.markdown-answer code { font-family:var(--mono); }
+.markdown-answer :not(pre) > code { background:var(--paper-2); padding:.12em .32em; }
+.markdown-answer .markdown-code { margin:1em 0; border:1px solid var(--line); border-radius:4px; }
+.markdown-codebar { display:flex; align-items:center; justify-content:space-between; padding:.35rem .75rem; border-bottom:1px solid var(--line); color:var(--muted); font:13px/1.5 var(--mono); background:var(--paper-2); }
+.markdown-codebar button { padding:.2em .35em; border:0; background:none; color:var(--red-2); }
+.markdown-answer .markdown-code pre { margin:0; padding:.85em; border:0; overflow:auto; white-space:pre; overflow-wrap:normal; }
+.markdown-table { max-width:100%; }
+.markdown-answer blockquote { margin:.55em 0; border-left:2px solid var(--line-strong); padding-left:1em; color:var(--muted); }

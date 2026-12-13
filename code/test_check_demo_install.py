@@ -36,12 +36,13 @@ class StartCheckTests(unittest.TestCase):
         self.assertIsNotNone(date)
 
     def test_asset_list_covers_page_and_stylesheet_fonts(self):
-        page = (ROOT / "site/index.html").read_text(encoding="utf-8")
+        entries = {"site/index.html", "site/chat.html"}
+        page = "\n".join((ROOT / name).read_text(encoding="utf-8") for name in entries)
         styles = re.findall(r'/static/([\w./-]+\.css)', page)
         for style in styles:
             page += (ROOT / "site" / style).read_text(encoding="utf-8")
         refs = re.findall(r'/static/([\w./-]+\.(?:js|css|woff2))', page)
-        self.assertEqual(set(ASSET), {"site/index.html", *("site/" + ref for ref in refs)})
+        self.assertEqual(set(ASSET), entries | {"site/" + ref for ref in refs})
 
     def test_rejects_mixed_and_missing_release(self):
         root = self.snapshot()

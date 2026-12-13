@@ -190,8 +190,9 @@ def check(browser, base, width, height):
     os.environ["FINGRAPH_WEB_CHAT"] = "0"
     try:
         page.reload()
-        expect(get("#setup-actions")).to_be_visible()
-        expect(get("#chat-question")).to_be_hidden()
+        expect(get("#chat-setup")).to_be_visible()
+        expect(get("#chat-question")).to_be_editable()
+        expect(get("#chat-send")).to_be_disabled()
         expect(get("#chat-transcript > article")).to_have_count(0)
     finally:
         os.environ["FINGRAPH_WEB_CHAT"] = "1"

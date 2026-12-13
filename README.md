@@ -21,7 +21,7 @@
 - Windows：`.\start.cmd`
 - macOS / Linux：`python3 code/launch.py`
 
-按终端给出的地址打开[案例工作台](http://127.0.0.1:8000/#agent)，可看图谱、财报页码和预测回放。此模式不调用模型。Windows 入口不需要调整 PowerShell 执行策略。
+按终端给出的地址打开[研究对话](http://127.0.0.1:8000/chat)，可以先写问题；本模式不调用模型，发送需要先开启模型。无需模型即可打开[案例工作台](http://127.0.0.1:8000/#agent)，查看图谱、财报页码和预测回放。Windows 入口不需要调整 PowerShell 执行策略。
 
 ### 启动 Agent 对话
 

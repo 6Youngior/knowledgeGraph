@@ -23,7 +23,7 @@
         <span class="brand-name">FinGraghAgent</span>
       </a>
       <span class="workspace-caption">研究对话</span>
-      <div class="notebook" hidden>
+      <div class="notebook">
         <div class="taskbar">
           <label for="chat-as-of">研究日</label>
           <input type="date" id="chat-as-of" value="2026-10-12" required aria-describedby="cutoff-note" title="仅查询研究日及以前的资料。切换日期会清空当前对话。">
@@ -44,17 +44,7 @@
       </div>
       <ol></ol>
     </dialog>
-    <section id="chat-setup" aria-labelledby="setup-heading">
-      <div class="empty-kicker">FinGraghAgent · 研究对话</div>
-      <h1 id="setup-heading">正在检查 Pi 连接…</h1>
-      <p id="setup-reason" role="status"></p>
-      <div id="setup-actions" hidden>
-        <p>研究对话需要 Pi。请在本机安装项目的 Pi 依赖，配置可调用工具的模型，并关闭离线模式。重启服务后再检查。</p>
-        <button type="button" id="check-again">重新检查</button>
-        <a href="/#agent">不使用模型，打开案例工作台 ↗</a>
-      </div>
-    </section>
-    <section class="desk-thread" hidden id="conversation" aria-label="研究对话">
+    <section class="desk-thread" id="conversation" aria-label="研究对话">
       <div id="chat-viewport" tabindex="0" aria-label="当前对话">
         <div class="thread-page">
           <div id="chat-empty">
@@ -78,12 +68,21 @@
               <textarea id="chat-question" name="question" rows="1" maxlength="1500" placeholder="输入问题，查同行、读财报或比较预测…"></textarea>
             </div>
             <div class="research-submit">
-              <span id="chat-status" role="status" data-mode="live">Pi 对话</span>
+              <span id="chat-status" role="status" data-mode="archive">正在检查连接…</span>
               <button type="submit" id="chat-send" disabled>发送 ↑</button>
               <button type="button" id="chat-stop" hidden>停止等待</button>
             </div>
           </form>
           <div id="chat-feedback" role="status"></div>
+          <details id="chat-setup" hidden>
+            <summary>如何开启对话</summary>
+            <div id="setup-actions">
+              <p id="setup-reason" role="status"></p>
+              <p>配置自己的模型后，用项目启动命令的 <code>chat</code> 模式启动。不配置也能使用案例工作台。</p>
+              <button type="button" id="check-again">重新检查</button>
+              <a href="/#agent">打开案例工作台 ↗</a>
+            </div>
+          </details>
         <p class="research-disclaimer"><span id="cutoff-note">换研究日会清空对话。</span>历史模拟不构成投资建议。</p>
       </div>
     </section>

@@ -38,6 +38,8 @@ def check(browser, base, width, height, out):
 
     page.route("**/*", intercept)
     page.goto(base + "/chat")
+    expect(at("#chat-setup")).to_be_visible()
+    at("#chat-setup > summary").click()
     expect(at("#setup-actions")).to_be_visible()
     expect(at("#chat-form")).to_be_hidden()
     expect(at("#setup-actions a")).to_have_attribute("href", "/#agent")

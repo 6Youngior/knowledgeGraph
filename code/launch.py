@@ -93,7 +93,7 @@ def main():
         run([PYTHON, ROOT / "code" / "check_demo_install.py", "--port", args.port], env=env)
         if args.check:
             return 0
-        url = f"http://127.0.0.1:{args.port}/" + ("chat" if is_chat else "#agent")
+        url = f"http://127.0.0.1:{args.port}/chat"
         print(f"Open {url}  (Ctrl+C to stop)", flush=True)
         run([PYTHON, ROOT / "code" / "app.py"], env=env)
         return 0

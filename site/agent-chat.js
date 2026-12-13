@@ -11,17 +11,16 @@
   const index=id("turn-list"), latest=id("to-latest"), subject=id("chat-context");
   const examples=[...document.querySelectorAll("[data-chat-question]")];
   const names=new Map(), inlineCharts=[];
-  let enabled=false, running, context, currentDay=day.value, sessionId;
+  let enabled=false, running, context, currentDay=day.value, sessionId, pickedDay=false;
   const validDay=()=>iso(day.value) && day.validity.valid;
 
   function sync() {
     const busy=Boolean(running);
-    day.disabled=id("chat-clear").disabled=!enabled;
-    question.disabled=busy || !enabled;
+    question.disabled=busy;
     submit.hidden=busy;
     submit.disabled=busy || !enabled || !validDay() || !question.value.trim();
     stop.hidden=!busy;
-    examples.forEach(b=>b.disabled=busy || !enabled);
+    examples.forEach(b=>b.disabled=busy);
     id("chat-history").hidden=!transcript.childElementCount;
     transcript.querySelectorAll(".retry-request").forEach(b=>b.disabled=busy);
     question.placeholder=sessionId ? "继续追问，或换一个研究对象…" : "问一家公司的业务、财报或五日预测…";
@@ -184,7 +183,7 @@
     }
     sync();
   });
-  day.oninput=sync;
+  day.oninput=()=>{ pickedDay=true; sync(); };
   question.oninput=()=>{ feedback.textContent=""; sync(); };
   question.onkeydown=e=>{
     if (e.key!=="Enter" || e.shiftKey || e.isComposing || e.keyCode===229) return;
@@ -216,21 +215,18 @@
     finally { clearTimeout(timer); again.disabled=false; }
     enabled=config?.available===true && config.offline!==true;
     id("chat-setup").hidden=enabled;
-    id("conversation").hidden=document.querySelector(".notebook").hidden=!enabled;
-    if (!enabled) {
-      id("setup-heading").textContent=config ? "Pi 对话尚未启用" : "无法连接 Pi 对话服务";
-      id("setup-reason").textContent=config?.reason || "请检查本机服务是否启动，并通过 localhost 或 127.0.0.1 访问。";
-      id("setup-actions").hidden=false;
-      document.querySelector(".skip-link").href="#chat-setup";
-      return;
-    }
-    document.querySelector(".skip-link").href="#conversation";
-    if (iso(config.ceiling)) day.max=config.ceiling;
-    if (!sessionId && !running && iso(config.default_as_of)) {
+    if (enabled) id("chat-setup").open=false;
+    const status=id("chat-status");
+    status.textContent=enabled ? "可发送" : config ? "未开启对话，可先写问题" : "服务未连接";
+    status.dataset.mode=enabled ? "live" : "archive";
+    id("setup-reason").textContent=enabled ? "" :
+      config?.reason || "请检查本机服务是否启动，并通过 localhost 或 127.0.0.1 访问。";
+    if (iso(config?.ceiling)) day.max=config.ceiling;
+    if (!pickedDay && !sessionId && !running && iso(config?.default_as_of)) {
       day.value=config.default_as_of;
       currentDay=day.value;
     }
-    if (Array.isArray(config.universe)) config.universe.forEach(c=>names.set(c.symbol,c.name));
+    if (Array.isArray(config?.universe)) config.universe.forEach(c=>names.set(c.symbol,c.name));
     sync();
   }
   id("check-again").onclick=check;

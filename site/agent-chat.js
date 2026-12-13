@@ -119,17 +119,13 @@
     running=controller;
     clear();
     const user=turn("user","你",el("p","research-answer",text));
-    const pending=el("p","pending-note","正在等待 Pi 返回…");
+    const pending=el("p","pending-note","FinGraghAgent 正在处理你的问题…");
     transcript.append(pending);
     question.value="";
     feedback.textContent="";
     sync();
     user.querySelector("h3").focus({preventScroll:true});
     reveal(user);
-    const started=Date.now();
-    const interval=setInterval(()=>{
-      pending.textContent="正在等待 Pi 返回 · "+Math.floor((Date.now()-started)/1000)+" 秒";
-    },1000);
     const timer=setTimeout(()=>controller.abort("timeout"),180000);
     let result;
     try {
@@ -167,7 +163,7 @@
       }));
       feedback.textContent="已保留问题。请确认后再重试。";
     } finally {
-      clearInterval(interval); clearTimeout(timer); pending.remove();
+      clearTimeout(timer); pending.remove();
       if (running!==controller) return;
       const stillHere=user.contains(document.activeElement) || document.activeElement===stop;
       running=undefined; sync();

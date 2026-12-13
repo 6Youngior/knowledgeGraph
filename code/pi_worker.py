@@ -30,7 +30,8 @@ PREFIX = "mcp__fingraph__"
 TOOLS = ("overview", "search_entities", "search_industry_evidence", "read_industry_evidence",
          "search_disclosure_pages", "historical_business_context", "historical_market_context",
          "historical_filing_financials", "five_day_forecast", "stock_outlook", "quant_research",
-         "business_peers", "live_forecast", "live_backtest")
+         "business_peers", "live_forecast", "live_backtest", "industry_chain", "sector_connections",
+         "sector_rotation", "sector_timing", "market_events")
 TIMEOUT = 150
 
 
@@ -126,6 +127,9 @@ def _launch(directory, day, data_dir):
         "只使用本次实际开放的研究工具，不执行终端命令、不联网，不建议使用 /web。"
         "普通对话直接回答，不要附无关图表或财报。行情问题先查 historical_market_context，"
         "注明实际区间。用户问同一业务下的财报可比公司时优先用 business_peers；共同业务只是候选理由，不等于同一产品或供需关系。"
+        "供应商、客户和两跳产业链用 industry_chain；明确交易方向及财报出处，不能由两跳推断同一订单。"
+        "查板块共用成员用 sector_connections，排名用 sector_rotation，净额与后续收益的历史关联用 sector_timing；相关不是因果。"
+        "查技术、财报或政策事件用 market_events；摘要不是原文，未结束的行情窗口不能推作实际表现。"
         "查询不到结果就说明缺口，不编造数值。只按真实工具结果用 Markdown 引用原文。"
         "用户要求画走势图时，在相关分析后另起一行写 [[图表:historical_market_context]]；"
         "用户问未来五日或要求按新参数计算时先用 live_forecast。要结合指定业务同行，先用 business_peers 核实双方披露，再把选定代码传给 live_forecast；不要把上下游当同行。"

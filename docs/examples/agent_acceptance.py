@@ -130,6 +130,43 @@ async def peer_comparison(call):
              "close_only_5d_pct": r["price_only_5d_pct"], "calculation_id": cid} for r, cid in forecasts]
 
 
+async def portfolio(call, k, **pool):
+    data = await call("live_backtest", lookback=60, top_k=k, cost_bps=10, **pool)
+    check(data["status"] == "ok" and data["price_as_of"] == LATEST and not data["windows_truncated"],
+          "回测缺少行情或明细。")
+    rules = data["rules"]
+    check(rules["lookback"] == 60 and rules["top_k"] == k and rules["exposure"] == 0.95
+          and rules["cost_bps"] == 10 and rules["min_cost_cny"] == 5
+          and rules["business"] == pool.get("business", "")
+          and set(rules["symbols"] or []) == set(pool.get("symbols", [])), "回测条件不符。")
+    dates, windows = data["dates"], data["windows"]
+    check(len(windows) == data["window_count"] == data["invested_windows"] == 12
+          and len(dates) == 13 and dates[-1] == LATEST, "当前快照应有十二期完整交易。")
+    for i, row in enumerate(windows):
+        check(dates[i] == row["signal"] < row["entry"] < row["exit"] == dates[i + 1]
+              and row["eligible"] > k, "窗口重叠、同日成交或交易池不足。")
+        for mode in ("with_graph", "price_only"):
+            picks = set(row[mode])
+            check(len(picks) == len(row[mode]) == k and
+                  (not rules["symbols"] or picks.issubset(rules["symbols"])), "入选标的异常。")
+    summary = {"candidates": pool, "top_k": k, "calculation_id": data["calculation_id"]}
+    for mode in ("with_graph", "price_only", "equal_weight"):
+        row = data["results"][mode]
+        orders = 2 * (sum(w["eligible"] for w in windows) if mode == "equal_weight" else k * len(windows))
+        nav = row["nav"]
+        check(row["orders"] == orders and row["cost_cny"] >= orders * rules["min_cost_cny"],
+              "成交笔数或费用不符。")
+        check(len(nav) == len(dates) and nav[0] == 1 and min(nav) > 0
+              and abs((nav[-1] - 1) * 100 - row["net_return_pct"]) < 1e-6
+              and abs((nav[-1] - 1) * rules["initial_cash_cny"] - row["net_change_cny"]) < 0.01,
+              "净值、净收益率和盈亏不一致。")
+        # Daily marks may have a deeper drawdown than the visible period endpoints.
+        endpoint_dd = min((v / max(nav[:i + 1]) - 1) * 100 for i, v in enumerate(nav))
+        check(-100 <= row["max_drawdown_pct"] <= endpoint_dd + 1e-6, "逐日回撤与期末净值冲突。")
+        summary[mode] = {key: row[key] for key in ("net_return_pct", "max_drawdown_pct", "cost_cny")}
+    return summary
+
+
 async def run(require_pdf):
     report = {"scope": "stdio MCP only; no Pi or LLM", "supply_chain": [], "disclosures": [],
               "full_text_requested": require_pdf}
@@ -138,6 +175,10 @@ async def run(require_pdf):
             report["supply_chain"].append(await supply(call, day == LATEST))
             if day == LATEST:
                 report["forecasts"] = await peer_comparison(call)
+                report["backtests"] = [
+                    await portfolio(call, 1, symbols=["688256.SH", "688041.SH"]),
+                    await portfolio(call, 2, business="transceiver"),
+                ]
     for day in ("2026-11-19", "2026-11-18"):
         async with snapshot(day) as call:
             report["disclosures"].append(await disclosure(call, day == "2026-11-19", require_pdf))

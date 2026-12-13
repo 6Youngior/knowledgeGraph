@@ -129,10 +129,14 @@ service = _ServiceProxy()
 financial = FinancialResearch(DATA_DIR / "finance", service.as_of)
 
 mcp = FastMCP("FinGraph")
+# Set by the web launcher, never by the model. Standalone clients retain
+# their full analysis payloads; Pi receives smaller pages of the same data.
+WEB_RPC = os.getenv("FINGRAPH_WEB_RPC") == "1"
+GRAPH_READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False,
+                             idempotentHint=True, openWorldHint=False)
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
-                                      idempotentHint=True, openWorldHint=False))
+@mcp.tool(annotations=GRAPH_READ)
 def business_peers(
     symbol: Annotated[str, Field(min_length=1, max_length=80)], as_of: str = "latest",
     business: Annotated[str, Field(max_length=80)] = "",
@@ -146,11 +150,19 @@ def business_peers(
     return agent_graph.peer_evidence(DATA_DIR, service.as_of, symbol, as_of, business, limit, offset)
 
 
-@mcp.tool()
+@mcp.tool(annotations=GRAPH_READ)
 def industry_chain(symbol: str, as_of: str = "latest", depth: int = 2, since: str = "",
-                   path_offset: int = 0, path_limit: int = 100, include_low_confidence: bool = True) -> dict:
-    """按证券代码、公司名或 org:机构全名查供应商、客户及其他点名关系与原页。since 为披露起始日 YYYY-MM-DD，仅供需参与两跳。自动提取标记 confidence=low，两跳取较低等级。include_low_confidence=false 排除低置信度。路径默认返回 100 条，按 next_path_offset 续查。港股同发行人映射见 matched_hk_listing。"""
-    return company_paths(Rotation(DATA_DIR,service.as_of,as_of),symbol,depth,since,path_offset,path_limit,include_low_confidence)
+                   path_offset: int = 0, path_limit: int = 100, include_low_confidence: bool = True,
+                   direct_offset: int = 0) -> dict:
+    """按代码、简称或 org:机构全名查供应商、客户和两跳原页。since 为披露起始日 YYYY-MM-DD；
+    仅 SUPPLIES 属供需。include_low_confidence=false 排除自动提取。网页直连最多 8 条、两跳 2 条；
+    按 next_direct_offset、next_path_offset 分别续查。港股映射见 matched_hk_listing。
+    """
+    view = Rotation(DATA_DIR, service.as_of, as_of)
+    if WEB_RPC or direct_offset:
+        return agent_graph.chain_page(view, symbol, depth, since, path_offset, path_limit,
+                                      include_low_confidence, direct_offset)
+    return company_paths(view, symbol, depth, since, path_offset, path_limit, include_low_confidence)
 
 
 @mcp.tool()
@@ -160,11 +172,14 @@ def capital_rotation(metric: str = "margin", category: str = "", window: int = 5
     return rotation_report(DATA_DIR,service.as_of,metric,category,window,limit)
 
 
-@mcp.tool()
+@mcp.tool(annotations=GRAPH_READ)
 def sector_timing(category: str, as_of: str = "latest", limit: int = 10, pool: str = "original") -> dict:
-    """对照资金净额与当日、次日、后五日的相关和分组表现。pool 选 original 原38股或 expanded 扩展99股共同20日。返回最近1至60个观测及同期领跑板块。"""
+    """对照资金净额与当日、次日、后五日的相关和分组表现。pool 选 original 原38股或 expanded 扩展99股共同20日。返回最近1至60个观测及同期领跑板块（网页最多10期）。"""
     if not 1 <= limit <= 60:
         raise ValueError("limit 限 1 到 60")
+    if WEB_RPC:
+        category = agent_graph.category_id(expanded_graph(DATA_DIR), category)
+        limit = min(limit, 10)
     result=rotation_study(Rotation(DATA_DIR,service.as_of,as_of),pool)
     sector=next((s for s in result['sectors'] if category in (s['id'],s['label'])),None)
     if not sector:
@@ -173,22 +188,33 @@ def sector_timing(category: str, as_of: str = "latest", limit: int = 10, pool: s
                 recent=sector['rows'][-limit:],leaders=result['leaders'][-limit:])
 
 
-@mcp.tool()
-def market_events(symbol: str = "", kind: str = "", as_of: str = "latest", limit: int = 8) -> dict:
-    """按完整证券代码、类型（政策、财报、技术）筛选事件。仅披露可见的关联与已走完的观察窗。"""
+@mcp.tool(annotations=GRAPH_READ)
+def market_events(symbol: str = "", kind: str = "", as_of: str = "latest", limit: int = 8,
+                  offset: int = 0) -> dict:
+    """按完整证券代码、类型（政策、财报、技术）筛选事件。仅披露可见的关联与已走完的观察窗。
+    网页也支持证券简称和已知别名，可按 next_offset 续查；政策关联并不等于确定受益。
+    """
     if kind not in ("", "政策", "财报", "技术") or not 1 <= limit <= 30:
         raise ValueError("事件类型或条数不合法")
     view=Rotation(DATA_DIR,service.as_of,as_of)
+    if WEB_RPC or offset:
+        return agent_graph.event_page(view, symbol, kind, limit, offset)
     rows=[e for e in events(view,expanded_graph(DATA_DIR)) if (not kind or e["kind"]==kind)
           and (not symbol or any(p["symbol"]==symbol.strip().upper() for p in e["companies"]))]
     return dict(as_of=view.days[-1],events=rows[:limit],total=len(rows),
                 basis="政策关联是按披露日主题筛选。观察从公开后首个交易日收盘至五个交易日后，缺行情留空，不代表事件导致收益。")
 
 
-@mcp.tool()
-def sector_connections(category: str, as_of: str = "latest", window: int = 5) -> dict:
-    """查财报板块重合公司、两边原页，以及覆盖样本1/5/10/20日主力净额、逐日逐股贡献。非资金转移。"""
-    return sector_network(Rotation(DATA_DIR, service.as_of, as_of), category, window)
+@mcp.tool(annotations=GRAPH_READ)
+def sector_connections(category: str, as_of: str = "latest", window: int = 5,
+                       overlap_offset: int = 0) -> dict:
+    """按业务名或类别 ID 查共同成分、双方财报原页和 1/5/10/20 日主力净额。非资金转移。
+    网页按 next_overlap_offset 续查；flow 为空表示没有对应窗口的主力净额。
+    """
+    view = Rotation(DATA_DIR, service.as_of, as_of)
+    if WEB_RPC or overlap_offset:
+        return agent_graph.sector_page(view, category, window, overlap_offset)
+    return sector_network(view, category, window)
 
 
 @mcp.tool()
@@ -216,10 +242,18 @@ def sector_fund_flow(as_of: str = "latest", window: int = 5) -> dict:
     return Rotation(DATA_DIR, service.as_of, as_of).flows(window)
 
 
-@mcp.tool()
+@mcp.tool(annotations=GRAPH_READ)
 def sector_rotation(as_of: str = "latest", category: str = "") -> dict:
     """仅按原38股池财报业务分组查A股20日涨幅、上涨家数和五日前排名。category 留空附榜首财报，或传类别ID、中文名。"""
-    return Rotation(DATA_DIR, service.as_of, as_of).sectors(category)
+    view = Rotation(DATA_DIR, service.as_of, as_of)
+    if WEB_RPC and category:
+        category = agent_graph.category_id(view.graph, category)
+    result = view.sectors(category)
+    if WEB_RPC:
+        result.pop("snapshot", None)
+        result.pop("excluded", None)
+        result["as_of"] = result["price_as_of"]
+    return result
 
 
 @mcp.tool()

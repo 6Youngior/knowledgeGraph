@@ -52,6 +52,7 @@ def check(browser, base, width, height, out=None):
         if url.netloc != urlsplit(base).netloc:
             external.append(req.url)
             return route.abort()
+        assert urlsplit(page.url).path!="/chat" or not url.path.endswith("/inspect"), "Agent page attempted an offline lookup"
         if live and url.path == "/api/research/chat/status":
             return route.fulfill(json={"available": True})
         if url.path == "/api/research/chat" and req.method == "POST":
@@ -60,10 +61,21 @@ def check(browser, base, width, height, out=None):
             model.append(body)
             if fail:
                 return route.fulfill(status=429, json={"detail": "模拟模型限流。"})
+            if len(model)==2:
+                chart=next(i for i,a in enumerate(fixture["artifacts"]) if a["type"]=="line")
+                return route.fulfill(json={**fixture,"answer":"按日比较。注意预测误差。", "answer_blocks":[
+                    {"type":"markdown","text":"按日比较。"},
+                    {"type":"artifact","artifact_index":chart},
+                    {"type":"markdown","text":"注意**预测误差**。"},
+                    {"type":"source","evidence_index":0},
+                ]})
             return route.fulfill(json={**fixture, "as_of": body["as_of"], "answer": MARKDOWN})
         return route.continue_()
 
     def fits():
+        if loc("#chat-form").is_visible() and not loc("#tool-folio").is_visible():
+            box = loc("#chat-form").bounding_box()
+            assert box["y"] >= 0 and box["y"]+box["height"] <= height+1, box
         assert page.evaluate("""() => [...document.querySelectorAll(
             'html, .desk-thread, .workspace-compose, .research-turn, .tool-folio, .folio-scroll'
         )].filter(n => n.clientWidth && n.scrollWidth > n.clientWidth+2)
@@ -81,81 +93,26 @@ def check(browser, base, width, height, out=None):
     page.goto(base + "/")
     expect(loc(".workbench-link")).to_have_attribute("href", "/chat")
     loc(".workbench-link").click()
-    assert urlsplit(page.url).path == "/chat"
-    expect(loc("#chat-status")).to_have_text("离线查证")
-    expect(loc("#chat-empty h1")).to_have_text("今天，研究什么？")
+    page.wait_for_url(base + "/chat")
+    expect(loc("#setup-actions")).to_be_visible()
+    expect(loc("#setup-actions a")).to_have_attribute("href", "/#agent")
     expect(loc("#chat-question")).to_be_hidden()
-    fits()
-    if out:
-        page.screenshot(path=str(out / f"start-{width}.png"))
-
-    # Real offline archive returns the chart and exact source pages.
-    with page.expect_response(lambda r: r.url.endswith("/api/research/chat/inspect")) as offline:
-        loc("[data-chat-question]").first.click()
-    fixture = offline.value.json()
-    assert offline.value.ok and fixture["as_of"] == DAY
-    expect(loc("#chat-as-of")).to_have_value(DAY)
-    expect(loc(".research-turn.assistant")).to_contain_text("第五日累计预测")
-    locator = loc(".open-results").last
-    expect(locator).to_be_visible()
-    locator.click()
-    expect(loc("#tool-folio .artifact")).not_to_have_count(0)
-    assert loc("#tool-folio a[href*='#page=']").count() > 0
-    fits()
-    if out:
-        page.screenshot(path=str(out / f"evidence-{width}.png"))
-    close_folio()
-    expect(locator).to_be_focused()
-    loc("#chat-clear").click()
+    expect(loc("[data-chat-question]").first).to_be_hidden()
     expect(loc("#chat-transcript > article")).to_have_count(0)
-    expect(loc("#chat-empty")).to_be_visible()
-
-    # An explicit comparison action should open the chart even on a narrow screen.
-    with page.expect_response("**/api/research/chat/inspect") as ranking:
-        loc("[data-chat-question]").nth(3).click()
-    pair = ranking.value.json()["data"]["rows"][:2]
-    expect(loc(".forecast-readout tbody tr")).to_have_count(len(ranking.value.json()["data"]["rows"]))
+    assert not model
     fits()
-    if out:
-        page.screenshot(path=str(out / f"ranking-{width}.png"))
-    if mobile:
-        loc(".open-results").last.click()
-    ranking_table = loc(".forecast-ranking")
-    expect(ranking_table).to_have_count(1)
-    assert ranking_table.evaluate("el => el.scrollWidth <= el.clientWidth+2")
-    if out:
-        page.screenshot(path=str(out / f"ranking-data-{width}.png"))
-    if mobile:
-        close_folio()
-    with page.expect_response("**/api/research/chat/inspect") as compared:
-        loc(".compare-leaders").click()
-    assert compared.value.request.post_data_json == {
-        "as_of": "2026-10-12", "tool": "compare_forecast",
-        "arguments": {"stocks": [r["symbol"] for r in pair], "include_path": True},
-    }
-    expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
-    expect(loc("#tool-folio .folio-scroll")).to_be_focused()
-    expect(loc(".paired-legend button")).to_have_count(4)
-    delta = loc(".forecast-delta")
-    expect(delta).to_have_count(1)
-    assert delta.evaluate("el => el.scrollWidth <= el.clientWidth+2")
-    loc(".paired-legend button").first.click()
-    expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(3)
-    loc(".paired-legend button").first.click()
-    expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
-    loc(".folio-scroll").evaluate("el => el.scrollTop = 0")
-    fits()
-    expect(loc(".archive-response").last).to_contain_text("个百分点")
-    if width == 1440:
-        assert loc("#chat-viewport").evaluate("el => el.scrollTop === 0")
-    if out:
-        page.screenshot(path=str(out / f"comparison-{width}.png"))
-    close_folio()
-    expect(loc(".open-results").last).to_be_focused()
+    # Prepare typed tool data outside the browser; /chat itself must never
+    # issue a local lookup. Use incidental charts and citations to test isolation.
+    archive=page.request.post(base+"/api/research/chat/inspect", data={
+        "as_of": DAY, "tool": "compare_forecast",
+        "arguments": {"stocks":["300499.SZ","603019.SH"],"include_path":True},
+    })
+    assert archive.ok
+    fixture=archive.json()
 
     # Same route, controlled response, real interaction and date-bounded context.
     live=True
-    page.reload()
+    loc("#check-again").click()
     expect(loc("#chat-status")).to_have_text("模型对话")
     if out:
         page.screenshot(path=str(out / f"compose-{width}.png"))
@@ -166,6 +123,18 @@ def check(browser, base, width, height, out=None):
     loc("#chat-question").fill("比较两家公司")
     loc("#chat-question").press("Enter")
     answer = loc(".markdown-answer")
+    expect(answer).to_be_visible()
+    expect(loc("#tool-folio")).to_be_hidden()
+    expect(loc(".research-turn .artifact, .research-turn .source-book")).to_have_count(0)
+    expect(loc(".research-tools")).to_contain_text("compare_forecast")
+    loc(".open-results").click()
+    expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
+    assert loc("#tool-folio a[href*='#page=']").count() > 0
+    loc(".paired-legend button").first.click()
+    expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(3)
+    fits()
+    close_folio()
+    expect(loc(".open-results")).to_be_focused()
     expect(answer.locator("h2")).to_have_text("核查结论")
     expect(answer.locator("ul ul li")).to_have_text("子项")
     expect(answer.locator("table tbody tr")).to_contain_text("已公开")
@@ -184,11 +153,24 @@ def check(browser, base, width, height, out=None):
         answer.locator("h2").scroll_into_view_if_needed()
         page.screenshot(path=str(out / f"reply-{width}.png"))
 
-    loc("#chat-question").fill("进一步比较")
+    loc("#chat-question").fill("画出两家公司逐日预测曲线")
     loc("#chat-send").click()
-    expect(loc(".markdown-answer")).to_have_count(2)
+    expect(loc(".agent-answer .ink-chart svg path[stroke]")).to_have_count(4)
+    expect(loc(".agent-answer .artifact")).to_have_count(1)
+    expect(loc(".agent-answer .answer-source")).to_have_attribute("href",re.compile("#page="))
+    expect(loc(".agent-answer .source-book")).to_have_count(0)
+    expect(loc(".agent-answer .artifact + .markdown-answer strong")).to_have_text("预测误差")
+    expect(loc("#tool-folio")).to_be_hidden()
     assert model[-1]["as_of"] == DAY and [m["role"] for m in model[-1]["messages"]] == [
         "user", "assistant", "user"]
+    assert model[-1]["research_context"] == fixture["research_context"]
+    loc("#chat-history").click()
+    expect(loc("#turn-list li")).to_have_count(2)
+    loc("#turn-list li button").first.click()
+    expect(loc("#to-latest")).to_be_visible()
+    loc("#to-latest").click()
+    expect(loc("#chat-question")).to_be_focused()
+    fits()
     loc("#chat-as-of").fill("2026-10-12")
     expect(loc("#chat-transcript > article")).to_have_count(0)
     expect(loc("#tool-folio")).to_be_hidden()
@@ -201,7 +183,7 @@ def check(browser, base, width, height, out=None):
     assert model[-1] == {"as_of":"2026-10-12","messages":[{"role":"user","content":"只看该日"}]}
     assert not external and not errors, (external,errors)
     page.close()
-    print(f"{width}×{height}: navigation, offline chart/source, Markdown, cutoff, error recovery passed")
+    print(f"{width}×{height}: setup, model-only chat, optional chart/source, Markdown, cutoff, error recovery passed")
 
 
 def main():

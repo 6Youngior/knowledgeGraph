@@ -53,6 +53,56 @@ class WebResearchTests(unittest.TestCase):
         self.client = self.enterContext(TestClient(app, base_url=LOCAL, client=("127.0.0.1", 5000)))
         self.body = {"as_of": "2026-10-19", "messages": [{"role": "user", "content": "高澜股份和中科曙光谁强？"}]}
 
+    def test_prediction_keeps_unselected_tool_output_out_of_answer(self):
+        self.body["as_of"] = "2026-10-12"
+        self.body["messages"][0]["content"] = "寒武纪接下来五个交易日方向如何？"
+        self.responses = [
+            call("compare_forecast", stocks=["寒武纪"], include_path=False),
+            {"role": "assistant", "content": "归档预测偏涨，不能视为上涨概率。\n\n[[出处:1]]"},
+        ]
+        r = self.client.post(CHAT, json=self.body)
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertTrue(data["evidence"])  # fact archive is still inspectable, not cited
+        self.assertEqual(data["answer_blocks"], [{"type": "markdown", "text": data["answer"]}])
+        self.assertNotIn("出处", data["answer"])
+        visible = json.loads(self.requests[-1]["messages"][-1]["content"])["presentation"]
+        self.assertTrue(all(x["type"] != "source" for x in visible))
+
+    def test_agent_can_select_real_chart_in_exact_position(self):
+        self.body["as_of"] = "2026-10-12"
+        self.body["messages"][0]["content"] = "帮我画寒武纪的五天累计预测，说明和量价预测的区别。"
+        self.responses = [
+            call("compare_forecast", stocks=["寒武纪"], include_path=True),
+            {"role": "assistant", "content": "两种预测都是累计收益。\n\n[[图表:1]]\n\n再看第五日。\n[[图表:1]]\n[[图表:999]]"},
+        ]
+        r = self.client.post(CHAT, json=self.body)
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["artifacts"][0]["type"], "line")
+        self.assertEqual(data["answer"], "两种预测都是累计收益。\n\n再看第五日。")
+        self.assertEqual(data["answer_blocks"], [
+            {"type": "markdown", "text": "两种预测都是累计收益。"},
+            {"type": "artifact", "artifact_index": 0},
+            {"type": "markdown", "text": "再看第五日。"},
+        ])
+        markers = json.loads(self.requests[-1]["messages"][-1]["content"])["presentation"]
+        self.assertEqual(markers[0]["marker"], "[[图表:1]]")
+
+    def test_agent_can_place_verified_business_source(self):
+        self.body["as_of"] = "2026-10-12"
+        self.body["messages"][0]["content"] = "寒武纪有什么业务，请给财报出处。"
+        self.responses = [
+            call("business_graph", stocks=["寒武纪"]),
+            {"role": "assistant", "content": "可查到人工智能芯片业务。\n\n[[出处:1]]\n[[出处:999]]"},
+        ]
+        r = self.client.post(CHAT, json=self.body)
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["answer_blocks"][-1], {"type": "source", "evidence_index": 0})
+        self.assertLessEqual(data["evidence"][0]["available_at"], self.body["as_of"])
+        self.assertTrue(data["evidence"][0]["url"].startswith("https://"))
+
     def test_industry_agent_model_can_verify_citation_without_mixing_forecasts(self):
         self.body["as_of"] = "2025-02-05"
         self.body["messages"][0]["content"] = "DeepSeek-R1 是谁发布的，百度是什么角色？"
@@ -181,7 +231,7 @@ class WebResearchTests(unittest.TestCase):
         self.assertEqual(self.requests[2]["messages"][1:], body["messages"])
         self.assertIn("FinGraghAgent", self.requests[2]["messages"][0]["content"])
         self.assertTrue(all(symbol in self.requests[2]["messages"][0]["content"] for symbol in pair))
-        self.assertEqual(partial, {k: v for k, v in result.items() if k != "answer"})
+        self.assertEqual(partial, {k: v for k, v in result.items() if k not in {"answer", "answer_blocks"}})
         self.assertEqual(result["as_of"], day)
         self.assertEqual(result["tools"], [{"name": "compare_forecast", "ok": True}])
         self.assertCountEqual(result["evidence"], graph["evidence"])
@@ -516,7 +566,7 @@ class WebResearchTests(unittest.TestCase):
         self.assertNotIn("test-secret", response.text)
         result = response.json()
         self.assertIn("全局限流", result["detail"])
-        self.assertIn("直接查证", result["detail"])
+        self.assertIn("案例工作台", result["detail"])
         self.assertNotIn("账户", result["detail"])
         self.assertTrue(result["partial"]["evidence"])
         self.assertNotIn("answer", result["partial"])

@@ -38,13 +38,9 @@ def check(browser, base, width, height, out):
 
     page.route("**/*", intercept)
     page.goto(base + "/chat")
-    expect(at("#chat-status")).to_have_text("离线查证")
-    at("[data-chat-question]").nth(3).click()
-    at(".compare-leaders").click()
-    expect(at("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
-    assert at("#tool-folio a[href*='#page=']").count() > 0
-    at(".back-to-case").click()
-    expect(at("#tool-folio")).to_be_hidden()
+    expect(at("#setup-actions")).to_be_visible()
+    expect(at("#chat-form")).to_be_hidden()
+    expect(at("#setup-actions a")).to_have_attribute("href", "/#agent")
     at('.workspace-header a[href="/watchlist"]').click()
     if rehearse:
         expect(at("#notice")).to_contain_text("读取失败")

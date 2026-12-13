@@ -86,19 +86,11 @@ def home(page, base, out, mobile):
     capture(page, out / ("profit-demo" + suffix), "#profit-case")
 
 
-def chat(page, base, out, mobile):
-    page.goto(base + "/chat", wait_until="networkidle")
-    expect(page.locator("#chat-send")).to_be_visible()
-    expect(page.locator("#chat-empty")).to_be_visible()
-    capture(page, out / ("chat-mobile.png" if mobile else "chat-desktop.png"))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8000")
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "docs/assets")
     parser.add_argument("--executable")
-    parser.add_argument("--chat-only", action="store_true", help="Capture the standalone /chat page instead")
     args = parser.parse_args()
     if urlsplit(args.base).hostname not in ("127.0.0.1", "localhost", "::1"):
         parser.error("Use a local offline server.")
@@ -112,8 +104,7 @@ def main():
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base + "/") else r.abort())
-            capture_route = chat if args.chat_only else home
-            capture_route(page, base, args.out, width == 390)
+            home(page, base, args.out, width == 390)
             assert not errors, errors
             page.close()
         browser.close()

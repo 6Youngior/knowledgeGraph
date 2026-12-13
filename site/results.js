@@ -290,6 +290,45 @@
     if (items.length!==artifacts.length) warnings.push("个别图表缺少有效记录或研究日不符，未展示。");
     return {artifacts,entries,warnings,day};
   }
+  function figureFor(a,entries,focus,observers) {
+      const figure=el("figure","artifact");
+      const caption=el("figcaption");
+      caption.append(el("span","",artifactLabels[a.type]),el("b","",a.title));
+      const visual=a.type==="table" ? table(a) : a.type==="graph" ? graph(a,entries,focus) : chart(a,observers);
+      figure.append(caption,visual);
+      return figure;
+  }
+  function inlineAnswer(data,view,inlineCharts) {
+    const blocks=data.answer_blocks;
+    // Indices refer to the original tool payload, not the filtered list.
+    // Never substitute another figure if a stale or malformed one was rejected.
+    if (!Array.isArray(blocks) || !blocks.length || blocks.length>60 ||
+        !blocks.some(b=>b?.type==="markdown" && typeof b.text==="string" && b.text.trim()) ||
+        !blocks.every(b=>b?.type==="markdown" ? typeof b.text==="string" :
+          b?.type==="source" ? Number.isInteger(b.evidence_index) && b.evidence_index>=0 && b.evidence_index<120 &&
+            sources([data.evidence?.[b.evidence_index]],view.day).length===1 :
+          b?.type==="artifact" && Number.isInteger(b.artifact_index) &&
+          view.artifacts.includes(data.artifacts?.[b.artifact_index]))) return prose(data.answer);
+    const answer=el("div","agent-answer");
+    for (const block of blocks) {
+      if (block.type==="markdown") {
+        if (block.text.trim()) answer.append(prose(block.text));
+        continue;
+      }
+      if (block.type==="source") {
+        const [ref]=sources([data.evidence[block.evidence_index]],view.day);
+        const link=el("a","answer-source",ref.title+" · "+(ref.page ? "第 "+ref.page+" 页" : "原文")+" ↗");
+        link.href=ref.url; link.target="_blank"; link.rel="noopener noreferrer";
+        answer.append(link);
+        continue;
+      }
+      const a=data.artifacts[block.artifact_index];
+      const figure=figureFor(a,[],{},inlineCharts);
+      if (string(a.source)) figure.append(el("p","origin-note",string(a.source,500)));
+      answer.append(figure);
+    }
+    return answer;
+  }
   function open(view,request,partial=false,trigger) {
     clear();
     returnFocus=trigger;
@@ -310,11 +349,7 @@
     const references=sourceList(entries,focus);
     const shownNotes=new Set();
     for (const a of artifacts) {
-      const figure=el("figure","artifact");
-      const caption=el("figcaption");
-      caption.append(el("span","",artifactLabels[a.type]),el("b","",a.title));
-      const visual=a.type==="table" ? table(a) : a.type==="graph" ? graph(a,entries,focus) : chart(a,observers);
-      figure.append(caption,visual);
+      const figure=figureFor(a,entries,focus,observers);
       if (string(a.source) && !(workspace && shownNotes.has(a.source))) {
         figure.append(el("p","origin-note",string(a.source,500)));
         shownNotes.add(a.source);
@@ -328,5 +363,5 @@
     area.hidden=false;
     arrangeFolio(true);
   }
-  window.FinResults = Object.freeze({ prose, snapshot, open, clear, button });
+  window.FinResults = Object.freeze({ prose, snapshot, open, clear, button, inlineAnswer });
 })();

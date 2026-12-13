@@ -4,7 +4,7 @@
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
-[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
+[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [看输出样例](docs/output-examples.md) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
 
 ## 在 Windows 打开网页
 

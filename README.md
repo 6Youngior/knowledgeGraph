@@ -4,7 +4,9 @@
 
 ![FinGraghAgent 网页封面：从财报证据到五日预测](docs/assets/cover.png)
 
-[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [看输出样例](docs/output-examples.md) · [独立 MCP](docs/industry-mcp.md) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [桌面实拍](docs/assets/showcase-full.webp) · [手机实拍](docs/assets/showcase-mobile.webp)
+[Windows 快速启动](#在-windows-打开网页) · [三分钟上手](#三分钟上手) · [看输出样例](docs/output-examples.md) · [独立 MCP](docs/industry-mcp.md) · [工作原理](#工作原理) · [实验结果](#实验结果) · [项目模块](#项目模块) · [界面实拍](#界面实拍)
+
+不安装也可以直接看首页全貌：[桌面整页](docs/assets/showcase-full.webp?raw=1) · [手机整页](docs/assets/showcase-mobile.webp?raw=1)。
 
 ## 在 Windows 打开网页
 
@@ -36,7 +38,10 @@
 
 ## 三分钟上手
 
-![FinGraghAgent 工作台：在同一页对照五日曲线和同行证据](docs/assets/workspace-paper.png)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/workspace-mobile.png">
+  <img src="docs/assets/workspace-paper.png" alt="案例工作台：寒武纪与海光信息的五日预测、业务引文与财报页码">
+</picture>
 
 1. **先看预测。** 到工作台点「直接查证」或「离线查证」，选「AI 加速芯片，五日预测谁排前三？」。打开前两家公司曲线，对照「量价＋图谱」与「仅量价」，再点「揭晓实际走势」。
 2. **再看依据。** 点开同行证据，核对是谁、做什么、何时披露，以及财报第几页。把研究日移到披露之前，可以看到后来披露的证据不再出现。财报外链需要联网。
@@ -70,7 +75,10 @@ Remove-Item Env:FINGRAPH_OFFLINE -ErrorAction SilentlyContinue
 
 Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 LightGBM** 的量化流程，不是语言模型现场猜的。工业和市场图谱可以提供更广的参照，**五日排序使用独立的 38 只 A 股研究池**；港股、未上市主体和池外公司不参与该排序。[查看样本覆盖](docs/final/INDUSTRY_COVERAGE.md)
 
-![产业图谱实拍：按公司、产品和披露时点查原始证据](docs/assets/ai-atlas.webp)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/ai-atlas-mobile.webp">
+  <img src="docs/assets/ai-atlas.webp" alt="产业图谱：DeepSeek-R1 发布与百度千帆上架是两条不同的记录">
+</picture>
 
 ## 实验结果
 
@@ -79,12 +87,18 @@ Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 Li
 | **比文本检索少翻多少页？** | 双方都答对的 7 道同业题，图谱流程核查 **65 页**，BM25 流程 **118 页**。 | 首轮全部 9 题分别答对 **7/9 和 8/9**。页数是整条流程的结果，不等于图谱单独贡献或 API 省费。 |
 | **历史上有没有算得准、扣费后赚钱的案例？** | 浪潮信息 2026-04-07：图谱组预测五日 **+2.27%**，实际 **+14.34%**；按归档价格模拟一笔，扣费后 **+517.94 元（+8.26%）**。 | 这是事后选例，两种模型都看对方向、都低估幅度。不能推断未来收益，也不能归因于图谱；同股另有亏损反例。 |
 
-![浪潮信息历史回放实拍：核对五日预测、实际走势与扣费账单](docs/assets/profit-demo.webp)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/profit-demo-mobile.webp">
+  <img src="docs/assets/profit-demo.webp" alt="历史账单：浪潮信息的盈利与亏损案例，以及全部八笔模拟交易">
+</picture>
 
 <details>
 <summary>展开 RAG 对照截图与实验原始记录</summary>
 
-![光模块同业题实拍：比较图谱与 BM25 的财报核查页数](docs/assets/f02-proof.webp)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/f02-proof-mobile.webp">
+  <img src="docs/assets/f02-proof.webp" alt="光模块同业题：三家入选公司的九页依据与另外两家未入选的原因">
+</picture>
 
 - **光模块案例：** 图谱流程核验 9 页，旧 BM25 记录 34 页。固定三家同行和业务引文再对照，预建表核验 9 页，临时读表核验 12 页。[逐页复核](data/final_benchmark/F02_REPLAY.md) · [9 题明细](data/final_benchmark/PEER_FINANCIAL.md)
 - **生成式 RAG：** 另一组 12 题，冻结的 BM25+LLM 答卷 10/12；图谱首轮 8/12；对旧答卷补图谱线索并重算后 11/12。不是独立重跑模型。[复核记录](data/final_benchmark/RAG_PAIR.md)
@@ -116,11 +130,16 @@ Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 Li
 
 [五分钟演示与离线备选路线](docs/final/WEB_DEMO.md) · [技术报告、Poster 与复现材料](docs/final/) · [来源与授权](ATTRIBUTIONS.md)
 
-<details>
-<summary>看手机上的完整页面和交易复盘</summary>
+## 界面实拍
 
-![FinGraghAgent 手机上的交易复盘](docs/assets/profit-demo-mobile.webp)
+首页长图从导航栏一直到页脚，保留初次打开时的折叠状态。想看财报引文或逐笔账单，可以直接打开对应的展开图。
 
-[查看手机整页实拍](docs/assets/showcase-mobile.webp)
+| 页面或内容 | 桌面 · 1440 px | 手机 · 390 px |
+| --- | --- | --- |
+| 项目首页 | [整页](docs/assets/showcase-full.webp?raw=1) | [整页](docs/assets/showcase-mobile.webp?raw=1) |
+| 案例工作台 | [查看原图](docs/assets/workspace-paper.png?raw=1) | [查看原图](docs/assets/workspace-mobile.png?raw=1) |
+| 产业图谱 · 产品发布与上架 | [查看原图](docs/assets/ai-atlas.webp?raw=1) | [查看原图](docs/assets/ai-atlas-mobile.webp?raw=1) |
+| 交易复盘 · 全部八笔账单 | [查看原图](docs/assets/profit-demo.webp?raw=1) | [查看原图](docs/assets/profit-demo-mobile.webp?raw=1) |
+| 光模块同业题 · 财报页码 | [查看原图](docs/assets/f02-proof.webp?raw=1) | [查看原图](docs/assets/f02-proof-mobile.webp?raw=1) |
 
-</details>
+[用本地网页重新截取这些界面](code/capture_readme.py)

@@ -175,12 +175,11 @@ summary { cursor:pointer }
 @media (max-width:1010px) { .industry { font-size:13px } }
 @media (max-width:960px) {
  .desk-title { display:block; margin-bottom:0 }
- .industry { margin-top:6px; overflow-x:auto; scrollbar-width:none; gap:20px }
+ .industry { margin-top:6px; flex-wrap:wrap; gap:0 16px }
  .industry button { padding:10px 0; font-size:14px }
 }
 @media (max-width:640px) { .archive-brief h3 span { display:inline } }
 
-/* Keep the active cue visible when the case list is horizontally scrollable. */
 #backtest-title { scroll-margin-top:86px }
 #chart-data summary,.source-detail summary { min-height:24px }
 @media (max-width:960px) {
@@ -188,7 +187,6 @@ summary { cursor:pointer }
   .taskbar button,.industry button,.compare-tabs button,.quick-asks button,#chat-send,#jump-compose { min-height:44px }
   .taskbar,.taskbar input { align-content:center }
   .source-detail summary { min-height:35px; padding-block:5px }
-  .industry { scrollbar-width:thin }
   #chat-question { scroll-margin-block:76px 16px }
 }
 .desk-title h2 em { font-family:var(--serif); color:var(--red); font-weight:400; }

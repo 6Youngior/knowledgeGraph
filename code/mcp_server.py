@@ -33,6 +33,7 @@ from stock_research import StockResearch
 import agent_graph
 import disclosure_search
 import industry_evidence
+import live_quant as live_quant_module
 import optical_archive
 import public_search
 import research_prices
@@ -366,6 +367,12 @@ def historical_filing_financials(as_of: str, symbol: str, periods: int = 4) -> d
 def quant_research(view: str = "ranking", limit: int = 10) -> dict:
     """查询AI股票池的Qlib量价基线；view为ranking预测排序、backtest模拟结果、overview实验信息。"""
     return QuantResearch(DATA_DIR / "quant" / "baseline.json", service.as_of).analyze(view, limit)
+
+
+@mcp.tool()
+def live_forecast(as_of: str, symbols: list[str], peers: list[str] | None = None, business: str = "") -> dict:
+    """按研究日现场计算五日路径（不读取预测归档）。1–6 只目标；可选 1–12 只有当日双方财报依据的同业务同行。先用 business_peers 核实，不能用供应商替代同行。返回仅收盘价与收盘价加同行的对比、所用行情日期与依据；不承诺实际涨跌。"""
+    return live_quant_module.live_forecast(DATA_DIR, service.as_of, as_of, symbols, peers, business)
 
 
 @mcp.tool()

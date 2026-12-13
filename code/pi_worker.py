@@ -30,7 +30,7 @@ PREFIX = "mcp__fingraph__"
 TOOLS = ("overview", "search_entities", "search_industry_evidence", "read_industry_evidence",
          "search_disclosure_pages", "historical_business_context", "historical_market_context",
          "historical_filing_financials", "five_day_forecast", "stock_outlook", "quant_research",
-         "business_peers")
+         "business_peers", "live_forecast")
 TIMEOUT = 150
 
 
@@ -128,7 +128,9 @@ def _launch(directory, day, data_dir):
         "注明实际区间。用户问同一业务下的财报可比公司时优先用 business_peers；共同业务只是候选理由，不等于同一产品或供需关系。"
         "查询不到结果就说明缺口，不编造数值。只按真实工具结果用 Markdown 引用原文。"
         "用户要求画走势图时，在相关分析后另起一行写 [[图表:historical_market_context]]；"
-        "要求画五日预测图时，先调用 five_day_forecast，再另起一行写 [[图表:five_day_forecast]]。"
+        "用户问未来五日或要求按新参数计算时先用 live_forecast。要结合指定业务同行，先用 business_peers 核实双方披露，再把选定代码传给 live_forecast；不要把上下游当同行。"
+        "区分收盘价基线与加图谱同行的估算，说明实际行情日；不能把档案或历史结果当最新实盘预测。"
+        "按需计算的预测图用 [[图表:live_forecast]]；只有用户回看旧模型归档时用 five_day_forecast 或 [[图表:five_day_forecast]]。"
         "只可引用本轮已经成功返回相应数据的工具，不可虚构图表、代码、链接或数据。"
     )
     # Run the pinned CLI itself: no shell, no CLI arguments from user text, no

@@ -9,6 +9,11 @@ from cloud_capital import CN, DATA, SOURCES, baseline, check, publish, sync
 
 class CloudCapitalTests(TestCase):
     def setUp(self):
+        # Keep synthetic failure warnings and fabricated dates out of the real
+        # GitHub Actions summary and annotations.
+        for guard in (patch('cloud_capital.print'), patch.dict('os.environ',{'GITHUB_STEP_SUMMARY':''})):
+            guard.start()
+            self.addCleanup(guard.stop)
         self.tmp = TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.folder = Path(self.tmp.name)

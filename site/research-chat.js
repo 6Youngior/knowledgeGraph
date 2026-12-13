@@ -97,6 +97,11 @@
       b.disabled=!ready||working;
       const label=!offline && examples[i] ? examples[i].label : original[i];
       if (b.lastChild.textContent!==label) b.lastChild.textContent=label;
+      if (workspace) {
+        const date=!offline && examples[i] ? examples[i].date : b.dataset.chatDate;
+        b.dataset.presetDay=date;
+        b.title="切换到 "+date+" · "+(offline ? "直接查证" : "填入问题");
+      }
     });
     document.querySelectorAll("[data-case],#folio-case,#case-select").forEach(b=>b.disabled=working);
     id("jump-compose").textContent=offline?"查证 ↓":"提问 ↓";
@@ -234,7 +239,14 @@
   function moveTo(row) {
     requestAnimationFrame(()=>{
       if (!row.isConnected) return;
-      viewport.scrollTop+=row.getBoundingClientRect().top-viewport.getBoundingClientRect().top;
+      const space=viewport.scrollHeight-viewport.clientHeight;
+      const paired=workspace && row.classList.contains("assistant") &&
+        row.previousElementSibling?.classList.contains("user") &&
+        row.offsetHeight+row.previousElementSibling.offsetHeight+32<=viewport.clientHeight;
+      const first=paired ? row.previousElementSibling : row;
+      // Keep the beginning of the exchange in view when the entire thread almost fits.
+      viewport.scrollTop=workspace && space<10 ? 0 :
+        viewport.scrollTop+first.getBoundingClientRect().top-viewport.getBoundingClientRect().top;
       if (mobile()) viewport.scrollIntoView({block:"nearest"});
     });
   }
@@ -242,6 +254,15 @@
     const heading=row.querySelector("h3");
     heading.tabIndex=-1;
     heading.focus({preventScroll:true});
+  }
+  function displayLabel(req) {
+    if (!workspace || !req.inspect) return req.label;
+    // The date is already visible in the tool trail and folio header.
+    for (const sep of ["\n"," · "]) {
+      const suffix=sep+req.body.as_of;
+      if (req.label.endsWith(suffix)) return req.label.slice(0,-suffix.length);
+    }
+    return req.label;
   }
   function turn(role,title,content) {
     const node=el("article","research-turn "+role);
@@ -301,7 +322,7 @@
         pair[1].rank!==(pair[0].graph_5d_pct===pair[1].graph_5d_pct?1:2)) return;
     // Keep the displayed order, including ties. Do not change the user's tool settings or draft.
     const stocks=pair.map(r=>r.symbol);
-    return button("compare-leaders","本地对比前两家五日曲线",()=>run({
+    return button("compare-leaders",workspace?"对比前两家曲线":"本地对比前两家五日曲线",()=>run({
       inspect:true,sideLookup,focusChart:true,label:"本地五日预测对比 · "+names(stocks)+" · "+asOf,
       body:{as_of:asOf,tool:"compare_forecast",arguments:{stocks,include_path:true}}
     }));
@@ -311,12 +332,58 @@
     folio.querySelector(".folio-scroll")?.focus({preventScroll:true});
     folio.scrollIntoView({block:"nearest"});
   }
+  // These are typed offline tool records, never numbers inferred from model prose.
+  function archiveSummary(payload,view,req) {
+    const tool=req.body.tool;
+    const fallback=()=>el("p","research-answer",overview(payload,view,tool));
+    const ranked=tool==="screen_forecast";
+    const data=payload.data, rows=data?.rows;
+    if (!workspace || (!ranked && tool!=="compare_forecast") || payload.as_of!==view.day ||
+        data?.as_of!==view.day || !Array.isArray(rows) || !rows.length || rows.length>6 ||
+        !rows.every(r=>typeof r?.name==="string" && Number.isFinite(r.graph_5d_pct) &&
+          Number.isFinite(r.price_volume_5d_pct) && (!ranked || Number.isInteger(r.rank)))) return fallback();
+    // The explicit "compare leaders" action already has a ranking above it.
+    // Reference the returned spread instead of repeating all of the same numbers.
+    if (req.focusChart && rows.length===2 && view.artifacts.some(a=>a.type==="line")) {
+      const table=view.artifacts.find(a=>a.type==="table" && a.rows.length===2 &&
+        a.rows.every((r,i)=>r.name===rows[i].name && Number.isFinite(r.delta)));
+      if (table) {
+        const report=el("p","research-answer");
+        report.append("第五日，加入图谱后的预测与仅量价预测相比，");
+        table.rows.forEach((r,i)=>{
+          const delta=Math.abs(r.delta).toFixed(2);
+          const change=delta==="0.00" ? "差值约为 0" : (r.delta>0?"高 ":"低 ")+delta;
+          report.append(r.name,el("strong","",change+" 个百分点"),i ? "。" : "，");
+        });
+        return report;
+      }
+    }
+    const result=el("table","forecast-readout");
+    const title=ranked ? data.business+" · 第五日累计预测" : "第五日累计预测";
+    result.createCaption().textContent=title;
+    const head=result.createTHead().insertRow();
+    for (const label of [ranked ? "排名 / 公司" : "公司","图谱与量价","仅量价"]) {
+      const header=el("th","",label); header.scope="col"; head.append(header);
+    }
+    const body=result.createTBody();
+    for (const r of rows) {
+      const tr=body.insertRow(), name=el("th");
+      name.scope="row";
+      if (ranked) name.append(el("span","",String(r.rank).padStart(2,"0")));
+      name.append(r.name);
+      tr.append(name,el("td","",pct(r.graph_5d_pct)),el("td","",pct(r.price_volume_5d_pct)));
+    }
+    const out=el("div","local-forecast");
+    out.append(result,el("p","origin-note","归档模拟 · 数值为累计收益率预测，并非上涨概率。"));
+    return out;
+  }
   function render(payload,req,partial=false) {
     const view=snapshot(payload,req.body.as_of);
     const title=partial?"已查证部分 · 模型中断":req.inspect?"离线查证":"FinGraghAgent";
     const content=partial?el("p","research-answer","模型没有完成回答。下列数据来自已成功的工具。"):
-      req.inspect?el("p","research-answer",overview(payload,view,req.body.tool)):prose(payload.answer);
+      req.inspect?archiveSummary(payload,view,req):prose(payload.answer);
     const row=turn("assistant",title,content);
+    if (workspace && req.inspect) row.classList.add("archive-response");
     const tools=Array.isArray(payload.tools)?payload.tools.slice(0,24):[];
     // Lead with the chart when a single screening tool produced both views.
     if (tools.length===1 && tools[0]?.name==="screen_forecast" && view.artifacts.length===2 &&
@@ -333,8 +400,10 @@
     view.warnings.forEach(text=>row.append(el("p","turn-warning",text)));
     const actions=el("div","turn-actions");
     if (view.entries.length || view.artifacts.length) {
-      const show=trigger=>open(view,req.label,partial,trigger);
-      const openButton=button("open-results","查看底稿 · "+view.artifacts.length+" 图表 / "+view.entries.length+" 条原文",()=>{
+      const show=trigger=>open(view,displayLabel(req),partial,trigger);
+      const buttonTitle=workspace ? "查看底稿 · "+view.artifacts.length+" 图 / "+view.entries.length+" 条原文" :
+        "查看底稿 · "+view.artifacts.length+" 图表 / "+view.entries.length+" 条原文";
+      const openButton=button("open-results",buttonTitle,()=>{
         show(openButton);
         focusFolio();
       });
@@ -379,7 +448,8 @@
     const follow=form.contains(launcher) || empty.contains(launcher) ||
       (transcript.contains(launcher) && launcher.matches("button"));
     let result;
-    const user=turn("user",req.inspect?"本地查询":"你的问题",el("p","research-answer",req.label));
+    const user=turn("user",req.inspect?"本地查询":"你的问题",el("p","research-answer",displayLabel(req)));
+    if (workspace && req.inspect) user.classList.add("archive-query");
     const working=el("p","pending-note",req.inspect?"正在读取本地归档…":"正在研究…");
     user.append(working);
     moveTo(user);
@@ -415,7 +485,7 @@
       if (!req.sideLookup && (!req.inspect || !question.value.trim()) && data.research_context?.as_of===req.body.as_of) {
         context=data.research_context;
       }
-      feedback.textContent=req.sideLookup && !offline ? "已读取本地档案，未调用模型。对话仍保留原上下文。" :
+      feedback.textContent=workspace && offline && req.inspect ? "" : req.sideLookup && !offline ? "已读取本地档案，未调用模型。对话仍保留原上下文。" :
         req.inspect ? "查证完成。可切换工具或修改研究对象。" : "按相同研究日追问。切换日期会清空当前对话。";
     } catch (error) {
       if (!req.inspect) question.value=req.label;

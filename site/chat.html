@@ -22,40 +22,38 @@
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="brand-name">FinGraghAgent</span>
       </a>
-      <span class="workspace-caption">研究对话 <i aria-hidden="true">/</i> Research Desk</span>
+      <span class="workspace-caption">研究对话</span>
       <nav aria-label="项目导航"><a href="/#agent">案例工作台</a><a href="/watchlist">市场监控</a></nav>
   </header>
   <main class="workspace-grid" id="workspace">
     <aside class="notebook" aria-label="研究设置">
       <div class="notebook-inner">
-        <div class="notebook-index">01 <span> / </span> 研究设置</div>
         <button type="button" id="chat-clear">＋ 新对话</button>
         <div class="taskbar">
           <label for="chat-as-of">研究日</label>
           <input type="date" id="chat-as-of" value="2026-10-12" required aria-describedby="cutoff-note">
           <button type="button" id="jump-compose">查证 ↓</button>
         </div>
-        <p id="cutoff-note">工具只查截至该日已披露的记录。更改日期会开启新对话。</p>
+        <p id="cutoff-note">只查当日及以前的披露。换日期会开启新对话。</p>
         <div class="notebook-scale">
-          <span>样本归档</span>
+          <span>研究资料</span>
           <a href="/#ai-atlas">产业图谱 ↗</a>
           <a href="/#evidence">证据评测 ↗</a>
           <a href="/#profit-case">扣费模拟 ↗</a>
         </div>
       </div>
-      <p class="notebook-foot">FinGraghAgent<br>人工智能行业股票 Lab</p>
     </aside>
     <section class="desk-thread" id="conversation" aria-label="研究对话">
       <div id="chat-viewport" tabindex="0" aria-label="当前对话">
         <div class="thread-page">
           <div id="chat-empty">
-            <div class="empty-kicker"><span></span> 人工智能行业股票 <em>Lab</em></div>
+            <div class="empty-kicker"><span>FinGragh<em>Agent</em></span>人工智能行业股票 Lab</div>
             <h1>今天，研究什么？</h1>
-            <p class="workspace-intro">找真正的同行，读公告原页，再对照五日预测与量价基线。</p>
+            <p class="workspace-intro">查同行、读原文，对比两种模型的五日预测。</p>
             <p class="preset-label" id="preset-mode">从归档问题开始</p>
             <div class="quick-asks" role="group" aria-label="研究选题">
-                <button type="button" data-chat-date="2026-10-19" data-chat-question="以收盘为研究时点，高澜股份和中科曙光为什么是液冷同行？比较两只股票未来五个交易日的预测与纯量价基线，并给我原文页码。"><span>01</span>加入图谱，液冷公司的排名会变吗？</button>
-                <button type="button" data-chat-date="2026-08-24" data-chat-question="以 2026-08-24 为研究日，用已披露财报比较天孚通信和新易盛的光模块业务、可见中报和归母净利率。缺少的报告单列，给原文页码。"><span>02</span>光模块同行，能比较同一期净利率吗？</button>
+                <button type="button" data-chat-date="2026-10-19" data-chat-question="以收盘为研究时点，高澜股份和中科曙光为什么是液冷同行？比较两只股票未来五个交易日的预测与纯量价基线，并给我原文页码。"><span>01</span>加入图谱后，液冷同行的排名会变吗？</button>
+                <button type="button" data-chat-date="2026-08-24" data-chat-question="以 2026-08-24 为研究日，用已披露财报比较天孚通信和新易盛的光模块业务、可见中报和归母净利率。缺少的报告单列，给原文页码。"><span>02</span>光模块同行的净利率能直接比吗？</button>
                 <button type="button" data-chat-date="2026-11-12" data-chat-question="用已结束的回测比较图谱组、仅量价组和同池等权的扣费净收益及回撤。2025 和 2026 的优势是否一致？能不能证明可以稳定赚钱？"><span>03</span>扣掉交易费，图谱策略赚了多少？</button>
                 <button type="button" data-chat-date="2026-10-12" data-chat-question="在 AI 加速芯片同行里，未来五个交易日累计预测排在前三的是谁？按当日已披露的业务筛选，标明财报页码，并对照只看量价时的排名。"><span>04</span>AI 加速芯片，五日预测谁排前三？</button>
               </div>
@@ -130,7 +128,7 @@
               </div>
             </form>
           </dialog>
-        <p class="research-disclaimer">预测来自量化归档，不代表未来收益，不构成投资建议。</p>
+        <p class="research-disclaimer">历史模拟不代表未来收益，不构成投资建议。</p>
       </div>
     </section>
     <button type="button" class="folio-overlay" id="folio-overlay" aria-label="关闭研究底稿" hidden></button>

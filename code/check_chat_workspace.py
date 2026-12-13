@@ -114,6 +114,19 @@ def check(browser, base, width, height, out=None):
     with page.expect_response("**/api/research/chat/inspect") as ranking:
         loc("[data-chat-question]").nth(3).click()
     pair = ranking.value.json()["data"]["rows"][:2]
+    expect(loc(".forecast-readout tbody tr")).to_have_count(len(ranking.value.json()["data"]["rows"]))
+    fits()
+    if out:
+        page.screenshot(path=str(out / f"ranking-{width}.png"))
+    if mobile:
+        loc(".open-results").last.click()
+    ranking_table = loc(".forecast-ranking")
+    expect(ranking_table).to_have_count(1)
+    assert ranking_table.evaluate("el => el.scrollWidth <= el.clientWidth+2")
+    if out:
+        page.screenshot(path=str(out / f"ranking-data-{width}.png"))
+    if mobile:
+        close_folio()
     with page.expect_response("**/api/research/chat/inspect") as compared:
         loc(".compare-leaders").click()
     assert compared.value.request.post_data_json == {
@@ -122,7 +135,19 @@ def check(browser, base, width, height, out=None):
     }
     expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
     expect(loc("#tool-folio .folio-scroll")).to_be_focused()
+    expect(loc(".paired-legend button")).to_have_count(4)
+    delta = loc(".forecast-delta")
+    expect(delta).to_have_count(1)
+    assert delta.evaluate("el => el.scrollWidth <= el.clientWidth+2")
+    loc(".paired-legend button").first.click()
+    expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(3)
+    loc(".paired-legend button").first.click()
+    expect(loc("#tool-folio .ink-chart svg path[stroke]")).to_have_count(4)
+    loc(".folio-scroll").evaluate("el => el.scrollTop = 0")
     fits()
+    expect(loc(".archive-response").last).to_contain_text("个百分点")
+    if width == 1440:
+        assert loc("#chat-viewport").evaluate("el => el.scrollTop === 0")
     if out:
         page.screenshot(path=str(out / f"comparison-{width}.png"))
     close_folio()
@@ -132,6 +157,8 @@ def check(browser, base, width, height, out=None):
     live=True
     page.reload()
     expect(loc("#chat-status")).to_have_text("模型对话")
+    if out:
+        page.screenshot(path=str(out / f"compose-{width}.png"))
     loc("[data-chat-question]").first.click()
     expect(loc("#chat-question")).to_have_value(re.compile("寒武纪"))
     assert not model

@@ -72,7 +72,18 @@
   }
   function table(a) {
     const cols=a.columns.map(c=>c.label + (string(c.unit,16) ? "（"+string(c.unit,16)+"）" : ""));
-    return tabulate(cols,a.rows.map(row=>a.columns.map(c=>amount(row[c.key],c.unit))),a.title);
+    const pane=tabulate(cols,a.rows.map(row=>a.columns.map(c=>amount(row[c.key],c.unit))),a.title);
+    const keys=a.columns.map(c=>c.key).join(",");
+    const ranking=keys==="rank,name,graph_5d_pct,price_volume_5d_pct,baseline_rank,page";
+    if (workspace && (ranking || keys==="name,graph_5d_pct,price_volume_5d_pct,delta")) {
+      pane.classList.add(ranking?"forecast-ranking":"forecast-delta");
+      pane.querySelectorAll("thead th").forEach((th,i)=>{
+        const {label,unit}=a.columns[i];
+        if (unit) th.replaceChildren(label,el("span","",unit));
+        else if (ranking && a.columns[i].key==="baseline_rank") th.replaceChildren("仅量价",el("span","","名次"));
+      });
+    }
+    return pane;
   }
   const industryHosts = new Set(["static.cninfo.com.cn","www.hkexnews.hk","www1.hkexnews.hk","www.huaweicloud.com",
     "seed.bytedance.com","huggingface.co","www.alibabagroup.com","static.www.tencent.com","www.sse.com.cn",
@@ -189,12 +200,21 @@
         b.setAttribute("aria-disabled",String(show.size===1 && show.has(i)));
       });
     };
+    // Preserve all four independent switches with one row per issuer.
+    const pairs=workspace && a.type==="line" && a.series.length===4 && [0,2].every(i=>{
+      const left=a.series[i].name, name=left.split(" · ")[0];
+      return left===name+" · 图谱与量价" && a.series[i+1].name===name+" · 仅量价";
+    });
+    if (pairs) legend.classList.add("paired-legend");
     a.series.forEach((series,i)=>{
-      const b=button("",series.name,()=>{
+      const [issuer,method]=series.name.split(" · ");
+      if (pairs && !(i%2)) legend.append(el("span","",issuer));
+      const b=button("",pairs ? method : series.name,()=>{
         if (show.has(i) && show.size===1) return;
         if (show.has(i)) show.delete(i); else show.add(i);
         renderLabels(); draw();
       });
+      if (pairs) b.setAttribute("aria-label",series.name);
       const line=el("i"); line.dataset.ink=String(i%6); b.prepend(line); legend.append(b);
     });
     renderLabels();
@@ -288,13 +308,17 @@
     content.append(requestTitle);
     const focus={};
     const references=sourceList(entries,focus);
+    const shownNotes=new Set();
     for (const a of artifacts) {
       const figure=el("figure","artifact");
       const caption=el("figcaption");
       caption.append(el("span","",artifactLabels[a.type]),el("b","",a.title));
       const visual=a.type==="table" ? table(a) : a.type==="graph" ? graph(a,entries,focus) : chart(a,observers);
       figure.append(caption,visual);
-      if (string(a.source)) figure.append(el("p","origin-note",string(a.source,500)));
+      if (string(a.source) && !(workspace && shownNotes.has(a.source))) {
+        figure.append(el("p","origin-note",string(a.source,500)));
+        shownNotes.add(a.source);
+      }
       content.append(figure);
     }
     if (entries.length) content.append(references);

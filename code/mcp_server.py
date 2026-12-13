@@ -124,9 +124,9 @@ mcp = FastMCP("FinGraph")
 
 @mcp.tool()
 def industry_chain(symbol: str, as_of: str = "latest", depth: int = 2, since: str = "",
-                   path_offset: int = 0, path_limit: int = 100) -> dict:
-    """按证券代码、公司名或 org:机构全名查供应商、客户及其他点名关系与原页。since 为披露起始日 YYYY-MM-DD，仅供需参与两跳。路径默认返回 100 条，按 next_path_offset 续查。港股同发行人映射见 matched_hk_listing。"""
-    return company_paths(Rotation(DATA_DIR,service.as_of,as_of),symbol,depth,since,path_offset,path_limit)
+                   path_offset: int = 0, path_limit: int = 100, include_low_confidence: bool = True) -> dict:
+    """按证券代码、公司名或 org:机构全名查供应商、客户及其他点名关系与原页。since 为披露起始日 YYYY-MM-DD，仅供需参与两跳。自动提取标记 confidence=low，两跳取较低等级。include_low_confidence=false 排除低置信度。路径默认返回 100 条，按 next_path_offset 续查。港股同发行人映射见 matched_hk_listing。"""
+    return company_paths(Rotation(DATA_DIR,service.as_of,as_of),symbol,depth,since,path_offset,path_limit,include_low_confidence)
 
 
 @mcp.tool()

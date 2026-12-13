@@ -10,7 +10,12 @@ def load(view, file):
 
 
 def chains(view):
-    return [e for e in load(view, 'chain_evidence.json') if e['day'] <= view.days[-1]]
+    # Confidence describes the extraction method, not the probability of ongoing trade.
+    # Original records predate the basis field and are curated.
+    rows = [e for e in load(view, 'chain_evidence.json') if e['day'] <= view.days[-1]]
+    for row in rows:
+        row['confidence'] = 'standard' if row.get('basis', 'curated') == 'curated' else 'low'
+    return rows
 
 
 def cross_listings(view):
@@ -53,7 +58,8 @@ def chain_identity(view, symbol, rows):
     return start, names, alias
 
 
-def company_paths(view, symbol, depth=2, since='', path_offset=0, path_limit=100):
+def company_paths(view, symbol, depth=2, since='', path_offset=0, path_limit=100,
+                  include_low_confidence=True):
     from datetime import date
     if path_offset < 0 or not 1 <= path_limit <= 500:
         raise ValueError('两跳路径偏移量须非负，单次返回 1 至 500 条')
@@ -65,7 +71,8 @@ def company_paths(view, symbol, depth=2, since='', path_offset=0, path_limit=100
             raise ValueError('披露起始日不能晚于查询截止日')
     visible = chains(view)
     start, labels, alias = chain_identity(view,symbol,visible)
-    rows = [r for r in visible if r['day']>=since]
+    rows = [r for r in visible if r['day'] >= since and
+            (include_low_confidence or r['confidence'] == 'standard')]
     direct = sorted((r for r in rows if start in (r['source'],r['target'])),
                     key=lambda r:r['day'],reverse=True)
     suppliers = [r['source'] for r in direct if r['type']=='SUPPLIES' and r['target']==start]
@@ -84,7 +91,8 @@ def company_paths(view, symbol, depth=2, since='', path_offset=0, path_limit=100
                 ids = [a['source'],a['target'],b['target']]
                 if start in ids and len(set(ids))==3:
                     if path_offset <= total < path_offset + path_limit:
-                        paths.append(dict(symbols=ids, evidence=[a,b]))
+                        confidence = 'low' if 'low' in (a['confidence'], b['confidence']) else 'standard'
+                        paths.append(dict(symbols=ids, evidence=[a,b], confidence=confidence))
                     total += 1
     names = {s:labels[s] for s in {start} |
              {r[k] for r in direct for k in ('source','target')} |
@@ -95,9 +103,11 @@ def company_paths(view, symbol, depth=2, since='', path_offset=0, path_limit=100
                 suppliers=suppliers,customers=customers,matched_hk_listing=alias,
                 path_total=total,path_offset=path_offset,
                 next_path_offset=path_offset+path_limit if path_offset+path_limit < total else None,
-                coverage=dict(securities=len(ids)-orgs,organizations=orgs,relations=len(rows)),
-                basis='仅供需边参与路径。公司按披露的发行人、品牌或集团归集，可能涉及子公司。'
-                      '历史披露不保证持续供货、同一订单或盈利传导。空结果表示暂无点名证据。')
+                include_low_confidence=include_low_confidence,
+                coverage=dict(securities=len(ids)-orgs,organizations=orgs,relations=len(rows),
+                              low_confidence=sum(r['confidence']=='low' for r in rows)),
+                basis='自动提取为低置信度（low），原文选取为普通（standard）。两跳取较低等级。仅供需边参与路径。公司按披露的发行人、品牌或集团归集，可能涉及子公司。'
+                      '历史披露不保证持续供货、同一订单或盈利传导。空结果表示当前筛选范围内暂无点名证据。')
 
 
 POLICIES = [
@@ -225,7 +235,7 @@ def add_evidence(view, graph, nodes, edges, sources):
         edges.append(dict(id=f"{a}:{r['type']}:{b}",source=a,target=b,type=r['type'],source_ids=[sid],
                           directed=r['type'] not in ('PEER','COMPETES_WITH','PARTNERS_WITH'),available_at=r['day'],
                           evidence=r['quote'],product=r['product'],reporter=r['reporter'],
-                          extraction=r.get('basis','curated')))
+                          extraction=r.get('basis','curated'),confidence=r['confidence']))
     for ev in events(view,graph):
         eid=ev['id']
         sid='ref:'+eid

@@ -68,6 +68,25 @@ class IndustryStudyTest(unittest.TestCase):
         for side in ('source','target'):
             self.assertFalse(set(expanded_graph(DATA).companies)-{r[side] for r in rows if r['type']=='SUPPLIES'})
 
+    def test_chain_confidence_and_pagination(self):
+        view=Rotation(DATA,DAY)
+        full=company_paths(view,'002335.SZ',path_limit=500)
+        self.assertEqual(full['coverage']['low_confidence'],4665)
+        for path in full['paths']:
+            low=any(e['confidence']=='low' for e in path['evidence'])
+            self.assertEqual(path['confidence'],'low' if low else 'standard')
+        ordinary=[p for p in full['paths'] if p['confidence']=='standard']
+        self.assertEqual(len(full['paths'])-len(ordinary),5)
+        page=company_paths(view,'002335.SZ',include_low_confidence=False,path_offset=250,path_limit=20)
+        self.assertEqual(page['paths'],ordinary[250:])
+        self.assertEqual(page['path_total'],len(ordinary))
+        self.assertIsNone(page['next_path_offset'])
+        self.assertEqual(page['coverage']['relations'],739)
+        self.assertEqual(page['coverage']['low_confidence'],0)
+        empty=company_paths(view,'600519.SH',include_low_confidence=False)
+        for field in ('direct','suppliers','customers','paths'):
+            self.assertEqual(empty[field],[])
+
     def test_related_table_exclusions(self):
         from chain_tables import extract_tables
         sample = """序号   供应商名称   采购额（元） 占采购额比例
@@ -107,6 +126,12 @@ class IndustryStudyTest(unittest.TestCase):
     def test_all_paths_have_valid_evidence(self):
         g=market_graph(Rotation(DATA,DAY))
         self.assertEqual(len(g['edges']),len({e['id'] for e in g['edges']}))
+        chain=[e for e in g['edges'] if 'extraction' in e]
+        self.assertEqual(len(chain),5404)
+        self.assertEqual(sum(e['confidence']=='low' for e in chain),4665)
+        for edge in chain:
+            expected='low' if edge['extraction'] in ('rank','related') else 'standard'
+            self.assertEqual(edge['confidence'],expected)
         refs = {s['id'] for s in g['sources']}
         nodes = {n['id'] for n in g['nodes']}
         for e in g['edges']:

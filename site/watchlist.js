@@ -546,7 +546,13 @@
     for(const s of ['002334.SZ','002335.SZ','688262.SH','600941.SH','603893.SH'])row.append(btn(stockName(s),()=>choose(s)));
     panel.append(row);
   }
-  let chainSince='';
+  let chainSince='',includeLowConfidence=true;
+  const isLow=e=>e.confidence==='low';
+  function confidenceBadge(low){
+    const badge=el('span',low?'低置信度':'普通置信度',low?'chainGrade low':'chainGrade');
+    badge.title=low?'含自动提取的表格记录':'来自原文选取的关系';
+    return badge;
+  }
   function supplyView(panel,focus=chainListings.get(selected)||selected){
     const redraw=()=>{panel.replaceChildren();supplyView(panel,focus)};
     function jump(id){
@@ -554,7 +560,9 @@
       if(stocks.has(id))choose(id);
       else {panel.replaceChildren();supplyView(panel,id)}
     }
-    const all=linksData.filter(e=>e.available_at>=chainSince);
+    const dated=linksData.filter(e=>e.available_at>=chainSince);
+    const lowCount=dated.filter(isLow).length;
+    const all=includeLowConfidence?dated:dated.filter(e=>!isLow(e));
     const ids=[...new Set(all.flatMap(e=>[e.from,e.to]))];
     const hk=chainListings.get(selected)===focus;
     const orgs=ids.filter(id=>id.startsWith('org:')).length;
@@ -599,9 +607,15 @@
       period.add(new Option(name,value,false,value===chainSince));
     }
     period.onchange=()=>{chainSince=period.value;edgeId='';redraw()};
-    controls.append(search,list,period);
+    const grade=el('select');
+    grade.setAttribute('aria-label','筛选关系置信度');
+    grade.add(new Option('全部置信度','all',false,includeLowConfidence));
+    grade.add(new Option('隐藏低置信度','standard',false,!includeLowConfidence));
+    grade.onchange=()=>{includeLowConfidence=grade.value==='all';edgeId='';redraw()};
+    controls.append(search,list,period,grade);
     if(focus!==selected&&!hk)controls.append(btn('返回 '+stockName(selected),()=>jump(selected)));
-    panel.append(controls,el('small','当前范围 · '+(ids.length-orgs)+' 个证券代码、'+orgs+' 个其他主体，共 '+all.length+' 条关系。'));
+    panel.append(controls,el('small','当前范围 · '+(ids.length-orgs)+' 个证券代码、'+orgs+' 个其他主体，共 '+all.length+' 条关系。'
+      +(includeLowConfidence?'其中 '+lowCount+' 条为低置信度（表格自动提取）。':'已隐藏 '+lowCount+' 条低置信度关系。')));
     if(hk)panel.append(el('p',selected+' 与 '+focus+' 对应同一发行人，下方展示企业层面披露。','chainNotice'));
     const scope=el('details',null,'chainScope');
     scope.append(el('summary','财报样本 '+poolIds.size+' 家 · 有供需记录 '+covered.length+' 家 · 上下游均有记录 '+both.length+' 家'),
@@ -612,6 +626,8 @@
     panel.append(scope);
     if(!rows.length){
       panel.append(el('p',stockName(focus)+'在当前范围内暂无点名披露。未披露不代表没有交易。','empty'));
+      if(!includeLowConfidence&&dated.some(e=>e.from===focus||e.to===focus))
+        panel.append(btn('显示低置信度关系',()=>{includeLowConfidence=true;redraw()}));
       if(chainSince)panel.append(btn('查看全部年份',()=>{chainSince='';redraw()}));
       presets(panel);
       return;
@@ -629,7 +645,7 @@
       jumpRow.append(external(e.available_at+' · '+e.ref.title+' · 第 '+e.ref.page+' 页',e.ref.url),
         btn('查看 '+stockName(partner(e))+' 的关系 →',()=>jump(partner(e))));
       const tag=e.extraction==='rank'?'前五名表格 · 自动提取 · 排名按披露方口径':e.extraction==='related'?'关联交易表 · 自动提取':'原文摘录';
-      box.append(el('strong',linksByType[e.type]+'　'+title),el('p',e.product),
+      box.append(confidenceBadge(isLow(e)),el('strong',linksByType[e.type]+'　'+title),el('p',e.product),
         el('small',tag+(e.extraction==='related'?'，含比较期，金额与期间以原表为准':'')),
         el('p',e.evidence,'excerpt'),jumpRow);
     }
@@ -642,6 +658,7 @@
       }
       b.append(el('small',(year<'2025'?'历史 · ':'')+year+' 披露 · '+sub,year<'2025'?'older':''));
 
+      if(isLow(e))b.append(confidenceBadge(true));
       cards.set(e.id,b);
       return b;
     }
@@ -685,7 +702,8 @@
     }
     if(paths.length){
       const group=el('details',null,'paths');
-      group.append(el('summary','两跳供需路径 · '+paths.length+' 条'));
+      group.append(el('summary','两跳供需路径 · '+paths.length+' 条'),
+        el('small','路径取两段关系中较低的置信度。点击年份可查看各段披露原页。'));
       let offset=0;
       const more=btn('再看 30 条',appendNext);
       function appendNext(){
@@ -695,6 +713,7 @@
           const ref=e=>external(e.available_at.slice(0,4)+' →',e.ref.url);
           path.append(btn(stockName(a.from),()=>jump(a.from)),ref(a),btn(stockName(a.to),()=>jump(a.to)),
             ref(b),btn(stockName(b.to),()=>jump(b.to)));
+          if(isLow(a)||isLow(b))path.append(confidenceBadge(true));
           group.append(path);
         }
         offset+=30;

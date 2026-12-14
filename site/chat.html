@@ -24,11 +24,6 @@
       </a>
       <span class="workspace-caption">研究对话</span>
       <div class="notebook">
-        <div class="taskbar">
-          <label for="chat-as-of">研究日</label>
-          <input type="date" id="chat-as-of" value="2026-10-12" required aria-describedby="cutoff-note" title="仅查询研究日及以前的资料。切换日期会开启新对话。">
-          <button type="button" id="jump-compose">提问 ↓</button>
-        </div>
         <button type="button" id="chat-history" aria-haspopup="dialog" hidden>本次提问</button>
         <button type="button" id="saved-chat-list" aria-haspopup="dialog">历史会话</button>
         <button type="button" id="open-forecast-dates" aria-haspopup="dialog">预测日期</button>
@@ -75,12 +70,28 @@
               <textarea id="chat-question" name="question" rows="1" maxlength="1500" placeholder="问 FinGraghAgent…"></textarea>
             </div>
             <div class="research-submit">
-              <span id="chat-status" role="status" data-mode="archive">正在检查连接…</span>
-              <button type="button" id="to-latest" aria-label="跳到最新消息" hidden>最新 ↓</button>
+              <label class="composer-model">
+                <span class="sr-only">对话模型</span>
+                <select id="chat-model" aria-describedby="cutoff-note" disabled><option value="">检查模型…</option></select>
+              </label>
+              <div class="composer-date">
+                <label>
+                  <span class="sr-only">资料范围</span>
+                  <select id="chat-mode" aria-describedby="cutoff-note" disabled>
+                    <option value="latest">最新归档</option>
+                    <option value="research">研究日</option>
+                  </select>
+                </label>
+                <time id="archive-day" title="本地行情归档的最后一个交易日，非联网实时行情"></time>
+                <label for="chat-as-of" class="sr-only">研究截止日</label>
+                <input type="date" id="chat-as-of" required hidden disabled aria-describedby="cutoff-note" title="仅查询截至当日的资料。选择日期切换为研究日。">
+              </div>
+              <button type="button" id="to-latest" aria-label="跳到最新消息" title="跳到最新消息" hidden>↓</button>
               <button type="submit" id="chat-send" disabled>发送 ↑</button>
               <button type="button" id="chat-stop" hidden>停止等待</button>
             </div>
           </form>
+          <span id="chat-status" role="status" data-mode="archive">正在检查连接…</span>
           <div id="chat-feedback" role="status"></div>
           <details id="chat-setup" hidden>
             <summary>如何开启对话</summary>
@@ -91,7 +102,7 @@
               <a href="/#agent">打开案例工作台 ↗</a>
             </div>
           </details>
-        <p class="research-disclaimer"><span id="cutoff-note">换研究日会开启新对话。</span>历史模拟不构成投资建议。</p>
+        <p class="research-disclaimer"><span id="cutoff-note">切换模型或研究范围会开启新对话。</span>历史模拟不构成投资建议。</p>
       </div>
     </section>
     <button type="button" class="folio-overlay" id="folio-overlay" aria-label="关闭研究底稿" hidden></button>

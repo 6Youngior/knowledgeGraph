@@ -168,6 +168,7 @@ def check(browser, base, width, height, out=None):
     expect(loc("#chat-as-of")).to_have_attribute("max", "2026-12-13")
     expect(loc("#chat-question")).to_have_value(re.compile("寒武纪"))
     assert not model
+    loc("#chat-mode").select_option("research")
     loc("#chat-as-of").fill(DAY)
     loc("#chat-question").fill("比较两家公司")
     loc("#chat-question").press("Enter")

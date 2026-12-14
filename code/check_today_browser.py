@@ -30,6 +30,7 @@ def check(browser, base, daemon, model, width, height):
     page.goto(base + "/chat")
     expect(get("#chat-today")).to_be_visible(timeout=15000)
     draft = "我的历史问题不能出现在检索请求里。"
+    get("#chat-mode").select_option("research")
     get("#chat-as-of").fill("2026-01-05")
     get("#chat-question").fill(draft)
     get("#chat-today").click()

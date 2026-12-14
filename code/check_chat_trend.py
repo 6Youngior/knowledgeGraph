@@ -148,11 +148,20 @@ def check(browser, base, width, height):
         assert response.status == status, (response.status, response.text()[:200])
         return response.request.post_data_json, response.json()
 
+    get("#chat-mode").select_option("research")
     get("#chat-as-of").fill(DAY)
     _, first = ask(INTRO)
     assert first["engine"] == "pi" and first["evidence"] and first["tools"] == [{"name": "historical_business_context", "ok": True}]
     expect(get(".assistant")).to_contain_text(first["answer"])
-    expect(get(".assistant .artifact,.assistant .answer-source,.assistant a")).to_have_count(0)
+    expect(get(".assistant .agent-answer .artifact,.assistant .agent-answer a")).to_have_count(0)
+    trace = get(".assistant .research-tools")
+    expect(trace.locator("ol")).to_be_hidden()
+    trace.locator("summary").click()
+    expect(trace.locator("li")).to_contain_text("业务与同行 · 完成")
+    trace.locator("button").click()
+    expect(get("#tool-folio .source-book a").first).to_be_visible()
+    get("#tool-folio .back-to-case").click()
+    trace.locator("summary").click()
     expect(get("#tool-folio")).to_be_hidden()
 
     request, second = ask(FOLLOW)
@@ -199,7 +208,12 @@ def check(browser, base, width, height):
     get("#chat-as-of").fill(EMPTY)
     expect(get(".assistant")).to_have_count(0)
     request, failed = ask(MISSING, 422)
-    assert not request.get("session_id") and not failed.get("partial")
+    assert not request.get("session_id")
+    partial = failed["partial"]
+    assert "session_id" not in partial and "answer" not in partial and not partial["artifacts"]
+    assert partial["tool_details"][0]["status"] == "unavailable"
+    expect(get(".failure")).to_have_count(1)
+    expect(get(".failure .research-tools summary")).to_contain_text("历史行情 · 数据不足")
     expect(get(".failure")).to_contain_text("当前研究日没有查到可核验结果")
     expect(get("#chat-transcript")).not_to_contain_text("不应显示的测试文字")
     expect(get(".assistant,#chat-transcript .artifact")).to_have_count(0)

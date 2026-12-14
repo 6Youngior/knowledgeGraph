@@ -61,7 +61,7 @@
   trigger.onclick = () => {
     if (!day || dialog.open) return;
     reset();
-    dateNote.textContent = "北京时间 " + day + " · 关键词将发送给模型和 Bing。搜索摘要不会进入研究对话、预测或回测。";
+    dateNote.textContent = "北京时间 " + day + " · 独立查证，关键词将发送给默认模型和 Bing。搜索摘要不会进入研究对话、预测或回测。";
     dialog.showModal();
     query.focus();
   };

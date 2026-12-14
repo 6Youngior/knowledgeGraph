@@ -6,6 +6,8 @@
   const endpoint="/api/research/pi-chat";
   const id=name=>document.getElementById(name);
   const form=id("chat-form"), day=id("chat-as-of"), question=id("chat-question");
+  const model=id("chat-model"), mode=id("chat-mode");
+  let latestDay, selectedModel="", currentMode=mode.value, researchDay;
   const transcript=id("chat-transcript"), viewport=id("chat-viewport"), empty=id("chat-empty");
   const submit=id("chat-send"), stop=id("chat-stop"), feedback=id("chat-feedback");
   const index=id("turn-list"), latest=id("to-latest"), subject=id("chat-context");
@@ -35,7 +37,7 @@
     if (savedSession) handles.delete(savedSession.id);
     savedSession=saved;
     if (!sessionId) return;
-    handles.set(saved.id,{sessionId,revision:saved.revision,day:saved.day});
+    handles.set(saved.id,{sessionId,revision:saved.revision,day:saved.day,selectedModel,currentMode});
     if (handles.size>12) handles.delete(handles.keys().next().value);
   }
   function invalidate() {
@@ -43,7 +45,7 @@
     sessionId=undefined;
     context=undefined;
   }
-  const draftKey=()=>savedSession?.id ?? "pi:new:"+currentDay;
+  const draftKey=()=>savedSession?.id ?? ["pi:new",currentDay,currentMode,selectedModel].join(":");
   const rememberDraft=()=>savedChats.draft(draftKey(),question.value);
   function refill(text) {
     if (question.value.trim() && question.value!==text) {
@@ -66,6 +68,16 @@
     const busy=Boolean(running);
     // The next question can be drafted while a turn is in flight. Never send it automatically.
     form.setAttribute("aria-busy",String(busy));
+    model.disabled=busy || !enabled || !selectedModel;
+    mode.disabled=busy || !latestDay;
+    const pinned=currentMode==="latest";
+    day.hidden=pinned;
+    day.disabled=busy || !ceiling || pinned;
+    const stamp=id("archive-day");
+    stamp.hidden=!pinned;
+    stamp.dateTime=latestDay || "";
+    stamp.textContent=latestDay || "…";
+    model.title=model.selectedOptions[0]?.textContent || "";
     submit.hidden=busy;
     submit.disabled=busy || !enabled || !validDay() || !question.value.trim();
     stop.hidden=!busy;
@@ -152,12 +164,18 @@
   function restore(saved) {
     if (running || !allowed(saved.day)) return false;
     rememberDraft();
+    const previous=saved.turns.find(turn=>!turn.req.inspect)?.payload;
+    const match=Array.from(model.options).find(option=>option.value===previous?.model_selector);
+    if (match) selectedModel=model.value=match.value;
+    currentMode=mode.value=previous?.mode==="latest" && saved.day===latestDay?"latest":"research";
+    if (currentMode==="research") researchDay=saved.day;
     day.value=saved.day;
     pickedDay=true;
     reset();
     savedSession=saved;
     const handle=handles.get(saved.id);
-    if (handle?.revision===saved.revision && handle.day===saved.day) sessionId=handle.sessionId;
+    if (handle?.revision===saved.revision && handle.day===saved.day &&
+        handle.currentMode===currentMode && handle.selectedModel===selectedModel) sessionId=handle.sessionId;
     context=sessionId?saved.context:undefined;
     ended=!sessionId;
     question.value=savedChats.draft(draftKey());
@@ -167,6 +185,7 @@
       render(payload,body,false,req.inspect);
     }
     feedback.textContent=sessionId?"已恢复会话，可以继续追问。":"已恢复历史记录。再次发送时，请写明研究对象。";
+    if (previous?.model_selector && !match) feedback.textContent="原模型未配置，已恢复历史记录。请确认当前模型后再发送。";
     sync();
     requestAnimationFrame(()=>{ viewport.scrollTop=viewport.scrollHeight; viewport.focus({preventScroll:true}); });
     return true;
@@ -188,35 +207,66 @@
     section.append(links);
     return section;
   }
+  // Preserve the compact one-line trace for ordinary calls. Each detail is
+  // derived from the dated tool response, never from raw arguments or logs.
+  const callStates = new Map(Object.entries({
+    ok:"完成", partial:"部分结果", unavailable:"数据不足", not_found:"未查到匹配记录",
+    no_visible_documents:"研究日内无可见公告", archive_unavailable:"本地索引不可用",
+    invalid_date:"日期不符，已忽略", no_chart:"图表数据不完整", failed:"调用失败"
+  }));
+  function toolTrace(data,tools,view,body,partial) {
+    const trace=el("details","research-tools"), steps=el("ol");
+    const details=Array.isArray(data.tool_details)?data.tool_details:[];
+    const states=[];
+    for (const [i,tool] of tools.entries()) {
+      const info=details[i], name=toolLabels.get(tool?.name)||"研究工具";
+      const state=callStates.get(info?.status)||(tool?.ok===true?"完成":"未完成");
+      const item=el("li","",name+" · "+state+(info?.superseded?" · 较早的计算":""));
+      states.push(state);
+      if (typeof info?.summary==="string") item.append(el("div","",info.summary.slice(0,280)));
+      if (Array.isArray(info?.excluded)) {
+        const skipped=info.excluded.slice(0,6).map(code=>names.get(code)||code);
+        item.append(el("div","","未纳入："+skipped.join("、")));
+      }
+      const indices=Array.isArray(info?.source_indices)?info.source_indices.slice(0,60):[];
+      const refs=indices.filter(n=>Number.isInteger(n)&&n>=0&&n<60).map(n=>data.evidence?.[n]);
+      const figures=view.artifacts.filter(a=>a.tool_index===i);
+      const section=snapshot({evidence:refs,artifacts:figures},body.as_of);
+      if (section.entries.length || figures.length) {
+        const link=button("answer-source",figures.length?"查看本次计算 ↗":"查看本次出处 ↗",()=>{
+          open(section,body.question,partial,link);
+          id("tool-folio").querySelector(".folio-scroll").focus({preventScroll:true});
+        });
+        link.setAttribute("aria-label","第 "+(i+1)+" 次调用 · "+name+" · "+link.textContent);
+        item.append(link);
+      }
+      steps.append(item);
+    }
+    const issues=states.filter(s=>s!=="完成");
+    const summary=tools.length===1 ? (toolLabels.get(tools[0]?.name)||"研究工具")+(issues.length?" · "+states[0]:"") :
+      tools.length+" 次工具调用"+(issues.length?" · "+(issues.length===1?issues[0]:issues.length+" 项需留意"):"");
+    trace.append(el("summary","",summary+" · 截至 "+body.as_of),steps);
+    return trace;
+  }
   function render(data,body,partial=false,archive=false) {
     // Tool results may include incidental records. They are not citations or
     // claims by the model: only its actual answer belongs in the message.
     const view=snapshot(data,body.as_of);
     const row=partial ?
-      turn("failure","模型回答中断",el("p","turn-warning","已返回的工具记录可在底稿查看。")) :
+      turn("failure","未生成完整回答",el("p","turn-warning",
+        view.entries.length || view.artifacts.length ? "已取得的资料保留在本轮底稿中。" : "可展开查看本轮工具记录。")) :
       turn("assistant",archive?"归档查证":"FinGraghAgent",archive?
         el("p","research-answer",view.artifacts.length?"归档结果包含 "+view.artifacts.length+" 项图表与数据。":"当前研究日没有匹配的归档结果。") :
         inlineAnswer(data,view,inlineCharts));
     const tools=Array.isArray(data.tools) ? data.tools.slice(0,24) : [];
     const highlights=reports.highlights(view,tools);
     if (highlights) row.querySelector("h3").after(highlights);
-    if (tools.length) {
-      const trace=el("details","research-tools");
-      const succeeded=tools.filter(t=>t?.ok===true).length;
-      const steps=el("ol");
-      const label=t=>toolLabels.get(t?.name)||"研究工具";
-      for (const t of tools) {
-        const item=el("li","",label(t)+(t?.ok===true ? " · 完成" : " · 未完成"));
-        steps.append(item);
-      }
-      const summary=tools.length===1 && succeeded ? label(tools[0]) :
-        succeeded===tools.length ? tools.length+" 次工具调用" : succeeded+"/"+tools.length+" 次调用完成";
-      trace.append(el("summary","",summary+" · 截至 "+body.as_of),steps);
-      row.querySelector("h3").after(trace);
-    }
+    if (tools.length) row.querySelector("h3").after(toolTrace(data,tools,view,body,partial));
     const {gaps,notes}=reports.splitWarnings(view.warnings);
-    const unavailable=tools.filter(tool=>tool?.ok===false).map(tool=>toolLabels.get(tool.name)||"研究工具");
-    if (unavailable.length) gaps.push("未取得可核验记录："+[...new Set(unavailable)].join("、")+"。");
+    if (!Array.isArray(data.tool_details)) {
+      const unavailable=tools.filter(tool=>tool?.ok===false).map(tool=>toolLabels.get(tool.name)||"研究工具");
+      if (unavailable.length) gaps.push("未取得可核验记录："+[...new Set(unavailable)].join("、")+"。");
+    }
     if (gaps.length) {
       const block=el("section","result-gaps");
       block.append(el("h4","","数据缺项"),...gaps.map(text=>el("p","",displayNote(text))));
@@ -237,7 +287,7 @@
       const stocks=stockContext?.as_of===body.as_of && Array.isArray(stockContext.stocks)
         ? [...new Set(stockContext.stocks)].filter(s=>names.has(s)).slice(0,2) : [];
       const companies=stocks.map(s=>names.get(s)).join("、");
-      const forecast=tools.some(tool=>tool?.ok && /forecast|compare_forecast/.test(tool.name));
+      const forecast=tools.some((tool,i)=>tool?.ok && !data.tool_details?.[i]?.superseded && /forecast/.test(tool.name));
       if (forecast && stocks.length===2) {
         actions.append(button("archive-compare","归档对比前两家",()=>compareArchive(body.as_of,stocks,companies)));
         actions.append(button("suggest-followup","追问预测差异",()=>refill("请对比"+companies+"的两组五日预测，说明差异与可核验的依据。")));
@@ -300,8 +350,9 @@
     event.preventDefault();
     const text=question.value.trim();
     if (!enabled || running || !text || !validDay()) return;
-    if (day.value!==currentDay) reset();
+    if (day.value!==currentDay) { changeScope("research",day.value); return; }
     const body={as_of:day.value,question:text};
+    if (selectedModel) Object.assign(body,{model_selector:selectedModel,mode:currentMode});
     if (sessionId) body.session_id=sessionId;
     const previous=sessionId?savedSession:undefined;
     const startKey=draftKey(), startedAt=Date.now();
@@ -322,7 +373,7 @@
     user.querySelector("h3").focus({preventScroll:true});
     reveal(user);
     const timer=setTimeout(()=>controller.abort("timeout"),180000);
-    let result, interrupted=true;
+    let result, interrupted=true, follow;
     try {
       const response=await fetch(endpoint,{
         method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:controller.signal,
@@ -330,9 +381,10 @@
       const data=await response.json().catch(()=>null);
       if (running!==controller) return;
       if (controller.signal.aborted) throw Error();
+      follow=atBottom();
       if (!response.ok) {
         interrupted=response.status===409 || response.headers.get("X-Fin-Session")==="ended";
-        if (data?.partial?.as_of===body.as_of) render(data.partial,body,true);
+        if (data?.partial?.as_of===body.as_of) result=render(data.partial,body,true);
         const detail=typeof data?.detail==="string" ? displayNote(data.detail.slice(0,520)) : "暂时无法完成这次研究，请稍后重试。";
         throw new Error(detail,{cause:"display"});
       }
@@ -365,7 +417,10 @@
       const warning=controller.signal.aborted ?
         (controller.signal.reason==="timeout"?"请求等待超时。":"已停止等待，已发出的请求可能仍在运行。") :
         error.cause==="display" ? error.message : "未能读取研究结果，请检查服务是否连接。";
-      result=turn("failure","本轮未完成",el("p","turn-warning",warning));
+      follow ??= atBottom();
+      const note=el("p","turn-warning",warning);
+      if (result) result.append(note);
+      else result=turn("failure","本轮未完成",note);
       result.append(button("retry-request",ended?"用新对话重试":"重试原问题",()=>{
         if (running) return;
         if (question.value.trim() && question.value.trim()!==text) {
@@ -379,10 +434,9 @@
       if (running!==controller) return;
       const stillHere=user.contains(document.activeElement) || document.activeElement===stop;
       running=undefined; sync();
-      if (stillHere && result) {
-        result.querySelector("h3").focus({preventScroll:true});
-        if (user.getBoundingClientRect().bottom>=viewport.getBoundingClientRect().top)
-          reveal(user,result);
+      if (follow && result) {
+        if (stillHere) result.querySelector("h3").focus({preventScroll:true});
+        reveal(user,result);
       }
     }
   };
@@ -392,19 +446,36 @@
     else savedChats.draft(draftKey(),"");
     question.value=""; reset(); focusInput();
   };
-  day.addEventListener("change",()=>{
-    if (validDay() && day.value!==currentDay) {
-      const hadTurns=transcript.childElementCount>0;
-      pickedDay=true;
+  function changeScope(nextMode,nextDay,nextModel=selectedModel) {
+    if (running || !allowed(nextDay)) return;
+    if (currentMode===nextMode && currentDay===nextDay && selectedModel===nextModel) return;
+    const hadTurns=transcript.childElementCount>0;
+    const draft=question.value, oldKey=draftKey();
+    const changedModel=nextModel!==selectedModel;
+    rememberDraft();
+    pickedDay=true;
+    currentMode=mode.value=nextMode;
+    selectedModel=model.value=nextModel;
+    day.value=nextDay;
+    if (nextMode==="research") researchDay=nextDay;
+    reset();
+    question.value=savedChats.draft(draftKey());
+    if (!hadTurns && !question.value && draft) {
+      question.value=draft;
+      savedChats.draft(oldKey,"");
       rememberDraft();
-      reset();
-      question.value=savedChats.draft(draftKey());
-      if (hadTurns) feedback.textContent="已开启新研究日。完成的问答可在历史会话查看。";
     }
+    if (hadTurns) feedback.textContent=(changedModel?"已切换模型，开启新对话。":"已开启新研究日。")+"完成的问答可在历史会话查看。";
+    sync();
+  }
+  model.onchange=()=>changeScope(currentMode,currentDay,model.value);
+  mode.onchange=()=>changeScope(mode.value,mode.value==="latest"?latestDay:researchDay || currentDay);
+  day.addEventListener("change",()=>{
+    if (validDay()) changeScope("research",day.value);
     sync();
   });
   day.oninput=()=>{ pickedDay=true; sync(); };
-  question.oninput=()=>{ rememberDraft(); feedback.textContent=""; sync(); };
+  question.oninput=()=>{ if (currentDay) rememberDraft(); feedback.textContent=""; sync(); };
   question.onkeydown=e=>{
     if (e.key!=="Enter" || e.shiftKey || e.isComposing || e.keyCode===229) return;
     e.preventDefault();
@@ -466,7 +537,8 @@
   };
   id("dismiss-list").onclick=()=>index.close();
   latest.onclick=()=>{ viewport.scrollTop=viewport.scrollHeight; focusInput(); };
-  const update=()=>{ latest.hidden=!empty.hidden || viewport.scrollHeight-viewport.scrollTop-viewport.clientHeight<35; };
+  const atBottom=()=>viewport.scrollHeight-viewport.scrollTop-viewport.clientHeight<35;
+  const update=()=>{ latest.hidden=!empty.hidden || atBottom(); };
   viewport.addEventListener("scroll",update,{passive:true});
   const bounds=new ResizeObserver(update);
   bounds.observe(transcript); bounds.observe(viewport);
@@ -501,11 +573,20 @@
       pickedDay=false;
       reset();
     }
-    if (!pickedDay && !sessionId && !running && ceiling) {
-      const draftBelongsToDay=!question.value || question.value===savedChats.draft(draftKey());
-      day.value=allowed(config.default_as_of)?config.default_as_of:ceiling;
-      currentDay=day.value;
-      if (draftBelongsToDay) question.value=savedChats.draft(draftKey());
+    latestDay=allowed(config?.default_as_of)?config.default_as_of:undefined;
+    mode.options[0].disabled=!latestDay;
+    const models=enabled && Array.isArray(config.models)?config.models:[];
+    model.replaceChildren(...models.map(m=>new Option(m.label,m.selector)));
+    if (!models.length) model.add(new Option(enabled?"默认模型":"未配置模型",""));
+    selectedModel=model.value;
+    if (!sessionId && !running && !savedSession && ceiling) {
+      if (!pickedDay || !allowed(day.value)) {
+        currentMode=mode.value=latestDay?"latest":"research";
+        currentDay=day.value=latestDay || ceiling;
+      }
+      // A fast typist may have started a draft before the server returned the archive date.
+      if (!question.value) question.value=savedChats.draft(draftKey());
+      else rememberDraft();
     }
     if (Array.isArray(config?.universe)) config.universe.forEach(c=>names.set(c.symbol,c.name));
     sync();

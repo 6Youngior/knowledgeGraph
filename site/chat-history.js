@@ -182,6 +182,8 @@
         restore.type = "button";
         restore.append(document.createTextNode(session.title), sessionTime(session.startedAt),
           el("span", "", "研究日 " + session.day + " · " + session.turns.length + " 轮"));
+        const model=session.turns.find(turn=>!turn.req.inspect)?.payload.model_label;
+        if (model) restore.append(el("span", "", model));
         if (active === session.id) restore.setAttribute("aria-current", "true");
         restore.onclick = () => {
           try { if (onRestore(session)) dialog.close(); }

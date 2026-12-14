@@ -6,6 +6,7 @@ raw results to a browser: consume the typed events on the server instead.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import math
 import os
@@ -94,8 +95,30 @@ def _config():
     return node, python, provider, model, key, base, maximum, window
 
 
-def _launch(directory, day, data_dir, *, approved_search=None):
-    node, python, provider, model, key, base, maximum, window = _config()
+def _catalog(config):
+    """Only the server chooses providers and model IDs. Never return configuration records."""
+    _, _, provider, default, key, base, *_ = config
+    models = {}
+    for raw in (default, *os.getenv("FINGRAPH_WEB_MODELS", "").split(",")):
+        label = raw.strip()
+        if not label:
+            continue
+        if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/+:-]{0,159}", label)
+                or label.lower().startswith(("sk-", "sk_", "ghp_")) or "//" in label
+                or label == key or (len(key) >= 8 and key in label)):
+            raise PiError("请检查 LLM_MODEL 和 FINGRAPH_WEB_MODELS，只能填写模型名称。")
+        selector = hashlib.sha256(f"{provider}\0{base}\0{label}".encode()).hexdigest()[:20]
+        models[selector] = label
+    return models
+
+
+def _launch(directory, day, data_dir, *, approved_search=None, model_selector=None):
+    config = _config()
+    node, python, provider, model, key, base, maximum, window = config
+    if model_selector is not None:
+        model = _catalog(config).get(model_selector)
+        if model is None:
+            raise PiError("所选模型不再可用，请刷新页面后重选。")
     limits = {"maxTokens": maximum, "contextWindow": window}
     if provider == "opencode-go":
         spec = {"modelOverrides": {model: {**limits, "samplingParams": {"thinking": {"type": "disabled"}}}}}
@@ -186,7 +209,7 @@ def _finite(number):
 class PiWorker:
     """Use start(), then one prompt iterator at a time. Close on disconnect/date change."""
 
-    def __init__(self, as_of: str, data_dir=None, *, approved_search=None):
+    def __init__(self, as_of: str, data_dir=None, *, approved_search=None, model_selector=None):
         try:
             parsed = date.fromisoformat(as_of)
             ceiling = datetime.now(ZoneInfo("Asia/Shanghai")).date()
@@ -196,6 +219,7 @@ class PiWorker:
                 raise ValueError
         except (TypeError, ValueError):
             raise PiError("无效的研究截止日。") from None
+        self.model_selector = model_selector
         self.approved_search = approved_search
         self.tools = ("web_search",) if approved_search is not None else TOOLS
         self.as_of = as_of
@@ -207,12 +231,13 @@ class PiWorker:
     @staticmethod
     def status():
         try:
-            _config()
+            models = _catalog(_config())
         except PiError as exc:
             return {"available": False, "reason": str(exc)}
         except (OSError, TypeError, KeyError, ValueError, subprocess.SubprocessError):
             return {"available": False, "reason": "请检查对话依赖、Python 环境和模型配置。"}
-        return {"available": True, "reason": "研究对话已就绪。发送问题将调用模型服务。"}
+        return {"available": True, "reason": "研究对话已就绪。发送问题将调用模型服务。",
+                "models": [{"selector": k, "label": v} for k, v in models.items()]}
 
     @classmethod
     def configured(cls):
@@ -231,7 +256,7 @@ class PiWorker:
                     if not status["available"]:
                         raise PiError(status["reason"])
                     cmd, env = _launch(self._tmp.name, self.as_of, self.data_dir,
-                                       approved_search=self.approved_search)
+                                       approved_search=self.approved_search, model_selector=self.model_selector)
                     self._proc = await asyncio.create_subprocess_exec(
                         *cmd, cwd=self._tmp.name, env=env, limit=4 * 1024 * 1024,
                         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,

@@ -6,8 +6,15 @@
   document.getElementById("close-research-summary").onclick=()=>dialog.close();
 
   function findings(view,tools,focusChart) {
-    const available=new Set(tools.filter(tool=>tool?.ok===true).map(tool=>tool.name));
-    const tables=view.artifacts.filter(item=>item.type==="table");
+    // Older saved turns could retain every attempt. Both the card and the
+    // exported report must describe the final call, including a failed retry.
+    const available=new Set();
+    for (const tool of tools) {
+      if (tool?.ok===true) available.add(tool.name);
+      else available.delete(tool?.name);
+    }
+    const latest=[...view.artifacts].reverse();
+    const tables=latest.filter(item=>item.type==="table");
     const table=(...keys)=>tables.find(item=>keys.every(key=>item.columns.some(column=>column.key===key)));
     const cards=[];
     if (available.has("screen_forecast")) {
@@ -24,7 +31,7 @@
         "图谱与量价减去仅量价："+(lead.delta>0?"+":"")+lead.delta.toFixed(2)+" 个百分点"]);
     }
     if (available.has("live_forecast") && !focusChart) {
-      const chart=view.artifacts.find(item=>item.type==="line" && item.title==="按需计算 · 五日累计预测");
+      const chart=latest.find(item=>item.type==="line" && item.title==="按需计算 · 五日累计预测");
       for (const series of chart?.series.filter(item=>item.name.endsWith(" · 收盘价＋图谱")).slice(0,2) || []) {
         const issuer=series.name.replace(/ · 收盘价＋图谱$/,"");
         const baseline=chart.series.find(item=>item.name===issuer+" · 仅收盘价");
@@ -35,7 +42,7 @@
       }
     }
     if (available.has("live_backtest")) {
-      const chart=view.artifacts.find(item=>item.type==="line" && item.title==="按需回测 · 累计净收益");
+      const chart=latest.find(item=>item.type==="line" && item.title==="按需回测 · 累计净收益");
       for (const series of chart?.series || []) {
         const value=series.values.at(-1);
         if (Number.isFinite(value)) cards.push(["截至 "+chart.labels.at(-1)+" · 累计净收益",pct(value),series.name]);

@@ -26,10 +26,12 @@
       <div class="notebook">
         <div class="taskbar">
           <label for="chat-as-of">研究日</label>
-          <input type="date" id="chat-as-of" value="2026-10-12" required aria-describedby="cutoff-note" title="仅查询研究日及以前的资料。切换日期会清空当前对话。">
+          <input type="date" id="chat-as-of" value="2026-10-12" required aria-describedby="cutoff-note" title="仅查询研究日及以前的资料。切换日期会开启新对话。">
           <button type="button" id="jump-compose">提问 ↓</button>
         </div>
         <button type="button" id="chat-history" aria-haspopup="dialog" hidden>本次提问</button>
+        <button type="button" id="saved-chat-list" aria-haspopup="dialog">历史会话</button>
+        <button type="button" id="open-forecast-dates" aria-haspopup="dialog">预测日期</button>
         <button type="button" id="chat-clear">＋ 新对话</button>
       </div>
       <nav aria-label="项目导航">
@@ -89,19 +91,76 @@
               <a href="/#agent">打开案例工作台 ↗</a>
             </div>
           </details>
-        <p class="research-disclaimer"><span id="cutoff-note">换研究日会清空对话。</span>历史模拟不构成投资建议。</p>
+        <p class="research-disclaimer"><span id="cutoff-note">换研究日会开启新对话。</span>历史模拟不构成投资建议。</p>
       </div>
     </section>
     <button type="button" class="folio-overlay" id="folio-overlay" aria-label="关闭研究底稿" hidden></button>
     <section id="tool-folio" class="tool-folio" aria-label="本轮研究底稿" hidden></section>
     <dialog id="today-search" aria-label="查最新"></dialog>
   </main>
+  <dialog id="chat-history-dialog" aria-labelledby="history-title">
+    <div class="history-heading">
+      <h2 id="history-title">历史会话</h2>
+      <button type="button" id="close-chat-history" autofocus>关闭</button>
+    </div>
+    <p class="history-note">当前浏览器最多保留 12 个会话，只保存已完成的问答和底稿。</p>
+    <label class="sr-only" for="chat-history-search">搜索历史会话</label>
+    <input id="chat-history-search" type="search" autocomplete="off" placeholder="搜索标题、公司或研究日">
+    <p id="chat-history-status" role="status"></p>
+    <ul id="chat-history-list"></ul>
+  </dialog>
+  <dialog class="chat-utility" id="rename-history-dialog" aria-labelledby="rename-history-title">
+    <form id="rename-history-form">
+      <div class="history-heading">
+        <h2 id="rename-history-title">修改会话名称</h2>
+        <button type="button" id="cancel-history-rename">取消</button>
+      </div>
+      <label class="sr-only" for="history-name">会话名称</label>
+      <input id="history-name" maxlength="72" required autocomplete="off">
+      <p class="history-note" id="history-rename-status" role="status"></p>
+      <button type="submit">保存名称</button>
+    </form>
+  </dialog>
+  <dialog class="chat-utility" id="forecast-dates-dialog" aria-labelledby="forecast-dates-title">
+    <form id="forecast-dates-form">
+      <div class="history-heading">
+        <h2 id="forecast-dates-title">有预测的研究日</h2>
+        <button type="button" id="close-forecast-dates">关闭</button>
+      </div>
+      <p class="history-note">这些是已有五日预测记录的日期。可以选一天作为研究日，再查询当天覆盖的公司。</p>
+      <p class="history-note" id="forecast-dates-note" role="status"></p>
+      <label for="forecast-dates-select" class="sr-only">可选的预测归档研究日</label>
+      <select id="forecast-dates-select" disabled></select>
+      <button type="submit" id="apply-forecast-date" disabled>设为研究日</button>
+    </form>
+  </dialog>
+  <dialog class="chat-utility" id="session-report-dialog" aria-labelledby="session-report-title">
+    <div class="history-heading">
+      <h2 id="session-report-title">报告预览</h2>
+      <div class="history-actions">
+        <button type="button" id="export-session-report">下载 PDF</button>
+        <button type="button" id="close-session-report" autofocus>关闭</button>
+      </div>
+    </div>
+    <p class="history-note" id="session-report-status" role="status"></p>
+    <div id="session-report-body" tabindex="0" aria-label="研究会话报告正文"></div>
+  </dialog>
+  <dialog class="chat-utility" id="research-summary-dialog" aria-labelledby="research-summary-title">
+    <div class="history-heading">
+      <h2 id="research-summary-title">研究摘要</h2>
+      <button type="button" id="close-research-summary">关闭</button>
+    </div>
+    <p class="history-note">选取并复制下方的 Markdown 摘要。</p>
+    <textarea id="research-summary-text" readonly aria-label="研究摘要 Markdown"></textarea>
+  </dialog>
   <script src="/static/ink.js" defer></script>
   <script src="/static/vendor/marked.umd.js" defer></script>
   <script src="/static/vendor/purify.min.js" defer></script>
   <script src="/static/chat-markdown.js" defer></script>
   <script src="/static/results.js" defer></script>
   <script src="/static/chat-today.js" defer></script>
+  <script src="/static/chat-history.js" defer></script>
+  <script src="/static/chat-report.js" defer></script>
   <script src="/static/agent-chat.js" defer></script>
 </body>
 </html>

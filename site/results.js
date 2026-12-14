@@ -71,7 +71,7 @@
     if (number(v) && ["%","百分点","pp"].includes(unit)) return v.toFixed(2);
     return String(v);
   }
-  function table(a) {
+  function table(a,day) {
     const cols=a.columns.map(c=>c.label + (string(c.unit,16) ? "（"+string(c.unit,16)+"）" : ""));
     const pane=tabulate(cols,a.rows.map(row=>a.columns.map(c=>amount(row[c.key],c.unit))),a.title);
     const keys=a.columns.map(c=>c.key).join(",");
@@ -84,7 +84,63 @@
         else if (ranking && a.columns[i].key==="baseline_rank") th.replaceChildren("仅量价",el("span","","名次"));
       });
     }
+    if (workspace) enhanceTable(pane,a,cols,day);
     return pane;
+  }
+  function enhanceTable(pane,artifact,headers,day) {
+    const body=pane.querySelector("tbody");
+    const rows=[...body.rows].map((node,index)=>({node,data:artifact.rows[index],index}));
+    let ordered=rows, active, direction;
+    const labels=pane.querySelectorAll("thead th");
+    labels.forEach((heading,index)=>{
+      const {key,label}=artifact.columns[index];
+      if (rows.length<2 || !rows.some(row=>number(row.data[key])) ||
+          rows.some(row=>row.data[key]!=null && !number(row.data[key]))) return;
+      const control=button("sort-result","",()=>{
+        direction=active===index && direction==="descending"?"ascending":"descending";
+        active=index;
+        const sign=direction==="ascending"?1:-1;
+        ordered=[...rows].sort((a,b)=>{
+          const x=a.data[key], y=b.data[key];
+          if (x==null || y==null) return Number(x==null)-Number(y==null) || a.index-b.index;
+          return sign*(x-y) || a.index-b.index;
+        });
+        body.append(...ordered.map(row=>row.node));
+        labels.forEach(th=>th.removeAttribute("aria-sort"));
+        heading.setAttribute("aria-sort",direction);
+      });
+      control.setAttribute("aria-label","按"+label+"排序");
+      control.append(...heading.childNodes);
+      heading.append(control);
+    });
+    const cell=value=>{
+      const cleaned=String(value??"").replace(/[\t\r\n]+/g," ");
+      return typeof value==="string" && /^[=+@-]/.test(cleaned.trimStart())?"'"+cleaned:cleaned;
+    };
+    const toolbar=el("div","table-tools");
+    const copy=button("copy-result-table","复制数据表",async()=>{
+      const text=[
+        ["研究日",day], ["数据表",artifact.title], headers,
+        ...ordered.map(row=>artifact.columns.map(column=>row.data[column.key])),
+      ].map(row=>row.map(cell).join("\t")).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent="已复制数据表";
+      } catch {
+        const url=URL.createObjectURL(new Blob(["\uFEFF",text],{type:"text/tab-separated-values;charset=utf-8"}));
+        const link=el("a");
+        link.href=url;
+        link.download="研究数据-"+day+".tsv";
+        toolbar.append(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        copy.textContent="已下载数据表";
+      }
+      setTimeout(()=>copy.textContent="复制数据表",1800);
+    });
+    toolbar.append(copy);
+    pane.prepend(toolbar);
   }
   const industryHosts = new Set(["static.cninfo.com.cn","www.hkexnews.hk","www1.hkexnews.hk","www.huaweicloud.com",
     "seed.bytedance.com","huggingface.co","www.alibabagroup.com","static.www.tencent.com","www.sse.com.cn",
@@ -170,13 +226,14 @@
       return item;
     });
     if (data.length) data[0].open=true;
-    focus.open=(symbol,page)=>{
-      const idx=entries.findIndex(x=>x.symbol===symbol && x.page===page);
-      if (idx<0) return;
-      const item=data[idx]; item.open=true;
+    focus.entry=index=>{
+      const item=data[index];
+      if (!item) return;
+      item.open=true;
       item.querySelector("summary").focus({preventScroll:true});
       item.scrollIntoView({block:"nearest"});
     };
+    focus.open=(symbol,page)=>focus.entry(entries.findIndex(x=>x.symbol===symbol && x.page===page));
     return block;
   }
 
@@ -359,11 +416,11 @@
     if (items.length!==artifacts.length) warnings.push("个别图表缺少有效记录或研究日不符，未展示。");
     return {artifacts,entries,warnings,day};
   }
-  function figureFor(a,entries,focus,observers) {
+  function figureFor(a,entries,focus,observers,day) {
       const figure=el("figure","artifact");
       const caption=el("figcaption");
       caption.append(el("span","",artifactLabels[a.type]),el("b","",a.title));
-      const visual=a.type==="table" ? table(a) : a.type==="graph" ? graph(a,entries,focus) : chart(a,observers);
+      const visual=a.type==="table" ? table(a,day) : a.type==="graph" ? graph(a,entries,focus) : chart(a,observers);
       figure.append(caption,visual);
       return figure;
   }
@@ -393,13 +450,13 @@
       }
       const a=data.artifacts?.[block.artifact_index];
       if (!view.artifacts.includes(a)) continue;
-      const figure=figureFor(a,[],{},inlineCharts);
+      const figure=figureFor(a,[],{},inlineCharts,view.day);
       if (string(a.source)) figure.append(el("p","origin-note",string(a.source,500)));
       answer.append(figure);
     }
     return answer;
   }
-  function open(view,request,partial=false,trigger) {
+  function open(view,request,partial=false,trigger,source) {
     clear();
     returnFocus=trigger;
     const area=byId("tool-folio");
@@ -417,21 +474,39 @@
     content.append(requestTitle);
     const focus={};
     const references=sourceList(entries,focus);
-    const shownNotes=new Set();
+    const shownNotes=new Set(), destinations=new Map();
     for (const a of artifacts) {
-      const figure=figureFor(a,entries,focus,observers);
+      const figure=figureFor(a,entries,focus,observers,day);
       if (string(a.source) && !(workspace && shownNotes.has(a.source))) {
         figure.append(el("p","origin-note",string(a.source,500)));
         shownNotes.add(a.source);
       }
       content.append(figure);
+      const section=a.type==="table"?"数据表":"图表";
+      if (!destinations.has(section)) destinations.set(section,figure.querySelector("figcaption"));
     }
-    if (entries.length) content.append(references);
+    if (entries.length) {
+      content.append(references);
+      destinations.set("原文",references.querySelector("h4"));
+    }
+    if (workspace && destinations.size>1) {
+      const nav=el("nav","folio-index");
+      nav.setAttribute("aria-label","底稿分区");
+      for (const [label,target] of destinations) {
+        target.tabIndex=-1;
+        nav.append(button("folio-jump","跳到"+label,()=>{
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:"start"});
+        }));
+      }
+      requestTitle.after(nav);
+    }
     if (!artifacts.length && !entries.length) content.append(el("p","origin-note","本轮没有可展示的图表或财报原文。"));
     area.append(head,content);
     if (!workspace) byId("dossier").hidden=true;
     area.hidden=false;
     arrangeFolio(true);
+    if (source) focus.entry(entries.indexOf(source));
   }
   window.FinResults = Object.freeze({ prose, snapshot, open, clear, button, inlineAnswer });
 })();

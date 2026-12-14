@@ -10,7 +10,9 @@
   const submit=id("chat-send"), stop=id("chat-stop"), feedback=id("chat-feedback");
   const index=id("turn-list"), latest=id("to-latest"), subject=id("chat-context");
   const examples=[...document.querySelectorAll("[data-chat-question]")];
-  const names=new Map(), inlineCharts=[];
+  const names=new Map(), inlineCharts=[], handles=new Map();
+  const savedChats=window.FinChatHistory, reports=window.FinChatReport;
+  let savedSession, archiveDates;
   let enabled=false, running, context, currentDay=day.value, sessionId, pickedDay=false, ended=false;
   const toolLabels=new Map(Object.entries({
     overview:"图谱概览", search_entities:"实体检索", related_stocks:"关联公司",
@@ -25,6 +27,19 @@
     sector_rotation:"板块轮动", sector_timing:"板块择时"
   }));
   const validDay=()=>iso(day.value) && day.validity.valid;
+  const draftKey=()=>savedSession?.id ?? "pi:new:"+currentDay;
+  const rememberDraft=()=>savedChats.draft(draftKey(),question.value);
+  function refill(text) {
+    if (question.value.trim() && question.value!==text) {
+      feedback.textContent="输入框已有草稿。请先发送或清空，再填入这条问题。";
+    } else {
+      question.value=text;
+      rememberDraft();
+      feedback.textContent="问题已填入，可修改后发送。";
+      sync();
+    }
+    focusInput();
+  }
   // Older servers can still send the runtime name in setup/error messages.
   // Leave the assistant's actual answer and quoted disclosures untouched.
   function displayNote(text) {
@@ -39,6 +54,9 @@
     submit.disabled=busy || !enabled || !validDay() || !question.value.trim();
     stop.hidden=!busy;
     examples.forEach(b=>b.disabled=busy);
+    id("saved-chat-list").disabled=busy;
+    id("open-forecast-dates").disabled=busy;
+    transcript.querySelectorAll(".archive-compare,.suggest-followup,.turn-refine").forEach(b=>b.disabled=busy);
     id("chat-history").hidden=!transcript.childElementCount;
     question.placeholder=busy ? "可以先写下一个问题…" : ended ? "新对话，请写明研究对象…" :
       sessionId ? "继续追问，或换一个研究对象…" : "问 FinGraghAgent…";
@@ -58,6 +76,7 @@
     ended=false;
     inlineCharts.splice(0).forEach(observer=>observer.disconnect());
     currentDay=day.value;
+    savedSession=undefined;
     // A late response cannot reattach an old session after a reset, even
     // if the user returns to the previous research date before it arrives.
     running?.abort("reset");
@@ -98,14 +117,70 @@
     }
     return node;
   }
-  function render(data,body,partial=false) {
+  function userTurn(body,archive=false) {
+    const row=turn("user",archive?"本地查证":"你",el("p","research-answer",body.question));
+    const date=el("time","turn-research-day","研究日 "+body.as_of);
+    date.dateTime=body.as_of;
+    row.querySelector("h3").append(date);
+    if (!archive) row.append(button("turn-refine","改写问题",()=>refill(body.question)));
+    return row;
+  }
+  async function preserve(previous,body,data,startedAt,inspect=false) {
+    const {session_id:_liveHandle,...payload}=data;
+    return savedChats.save(previous,{
+      req:{label:body.question,inspect,body:{as_of:body.as_of,...(inspect?{tool:"compare_forecast"}:{})}},
+      payload,
+    },{context:data.research_context,mode:inspect&&!previous?"archive":"model",title:body.question,startedAt});
+  }
+  function restore(saved) {
+    rememberDraft();
+    day.value=saved.day;
+    pickedDay=true;
+    reset();
+    savedSession=saved;
+    sessionId=handles.get(saved.id);
+    context=sessionId?saved.context:undefined;
+    ended=!sessionId;
+    question.value=savedChats.draft(draftKey());
+    for (const {req,payload} of saved.turns) {
+      const body={as_of:saved.day,question:req.label};
+      userTurn(body,req.inspect);
+      render(payload,body,false,req.inspect);
+    }
+    feedback.textContent=sessionId?"已恢复会话，可以继续追问。":"已恢复历史记录。再次发送时，请写明研究对象。";
+    sync();
+    requestAnimationFrame(()=>{ viewport.scrollTop=viewport.scrollHeight; viewport.focus({preventScroll:true}); });
+    return true;
+  }
+  function evidenceButtons(view,body,partial) {
+    const section=el("section","answer-evidence");
+    section.append(el("h4","","原文依据"));
+    const links=el("div","answer-evidence-links"), seen=new Set();
+    for (const source of view.entries) {
+      const issuer=source.symbol?(names.get(source.symbol)||source.symbol):source.title;
+      if (seen.has(issuer)) continue;
+      seen.add(issuer);
+      const page=source.page?"第 "+source.page+" 页":"原文";
+      const control=button("answer-source",issuer+" · "+page,()=>open(view,body.question,partial,control,source));
+      control.setAttribute("aria-label","定位 "+issuer+" · "+source.title+" · "+page);
+      links.append(control);
+      if (seen.size===3) break;
+    }
+    section.append(links);
+    return section;
+  }
+  function render(data,body,partial=false,archive=false) {
     // Tool results may include incidental records. They are not citations or
     // claims by the model: only its actual answer belongs in the message.
     const view=snapshot(data,body.as_of);
     const row=partial ?
       turn("failure","模型回答中断",el("p","turn-warning","已返回的工具记录可在底稿查看。")) :
-      turn("assistant","FinGraghAgent",inlineAnswer(data,view,inlineCharts));
+      turn("assistant",archive?"归档查证":"FinGraghAgent",archive?
+        el("p","research-answer",view.artifacts.length?"归档结果包含 "+view.artifacts.length+" 项图表与数据。":"当前研究日没有匹配的归档结果。") :
+        inlineAnswer(data,view,inlineCharts));
     const tools=Array.isArray(data.tools) ? data.tools.slice(0,24) : [];
+    const highlights=reports.highlights(view,tools);
+    if (highlights) row.querySelector("h3").after(highlights);
     if (tools.length) {
       const trace=el("details","research-tools");
       const succeeded=tools.filter(t=>t?.ok===true).length;
@@ -120,7 +195,15 @@
       trace.append(el("summary","",summary+" · 截至 "+body.as_of),steps);
       row.querySelector("h3").after(trace);
     }
-    view.warnings.forEach(text=>row.append(el("p","turn-warning",displayNote(text))));
+    const {gaps,notes}=reports.splitWarnings(view.warnings);
+    const unavailable=tools.filter(tool=>tool?.ok===false).map(tool=>toolLabels.get(tool.name)||"研究工具");
+    if (unavailable.length) gaps.push("未取得可核验记录："+[...new Set(unavailable)].join("、")+"。");
+    if (gaps.length) {
+      const block=el("section","result-gaps");
+      block.append(el("h4","","数据缺项"),...gaps.map(text=>el("p","",displayNote(text))));
+      row.append(block);
+    }
+    notes.forEach(text=>row.append(el("p","turn-warning",displayNote(text))));
     const actions=el("div","turn-actions");
     if (view.entries.length || view.artifacts.length) {
       const show=button("open-results","查看研究底稿 ↗",()=>{
@@ -129,7 +212,19 @@
       });
       actions.append(show);
     }
-    if (!partial) {
+    if (view.entries.length) row.append(evidenceButtons(view,body,partial));
+    if (!partial && !archive) {
+      const stockContext=data.research_context;
+      const stocks=stockContext?.as_of===body.as_of && Array.isArray(stockContext.stocks)
+        ? [...new Set(stockContext.stocks)].filter(s=>names.has(s)).slice(0,2) : [];
+      const companies=stocks.map(s=>names.get(s)).join("、");
+      const forecast=tools.some(tool=>tool?.ok && /forecast|compare_forecast/.test(tool.name));
+      if (forecast && stocks.length===2) {
+        actions.append(button("archive-compare","归档对比前两家",()=>compareArchive(body.as_of,stocks,companies)));
+        actions.append(button("suggest-followup","追问预测差异",()=>refill("请对比"+companies+"的两组五日预测，说明差异与可核验的依据。")));
+      } else if (view.entries.length) {
+        actions.append(button("suggest-followup","追问出处",()=>refill("请补充可核验的公告或财报出处，标明披露日期和页码。")));
+      }
       const copy=button("copy-turn","复制回答",async()=>{
         try {
           await navigator.clipboard.writeText(data.answer);
@@ -139,8 +234,49 @@
       });
       actions.append(copy);
     }
+    if (view.artifacts.length || view.entries.length || data.answer) {
+      const copy=button("copy-turn","复制研究摘要",()=>reports.copy(view,body.question,archive?"":data.answer,partial,copy));
+      actions.append(copy);
+    }
     row.append(actions);
     return row;
+  }
+  async function compareArchive(asOf,stocks,companies) {
+    if (running || day.value!==asOf) return;
+    const controller=new AbortController();
+    const body={as_of:asOf,question:"本地五日归档对比 · "+companies};
+    const startedAt=Date.now(), previous=savedSession, startKey=draftKey();
+    const user=userTurn(body,true);
+    running=controller;
+    sync();
+    const timer=setTimeout(()=>controller.abort("timeout"),45000);
+    try {
+      const response=await fetch("/api/research/chat/inspect",{
+        method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,
+        body:JSON.stringify({as_of:asOf,tool:"compare_forecast",arguments:{stocks,include_path:true}}),
+      });
+      const payload=await response.json();
+      if (running!==controller) return;
+      if (!response.ok || payload.as_of!==asOf) throw Error(typeof payload.detail==="string"?payload.detail:"未找到相同研究日的预测归档。");
+      const reply=render(payload,body,false,true);
+      const record=await preserve(previous,body,payload,startedAt,true);
+      if (running!==controller) return;
+      savedSession=record.session;
+      if (startKey!==draftKey()) {
+        rememberDraft();
+        savedChats.draft(startKey,"");
+      }
+      if (sessionId) handles.set(savedSession.id,sessionId);
+      reply.querySelector(".open-results")?.click();
+      reveal(user,reply);
+      feedback.textContent=record.saved?"已查阅本地归档。":"已完成查证，但浏览器未能保存本轮。";
+    } catch (error) {
+      if (running===controller) turn("failure","归档查证未完成",el("p","turn-warning",
+        controller.signal.aborted?"已停止等待。":error.message));
+    } finally {
+      clearTimeout(timer);
+      if (running===controller) { running=undefined; sync(); }
+    }
   }
   form.onsubmit=async event=>{
     event.preventDefault();
@@ -149,6 +285,8 @@
     if (day.value!==currentDay) reset();
     const body={as_of:day.value,question:text};
     if (sessionId) body.session_id=sessionId;
+    const previous=sessionId?savedSession:undefined;
+    const startKey=draftKey(), startedAt=Date.now();
     transcript.querySelector(".retry-request")?.remove();
     if (ended) {
       transcript.append(el("p","session-break","新对话"));
@@ -157,7 +295,7 @@
     const controller=new AbortController();
     running=controller;
     clear();
-    const user=turn("user","你",el("p","research-answer",text));
+    const user=userTurn(body);
     const pending=el("p","pending-note","FinGraghAgent 正在分析…");
     transcript.append(pending);
     question.value="";
@@ -187,6 +325,18 @@
       result=render(data,body);
       sessionId=data.session_id;
       context=data.research_context?.as_of===body.as_of ? data.research_context : undefined;
+      try {
+        const record=await preserve(previous,body,data,startedAt);
+        if (running!==controller) return;
+        savedSession=record.session;
+        handles.set(savedSession.id,sessionId);
+        if (handles.size>12) handles.delete(handles.keys().next().value);
+        savedChats.draft(startKey,"");
+        rememberDraft();
+        if (!record.saved) feedback.textContent="浏览器未能保存会话，刷新后可能丢失。";
+      } catch {
+        if (running===controller) feedback.textContent="浏览器未能保存会话，刷新后可能丢失。";
+      }
     } catch (error) {
       if (running!==controller) return;
       if (interrupted && sessionId) {
@@ -196,6 +346,7 @@
       }
       const drafting=Boolean(question.value.trim());
       if (!drafting) question.value=text;
+      rememberDraft();
       const warning=controller.signal.aborted ?
         (controller.signal.reason==="timeout"?"请求等待超时。":"已停止等待，已发出的请求可能仍在运行。") :
         error.cause==="display" ? error.message : "未能读取研究结果，请检查服务是否连接。";
@@ -221,17 +372,24 @@
     }
   };
   stop.onclick=()=>running?.abort("cancel");
-  id("chat-clear").onclick=()=>{ question.value=""; reset(); focusInput(); };
+  id("chat-clear").onclick=()=>{
+    if (savedSession) rememberDraft();
+    else savedChats.draft(draftKey(),"");
+    question.value=""; reset(); focusInput();
+  };
   day.addEventListener("change",()=>{
     if (validDay() && day.value!==currentDay) {
       const hadTurns=transcript.childElementCount>0;
+      pickedDay=true;
+      rememberDraft();
       reset();
-      if (hadTurns) feedback.textContent="研究日已切换，对话与上一轮底稿已清空。";
+      question.value=savedChats.draft(draftKey());
+      if (hadTurns) feedback.textContent="已开启新研究日。完成的问答可在历史会话查看。";
     }
     sync();
   });
   day.oninput=()=>{ pickedDay=true; sync(); };
-  question.oninput=()=>{ feedback.textContent=""; sync(); };
+  question.oninput=()=>{ rememberDraft(); feedback.textContent=""; sync(); };
   question.onkeydown=e=>{
     if (e.key!=="Enter" || e.shiftKey || e.isComposing || e.keyCode===229) return;
     e.preventDefault();
@@ -240,7 +398,7 @@
   examples.forEach(b=>b.onclick=()=>{
     if (question.value.trim() && !examples.some(item=>item.dataset.chatQuestion===question.value)) {
       feedback.textContent="输入框中有未发送的草稿。先发送或清空，再切换问题。";
-    } else question.value=b.dataset.chatQuestion;
+    } else { question.value=b.dataset.chatQuestion; rememberDraft(); }
     sync(); focusInput();
   });
   const resources=document.querySelector(".resource-links");
@@ -251,6 +409,46 @@
     if (event.key==="Escape") { resources.open=false; resources.querySelector("summary").focus(); }
   });
   id("chat-history").onclick=()=>index.showModal();
+  id("saved-chat-list").onclick=()=>savedChats.open(savedSession?.id,restore,deleted=>{
+    handles.delete(deleted);
+    if (deleted===savedSession?.id) { question.value=""; reset(); }
+  });
+  const dateDialog=id("forecast-dates-dialog");
+  const dateSelect=id("forecast-dates-select"), applyDate=id("apply-forecast-date"), dateNote=id("forecast-dates-note");
+  id("close-forecast-dates").onclick=()=>dateDialog.close();
+  id("open-forecast-dates").onclick=async()=>{
+    if (running || dateDialog.open) return;
+    dateSelect.replaceChildren();
+    applyDate.disabled=dateSelect.disabled=true;
+    dateNote.textContent="正在读取预测日期…";
+    dateDialog.showModal();
+    try {
+      if (!archiveDates) {
+        const response=await fetch("/api/forecast/dates");
+        if (!response.ok) throw Error();
+        const data=await response.json();
+        archiveDates=[...new Set(data.dates.filter(value=>iso(value)))].sort().reverse();
+      }
+      if (!dateDialog.open) return;
+      const dates=archiveDates.filter(date=>!day.max || date<=day.max);
+      if (!dates.length) { dateNote.textContent="当前没有可查的预测归档。"; return; }
+      for (const date of dates) dateSelect.add(new Option(date,date));
+      const nearest=dates.find(date=>date<=day.value);
+      dateSelect.value=nearest ?? dates.at(-1);
+      dateNote.textContent=nearest && nearest!==day.value?
+        day.value+" 无预测归档，已选中此前最近的可查日。":"共 "+dates.length+" 个有预测的研究日。";
+      applyDate.disabled=dateSelect.disabled=false;
+    } catch { dateNote.textContent="暂时无法读取预测日期，请关闭后重试。"; }
+  };
+  id("forecast-dates-form").onsubmit=event=>{
+    event.preventDefault();
+    if (running || !archiveDates?.includes(dateSelect.value)) return;
+    pickedDay=true;
+    day.value=dateSelect.value;
+    day.dispatchEvent(new Event("change"));
+    dateDialog.close();
+    day.focus({preventScroll:true});
+  };
   id("dismiss-list").onclick=()=>index.close();
   latest.onclick=()=>{ viewport.scrollTop=viewport.scrollHeight; focusInput(); };
   const update=()=>{ latest.hidden=!empty.hidden || viewport.scrollHeight-viewport.scrollTop-viewport.clientHeight<35; };
@@ -279,12 +477,15 @@
       displayNote(config?.reason || "请检查本机服务是否启动，并通过 localhost 或 127.0.0.1 访问。");
     if (iso(config?.ceiling)) day.max=config.ceiling;
     if (!pickedDay && !sessionId && !running && iso(config?.default_as_of)) {
+      const draftBelongsToDay=question.value===savedChats.draft(draftKey());
       day.value=config.default_as_of;
       currentDay=day.value;
+      if (draftBelongsToDay) question.value=savedChats.draft(draftKey());
     }
     if (Array.isArray(config?.universe)) config.universe.forEach(c=>names.set(c.symbol,c.name));
     sync();
   }
   id("check-again").onclick=check;
+  question.value=savedChats.draft(draftKey());
   check();
 })();

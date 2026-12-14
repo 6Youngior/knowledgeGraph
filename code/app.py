@@ -5,12 +5,12 @@ import os
 from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
-from urllib.parse import urlparse
+from urllib.parse import quote as urlquote, urlparse
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictFloat
 
@@ -21,6 +21,7 @@ from market_catalog import capital_details, explorer
 from research import ResearchService
 from research_chat import chat_router, local_request
 from pi_chat import pi_chat_router
+from report_pdf import research_pdf
 import optical_archive
 import profit_case
 import ai_atlas
@@ -60,6 +61,11 @@ class PortfolioRequest(BaseModel):
     weights: list[StrictFloat] | None = None
     lookback: int = Field(default=60, ge=20, le=252, strict=True)
     as_of: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+class ResearchReportRequest(BaseModel):
+    day: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    html: str = Field(min_length=1, max_length=300_000)
 
 
 def create_app(data_dir: Path | None = None, persist=True):
@@ -154,7 +160,7 @@ def create_app(data_dir: Path | None = None, persist=True):
 
     @application.get("/api/forecast/dates")
     def forecast_dates():
-        return ForecastReplay(store.data_dir).dates()
+        return ForecastReplay(store.data_dir, ceiling=os.getenv("FINGRAPH_AS_OF") or None).dates()
 
     @application.get("/api/forecast/evaluation")
     def forecast_evaluation():
@@ -324,6 +330,19 @@ def create_app(data_dir: Path | None = None, persist=True):
     @application.get("/chat")
     def conversation():
         return FileResponse(site / "chat.html")
+
+    @application.post("/api/research/report.pdf")
+    def download_research_report(body: ResearchReportRequest, request: Request):
+        local_request(request)
+        try:
+            pdf = research_pdf(body.html, body.day)
+        except ImportError:
+            raise HTTPException(503, "请重新安装项目依赖后导出 PDF。") from None
+        filename = urlquote(f"研究会话报告-{body.day}.pdf")
+        return Response(pdf, media_type="application/pdf", headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{filename}",
+            "Cache-Control": "no-store",
+        })
 
     @application.get("/app")
     def workbench():

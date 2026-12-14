@@ -247,7 +247,7 @@ def check(browser, base, width, height, out=None):
     loc("#chat-as-of").fill("2026-10-12")
     expect(loc("#chat-transcript > article")).to_have_count(0)
     expect(loc("#tool-folio")).to_be_hidden()
-    expect(loc("#chat-feedback")).to_contain_text("已清空")
+    expect(loc("#chat-feedback")).to_contain_text("已开启新研究日")
     fail=True
     loc("#chat-question").fill("只看该日")
     loc("#chat-send").click()
@@ -323,6 +323,18 @@ def check(browser, base, width, height, out=None):
     expect(loc(".research-turn.assistant")).to_have_count(1)
     expect(loc("#chat-transcript")).not_to_contain_text("过期回答")
     assert model[-1] == {"as_of":"2026-10-12","question":"全新会话"}
+    loc("#chat-question").fill("已经保存的追问草稿")
+    page.reload()
+    loc("#saved-chat-list").click()
+    loc("#chat-history-search").fill("全新会话")
+    expect(loc(".history-open")).to_have_count(1)
+    loc(".history-open").click()
+    expect(loc("#chat-as-of")).to_have_value("2026-10-12")
+    expect(loc("#chat-question")).to_have_value("已经保存的追问草稿")
+    expect(loc(".research-turn.assistant")).to_have_count(1)
+    loc("#chat-send").click()
+    expect(loc("#chat-stop")).to_be_hidden()
+    assert model[-1] == {"as_of":"2026-10-12","question":"已经保存的追问草稿"}
     assert not external and not errors, (external,errors)
     page.close()
     print(f"{width}×{height}: Pi only, session reset, late response, optional chart/source, Markdown, cutoff, error recovery passed")

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -18,6 +19,29 @@ class ShowcaseTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = TestClient(create_app(ROOT / "data", persist=False))
+
+    def test_forecast_dates_respect_the_research_ceiling(self):
+        with patch.dict("os.environ", {"FINGRAPH_AS_OF": "2026-10-12"}):
+            response = self.client.get("/api/forecast/dates")
+        self.assertEqual(response.status_code, 200, response.text)
+        dates = response.json()
+        self.assertEqual(dates["latest"], "2026-10-12")
+        self.assertTrue(all(day <= dates["latest"] for day in dates["dates"]))
+
+    def test_research_report_downloads_a_pdf_with_citations(self):
+        import pymupdf
+
+        client = TestClient(self.client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 5010))
+        response = client.post("/api/research/report.pdf", json={
+            "day": "2026-10-12",
+            "html": '<h1>研究会话报告</h1><p><a href="https://static.cninfo.com.cn/a.pdf#page=9">寒武纪</a></p>',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "application/pdf")
+        self.assertIn("attachment;", response.headers["content-disposition"])
+        with pymupdf.open(stream=response.content, filetype="pdf") as document:
+            self.assertIn("寒武纪", document[0].get_text())
+            self.assertTrue(any(link.get("uri", "").endswith("#page=9") for link in document[0].get_links()))
 
     def test_landing_page_is_the_showcase(self):
         response = self.client.get("/")

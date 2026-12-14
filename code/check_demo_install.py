@@ -11,7 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED_MODULES = ("dotenv", "fastapi", "httpx", "networkx", "uvicorn")
+REQUIRED_MODULES = ("dotenv", "fastapi", "httpx", "networkx", "pymupdf", "uvicorn")
 ARCHIVE = (
     "data/final_forecast/forecast.json",
     "data/final_forecast/history.json",
@@ -20,6 +20,7 @@ ARCHIVE = (
 ASSET = (
     "site/index.html", "site/style.css", "site/desk.css", "site/results.css",
     "site/chat.html", "site/chat.css", "site/agent-chat.js", "site/chat-markdown.js", "site/chat-today.js",
+    "site/chat-history.js", "site/chat-report.js",
     "site/watchlist.html", "site/watchlist.js", "site/watchlist.css",
     "site/vendor/marked.umd.js", "site/vendor/purify.min.js",
     "site/ink.js", "site/desk.js", "site/results.js", "site/research-chat.js",
@@ -34,7 +35,7 @@ RESEARCH = (
     # Homepage ledger: event path, archived shadow study and the RAG audit with its inputs.
     "data/knowledge_graph.json", "data/sources.json", "data/universe.json",
     "data/ai_atlas/references.json", "data/ai_atlas/disclosures.json",
-    "code/ai_atlas.py", "code/industry_evidence.py", "code/profit_case.py",
+    "code/ai_atlas.py", "code/industry_evidence.py", "code/profit_case.py", "code/report_pdf.py",
     "data/shadow_trial/frozen_model.json", "data/shadow_trial/public_signals.json",
     "data/shadow_trial/public_result.json", "data/final_benchmark/rag_pair_audit.json",
     "data/final_benchmark/workflow_results.json", "data/final_benchmark/tasks.json",

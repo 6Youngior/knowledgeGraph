@@ -337,7 +337,7 @@ def create_app(data_dir: Path | None = None, persist=True):
         try:
             pdf = research_pdf(body.html, body.day)
         except ImportError:
-            raise HTTPException(503, "请重新安装项目依赖后导出 PDF。") from None
+            raise HTTPException(503, "报告仍可预览。请更新项目依赖以启用 PDF 导出。") from None
         filename = urlquote(f"研究会话报告-{body.day}.pdf")
         return Response(pdf, media_type="application/pdf", headers={
             "Content-Disposition": f"attachment; filename*=UTF-8''{filename}",

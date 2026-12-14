@@ -163,7 +163,7 @@
     return label;
   }
 
-  function open(active, onRestore, onDelete) {
+  function open(active, onRestore, onDelete, canView=()=>true) {
     let sessions=[];
     function renderList() {
       list.replaceChildren();
@@ -227,7 +227,9 @@
     async function show() {
       status.textContent = "正在读取会话…";
       try {
-        sessions=(await read()).sessions;
+        // Apply the server's research ceiling before listing, searching or
+        // exporting. Keep later records in storage for a future unrestricted visit.
+        sessions=(await read()).sessions.filter(canView);
         if (dialog.open) renderList();
       } catch {
         status.textContent = "无法读取本地会话，请检查浏览器存储。";

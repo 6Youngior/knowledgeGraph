@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from importlib import import_module
+from importlib.util import find_spec
 import json
 import socket
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED_MODULES = ("dotenv", "fastapi", "httpx", "networkx", "pymupdf", "uvicorn")
+REQUIRED_MODULES = ("dotenv", "fastapi", "httpx", "networkx", "uvicorn")
 ARCHIVE = (
     "data/final_forecast/forecast.json",
     "data/final_forecast/history.json",
@@ -171,6 +172,9 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
+    # Pre-existing environments can still run chat and preview reports without the PDF renderer.
+    if find_spec("pymupdf") is None:
+        print("PDF export unavailable. Install code/requirements-lock.txt to enable it.", file=sys.stderr)
     print(f"Local files and dependencies verified. Forecast archive ends {archive_date}. No model request was made.")
     return 0
 

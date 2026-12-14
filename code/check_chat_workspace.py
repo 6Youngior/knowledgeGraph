@@ -45,6 +45,7 @@ def check(browser, base, width, height, out=None):
     loc = page.locator
     mobile = width <= 1050
     live, fail, offline = False, False, True
+    ceiling = "2026-12-13"
     api = "/api/research/pi-chat"
     session = "opaque-unit-session:1"
     fixture = {
@@ -84,7 +85,7 @@ def check(browser, base, width, height, out=None):
             assert req.method=="GET"
             return route.fulfill(json={"available": live, "offline": offline,
                                        "reason":"离线模式" if offline else "Pi 未配置",
-                                       "default_as_of":"2026-12-11","ceiling":"2026-12-13"})
+                                       "default_as_of":min("2026-12-11", ceiling),"ceiling":ceiling})
         if url.path == api:
             assert live and not offline and req.method=="POST"
             body = req.post_data_json
@@ -284,6 +285,27 @@ def check(browser, base, width, height, out=None):
         assert model[-1]["question"] == question
         fits()
 
+    def reopen_current():
+        loc("#saved-chat-list").click()
+        loc('.history-open[aria-current="true"]').click()
+        expect(loc("#chat-history-dialog")).to_be_hidden()
+
+    # An ended handle must not be resurrected by restoring its transcript.
+    # Busy before a turn (429 without the header) is the exception.
+    for error in (True, "expired", "interrupted"):
+        fail=error
+        loc("#chat-question").fill("重开会话检查")
+        loc("#chat-send").click()
+        expect(loc(".retry-request")).to_be_visible()
+        assert model[-1].get("session_id") == session
+        fail=False
+        reopen_current()
+        expect(loc("#chat-question")).to_have_value("重开会话检查")
+        expect(loc("#chat-feedback")).to_contain_text("可以继续追问" if error is True else "请写明研究对象")
+        loc("#chat-send").click()
+        expect(loc("#chat-stop")).to_be_hidden()
+        assert model[-1].get("session_id") == (session if error is True else None)
+
     # A second draft is never replaced by the failed message or auto-submitted.
     page.evaluate("""() => {
       const actual=window.fetch;
@@ -318,14 +340,31 @@ def check(browser, base, width, height, out=None):
     expect(loc("#chat-stop")).to_be_visible()
     loc("#chat-clear").click()
     page.evaluate("window.releaseLate()")
+    loc("#saved-chat-list").click()
+    loc(".history-open").first.click()
+    expect(loc("#chat-feedback")).to_contain_text("请写明研究对象")
+    loc("#chat-clear").click()
     loc("#chat-question").fill("全新会话")
     loc("#chat-send").click()
     expect(loc(".research-turn.assistant")).to_have_count(1)
     expect(loc("#chat-transcript")).not_to_contain_text("过期回答")
     assert model[-1] == {"as_of":"2026-10-12","question":"全新会话"}
     loc("#chat-question").fill("已经保存的追问草稿")
+    # A newly pinned server must not list, search, restore or export later
+    # records. Narrowing the ceiling must not destroy them either.
+    ceiling="2026-10-11"
     page.reload()
     loc("#saved-chat-list").click()
+    expect(loc("#chat-history-status")).to_contain_text("已保存 0 个会话")
+    loc("#chat-history-search").fill("全新会话")
+    expect(loc("#chat-history-status")).to_contain_text("匹配 0 个")
+    expect(loc(".history-open, .history-report")).to_have_count(0)
+    loc("#close-chat-history").click()
+    ceiling="2026-10-12"
+    page.reload()
+    loc("#saved-chat-list").click()
+    expect(loc(".history-open").first).to_be_visible()
+    expect(loc("#chat-history-list")).not_to_contain_text(DAY)
     loc("#chat-history-search").fill("全新会话")
     expect(loc(".history-open")).to_have_count(1)
     loc(".history-open").click()

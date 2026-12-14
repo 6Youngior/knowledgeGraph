@@ -90,17 +90,21 @@
   }
 
   const text=value=>String(value??"—").trim().replace(/\s+/g," ").replace(/[\\|`*_\[\]<>]/g,"\\$&");
-  function tableMarkdown(table,heading="###") {
+  function tableMarkdown(table,forReport=false) {
     const cell=(value,column)=>Number.isFinite(value) && ["%","百分点","pp"].includes(column.unit)
       ? value.toFixed(2) : text(value);
     const row=items=>"| "+items.join(" | ")+" |";
-    const columns=table.columns;
+    const labels=table.columns.map(c=>text(c.label)+(c.unit?"（"+text(c.unit)+"）":""));
+    const rows=table.rows.slice(0,10).map(entry=>table.columns.map(c=>cell(entry[c.key],c)));
+    // A4 pages cannot scroll. Keep wide rows readable in both preview and export.
+    const wide=forReport && (labels.length>8 || rows.some(cells=>cells.some(v=>v.length>70)));
+    const body=wide
+      ? rows.map(cells=>"- "+cells.map((v,i)=>labels[i]+"："+v).join("；"))
+      : [row(labels),row(labels.map(()=> "---")),...rows.map(row)];
     return [
-      heading+" "+text(table.title),"",
+      (forReport?"#### ":"### ")+text(table.title),"",
       ...(table.source ? [text(table.source),""] : []),
-      row(columns.map(c=>text(c.label)+(c.unit?"（"+text(c.unit)+"）":""))),
-      row(columns.map(()=> "---")),
-      ...table.rows.slice(0,10).map(entry=>row(columns.map(c=>cell(entry[c.key],c)))),
+      ...body,
       ...(table.rows.length>10 ? ["","其余记录见底稿。"] : []),"",
     ];
   }
@@ -152,7 +156,7 @@
     const sections=[];
     rounds.forEach(({req,payload,view},index)=>{
       findings(view,Array.isArray(payload.tools)?payload.tools:[]).forEach(([label,value,detail])=>{
-        points.add(text(label+"："+value+"。"+detail));
+        points.add(text("第 "+(index+1)+" 轮 · "+label+"："+value+"。"+detail));
       });
       view.warnings.forEach(note=>limits.add(text(note)));
       const citations=new Set();
@@ -168,7 +172,7 @@
         if (excerpt) sections.push("回答摘录："+text(excerpt),"");
       }
       const tables=view.artifacts.filter(item=>item.type==="table");
-      tables.slice(0,2).forEach(item=>sections.push(...tableMarkdown(item,"####")));
+      tables.slice(0,2).forEach(item=>sections.push(...tableMarkdown(item,true)));
       if (tables.length>2) sections.push("其余表格可在本轮底稿复核。","");
       if (citations.size) sections.push("出处："+Array.from(citations,n=>"#"+n).join("、"),"");
     });

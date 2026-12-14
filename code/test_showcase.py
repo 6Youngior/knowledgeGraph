@@ -28,6 +28,16 @@ class ShowcaseTests(unittest.TestCase):
         self.assertEqual(dates["latest"], "2026-10-12")
         self.assertTrue(all(day <= dates["latest"] for day in dates["dates"]))
 
+    def test_missing_pdf_renderer_does_not_disable_chat(self):
+        client = TestClient(self.client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 5010))
+        with patch.dict("sys.modules", {"pymupdf": None}):
+            response = client.post("/api/research/report.pdf", json={
+                "day": "2026-10-12", "html": "<h1>研究会话报告</h1>",
+            })
+            self.assertEqual(response.status_code, 503)
+            self.assertIn("预览", response.json()["detail"])
+            self.assertEqual(client.get("/chat").status_code, 200)
+
     def test_research_report_downloads_a_pdf_with_citations(self):
         import pymupdf
 
@@ -39,6 +49,7 @@ class ShowcaseTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["content-type"], "application/pdf")
         self.assertIn("attachment;", response.headers["content-disposition"])
+        self.assertEqual(response.headers["cache-control"], "no-store")
         with pymupdf.open(stream=response.content, filetype="pdf") as document:
             self.assertIn("寒武纪", document[0].get_text())
             self.assertTrue(any(link.get("uri", "").endswith("#page=9") for link in document[0].get_links()))

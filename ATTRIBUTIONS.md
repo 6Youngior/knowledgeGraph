@@ -20,7 +20,7 @@
 | [Pi 1.5.2](https://github.com/earendil-works/pi) | Agent 会话、终端与 MCP 客户端 | MIT |
 | [MCP Python SDK 1.30.0](https://github.com/modelcontextprotocol/python-sdk) | 金融研究 stdio 服务 | MIT |
 | [open 10.2.0](https://github.com/sindresorhus/open) | 从终端打开研究网页 | MIT |
-| PyMuPDF 1.27.2.3 / PyMuPDF4LLM 0.2.9 | 离线解析财报 PDF 与页码 | AGPL-3.0 或 Artifex 商业许可 |
+| PyMuPDF 1.27.2.3 / PyMuPDF4LLM 0.2.9 | 离线解析财报 PDF 与页码、导出研究会话报告 | AGPL-3.0 或 Artifex 商业许可 |
 | LangChain Text Splitters 1.1.3 | 按中文段落切分财报原文 | MIT |
 | [Qlib 0.9.7](https://github.com/microsoft/qlib) | Alpha158、模型训练、投资组合及回测；二进制数据适配参考官方 dump_bin.py | MIT |
 | [LightGBM 4.7.0](https://github.com/microsoft/LightGBM) | Qlib 量价排序基线 | MIT |

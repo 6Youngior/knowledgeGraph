@@ -26,7 +26,23 @@
     industry_chain:"产业链", sector_connections:"板块关联", market_events:"市场事件",
     sector_rotation:"板块轮动", sector_timing:"板块择时"
   }));
-  const validDay=()=>iso(day.value) && day.validity.valid;
+  let ceiling;
+  const allowed=date=>Boolean(ceiling && iso(date) && date<=ceiling);
+  const validDay=()=>allowed(day.value) && day.validity.valid;
+  // A saved transcript can be revised in another tab. Only this exact, live
+  // revision may resume a model session; handles never go into browser storage.
+  function bindSession(saved) {
+    if (savedSession) handles.delete(savedSession.id);
+    savedSession=saved;
+    if (!sessionId) return;
+    handles.set(saved.id,{sessionId,revision:saved.revision,day:saved.day});
+    if (handles.size>12) handles.delete(handles.keys().next().value);
+  }
+  function invalidate() {
+    if (savedSession) handles.delete(savedSession.id);
+    sessionId=undefined;
+    context=undefined;
+  }
   const draftKey=()=>savedSession?.id ?? "pi:new:"+currentDay;
   const rememberDraft=()=>savedChats.draft(draftKey(),question.value);
   function refill(text) {
@@ -54,8 +70,8 @@
     submit.disabled=busy || !enabled || !validDay() || !question.value.trim();
     stop.hidden=!busy;
     examples.forEach(b=>b.disabled=busy);
-    id("saved-chat-list").disabled=busy;
-    id("open-forecast-dates").disabled=busy;
+    id("saved-chat-list").disabled=busy || !ceiling;
+    id("open-forecast-dates").disabled=busy || !ceiling;
     transcript.querySelectorAll(".archive-compare,.suggest-followup,.turn-refine").forEach(b=>b.disabled=busy);
     id("chat-history").hidden=!transcript.childElementCount;
     question.placeholder=busy ? "可以先写下一个问题…" : ended ? "新对话，请写明研究对象…" :
@@ -76,6 +92,7 @@
     ended=false;
     inlineCharts.splice(0).forEach(observer=>observer.disconnect());
     currentDay=day.value;
+    if (running) invalidate();
     savedSession=undefined;
     // A late response cannot reattach an old session after a reset, even
     // if the user returns to the previous research date before it arrives.
@@ -133,12 +150,14 @@
     },{context:data.research_context,mode:inspect&&!previous?"archive":"model",title:body.question,startedAt});
   }
   function restore(saved) {
+    if (running || !allowed(saved.day)) return false;
     rememberDraft();
     day.value=saved.day;
     pickedDay=true;
     reset();
     savedSession=saved;
-    sessionId=handles.get(saved.id);
+    const handle=handles.get(saved.id);
+    if (handle?.revision===saved.revision && handle.day===saved.day) sessionId=handle.sessionId;
     context=sessionId?saved.context:undefined;
     ended=!sessionId;
     question.value=savedChats.draft(draftKey());
@@ -242,7 +261,7 @@
     return row;
   }
   async function compareArchive(asOf,stocks,companies) {
-    if (running || day.value!==asOf) return;
+    if (running || !validDay() || day.value!==asOf) return;
     const controller=new AbortController();
     const body={as_of:asOf,question:"本地五日归档对比 · "+companies};
     const startedAt=Date.now(), previous=savedSession, startKey=draftKey();
@@ -261,12 +280,11 @@
       const reply=render(payload,body,false,true);
       const record=await preserve(previous,body,payload,startedAt,true);
       if (running!==controller) return;
-      savedSession=record.session;
+      bindSession(record.session);
       if (startKey!==draftKey()) {
         rememberDraft();
         savedChats.draft(startKey,"");
       }
-      if (sessionId) handles.set(savedSession.id,sessionId);
       reply.querySelector(".open-results")?.click();
       reveal(user,reply);
       feedback.textContent=record.saved?"已查阅本地归档。":"已完成查证，但浏览器未能保存本轮。";
@@ -328,9 +346,7 @@
       try {
         const record=await preserve(previous,body,data,startedAt);
         if (running!==controller) return;
-        savedSession=record.session;
-        handles.set(savedSession.id,sessionId);
-        if (handles.size>12) handles.delete(handles.keys().next().value);
+        bindSession(record.session);
         savedChats.draft(startKey,"");
         rememberDraft();
         if (!record.saved) feedback.textContent="浏览器未能保存会话，刷新后可能丢失。";
@@ -340,8 +356,7 @@
     } catch (error) {
       if (running!==controller) return;
       if (interrupted && sessionId) {
-        sessionId=undefined;
-        context=undefined;
+        invalidate();
         ended=true;
       }
       const drafting=Boolean(question.value.trim());
@@ -412,12 +427,12 @@
   id("saved-chat-list").onclick=()=>savedChats.open(savedSession?.id,restore,deleted=>{
     handles.delete(deleted);
     if (deleted===savedSession?.id) { question.value=""; reset(); }
-  });
+  },session=>allowed(session.day));
   const dateDialog=id("forecast-dates-dialog");
   const dateSelect=id("forecast-dates-select"), applyDate=id("apply-forecast-date"), dateNote=id("forecast-dates-note");
   id("close-forecast-dates").onclick=()=>dateDialog.close();
   id("open-forecast-dates").onclick=async()=>{
-    if (running || dateDialog.open) return;
+    if (running || !ceiling || dateDialog.open) return;
     dateSelect.replaceChildren();
     applyDate.disabled=dateSelect.disabled=true;
     dateNote.textContent="正在读取预测日期…";
@@ -430,7 +445,7 @@
         archiveDates=[...new Set(data.dates.filter(value=>iso(value)))].sort().reverse();
       }
       if (!dateDialog.open) return;
-      const dates=archiveDates.filter(date=>!day.max || date<=day.max);
+      const dates=archiveDates.filter(allowed);
       if (!dates.length) { dateNote.textContent="当前没有可查的预测归档。"; return; }
       for (const date of dates) dateSelect.add(new Option(date,date));
       const nearest=dates.find(date=>date<=day.value);
@@ -442,7 +457,7 @@
   };
   id("forecast-dates-form").onsubmit=event=>{
     event.preventDefault();
-    if (running || !archiveDates?.includes(dateSelect.value)) return;
+    if (running || !allowed(dateSelect.value) || !archiveDates?.includes(dateSelect.value)) return;
     pickedDay=true;
     day.value=dateSelect.value;
     day.dispatchEvent(new Event("change"));
@@ -458,6 +473,9 @@
   async function check() {
     const again=id("check-again");
     again.disabled=true;
+    ceiling=undefined;
+    enabled=false;
+    sync();
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
     let config;
@@ -466,7 +484,8 @@
       if (response.ok) config=await response.json();
     } catch { /* A broken connection is distinct from a missing model. */ }
     finally { clearTimeout(timer); again.disabled=false; }
-    enabled=config?.available===true && config.offline!==true;
+    ceiling=iso(config?.ceiling)?config.ceiling:undefined;
+    enabled=Boolean(ceiling && config?.available===true && config.offline!==true);
     window.FinToday?.configure(enabled && config?.today_search);
     id("chat-setup").hidden=enabled;
     if (enabled) id("chat-setup").open=false;
@@ -475,10 +494,16 @@
     status.dataset.mode=enabled ? "live" : "archive";
     id("setup-reason").textContent=enabled ? "" :
       displayNote(config?.reason || "请检查本机服务是否启动，并通过 localhost 或 127.0.0.1 访问。");
-    if (iso(config?.ceiling)) day.max=config.ceiling;
-    if (!pickedDay && !sessionId && !running && iso(config?.default_as_of)) {
-      const draftBelongsToDay=question.value===savedChats.draft(draftKey());
-      day.value=config.default_as_of;
+    if (ceiling) day.max=ceiling;
+    if (savedSession && !allowed(savedSession.day)) {
+      rememberDraft();
+      question.value="";
+      pickedDay=false;
+      reset();
+    }
+    if (!pickedDay && !sessionId && !running && ceiling) {
+      const draftBelongsToDay=!question.value || question.value===savedChats.draft(draftKey());
+      day.value=allowed(config.default_as_of)?config.default_as_of:ceiling;
       currentDay=day.value;
       if (draftBelongsToDay) question.value=savedChats.draft(draftKey());
     }
@@ -486,6 +511,5 @@
     sync();
   }
   id("check-again").onclick=check;
-  question.value=savedChats.draft(draftKey());
   check();
 })();

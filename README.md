@@ -12,7 +12,7 @@
 
 **FinGraghAgent 是一个用财报证据做股票研究的助手。** 在[研究对话](http://127.0.0.1:8000/chat)选一个研究日，用自然语言问同行、走势或历史策略。它查图谱、核对原文，再按问题计算并画图。[案例工作台](http://127.0.0.1:8000/#agent)可以离线查看归档数据，离线查询不代表 Agent 的回答。
 
-[下载当前演示版 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/dot/fingragh-course-polish.zip) 并解压。该分支包含下文的按需预测和回测；[主分支 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/main.zip) 是尚未合入这些功能的版本。在仓库根目录打开终端，按需要选择启动方式。
+[下载主分支 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/main.zip) 并解压。主分支已包含研究对话、按需预测和回测；想试最新的对话界面改动，可以下载 [dot 开发版 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/dot/fingragh-course-polish.zip)。在解压后的仓库根目录打开终端，按需要选择启动方式。
 
 ### 只看本地归档
 
@@ -70,11 +70,11 @@
 自然语言问题 + 研究日
   → Agent 选择工具
   → 时序图谱只查当日已披露的关系 → 同行候选 + 财报页
-  → 量化工具比较仅量价、量价 + 同行信息 → 五日预测和排序
+  → 量化工具对照启用与不启用同行信息的五日估算
   → 历史回放单独揭晓实际行情 → 核对预测与扣费模拟
 ```
 
-Agent 负责选工具、解释结果；五日预测来自 **Qlib Alpha158 与 LightGBM** 的量化流程，不是语言模型现场猜的。工业和市场图谱可以提供更广的参照，**五日排序使用独立的 38 只 A 股研究池**；港股、未上市主体和池外公司不参与该排序。[查看样本覆盖](docs/final/INDUSTRY_COVERAGE.md)
+Agent 负责选工具、解释结果，预测值由量化模型计算。**案例工作台的归档预测**用 Qlib Alpha158 与 LightGBM，在原有 38 只 A 股中对照「仅量价」和「量价＋图谱」。**研究对话的按需预测**用冻结的收盘价岭回归模型，对照「仅收盘价」和「收盘价＋图谱」，并可在有足够行情和同行证据的扩展池重算。两套结果不能混用。[查看样本覆盖](docs/final/INDUSTRY_COVERAGE.md) · [按需模型复核](docs/live-quant-audit.md)
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/ai-atlas-mobile.webp">

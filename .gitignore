@@ -12,7 +12,8 @@ __pycache__/
 .fingraph/
 .pytest_cache/
 node_modules/
-/data/runtime/
+/data/runtime/*
+!/data/runtime/disclosure_pages.json
 
 # Agent sessions, internal notes and local automation
 .codex/

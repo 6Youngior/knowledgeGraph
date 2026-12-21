@@ -127,7 +127,7 @@ python code/audit_disclosure_retrieval.py --pdf-dir /path/to/original-pdfs
 
 `search_disclosure_pages(as_of, symbol, query, document="", limit=3)` 按完整证券代码和关键词查已知公告页，最多五页。与网页「公告正文补查」共用实现。先用图谱确定公司、产品阶段和出处，再单独搜索没有入图的子问。用户说「同一份」时，以原始链接的 PDF 文件名限定，不从其他文件拼接。返回的是候选原文、文件日期、保守可用日和 PDF 页，不是模型的事实判定。
 
-这是可选本地全文索引，源码不随附全文；没有索引时仍可使用图谱，正文工具明确返回 `archive_unavailable`。将上面四份公告以链接中的原文件名放进同一个目录，确保 `pdftotext`（Poppler）在 PATH：
+当前仓库随附这四份公告的逐页全文索引 `data/runtime/disclosure_pages.json`，无需下载原件或额外运行命令即可检索。维护时如需重新生成，将上面四份公告以链接中的原文件名放进同一个目录，确保 `pdftotext`（Poppler）在 PATH：
 
 ```sh
 python code/disclosure_search.py --pdf-dir "/path/to/original-pdfs"

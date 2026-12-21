@@ -7,7 +7,7 @@
   const id=name=>document.getElementById(name);
   const form=id("chat-form"), day=id("chat-as-of"), question=id("chat-question");
   const model=id("chat-model"), mode=id("chat-mode");
-  let latestDay, selectedModel="", currentMode=mode.value, researchDay;
+  let latestDay, todaySearch, selectedModel="", currentMode=mode.value, researchDay;
   const transcript=id("chat-transcript"), viewport=id("chat-viewport"), empty=id("chat-empty");
   const submit=id("chat-send"), stop=id("chat-stop"), feedback=id("chat-feedback");
   const index=id("turn-list"), latest=id("to-latest"), subject=id("chat-context");
@@ -31,6 +31,8 @@
   let ceiling;
   const allowed=date=>Boolean(ceiling && iso(date) && date<=ceiling);
   const validDay=()=>allowed(day.value) && day.validity.valid;
+  const todayDay=()=>iso(todaySearch?.today)?todaySearch.today:undefined;
+  const beijingDay=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
   // A saved transcript can be revised in another tab. Only this exact, live
   // revision may resume a model session; handles never go into browser storage.
   function bindSession(saved) {
@@ -69,24 +71,21 @@
     // The next question can be drafted while a turn is in flight. Never send it automatically.
     form.setAttribute("aria-busy",String(busy));
     model.disabled=busy || !enabled || !selectedModel;
-    mode.disabled=busy || !latestDay;
-    const pinned=currentMode==="latest";
-    day.hidden=pinned;
-    day.disabled=busy || !ceiling || pinned;
-    const stamp=id("archive-day");
-    stamp.hidden=!pinned;
-    stamp.dateTime=latestDay || "";
-    stamp.textContent=latestDay || "…";
+    mode.disabled=busy || !ceiling;
+    const online=currentMode==="today";
+    day.hidden=online;
+    day.disabled=busy || !ceiling || online;
     model.title=model.selectedOptions[0]?.textContent || "";
     submit.hidden=busy;
-    submit.disabled=busy || !enabled || !validDay() || !question.value.trim();
+    submit.textContent=online ? "搜索 ↑" : "发送 ↑";
+    submit.disabled=busy || !enabled || (online ? !todaySearch?.enabled : !validDay()) || !question.value.trim();
     stop.hidden=!busy;
-    examples.forEach(b=>b.disabled=busy);
+    examples.forEach(b=>{ b.hidden=online; b.disabled=busy || online; });
     id("saved-chat-list").disabled=busy || !ceiling;
     id("open-forecast-dates").disabled=busy || !ceiling;
     transcript.querySelectorAll(".archive-compare,.suggest-followup,.turn-refine").forEach(b=>b.disabled=busy);
     id("chat-history").hidden=!transcript.childElementCount;
-    question.placeholder=busy ? "可以先写下一个问题…" : ended ? "新对话，请写明研究对象…" :
+    question.placeholder=online ? "输入公司、行业或公告关键词…" : busy ? "可以先写下一个问题…" : ended ? "新对话，请写明研究对象…" :
       sessionId ? "继续追问，或换一个研究对象…" : "问 FinGraghAgent…";
     question.style.height="auto";
     question.style.height=question.scrollHeight+"px";
@@ -167,7 +166,7 @@
     const previous=saved.turns.find(turn=>!turn.req.inspect)?.payload;
     const match=Array.from(model.options).find(option=>option.value===previous?.model_selector);
     if (match) selectedModel=model.value=match.value;
-    currentMode=mode.value=previous?.mode==="latest" && saved.day===latestDay?"latest":"research";
+    currentMode=mode.value="research";
     if (currentMode==="research") researchDay=saved.day;
     day.value=saved.day;
     pickedDay=true;
@@ -349,7 +348,17 @@
   form.onsubmit=async event=>{
     event.preventDefault();
     const text=question.value.trim();
-    if (!enabled || running || !text || !validDay()) return;
+    if (!enabled || running || !text) return;
+    if (currentMode==="today") {
+      if (todayDay() && todayDay()!==beijingDay()) await check();
+      if (currentMode==="today" && todaySearch?.enabled && todayDay()===beijingDay()) {
+        window.FinToday?.open(text);
+      } else {
+        feedback.textContent="今日搜索不可用或日期已变，请重新检查本机服务。";
+      }
+      return;
+    }
+    if (!validDay()) return;
     if (day.value!==currentDay) { changeScope("research",day.value); return; }
     const body={as_of:day.value,question:text};
     if (selectedModel) Object.assign(body,{model_selector:selectedModel,mode:currentMode});
@@ -447,11 +456,18 @@
     question.value=""; reset(); focusInput();
   };
   function changeScope(nextMode,nextDay,nextModel=selectedModel) {
-    if (running || !allowed(nextDay)) return;
+    if (running || !(nextMode==="today" ? iso(nextDay) : allowed(nextDay))) {
+      mode.value=currentMode;
+      model.value=selectedModel;
+      sync();
+      return;
+    }
+    if (nextMode!=="today") window.FinToday?.clear();
     if (currentMode===nextMode && currentDay===nextDay && selectedModel===nextModel) return;
     const hadTurns=transcript.childElementCount>0;
     const draft=question.value, oldKey=draftKey();
     const changedModel=nextModel!==selectedModel;
+    const changedMode=nextMode!==currentMode;
     rememberDraft();
     pickedDay=true;
     currentMode=mode.value=nextMode;
@@ -460,16 +476,17 @@
     if (nextMode==="research") researchDay=nextDay;
     reset();
     question.value=savedChats.draft(draftKey());
-    if (!hadTurns && !question.value && draft) {
+    if (!changedMode && !hadTurns && !question.value && draft) {
       question.value=draft;
       savedChats.draft(oldKey,"");
       rememberDraft();
     }
-    if (hadTurns) feedback.textContent=(changedModel?"已切换模型，开启新对话。":"已开启新研究日。")+"完成的问答可在历史会话查看。";
+    if (nextMode==="today" && !todaySearch?.enabled) feedback.textContent="联网搜索未启用，请检查本机搜索服务。";
+    else if (hadTurns) feedback.textContent=changedModel?"已切换模型，开启新对话。":"已切换资料范围，开启新对话。";
     sync();
   }
   model.onchange=()=>changeScope(currentMode,currentDay,model.value);
-  mode.onchange=()=>changeScope(mode.value,mode.value==="latest"?latestDay:researchDay || currentDay);
+  mode.onchange=()=>changeScope(mode.value,mode.value==="today"?todayDay() || ceiling:researchDay || latestDay || ceiling);
   day.addEventListener("change",()=>{
     if (validDay()) changeScope("research",day.value);
     sync();
@@ -558,7 +575,8 @@
     finally { clearTimeout(timer); again.disabled=false; }
     ceiling=iso(config?.ceiling)?config.ceiling:undefined;
     enabled=Boolean(ceiling && config?.available===true && config.offline!==true);
-    window.FinToday?.configure(enabled && config?.today_search);
+    todaySearch=enabled ? config?.today_search : undefined;
+    window.FinToday?.configure(todaySearch);
     id("chat-setup").hidden=enabled;
     if (enabled) id("chat-setup").open=false;
     const status=id("chat-status");
@@ -574,15 +592,23 @@
       reset();
     }
     latestDay=allowed(config?.default_as_of)?config.default_as_of:undefined;
-    mode.options[0].disabled=!latestDay;
+
     const models=enabled && Array.isArray(config.models)?config.models:[];
     model.replaceChildren(...models.map(m=>new Option(m.label,m.selector)));
     if (!models.length) model.add(new Option(enabled?"默认模型":"未配置模型",""));
     selectedModel=model.value;
     if (!sessionId && !running && !savedSession && ceiling) {
-      if (!pickedDay || !allowed(day.value)) {
-        currentMode=mode.value=latestDay?"latest":"research";
-        currentDay=day.value=latestDay || ceiling;
+      if (currentMode==="today") {
+        const next=todayDay() || ceiling;
+        if (currentDay!==next) {
+          const draft=question.value;
+          if (currentDay) rememberDraft();
+          currentDay=day.value=next;
+          question.value=savedChats.draft(draftKey()) || draft;
+        }
+      } else if (!pickedDay || !allowed(day.value)) {
+        currentMode=mode.value="research";
+        researchDay=currentDay=day.value=latestDay || ceiling;
       }
       // A fast typist may have started a draft before the server returned the archive date.
       if (!question.value) question.value=savedChats.draft(draftKey());

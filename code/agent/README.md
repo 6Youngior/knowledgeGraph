@@ -4,8 +4,8 @@
 
 ## 启用
 
-1. 按[项目说明](../../README.md#启动-agent-对话)配置自己的工具调用模型。另行准备可信的 [Open WebSearch 本机守护进程](https://github.com/Aas-ee/open-webSearch/blob/main/docs/http-api.md)。已安装相应 CLI 可在另一个终端运行 [`open-websearch serve`](https://github.com/Aas-ee/open-webSearch#readme)，使用默认地址 `127.0.0.1:3210`，允许 Bing 的 request 模式。这是 HTTP daemon 接口，不是 3000 端口的 MCP 服务。遵循上游与搜索引擎的使用条款。
-2. 在根目录 `.env` 设置 `FINGRAPH_WEB_SEARCH=open-websearch`。不要设置 `FINGRAPH_AS_OF` 或使用离线模式。用 `.\start.cmd chat`（Windows）或 `python3 code/launch.py chat`（macOS / Linux）启动或重启网页。关闭时改回 `off` 并重启。
+1. 按[项目说明](../../README.md#启动-agent-对话)配置自己的工具调用模型。正常启动会安装锁定版本的 [Open WebSearch](https://github.com/Aas-ee/open-webSearch)，并运行在本机 `127.0.0.1:3210`，只使用 Bing 的 HTTP 请求模式。
+2. 在对话输入框选择「今天」，输入关键词并确认发给 Bing；「研究日」可选日期且不会发送搜索。若不使用公开搜索，将 `.env` 中 `FINGRAPH_WEB_SEARCH` 设为 `off` 后重启。搜索服务不可用时，研究日对话仍然可用。
 3. 关键词以空格分隔，最多 4 个。需包含研究池公司简称、完整证券代码、业务名或支持的行业词，可搭配「今天、最新、公告、新闻、业绩、财报、订单、发布、合作」。请勿输入隐私信息。
 
 启动器不会下载、启动或探测搜索服务。按钮可见表示已启用，服务不可用时会明确报错。空结果不能说明没有相关公告。搜索本身无需额外密钥，模型调用仍按已配置的服务计费。

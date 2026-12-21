@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -10,6 +11,8 @@ import shutil
 import subprocess
 import sys
 import venv
+
+import search_daemon
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV = ROOT / ".venv"
@@ -93,9 +96,28 @@ def main():
         run([PYTHON, ROOT / "code" / "check_demo_install.py", "--port", args.port], env=env)
         if args.check:
             return 0
+        requested = False
+        if is_chat:
+            try:
+                requested = subprocess.run(
+                    [str(PYTHON), str(ROOT / "code" / "search_daemon.py"), "--requested"],
+                    cwd=ROOT, env=env, timeout=10
+                ).returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                print("Today search could not be checked; research-date chat is unaffected.", file=sys.stderr)
+        if requested:
+            try:
+                search_daemon.install()
+            except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                print("Open WebSearch could not install. Research-date chat is still available.", file=sys.stderr)
         url = f"http://127.0.0.1:{args.port}/chat"
         print(f"Open {url}  (Ctrl+C to stop)", flush=True)
-        run([PYTHON, ROOT / "code" / "app.py"], env=env)
+        with (search_daemon.daemon() if requested else nullcontext(False)) as search_ready:
+            if not search_ready:
+                env["FINGRAPH_WEB_SEARCH"] = "off"
+                if requested:
+                    print("Today search is unavailable; research-date chat is unaffected.", file=sys.stderr)
+            run([PYTHON, ROOT / "code" / "app.py"], env=env)
         return 0
     except KeyboardInterrupt:
         return 0

@@ -1,9 +1,8 @@
 // Optional one-shot search. Deliberately no connection to the research transcript.
 (() => {
   "use strict";
-  const trigger = document.getElementById("chat-today");
   const dialog = document.getElementById("today-search");
-  if (!trigger || !dialog) return;
+  if (!dialog) return;
   const make = (tag, text) => {
     const e = document.createElement(tag);
     if (text) e.textContent = text;
@@ -40,7 +39,7 @@
   dialog.append(head, dateNote, form, status, results);
   function update() {
     query.disabled = Boolean(active);
-    send.disabled = !day || Boolean(active) || !query.value.trim();
+    send.disabled = !day || Boolean(active) || !query.value.trim() || query.value.trim().length > query.maxLength;
     preview.textContent = query.value.trim() ? "本次发送：「" + query.value.trim() + "」" :
       "输入公司简称、代码或业务名，可加“最新 公告”等，最多四个词。";
   }
@@ -58,13 +57,15 @@
   }
   close.onclick = clear;
   dialog.addEventListener("close", () => { if (!dialog.open) reset(); });
-  trigger.onclick = () => {
+  function open(words) {
     if (!day || dialog.open) return;
     reset();
-    dateNote.textContent = "北京时间 " + day + " · 独立查证，关键词将发送给默认模型和 Bing。搜索摘要不会进入研究对话、预测或回测。";
+    query.value = words;
+    update();
+    dateNote.textContent = "北京时间 " + day + " · 只将下方关键词发给模型和 Bing，不发送历史对话。";
     dialog.showModal();
     query.focus();
-  };
+  }
   query.oninput = () => {
     results.replaceChildren();
     status.textContent = "";
@@ -120,11 +121,11 @@
   };
   window.FinToday = {
     clear,
+    open,
     configure(config) {
       const next = config?.enabled === true && /^\d{4}-\d\d-\d\d$/.test(config.today) ? config.today : "";
       if (day !== next) clear();
       day = next;
-      trigger.hidden = !day;
     }
   };
 })();

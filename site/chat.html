@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/desk.css">
   <link rel="stylesheet" href="/static/results.css">
-  <link rel="stylesheet" href="/static/chat.css">
+  <link rel="stylesheet" href="/static/chat.css?v=20261222-3">
 </head>
 <body class="desk chat-workspace">
   <a class="skip-link" href="#conversation">跳到对话</a>
@@ -30,7 +30,6 @@
         <button type="button" id="chat-clear">＋ 新对话</button>
       </div>
       <nav aria-label="项目导航">
-        <button type="button" id="chat-today" aria-haspopup="dialog" hidden>查最新</button>
         <details class="resource-links"><summary>研究资料</summary><div>
           <a href="/#agent">案例工作台</a><a href="/watchlist">市场监控</a>
           <a href="/#ai-atlas">产业图谱</a><a href="/#evidence">证据评测</a><a href="/#profit-case">扣费模拟</a>
@@ -49,14 +48,14 @@
       <div id="chat-viewport" tabindex="0" aria-label="当前对话">
         <div class="thread-page">
           <div id="chat-empty">
-            <div class="empty-kicker">人工智能行业股票 Lab</div>
+            <div class="empty-kicker">FinGraghAgent</div>
             <h1>今天，研究什么？</h1>
             <p class="workspace-intro">查行情、读公告、比较同行。切换研究日，回看当时已公开的资料。</p>
             <p class="preset-label">示例问题，点选后可编辑</p>
             <div class="quick-asks" role="group" aria-label="研究选题">
               <button type="button" data-chat-question="寒武纪最近 20 个交易日走势如何？请画图。"><span>行情</span>画出寒武纪近 20 个交易日的走势</button>
               <button type="button" data-chat-question="中际旭创和新易盛的 1.6T 光模块分别进展到哪一步？请区分送样和量产出货，给出公告原文。"><span>公告</span>1.6T 光模块，谁在送样，谁已出货？</button>
-              <button type="button" data-chat-question="查中际旭创的光模块同行，用新易盛和光迅科技作参照，现场估算未来五个交易日的走势。把仅收盘价和加入同行的结果画在一张图上。"><span>预测</span>考虑同行后，中际旭创的预测会变吗？</button>
+              <button type="button" data-chat-question="中际旭创未来 5 个交易日的走势如何？"><span>预测</span>中际旭创未来 5 个交易日的走势如何？</button>
             </div>
           </div>
           <div id="chat-transcript" class="research-thread" role="log" aria-label="研究对话记录" aria-live="polite"></div>
@@ -72,19 +71,18 @@
             <div class="research-submit">
               <label class="composer-model">
                 <span class="sr-only">对话模型</span>
-                <select id="chat-model" aria-describedby="cutoff-note" disabled><option value="">检查模型…</option></select>
+                <select id="chat-model" disabled><option value="">检查模型…</option></select>
               </label>
               <div class="composer-date">
                 <label>
                   <span class="sr-only">资料范围</span>
-                  <select id="chat-mode" aria-describedby="cutoff-note" disabled>
-                    <option value="latest">最新归档</option>
+                  <select id="chat-mode" disabled>
                     <option value="research">研究日</option>
+                    <option value="today">今天</option>
                   </select>
                 </label>
-                <time id="archive-day" title="本地行情归档的最后一个交易日，非联网实时行情"></time>
                 <label for="chat-as-of" class="sr-only">研究截止日</label>
-                <input type="date" id="chat-as-of" required hidden disabled aria-describedby="cutoff-note" title="仅查询截至当日的资料。选择日期切换为研究日。">
+                <input type="date" id="chat-as-of" required hidden disabled title="仅查询截至当日的资料，不联网">
               </div>
               <button type="button" id="to-latest" aria-label="跳到最新消息" title="跳到最新消息" hidden>↓</button>
               <button type="submit" id="chat-send" disabled>发送 ↑</button>
@@ -102,7 +100,6 @@
               <a href="/#agent">打开案例工作台 ↗</a>
             </div>
           </details>
-        <p class="research-disclaimer"><span id="cutoff-note">切换模型或研究范围会开启新对话。</span>历史模拟不构成投资建议。</p>
       </div>
     </section>
     <button type="button" class="folio-overlay" id="folio-overlay" aria-label="关闭研究底稿" hidden></button>

@@ -24,7 +24,8 @@ def search_mode(cutoff):
         return "历史或固定日期会话，不联网"
     if os.getenv("FINGRAPH_OFFLINE", "0") != "0" or os.getenv("FINGRAPH_DEMO_DATE"):
         return "离线模式，不联网"
-    if os.getenv("FINGRAPH_WEB_SEARCH") != "open-websearch":
+    default = "open-websearch" if os.getenv("FINGRAPH_WEB_CHAT") == "1" else "off"
+    if os.getenv("FINGRAPH_WEB_SEARCH", default) != "open-websearch":
         return "未启用公开搜索，不联网"
     return "open-websearch"
 

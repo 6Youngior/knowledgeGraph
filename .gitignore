@@ -79,3 +79,4 @@ node_modules/
 
 # Local independent closing snapshots and update logs
 /data/daily/
+/code/search-runtime/node_modules/

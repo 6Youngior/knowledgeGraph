@@ -73,6 +73,7 @@
 .workspace-intro { margin:0; color:var(--muted); font:15px/1.65 var(--sans); }
 .preset-label { margin:clamp(22px,4vh,40px) 0 9px; color:var(--muted); font:13px/1.45 var(--sans); }
 .chat-workspace .quick-asks button { min-height:47px; padding:8px 6px 8px 0; font-size:15px; }
+#chat-empty .quick-asks button > span { font-family:var(--cn-serif); }
 .chat-workspace .quick-asks button::after { content:"↗"; color:var(--muted); font:13px var(--mono); }
 .chat-workspace .quick-asks button:hover::after { color:var(--red); }
 .chat-workspace .research-turn { padding:14px 0 26px; border:0; }
@@ -350,7 +351,7 @@
 [aria-sort="ascending"] .sort-result::after { content:" ↑"; }
 [aria-sort="descending"] .sort-result::after { content:" ↓"; }
 .chat-workspace .research-turn.assistant > h3 {
-  letter-spacing:.015em; color:#285046; margin-bottom:10px;
+  letter-spacing:.015em; color:var(--ochre); margin-bottom:10px;
 }
 .chat-workspace .research-turn .turn-actions { margin-top:8px; align-items:center; }
 .chat-workspace .research-turn.archive-query { margin-left:0; }

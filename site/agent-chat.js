@@ -26,7 +26,7 @@
     live_forecast:"五日预测", live_backtest:"策略回测", analyze_portfolio:"组合分析",
     compare_forecast:"预测对照", read_source:"原始资料", business_peers:"可比同行",
     industry_chain:"产业链", sector_connections:"板块关联", market_events:"市场事件",
-    sector_rotation:"板块轮动", sector_timing:"板块择时"
+    sector_rotation:"板块轮动", sector_timing:"板块择时", web_search:"公开搜索"
   }));
   let ceiling;
   const allowed=date=>Boolean(ceiling && iso(date) && date<=ceiling);
@@ -77,15 +77,17 @@
     day.disabled=busy || !ceiling || online;
     model.title=model.selectedOptions[0]?.textContent || "";
     submit.hidden=busy;
-    submit.textContent=online ? "搜索 ↑" : "发送 ↑";
-    submit.disabled=busy || !enabled || (online ? !todaySearch?.enabled : !validDay()) || !question.value.trim();
+    const notice=id("today-notice");
+    notice.hidden=!online;
+    notice.textContent=todaySearch?.web_search===true ? "今天可联网，搜索仅发送公开关键词" : "联网搜索暂不可用";
+    submit.disabled=busy || !enabled || (online ? !todayDay() || !todaySearch?.enabled : !validDay()) || !question.value.trim();
     stop.hidden=!busy;
     examples.forEach(b=>{ b.hidden=online; b.disabled=busy || online; });
     id("saved-chat-list").disabled=busy || !ceiling;
     id("open-forecast-dates").disabled=busy || !ceiling;
     transcript.querySelectorAll(".archive-compare,.suggest-followup,.turn-refine").forEach(b=>b.disabled=busy);
     id("chat-history").hidden=!transcript.childElementCount;
-    question.placeholder=online ? "输入公司、行业或公告关键词…" : busy ? "可以先写下一个问题…" : ended ? "新对话，请写明研究对象…" :
+    question.placeholder=busy ? "可以先写下一个问题…" : ended ? "新对话，请写明研究对象…" :
       sessionId ? "继续追问，或换一个研究对象…" : "问 FinGraghAgent…";
     question.style.height="auto";
     question.style.height=question.scrollHeight+"px";
@@ -99,7 +101,6 @@
   }
   function reset() {
     clear();
-    window.FinToday?.clear();
     ended=false;
     inlineCharts.splice(0).forEach(observer=>observer.disconnect());
     currentDay=day.value;
@@ -147,7 +148,7 @@
   }
   function userTurn(body,archive=false) {
     const row=turn("user",archive?"本地查证":"你",el("p","research-answer",body.question));
-    const date=el("time","turn-research-day","研究日 "+body.as_of);
+    const date=el("time","turn-research-day",(body.mode==="today"?"今天 ":"研究日 ")+body.as_of);
     date.dateTime=body.as_of;
     row.querySelector("h3").append(date);
     if (!archive) row.append(button("turn-refine","改写问题",()=>refill(body.question)));
@@ -166,7 +167,8 @@
     const previous=saved.turns.find(turn=>!turn.req.inspect)?.payload;
     const match=Array.from(model.options).find(option=>option.value===previous?.model_selector);
     if (match) selectedModel=model.value=match.value;
-    currentMode=mode.value="research";
+    const savedToday=previous?.mode==="today";
+    currentMode=mode.value=savedToday && todaySearch?.enabled && saved.day===todayDay() && saved.day===beijingDay() ? "today" : "research";
     if (currentMode==="research") researchDay=saved.day;
     day.value=saved.day;
     pickedDay=true;
@@ -179,7 +181,7 @@
     ended=!sessionId;
     question.value=savedChats.draft(draftKey());
     for (const {req,payload} of saved.turns) {
-      const body={as_of:saved.day,question:req.label};
+      const body={as_of:saved.day,question:req.label,mode:payload.mode};
       userTurn(body,req.inspect);
       render(payload,body,false,req.inspect);
     }
@@ -211,8 +213,37 @@
   const callStates = new Map(Object.entries({
     ok:"完成", partial:"部分结果", unavailable:"数据不足", not_found:"未查到匹配记录",
     no_visible_documents:"研究日内无可见公告", archive_unavailable:"本地索引不可用",
-    invalid_date:"日期不符，已忽略", no_chart:"图表数据不完整", failed:"调用失败"
+    invalid_date:"日期不符，已忽略", no_chart:"图表数据不完整", failed:"调用失败",
+    offline:"搜索暂不可用", invalid:"关键词不符合公开搜索范围", disabled:"本次未联网", empty:"未找到公开线索"
   }));
+  function webLeads(rows) {
+    if (!Array.isArray(rows)) return null;
+    const list=el("ul","web-search-leads");
+    for (const row of rows.slice(0,5)) {
+      let url;
+      try { url=new URL(row?.url); } catch { continue; }
+      if (url.protocol!=="https:" || url.username || url.password || (url.port && url.port!=="443") ||
+          !/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(url.hostname) || /\.(?:local|localhost|internal|lan|home)$/.test(url.hostname) ||
+          typeof row.title!=="string" || !row.title.trim()) continue;
+      const li=el("li");
+      const link=el("a","",row.title.slice(0,120));
+      link.href=url.href;
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      li.append(link);
+      if (typeof row.retrieved_at==="string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(row.retrieved_at)) {
+        const stamp=el("time",""," · "+row.retrieved_at.slice(0,16).replace("T"," ")+" 检索");
+        stamp.dateTime=row.retrieved_at;
+        li.append(stamp);
+      }
+      if (typeof row.snippet==="string" && row.snippet) li.append(el("p","",row.snippet.slice(0,280)));
+      list.append(li);
+    }
+    if (!list.childElementCount) return null;
+    const block=el("section","web-leads-block");
+    block.append(el("p","","未核验的公开搜索线索 · 检索时间不等于发布时间"),list);
+    return block;
+  }
   function toolTrace(data,tools,view,body,partial) {
     const trace=el("details","research-tools"), steps=el("ol");
     const details=Array.isArray(data.tool_details)?data.tool_details:[];
@@ -223,6 +254,10 @@
       const item=el("li","",name+" · "+state+(info?.superseded?" · 较早的计算":""));
       states.push(state);
       if (typeof info?.summary==="string") item.append(el("div","",info.summary.slice(0,280)));
+      if (tool?.name==="web_search" && body.mode==="today") {
+        const leads=webLeads(info?.web_sources);
+        if (leads) item.append(leads);
+      }
       if (Array.isArray(info?.excluded)) {
         const skipped=info.excluded.slice(0,6).map(code=>names.get(code)||code);
         item.append(el("div","","未纳入："+skipped.join("、")));
@@ -349,19 +384,20 @@
     event.preventDefault();
     const text=question.value.trim();
     if (!enabled || running || !text) return;
-    if (currentMode==="today") {
-      if (todayDay() && todayDay()!==beijingDay()) await check();
-      if (currentMode==="today" && todaySearch?.enabled && todayDay()===beijingDay()) {
-        window.FinToday?.open(text);
-      } else {
-        feedback.textContent="今日搜索不可用或日期已变，请重新检查本机服务。";
+    const outgoingMode=currentMode;
+    if (outgoingMode==="today") {
+      if (todayDay()!==beijingDay()) await check();
+      if (currentMode!=="today" || !enabled || running || !todaySearch?.enabled || todayDay()!==beijingDay()) {
+        feedback.textContent="当前日期已变或「今天」不可用，请重新检查本机服务。";
+        return;
       }
-      return;
+      if (currentDay!==todayDay()) changeScope("today",todayDay());
+    } else {
+      if (!validDay()) return;
+      if (day.value!==currentDay) { changeScope("research",day.value); return; }
     }
-    if (!validDay()) return;
-    if (day.value!==currentDay) { changeScope("research",day.value); return; }
-    const body={as_of:day.value,question:text};
-    if (selectedModel) Object.assign(body,{model_selector:selectedModel,mode:currentMode});
+    const body={as_of:outgoingMode==="today" ? todayDay() : day.value,question:text,mode:outgoingMode};
+    if (selectedModel) body.model_selector=selectedModel;
     if (sessionId) body.session_id=sessionId;
     const previous=sessionId?savedSession:undefined;
     const startKey=draftKey(), startedAt=Date.now();
@@ -462,7 +498,6 @@
       sync();
       return;
     }
-    if (nextMode!=="today") window.FinToday?.clear();
     if (currentMode===nextMode && currentDay===nextDay && selectedModel===nextModel) return;
     const hadTurns=transcript.childElementCount>0;
     const draft=question.value, oldKey=draftKey();
@@ -481,7 +516,7 @@
       savedChats.draft(oldKey,"");
       rememberDraft();
     }
-    if (nextMode==="today" && !todaySearch?.enabled) feedback.textContent="联网搜索未启用，请检查本机搜索服务。";
+    if (nextMode==="today" && !todaySearch?.enabled) feedback.textContent="当前服务未提供「今天」，可以继续使用研究日。";
     else if (hadTurns) feedback.textContent=changedModel?"已切换模型，开启新对话。":"已切换资料范围，开启新对话。";
     sync();
   }
@@ -576,7 +611,6 @@
     ceiling=iso(config?.ceiling)?config.ceiling:undefined;
     enabled=Boolean(ceiling && config?.available===true && config.offline!==true);
     todaySearch=enabled ? config?.today_search : undefined;
-    window.FinToday?.configure(todaySearch);
     id("chat-setup").hidden=enabled;
     if (enabled) id("chat-setup").open=false;
     const status=id("chat-status");
@@ -594,7 +628,9 @@
     latestDay=allowed(config?.default_as_of)?config.default_as_of:undefined;
 
     const models=enabled && Array.isArray(config.models)?config.models:[];
+    const previousModel=selectedModel;
     model.replaceChildren(...models.map(m=>new Option(m.label,m.selector)));
+    if (models.some(m=>m.selector===previousModel)) model.value=previousModel;
     if (!models.length) model.add(new Option(enabled?"默认模型":"未配置模型",""));
     selectedModel=model.value;
     if (!sessionId && !running && !savedSession && ceiling) {

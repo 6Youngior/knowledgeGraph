@@ -76,11 +76,12 @@
               <div class="composer-date">
                 <label>
                   <span class="sr-only">资料范围</span>
-                  <select id="chat-mode" disabled>
+                  <select id="chat-mode" aria-describedby="today-notice" disabled>
                     <option value="research">研究日</option>
                     <option value="today">今天</option>
                   </select>
                 </label>
+                <span id="today-notice" hidden>今天可联网，搜索仅发送公开关键词</span>
                 <label for="chat-as-of" class="sr-only">研究截止日</label>
                 <input type="date" id="chat-as-of" required hidden disabled title="仅查询截至当日的资料，不联网">
               </div>
@@ -104,7 +105,6 @@
     </section>
     <button type="button" class="folio-overlay" id="folio-overlay" aria-label="关闭研究底稿" hidden></button>
     <section id="tool-folio" class="tool-folio" aria-label="本轮研究底稿" hidden></section>
-    <dialog id="today-search" aria-label="查最新"></dialog>
   </main>
   <dialog id="chat-history-dialog" aria-labelledby="history-title">
     <div class="history-heading">
@@ -166,7 +166,6 @@
   <script src="/static/vendor/purify.min.js" defer></script>
   <script src="/static/chat-markdown.js" defer></script>
   <script src="/static/results.js" defer></script>
-  <script src="/static/chat-today.js" defer></script>
   <script src="/static/chat-history.js" defer></script>
   <script src="/static/chat-report.js" defer></script>
   <script src="/static/agent-chat.js" defer></script>

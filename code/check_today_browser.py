@@ -1,76 +1,84 @@
-"""Exercise /chat → disposable Pi RPC → GraphMCP. Model and Bing daemon are loopback fixtures.
+"""Browser → normal /chat → actual Pi/GraphMCP, with loopback model and Bing fixtures.
 
-Requires a free loopback port 3210, Pi dependencies and Playwright Chromium:
-    python code/check_today_browser.py [--executable PATH]
+Run with the project's Python and Playwright: python code/check_today_browser.py
+Uses ephemeral loopback ports. Never targets a live provider or search daemon.
 """
 import argparse
-import os
 from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 
 from check_chat_trend import serve
-from test_pi_today_search import BODY, PATH, TERMS, loopback_services
+from test_pi_today_search import ANSWER, BODY, DAY, FOLLOW, HISTORICAL, OUTBOUND, PATH, QUESTION, URL, loopback_services
 
 
 def check(browser, base, daemon, model, width, height):
     page = browser.new_page(viewport={"width": width, "height": height}, locale="zh-CN", service_workers="block")
     errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("pageerror", lambda error: errors.append(str(error)))
 
     def local_only(route):
         url = route.request.url
-        if not url.startswith(base + "/") or (route.request.method == "POST" and url != base + PATH + "/today"):
+        if not url.startswith(base + "/") or (route.request.method == "POST" and url != base + PATH):
             errors.append(url)
             return route.abort()
         route.continue_()
 
+    def send(question):
+        get("#chat-question").fill(question)
+        with page.expect_response(lambda r: r.url == base + PATH and r.request.method == "POST",
+                                  timeout=70000) as result:
+            get("#chat-send").click()
+        response = result.value
+        assert response.status == 200, (response.status, response.text()[:400])
+        return response.request.post_data_json, response.json()
+
     page.route("**/*", local_only)
     get = page.locator
     page.goto(base + "/chat")
-    expect(get("#chat-today")).to_be_visible(timeout=15000)
-    draft = "我的历史问题不能出现在检索请求里。"
+    expect(get("#chat-status")).to_have_attribute("data-mode", "live", timeout=15000)
+    get("#chat-as-of").fill(HISTORICAL)
+    historical_draft = "我的历史草稿不应迁移到今天"
+    get("#chat-question").fill(historical_draft)
+    get("#chat-mode").select_option("today")
+    expect(get("#chat-question")).to_have_value("")
+    expect(get("#today-notice")).to_contain_text("搜索仅发送公开关键词")
+    expect(get("#today-search")).to_have_count(0)
+
+    start = len(daemon.requests)
+    outbound, first = send(QUESTION)
+    assert {k: outbound[k] for k in BODY} == BODY
+    assert first["session_id"] and first["as_of"] == DAY
+    expect(get("#chat-transcript .assistant").last).to_contain_text(ANSWER)
+    traces = get("#chat-transcript .research-tools")
+    expect(traces.last).to_contain_text("公开搜索")
+    source = get("#chat-transcript").get_by_role("link", name="本机测试线索", exact=False).first
+    if not source.is_visible():
+        traces.last.locator("summary").click()
+    expect(source).to_have_attribute("href", URL)
+    expect(source).to_have_attribute("rel", "noopener noreferrer")
+    expect(get("#chat-transcript img[src*='example.org']")).to_have_count(0)
+    assert daemon.requests[start:] == [OUTBOUND]
+    assert "PRIVATE" not in str(daemon.requests)
+    expect(get("#chat-form")).to_have_attribute("aria-busy", "false")
+
+    daemon.fail = True
+    try:
+        outbound, resumed = send(FOLLOW)
+    finally:
+        daemon.fail = False
+    assert outbound["session_id"] == first["session_id"] == resumed["session_id"]
+    assert resumed["tool_details"][0]["status"] == "search_unavailable"
+    expect(get("#chat-transcript .assistant").last).to_contain_text(ANSWER)
+    expect(get("#chat-form")).to_have_attribute("aria-busy", "false")
+    assert daemon.requests[start:] == [OUTBOUND, OUTBOUND]
+
     get("#chat-mode").select_option("research")
-    get("#chat-as-of").fill("2026-01-05")
-    get("#chat-question").fill(draft)
-    get("#chat-today").click()
-    expect(get("#today-send")).to_be_disabled()
-    before = len(daemon.requests)
-    get("#today-query").fill("寒武纪 private")
-    with page.expect_response(base + PATH + "/today") as invalid:
-        get("#today-send").click()
-    assert invalid.value.status == 422
-    assert len(daemon.requests) == before and len(model.requests) == before * 2
-    get("#today-query").fill(TERMS)
-    expect(get("#today-preview")).to_contain_text(TERMS)
-    with page.expect_response(base + PATH + "/today", timeout=60000) as finished:
-        get("#today-send").click()
-    response = finished.value
-    assert response.status == 200, (response.status, response.text()[:200])
-    assert response.request.post_data_json == BODY
-    assert len(daemon.requests) == before + 1 and len(model.requests) == (before + 1) * 2
-    assert draft not in str(model.requests)
-    expect(get("#today-results a")).to_have_attribute("href", "https://example.org/source")
-    expect(get("#today-results a")).to_have_attribute("rel", "noopener noreferrer")
-    expect(get("#today-results img")).to_have_count(0)
-    expect(get("#today-results time")).to_contain_text("检索")
-    expect(get("#today-results")).to_contain_text("<img src=")
-    expect(get("#today-results")).to_contain_text("只收到本机检索线索。")
-    assert page.evaluate("""() => [...document.querySelectorAll(
-        'html, #today-search, #today-results')].every(e => e.scrollWidth <= e.clientWidth + 1)""")
-    page.keyboard.press("Escape")
-    expect(get("#today-search")).to_be_hidden()
-    expect(get("#today-results")).to_be_empty()
-    expect(get("#chat-question")).to_have_value(draft)
-    expect(get("#chat-as-of")).to_have_value("2026-01-05")
-    expect(get("#chat-transcript")).to_be_empty()
-    with patch.dict(os.environ, FINGRAPH_WEB_SEARCH="off"):
-        page.reload()
-        expect(get("#chat-status")).to_have_attribute("data-mode", "live")
-        expect(get("#chat-today")).to_be_hidden()
+    expect(get("#chat-as-of")).to_have_value(HISTORICAL)
+    expect(get("#chat-question")).to_have_value(historical_draft)
     assert not errors, errors
     page.close()
-    print(f"PASS /chat {width}×{height}: opt-in, exact keyword, text-only snippets, isolated draft and date")
+    print(f"PASS /chat {width}x{height}: one composer, private keyword boundary, citations, continuation and archive isolation")
 
 
 def main():
@@ -84,8 +92,8 @@ def main():
             from app import app
         with serve(app) as base, sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=args.executable)
-            for size in ((1440, 900), (390, 844), (320, 640)):
-                check(browser, base, daemon, model, *size)
+            for dimensions in ((1440, 900), (390, 844), (320, 640)):
+                check(browser, base, daemon, model, *dimensions)
             browser.close()
 
 

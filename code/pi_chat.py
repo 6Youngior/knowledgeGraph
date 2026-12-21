@@ -22,6 +22,7 @@ from research_tools import CHINA
 from research_chat import DatedRequest, compose_answer, local_request
 from research_artifacts import chart, views
 import research_prices
+import pi_today_search
 
 CHART_MARKER = re.compile(r"(?m)^[ \t]*\[\[图表:([a-z_]{1,48})\]\][ \t]*$")
 SESSION_TTL = 900
@@ -30,7 +31,7 @@ SESSION_ENDED = {"X-Fin-Session": "ended"}
 
 
 class Prompt(DatedRequest):
-    mode: Literal["research", "latest"] = "research"
+    mode: Literal["research", "latest", "today"] = "research"
     model_selector: str | None = Field(default=None, pattern=r"^[0-9a-f]{20}$")
     question: str = Field(min_length=1, max_length=1500)
     session_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{32}$")
@@ -175,6 +176,10 @@ def _status(event, day):
             except (ValueError, TypeError):
                 return "invalid_date"
     status = data.get("status")
+    if event.get("name") == "web_search":
+        if status == "empty":
+            return "not_found"
+        return "ok" if pi_today_search.web_sources(data, day) else "search_unavailable"
     if status in ("not_found", "archive_unavailable", "no_visible_documents", "unavailable"):
         return status
     if data.get("found") is False or data.get("predictions") == []:
@@ -228,6 +233,11 @@ def _receipts(events, day):
         tools.append({"name": name, "ok": valid})
         detail = {"status": state}
         details.append(detail)
+        if name == "web_search" and valid:
+            hits = pi_today_search.web_sources(data, day)
+            detail["web_sources"] = hits
+            detail["summary"] = f"{len(hits)} 条未核验的公开搜索线索"
+            continue
         # A marker identifies a tool, not a call. Retain earlier parameters
         # in the trace, but never promote an older chart after a failed retry.
         prior = name in FIGURE_TOOLS and latest[name] != i
@@ -282,7 +292,8 @@ def package(text, events, day, session_id):
     answer, blocks = compose_answer(placed, {("图表", i) for i in by_name.values()})
     if not answer:
         raise HTTPException(502, "FinGraghAgent 未生成有效回答。")
-    if tools and all(d["status"] in ("failed", "unavailable") for d in receipt["tool_details"]):
+    if (tools and all(t["name"] != "web_search" for t in tools)
+            and all(d["status"] in ("failed", "unavailable") for d in receipt["tool_details"])):
         raise HTTPException(422, "当前研究日没有查到可核验结果，不能判断走势或生成图表。")
     return {**receipt, "session_id": session_id, "answer": answer, "answer_blocks": blocks}
 
@@ -297,14 +308,10 @@ def _interrupted(events, day, status, detail):
 
 def pi_chat_router(data_dir: Path, *, worker_type=None):
     from pi_worker import PiError, PiRateLimit, PiWorker, validate_prompt
-    import pi_today_search
-
     worker_type = worker_type or PiWorker
     router = APIRouter(prefix="/api/research/pi-chat")
     gate = asyncio.Lock()
     sessions: dict[str, Session] = {}
-    pi_today_search.install(router, gate, worker_type, data_dir)
-
     async def forget(key):
         if (session := sessions.pop(key, None)) is not None:
             await session.worker.close()
@@ -359,6 +366,14 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
         async with gate:
             await trim()
             key = body.session_id
+            search = False
+            if body.mode == "today":
+                try:
+                    search = pi_today_search.require_today(body.as_of)["web_search"]
+                except HTTPException as error:
+                    if key:
+                        error.headers = SESSION_ENDED
+                    raise
             if key:
                 session = sessions.get(key)
                 if (not session or session.as_of != body.as_of or session.mode != body.mode
@@ -383,6 +398,8 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
                     await forget(min(sessions, key=lambda k: sessions[k].touched))
                 key = secrets.token_urlsafe(24)
                 options = {"model_selector": selector} if selector is not None else {}
+                if search:
+                    options["today_search"] = True
                 worker = worker_type(body.as_of, data_dir=data_dir, **options)
                 session = sessions[key] = Session(worker, body.as_of, monotonic(), mode=body.mode,
                                                   model_selector=selector)
@@ -422,8 +439,9 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
                 session.turns += 1
                 session.touched = monotonic()
                 packet = package(text, events, body.as_of, key)
+                packet["mode"] = session.mode
                 if selector is not None:
-                    packet.update(model_selector=selector, model_label=models[selector], mode=session.mode)
+                    packet.update(model_selector=selector, model_label=models[selector])
                 return packet
             except HTTPException as error:
                 await forget(key)

@@ -6,6 +6,7 @@ import os
 import re
 from datetime import datetime
 from http.client import HTTPConnection, HTTPException
+from pathlib import Path
 from threading import Lock
 from urllib.parse import urlsplit
 
@@ -85,15 +86,19 @@ def search(cutoff, as_of, query, graph):
     mode = search_mode(cutoff)
     if mode != "open-websearch" or as_of != cutoff:
         return {**base, "status": "disabled", "note": mode if mode != "open-websearch" else "只允许今天的查询。"}
-    if os.getenv("FINGRAPH_WEB_RPC") == "1":
-        # A web profile is disposable. Claim before I/O, including requests
-        # that fail below, so a retry cannot spend the same click twice.
-        with _CLAIM_LOCK:
-            approved = os.environ.pop("FINGRAPH_APPROVED_SEARCH", None)
-        if approved != query or not query:
-            return {**base, "status": "disabled", "note": "本次检索词未经确认或确认已用过。"}
     if not query_allowed(query, graph):
         return {**base, "status": "invalid", "note": "仅支持研究池公司简称、完整代码或业务名，搭配最新、公告、新闻、业绩、财报等。"}
+    if os.getenv("FINGRAPH_WEB_RPC") == "1":
+        # The owning Pi worker grants one search in the current Today turn.
+        # The marker contains no query/history and is consumed before I/O.
+        marker = os.getenv("FINGRAPH_SEARCH_TURN_FILE")
+        with _CLAIM_LOCK:
+            try:
+                if not marker:
+                    raise FileNotFoundError()
+                Path(marker).unlink()
+            except OSError:
+                return {**base, "status": "disabled", "note": "当前没有可用的搜索许可，或本轮已搜索一次。"}
     try:
         envelope = _request(query)
         data = envelope.get("data") if isinstance(envelope, dict) and envelope.get("status") == "ok" else None

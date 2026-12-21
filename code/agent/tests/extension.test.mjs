@@ -419,11 +419,11 @@ test("public search requires exact interactive approval; historical work blocks 
   }
 });
 
-test("one web confirmation authorizes just its own exact RPC query", async () => {
+test("Today RPC leaves the per-turn allowance to MCP and never opens a terminal confirmation", async () => {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
   const query = "海光信息 最新 公告";
   const env = { FINGRAPH_WEB_RPC: "1", FINGRAPH_WEB_SEARCH: "open-websearch", FINGRAPH_AS_OF: today,
-    FINGRAPH_PINNED_AS_OF: "0", FINGRAPH_APPROVED_SEARCH: query, FINGRAPH_OFFLINE: "0", FINGRAPH_DEMO_DATE: "" };
+    FINGRAPH_PINNED_AS_OF: "0", FINGRAPH_SEARCH_TURN_FILE: "test-marker", FINGRAPH_OFFLINE: "0", FINGRAPH_DEMO_DATE: "" };
   const before = { ...process.env };
   try {
     Object.assign(process.env, env);
@@ -432,10 +432,15 @@ test("one web confirmation authorizes just its own exact RPC query", async () =>
     const gate = state.events.tool_call[0];
     const rpc = { ...ctx, mode: "rpc" };
     const request = { toolName: "mcp__fingraph__web_search", input: { as_of: today, query } };
-    assert.equal((await gate({ ...request, input: { as_of: today, query: "海光信息 新闻" } }, rpc)).block, true);
+    let confirmations = 0;
+    ctx.ui.confirm = async () => { confirmations++; return false; };
     assert.equal((await gate({ ...request, input: { as_of: "2020-01-01", query } }, rpc)).block, true);
+    assert.equal((await gate({ ...request, input: { as_of: today, query: "https://example.invalid/a" } }, rpc)).block, true);
     assert.equal((await gate(request, { ...ctx, mode: "print" })).block, true);
     assert.equal(await gate(request, rpc), undefined);
+    assert.equal(await gate({ ...request, input: { as_of: today, query: "海光信息 新闻" } }, rpc), undefined);
+    assert.equal(confirmations, 0);
+    delete process.env.FINGRAPH_SEARCH_TURN_FILE;
     assert.equal((await gate(request, rpc)).block, true);
   } finally {
     for (const key of Object.keys(env)) {

@@ -10,27 +10,28 @@
 
 ## 在 Windows 打开网页
 
-**FinGraghAgent 是一个用财报证据做股票研究的助手。** 在[研究对话](http://127.0.0.1:8000/chat)选一个研究日，用自然语言问同行、走势或历史策略。它查图谱、核对原文，再按问题计算并画图。[案例工作台](http://127.0.0.1:8000/#agent)可以离线查看归档数据，离线查询不代表 Agent 的回答。
+Windows 上先安装 **Git** 和 **Python 3.11+**，然后在 PowerShell 运行：
 
-[下载主分支 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/main.zip) 并解压。主分支已包含研究对话、按需预测和回测；想试最新的对话界面改动，可以下载 [dot 开发版 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/dot/fingragh-course-polish.zip)。在解压后的仓库根目录打开终端，按需要选择启动方式。
+```powershell
+git clone https://github.com/6Youngior/knowledgeGraph.git
+cd knowledgeGraph
+.\start.cmd
+```
 
-### 只看本地归档
+启动后，手动在浏览器打开终端打印的地址（默认 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)）。**看首页和案例工作台不需要 API Key，也不需要 Node.js。** 首次运行会联网安装 Python 依赖。
 
-需要 **Python 3.11+**。首次运行会联网安装 Python 依赖，不用装 Node.js，也不用 API 密钥。
-
-- Windows：`.\start.cmd`
-- macOS / Linux：`python3 code/launch.py`
-
-按终端给出的地址打开[研究对话](http://127.0.0.1:8000/chat)，可以先写问题；本模式不调用模型，发送需要先开启模型。无需模型即可打开[案例工作台](http://127.0.0.1:8000/#agent)，查看图谱、财报页码和预测回放。Windows 入口不需要调整 PowerShell 执行策略。
+不装 Git 也可以[下载 ZIP](https://github.com/6Youngior/knowledgeGraph/archive/refs/heads/main.zip)，解压后在仓库根目录运行 `start.cmd`。macOS / Linux 在仓库根目录运行 `python3 code/launch.py`。
 
 ### 启动 Agent 对话
 
-另需 **Node.js 22.19+**。先把 `.env.example` 复制为 `.env`（已有则编辑，不要覆盖），填入自己的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。通用兼容接口使用 `LLM_PROVIDER=openai-compatible`。不要提交 `.env`。
+在首页点「向 Agent 提问」进入研究对话。页面可以直接打开；要发送消息，需安装 **Node.js 22.19+**，把 `.env.example` 复制为 `.env`（已有则编辑），填入自己的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。通用兼容接口使用 `LLM_PROVIDER=openai-compatible`。不要提交 `.env`。
+
+停止原来的服务（**Ctrl+C**），在仓库根目录重新启动：
 
 - Windows：`.\start.cmd chat`
 - macOS / Linux：`python3 code/launch.py chat`
 
-首次运行会安装对话和知识图谱依赖，启动时不会调用模型。仓库随附早期 299 份财报逐页文本与 4 份精选公告的全文索引，不需要另下复现包即可使用对应工具。扩展图谱的其他原文仍通过证据附带的来源链接查看。打开[研究对话](http://127.0.0.1:8000/chat)后，发送消息才会使用模型服务，可能产生费用。切换研究日会开启新对话，不继承终端历史。
+打开终端给出的首页，再点「向 Agent 提问」。启动时不调用模型，只有发送消息才会使用模型服务，可能产生费用。仓库已附 299 份早期财报逐页文本和 4 份精选公告的全文索引，对应工具不需要额外的复现包。
 
 如端口被占用，追加 `--port 8017`；只安装并检查、不启动时，追加 `--check`。按 **Ctrl+C** 停止服务。
 

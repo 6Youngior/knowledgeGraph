@@ -110,7 +110,7 @@ def main():
                 search_daemon.install()
             except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
                 print("Open WebSearch could not install. Research-date chat is still available.", file=sys.stderr)
-        url = f"http://127.0.0.1:{args.port}/chat"
+        url = f"http://127.0.0.1:{args.port}/"
         print(f"Open {url}  (Ctrl+C to stop)", flush=True)
         with (search_daemon.daemon() if requested else nullcontext(False)) as search_ready:
             if not search_ready:

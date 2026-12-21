@@ -212,19 +212,16 @@
     <section class="section wrap" id="problem">
       <div class="section-head reveal">
         <h2>Problem</h2>
-        <span class="section-status">行业标签不够</span>
+        <span class="section-status">A 股 AI 产业研究</span>
       </div>
-      <p class="section-lead reveal">哪些公司在做同一门生意？</p>
-
       <div class="split">
         <div class="prose reveal">
-          <p class="pull">从产品找到同行。</p>
-          <p>行业分类给出宽泛的归属，却无法说明两家公司是否真的做同一类产品、在同一条交付链上。真正的证据往往藏在财报第 8 页、第 11 页的业务描述里。</p>
-          <p>更麻烦的是时间：研究日之后才披露的财报，不能提前出现在图谱里。</p>
+          <p class="pull">股票研究的结论，要经得起追问。</p>
+          <p>公司到底做什么，回到财报原页。对走势的判断准不准，用实际行情来检验。</p>
           <ul class="facts">
-            <li><span>Label</span>行业标签只回答“属于哪一类”，不回答“和谁可比”。</li>
-            <li><span>Business</span>同行关系要由产品、交付和经营描述支撑。</li>
-            <li><span>As-of</span>每条证据都带披露日，图谱可以停在研究当天。</li>
+            <li><span>Source</span>原文可查</li>
+            <li><span>As-of</span>只用当时的披露</li>
+            <li><span>Test</span>结果可复算</li>
           </ul>
         </div>
 
@@ -234,7 +231,7 @@
             <p>“公司自成立以来一直致力于工业热管理系统的研发、设计、生产和销售，为工业热管理整体解决方案提供商，为客户的大型电力及算力设备提供全生命周期液冷解决方案及专业化技术服务”</p>
             <div class="filing-foot"><span>高澜股份 · 300499.SZ</span><span>2026-08-22</span></div>
           </div>
-          <figcaption>高澜披露液冷解决方案，中科曙光披露相变浸没液冷系统。两者可按液冷业务比较，并非整体业务相同。</figcaption>
+          <figcaption>高澜股份中报第 11 页：液冷解决方案。</figcaption>
         </figure>
       </div>
     </section>
@@ -249,12 +246,12 @@
       <div class="flow">
         <article class="flow-step reveal">
           <h3>财报归档</h3>
-          <p>本地保存 38 家公司的年报、中报逐页文本，保留原文页码与链接。</p>
+          <p>本地收录 38 家公司的年报和半年报逐页文本。</p>
           <div class="flow-num">299<small>份</small></div>
         </article>
         <article class="flow-step reveal">
           <h3>业务证据</h3>
-          <p>从 99 家公司的 319 份披露提取业务证据，逐条标注原文页码与链接。</p>
+          <p>覆盖 99 家公司、319 份披露。每条证据附引文、页码和来源链接。</p>
           <div class="flow-num">473<small>条</small></div>
         </article>
         <article class="flow-step reveal">
@@ -262,10 +259,10 @@
           <p>按公司与细分业务去重。查询仅使用截至研究日已可用的证据。</p>
           <div class="flow-num">151<small>组关系</small></div>
         </article>
-        <article class="flow-step reveal">
-          <h3>Agent 工具</h3>
-          <p>按问题选择图谱、财报和行情工具；数值由代码计算。</p>
-          <div class="flow-num">Agent</div>
+        <article class="flow-step reveal" style="container-type: inline-size">
+          <h3>工具接口</h3>
+          <p aria-hidden="true"></p>
+          <div class="flow-num" style="font-size: min(48px, 15cqi); white-space: nowrap">FinGragh MCP</div>
         </article>
       </div>
 
@@ -610,14 +607,12 @@
         </div>
       </div>
 
-      <p class="repro-note reveal">网页对话使用配置好的模型服务；对照结果和归档回放不依赖外网。完整环境与复现命令见仓库 README。</p>
     </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer-inner">
       <div class="footer-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FinGraghAgent · 知识图谱课程项目</div>
-      <p>原回测至 2026-11-12 · 独立影子实验至 2026-12-11</p>
       <a href="https://github.com/6Youngior/knowledgeGraph" target="_blank" rel="noreferrer">GitHub ↗</a>
     </div>
   </footer>

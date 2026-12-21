@@ -15,7 +15,12 @@ def normalized(text: str) -> str:
 
 def archive_directory(workspace: Path) -> Path:
     frozen = workspace / ".fingraph/reproduction/filings"
-    return frozen if frozen.is_dir() else workspace / ".fingraph/corpus"
+    if any(frozen.glob("*/documents.jsonl")):
+        return frozen
+    bundled = workspace / "data/corpus"
+    if (bundled / "reports/documents.jsonl").is_file():
+        return bundled
+    return workspace / ".fingraph/corpus"
 
 
 def filing_snapshot(corpus, symbols, as_of):

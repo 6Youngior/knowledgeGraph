@@ -38,7 +38,7 @@ Python 检查包括实际 MCP stdio 连接、图谱证据与时间过滤、财�
 .\fingraph.cmd -Prompt "GLM-5 发布关联哪些上市公司？给出具体关系和来源。"
 ```
 
-这条命令会消耗模型额度。用量记在 `.fingraph/usage.sqlite`，包括接口报告的 token；请求没有返回用量时保留预留额度。`FINGRAPH_LLM_TEST_TOKEN_LIMIT` 控制项目累计测试上限，每次研究最多进行六轮模型请求。
+这条命令会使用你配置的模型服务，由服务商计费。正常对话不设本地输出或模型调用次数配额。只有显式设置 `FINGRAPH_CHAT_TEST_TOKEN_LIMIT` 才启用本地累计测试预算和 `usage.sqlite`；这不是服务商额度。旧示例里的 `LLM_MAX_OUTPUT_TOKENS` 和 `FINGRAPH_LLM_TEST_TOKEN_LIMIT` 不限制正常 Pi 对话。自定义网关若要求显式模型参数，按其公布的规格设置 `FINGRAPH_MODEL_MAX_OUTPUT_TOKENS` 和 `FINGRAPH_MODEL_CONTEXT_WINDOW`。
 
 ## 前端
 

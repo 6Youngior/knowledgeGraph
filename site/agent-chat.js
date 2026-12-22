@@ -417,7 +417,6 @@
     sync();
     user.querySelector("h3").focus({preventScroll:true});
     reveal(user);
-    const timer=setTimeout(()=>controller.abort("timeout"),180000);
     let result, interrupted=true, follow;
     try {
       const response=await fetch(endpoint,{
@@ -435,7 +434,7 @@
       }
       if (!data || data.as_of!==body.as_of ||
           typeof data.session_id!=="string" || !data.session_id.trim() ||
-          typeof data.answer!=="string" || !data.answer.trim())
+          typeof data.answer!=="string" || (!data.answer.trim() && data.finish_reason!=="length"))
         throw new Error("未收到当前研究日的有效回答。",{cause:"display"});
       result=render(data,body);
       sessionId=data.session_id;
@@ -460,7 +459,7 @@
       if (!drafting) question.value=text;
       rememberDraft();
       const warning=controller.signal.aborted ?
-        (controller.signal.reason==="timeout"?"请求等待超时。":"已停止等待，已发出的请求可能仍在运行。") :
+        "已停止等待，已发出的请求可能仍在运行。" :
         error.cause==="display" ? error.message : "未能读取研究结果，请检查服务是否连接。";
       follow ??= atBottom();
       const note=el("p","turn-warning",warning);
@@ -475,7 +474,7 @@
       }));
       feedback.textContent=drafting ? "已保留正在编辑的草稿。" : "已保留原问题。";
     } finally {
-      clearTimeout(timer); pending.remove();
+      pending.remove();
       if (running!==controller) return;
       const stillHere=user.contains(document.activeElement) || document.activeElement===stop;
       running=undefined; sync();

@@ -281,7 +281,7 @@ def _receipts(events, day):
             "research_context": {"as_of": day, "stocks": subjects[:12]} if subjects else None}
 
 
-def package(text, events, day, session_id):
+def package(text, events, day, session_id, *, truncated=False):
     receipt = _receipts(events, day)
     tools = receipt["tools"]
     by_name = {tools[item["tool_index"]]["name"]: i for i, item in enumerate(receipt["artifacts"])
@@ -290,12 +290,23 @@ def package(text, events, day, session_id):
     placed = CHART_MARKER.sub(lambda m: "\n[[图表:" + str(by_name[m[1]]+1) + "]]\n"
                               if m[1] in by_name else "\n", text)
     answer, blocks = compose_answer(placed, {("图表", i) for i in by_name.values()})
-    if not answer:
+    if not answer and not truncated:
         raise HTTPException(502, "FinGraghAgent 未生成有效回答。")
     if (tools and all(t["name"] != "web_search" for t in tools)
             and all(d["status"] in ("failed", "unavailable") for d in receipt["tool_details"])):
-        raise HTTPException(422, "当前研究日没有查到可核验结果，不能判断走势或生成图表。")
-    return {**receipt, "session_id": session_id, "answer": answer, "answer_blocks": blocks}
+        note = "当前研究日没有查到可核验结果，不能判断走势或生成图表。"
+        if not truncated:
+            raise HTTPException(422, note)
+        # Incomplete prose is not evidence. Preserve the existing fail-closed
+        # check on wholly failed tools without disposing of a usable session.
+        receipt["warnings"].append(note)
+        answer, blocks = "", []
+    if truncated:
+        receipt["warnings"].append("模型到达服务端输出上限，" +
+                                   ("以上为已生成部分。" if answer else "未产生可显示的正文。") +
+                                   "可在当前对话继续提问。")
+    return {**receipt, "session_id": session_id, "answer": answer, "answer_blocks": blocks,
+            **({"finish_reason": "length"} if truncated else {})}
 
 
 def _interrupted(events, day, status, detail):
@@ -380,9 +391,6 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
                         or session.model_selector != selector):
                     raise HTTPException(409, "此对话已结束或模型、研究日已变更，请新建对话。",
                                         headers=SESSION_ENDED)
-                if session.turns >= 24:
-                    await forget(key)
-                    raise HTTPException(409, "当前对话已达本地会话上限，请新建对话。", headers=SESSION_ENDED)
             else:
                 # "Latest" means the last local observation when opening this thread.
                 # Follow-ups remain pinned even if a newer observation is imported.
@@ -408,7 +416,7 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
             async def turn():
                 if session.turns == 0:
                     await session.worker.start()
-                result = ""
+                result, truncated = "", False
                 # Preserve invocation order even if parallel calls finish out
                 # of order. An unfinished retry must not revive an older chart.
                 pending = {}
@@ -425,7 +433,8 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
                             slot.update(event)
                     if event.get("type") == "done":
                         result = event["text"]
-                return result
+                        truncated = event.get("finish_reason") == "length"
+                return result, truncated
             task = asyncio.create_task(turn())
             try:
                 while not task.done():
@@ -435,10 +444,10 @@ def pi_chat_router(data_dir: Path, *, worker_type=None):
                         await forget(key)
                         raise HTTPException(499, "已断开当前研究对话。")
                     await asyncio.wait({task}, timeout=0.25)
-                text = task.result()
+                text, truncated = task.result()
                 session.turns += 1
                 session.touched = monotonic()
-                packet = package(text, events, body.as_of, key)
+                packet = package(text, events, body.as_of, key, truncated=truncated)
                 packet["mode"] = session.mode
                 if selector is not None:
                     packet.update(model_selector=selector, model_label=models[selector])

@@ -33,7 +33,6 @@ TOOLS = ("overview", "search_entities", "search_industry_evidence", "read_indust
          "historical_filing_financials", "five_day_forecast", "stock_outlook", "quant_research",
          "business_peers", "live_forecast", "live_backtest", "industry_chain", "sector_connections",
          "sector_rotation", "sector_timing", "market_events")
-TIMEOUT = 150
 
 
 class PiError(RuntimeError):
@@ -83,10 +82,17 @@ def _config():
             raise PiError("模型接口必须使用 HTTPS 或本机 HTTP 地址。")
     elif base and urlsplit(base).hostname != "opencode.ai":
         raise PiError("自定义接口请使用 LLM_PROVIDER=openai-compatible。")
-    maximum = min(4096, max(128, int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "1024"))))
-    window = int(os.getenv("LLM_CONTEXT_WINDOW", "32768"))
-    if window < 2 * maximum:
-        raise PiError("请检查模型上下文窗口和输出上限。")
+    # Pi knows its built-in models. For a custom endpoint, accept published
+    # capabilities only when supplied; do not invent smaller defaults.
+    def model_value(name):
+        value = os.getenv(name, "").strip()
+        if not value:
+            return None
+        if not value.isascii() or not value.isdigit() or not 0 < int(value) <= 2**53 - 1:
+            raise PiError(f"请将 {name} 设置为模型服务公布的正整数，或将其留空。")
+        return int(value)
+    maximum = model_value("FINGRAPH_MODEL_MAX_OUTPUT_TOKENS")
+    window = model_value("FINGRAPH_MODEL_CONTEXT_WINDOW")
     node = shutil.which("node")
     python = os.getenv("FINGRAPH_PYTHON") or sys.executable
     if not node or not CLI.is_file() or json.loads((PI / "package.json").read_text())["version"] != "1.5.2":
@@ -119,7 +125,7 @@ def _launch(directory, day, data_dir, *, today_search=False, model_selector=None
         model = _catalog(config).get(model_selector)
         if model is None:
             raise PiError("所选模型不再可用，请刷新页面后重选。")
-    limits = {"maxTokens": maximum, "contextWindow": window}
+    limits = {k: v for k, v in (("maxTokens", maximum), ("contextWindow", window)) if v is not None}
     if provider == "opencode-go":
         spec = {"modelOverrides": {model: {**limits, "samplingParams": {"thinking": {"type": "disabled"}}}}}
     else:
@@ -143,11 +149,13 @@ def _launch(directory, day, data_dir, *, today_search=False, model_selector=None
     for name, value in (("settings", settings), ("models", {"providers": {provider: spec}}), ("mcp", mcp)):
         (profile / f"{name}.json").write_text(json.dumps(value), encoding="utf-8")
     env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "WINDIR", "LANG", "LC_ALL",
-                                     "FINGRAPH_LLM_TEST_TOKEN_LIMIT", "FINGRAPH_PI_USAGE_DB") if k in os.environ}
+                                     "FINGRAPH_CHAT_TEST_TOKEN_LIMIT", "FINGRAPH_PI_USAGE_DB") if k in os.environ}
     env.update(pin, HOME=directory, USERPROFILE=directory, TMPDIR=directory, TMP=directory, TEMP=directory,
                PI_CODING_AGENT_DIR=str(profile), PI_CODING_AGENT_SESSION_DIR=str(profile / "sessions"),
                PI_OFFLINE="1", FINGRAPH_WEB_RPC="1", LLM_PROVIDER=provider, LLM_MODEL=model,
-               LLM_API_KEY=key, LLM_MAX_OUTPUT_TOKENS=str(maximum))
+               LLM_API_KEY=key)
+    if maximum is not None:
+        env["FINGRAPH_MODEL_MAX_OUTPUT_TOKENS"] = str(maximum)
     if provider == "opencode-go":
         env["OPENCODE_API_KEY"] = key
     instruction = (
@@ -284,15 +292,16 @@ class PiWorker:
         calls = {}
         answer = ""
         accepted = False
-        deadline = asyncio.get_running_loop().time() + TIMEOUT
+        finish = "stop"
         marker = Path(self._tmp.name) / "search-turn" if self.today_search else None
         try:
             if marker is not None:
                 marker.touch()
             await self._send({"id": call_id, "type": "prompt", "message": text})
             while True:
-                remaining = deadline - asyncio.get_running_loop().time()
-                line = await asyncio.wait_for(self._proc.stdout.readline(), timeout=remaining)
+                # Slow tool chains may still be progressing. Client disconnect or
+                # explicit Stop cancels this task and closes the RPC process.
+                line = await self._proc.stdout.readline()
                 if not line or self.closed:
                     raise PiError("研究对话已中断，请开启新对话。")
                 event = json.loads(line, parse_float=_finite, parse_constant=_finite)
@@ -310,7 +319,8 @@ class PiWorker:
                 elif kind == "message_end":
                     msg = event.get("message", {})
                     if msg.get("role") == "assistant":
-                        if msg.get("stopReason") in ("error", "aborted", "length"):
+                        finish = msg.get("stopReason", "stop")
+                        if finish in ("error", "aborted"):
                             exact = str(msg.get("errorMessage", ""))[:500]
                             if re.search(r"(?i)(?:^429\b|HTTP(?: error)?[ :]+429\b|\b429 (?:status|too many requests))", exact):
                                 raise PiRateLimit("模型服务暂时限流，请稍后在新对话重试。")
@@ -334,13 +344,11 @@ class PiWorker:
                         data = _data(event)
                         yield {"type": "tool_end", **call, "ok": data is not None, "data": data}
                 elif kind == "agent_settled":
-                    if event.get("aborted") or not accepted or calls or not answer:
+                    if event.get("aborted") or not accepted or calls or (not answer and finish != "length"):
                         raise PiError("本轮没有生成完整回答。")
                     settled = True
-                    yield {"type": "done", "text": answer}
+                    yield {"type": "done", "text": answer, "finish_reason": finish}
                     return
-        except asyncio.TimeoutError:
-            raise PiError("本轮回答超时，请开启新对话。") from None
         except (ValueError, TypeError, KeyError, AttributeError, OSError, RecursionError, IndexError):
             raise PiError("研究对话连接中断，请开启新对话。") from None
         finally:

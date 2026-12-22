@@ -78,7 +78,7 @@ class QuantFlow(unittest.TestCase):
                                      LLM_API_KEY="loopback-only", FINGRAPH_AS_OF=DAY,
                                      FINGRAPH_WEB_CHAT="1", FINGRAPH_OFFLINE="0",
                                      FINGRAPH_PI_USAGE_DB=str(Path(tmp) / "budget.sqlite"),
-                                     FINGRAPH_LLM_TEST_TOKEN_LIMIT="1000000"))
+                                     FINGRAPH_CHAT_TEST_TOKEN_LIMIT="1000000"))
         app = FastAPI()
         router, close = pi_chat_router(Path(__file__).resolve().parents[1] / "data")
         app.include_router(router)

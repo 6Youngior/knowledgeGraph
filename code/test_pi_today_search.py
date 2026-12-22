@@ -218,7 +218,7 @@ def loopback_services():
             with patch("pi_worker.CODE", code), patch.dict(os.environ, **SETTINGS, LLM_PROVIDER="openai-compatible", LLM_MODEL="local-test",
                             LLM_API_KEY="local-only", LLM_BASE_URL=f"http://127.0.0.1:{model.server_port}/v1",
                             FINGRAPH_DAILY="0", FINGRAPH_PI_USAGE_DB=str(Path(tmp) / "ledger.sqlite"),
-                            FINGRAPH_WEB_MODELS="", FINGRAPH_LLM_TEST_TOKEN_LIMIT="1000000"):
+                            FINGRAPH_WEB_MODELS="", FINGRAPH_CHAT_TEST_TOKEN_LIMIT="1000000"):
                 yield daemon, model
         finally:
             daemon.shutdown()

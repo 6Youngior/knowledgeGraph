@@ -1,8 +1,13 @@
-// Read only the usage counters of this isolated Pi process. The project's
-// existing usage extension still enforces its budget and records its ledger.
+// Experiment-only six-request guard keeps this paired evaluation bounded.
+// This extension is never loaded by ordinary web or terminal conversations.
 import { appendFileSync } from 'node:fs';
 
 export default function pairedUsage(pi) {
+  let requests = 0;
+  pi.on('before_agent_start', () => { requests = 0; });
+  pi.on('before_provider_request', (_event, ctx) => {
+    if (++requests > 6) { ctx.abort(); throw new Error('已达此配对实验的预设模型请求数。'); }
+  });
   pi.on('message_end', event => {
     if (event.message?.role !== 'assistant') return;
     const u = event.message.usage;

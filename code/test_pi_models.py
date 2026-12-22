@@ -109,7 +109,7 @@ class SelectedModelRPC(unittest.TestCase):
                                      LLM_BASE_URL=f"http://127.0.0.1:{model.server_port}/v1",
                                      LLM_API_KEY="loopback-only", FINGRAPH_WEB_CHAT="1", FINGRAPH_OFFLINE="0",
                                      FINGRAPH_PI_USAGE_DB=str(Path(tmp) / "budget.sqlite"),
-                                     FINGRAPH_LLM_TEST_TOKEN_LIMIT="1000000"))
+                                     FINGRAPH_CHAT_TEST_TOKEN_LIMIT="1000000"))
         web = client(self, pi_worker.PiWorker)
         status = web.get(PATH+"/status").json()
         response = web.post(PATH, json={"as_of": DAY, "mode": "latest", "question": "用两家同行计算中际旭创的预测。",

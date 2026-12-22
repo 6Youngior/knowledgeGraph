@@ -88,7 +88,7 @@
 .\.venv\Scripts\python.exe -X utf8 docs/examples/paired_pi.py --pdf-dir D:\disclosures --run-model --case scope --output ..\fin-pair
 ```
 
-单题两组各一次独立对话，应用层每组最多六次模型请求。去掉 `--case scope` 会跑下列全部四题，至多 48 次模型请求。默认种子 42 仅控制每题组别顺序，不控制模型输出。保留原有用量保护；[独立计数器](examples/paired_usage.mjs)只记录本次进程的用量数字，报告不完整时记 `null`，不能视为零成本。
+单题两组各一次独立对话，此实验（非普通网页对话）每组最多六次模型请求。去掉 `--case scope` 会跑下列全部四题，至多 48 次模型请求。默认种子 42 仅控制每题组别顺序，不控制模型输出。保留原有用量保护；[实验专用扩展](examples/paired_usage.mjs)限制该实验的请求次数，并只记录本次进程的用量数字，报告不完整时记 `null`，不能视为零成本。
 
 | 公开练习题 | 研究日 | 必须核对的原文与范围 |
 |---|---|---|

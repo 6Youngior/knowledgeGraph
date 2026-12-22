@@ -34,7 +34,19 @@ const asOf = demoDate || requestedDate || today;
 const searchEnabled = !offline && !requestedDate && (process.env.FINGRAPH_OFFLINE ?? '0') === '0'
   && process.env.FINGRAPH_WEB_SEARCH === 'open-websearch';
 const port = Number(process.env.FINGRAPH_PORT || 8017);
-const maxTokens = Math.max(128, Math.min(Number(process.env.LLM_MAX_OUTPUT_TOKENS || 1024), 4096));
+function modelLimits() {
+  const limits = {};
+  for (const [key, name] of [['contextWindow','FINGRAPH_MODEL_CONTEXT_WINDOW'], ['maxTokens','FINGRAPH_MODEL_MAX_OUTPUT_TOKENS']]) {
+    const raw = process.env[name]?.trim();
+    if (!raw) continue;
+    if (!/^[0-9]+$/.test(raw) || !Number.isSafeInteger(Number(raw)) || Number(raw) <= 0) {
+      console.error(`请将 ${name} 设置为模型服务公布的正整数，或将其留空。`);
+      process.exit(2);
+    }
+    limits[key] = Number(raw);
+  }
+  return limits;
+}
 
 if (!existsSync(piCli) || !existsSync(python)) {
   console.error('项目依赖尚未安装，请运行 .\\fingraph.ps1 -Setup。');
@@ -57,14 +69,9 @@ if (!offline) {
     console.error('请核对 .env 的 LLM_PROVIDER 和 LLM_MODEL。');
     process.exit(2);
   }
-  const contextWindow = Number(process.env.LLM_CONTEXT_WINDOW || 32768);
-  if (!Number.isSafeInteger(contextWindow) || !Number.isFinite(maxTokens) || contextWindow < maxTokens * 2) {
-    console.error('请为模型设置有效的上下文窗口及输出上限。');
-    process.exit(2);
-  }
-  const modelLimits = { maxTokens, contextWindow };
+  const limits = modelLimits();
   if (provider === 'opencode-go') {
-    modelProvider = { modelOverrides: { [model]: { ...modelLimits, samplingParams: { thinking: { type: 'disabled' } } } } };
+    modelProvider = { modelOverrides: { [model]: { ...limits, samplingParams: { thinking: { type: 'disabled' } } } } };
   } else {
     const baseUrl = URL.parse(process.env.LLM_BASE_URL || '');
     if (!baseUrl || !['http:', 'https:'].includes(baseUrl.protocol) || baseUrl.username || baseUrl.password) {
@@ -72,7 +79,7 @@ if (!offline) {
       process.exit(2);
     }
     modelProvider = { baseUrl: baseUrl.href.replace(/\/$/, ''), api: 'openai-completions', apiKey: '$LLM_API_KEY',
-      models: [{ id: model, ...modelLimits }] };
+      models: [{ id: model, ...limits }] };
   }
 }
 

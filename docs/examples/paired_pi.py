@@ -65,8 +65,8 @@ def isolated_pi(arm, meter):
     module.TOOLS = ARMS[arm]
     launch = module._launch
 
-    def scoped_launch(directory, day, data, *, approved_search=None):
-        if approved_search is not None:
+    def scoped_launch(directory, day, data, *, today_search=False, model_selector=None):
+        if today_search or model_selector is not None:
             raise ValueError("配对实验禁止联网搜索。")
         cmd, env = launch(directory, day, data)
         cmd.extend(["-e", str(Path(__file__).with_name("paired_usage.mjs").resolve())])
@@ -123,9 +123,9 @@ def loopback(tmp):
             with patch.dict(os.environ, LLM_PROVIDER="openai-compatible", LLM_MODEL="local-test",
                             LLM_BASE_URL=f"http://127.0.0.1:{server.server_port}/v1",
                             LLM_API_KEY="loopback-only", FINGRAPH_WEB_CHAT="1", FINGRAPH_OFFLINE="0",
-                            LLM_CONTEXT_WINDOW="32768", LLM_MAX_OUTPUT_TOKENS="1024",
+                            FINGRAPH_MODEL_CONTEXT_WINDOW="32768", FINGRAPH_MODEL_MAX_OUTPUT_TOKENS="1024",
                             FINGRAPH_PI_USAGE_DB=str(tmp / "loopback.sqlite"),
-                            FINGRAPH_LLM_TEST_TOKEN_LIMIT="1000000"):
+                            FINGRAPH_CHAT_TEST_TOKEN_LIMIT="1000000"):
                 yield server
         finally:
             server.shutdown()
@@ -214,7 +214,10 @@ async def main(options):
         results = []
         rng = random.Random(options.seed)
         case_ids = [options.case] if options.case else list(CASES)
-        with patch.dict(os.environ, LLM_PROVIDER="openai-compatible", FINGRAPH_WEB_CHAT="1", FINGRAPH_OFFLINE="0"):
+        with patch.dict(os.environ, LLM_PROVIDER="openai-compatible", FINGRAPH_WEB_CHAT="1", FINGRAPH_OFFLINE="0",
+                        FINGRAPH_CHAT_TEST_TOKEN_LIMIT=os.getenv("FINGRAPH_CHAT_TEST_TOKEN_LIMIT") or "1000000",
+                        FINGRAPH_MODEL_CONTEXT_WINDOW=os.getenv("FINGRAPH_MODEL_CONTEXT_WINDOW") or "32768",
+                        FINGRAPH_MODEL_MAX_OUTPUT_TOKENS=os.getenv("FINGRAPH_MODEL_MAX_OUTPUT_TOKENS") or "1024"):
             for case in case_ids:
                 arms = list(ARMS)
                 rng.shuffle(arms)
@@ -225,8 +228,8 @@ async def main(options):
                     print(case, arm, entry["status"])
                     (out / "trace.json").write_text(json.dumps({
                         "model": os.environ["LLM_MODEL"], "seed": options.seed, "hashes": hashes,
-                        "context_window": int(os.getenv("LLM_CONTEXT_WINDOW", "32768")),
-                        "max_output": min(4096, max(128, int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "1024")))),
+                        "context_window": int(os.environ["FINGRAPH_MODEL_CONTEXT_WINDOW"]),
+                        "max_output": int(os.environ["FINGRAPH_MODEL_MAX_OUTPUT_TOKENS"]),
                         "tools": ARMS,
                         "prompt": PROMPT, "max_tools": MAX_CALLS, "runs": results,
                     }, ensure_ascii=False, indent=2), encoding="utf8")

@@ -91,7 +91,7 @@ class RealPi(unittest.IsolatedAsyncioTestCase):
                             LLM_BASE_URL=f"http://127.0.0.1:{stub.server_port}/v1",
                             LLM_API_KEY="loopback-only", FINGRAPH_AS_OF=DAY,
                             FINGRAPH_WEB_CHAT="1", FINGRAPH_OFFLINE="0",
-                            FINGRAPH_PI_USAGE_DB=str(ledger), FINGRAPH_LLM_TEST_TOKEN_LIMIT="1000000"):
+                            FINGRAPH_PI_USAGE_DB=str(ledger), FINGRAPH_CHAT_TEST_TOKEN_LIMIT="1000000"):
                 worker = PiWorker(DAY)
                 try:
                     await worker.start()

@@ -245,7 +245,7 @@ def main():
         os.environ.update(LLM_BASE_URL=endpoint + "/v1", LLM_API_KEY="unused-test-value",
                           LLM_MODEL="local-protocol-check", LLM_PROVIDER="openai-compatible", FINGRAPH_WEB_CHAT="1",
                           FINGRAPH_PI_USAGE_DB=str(Path(tmp) / "test.sqlite"),
-                          FINGRAPH_AS_OF="2026-12-11", FINGRAPH_OFFLINE="0", FINGRAPH_LLM_TEST_TOKEN_LIMIT="1000000")
+                          FINGRAPH_AS_OF="2026-12-11", FINGRAPH_OFFLINE="0", FINGRAPH_CHAT_TEST_TOKEN_LIMIT="1000000")
         with patch("dotenv.load_dotenv", return_value=False):
             from app import app
         with serve(app) as base, sync_playwright() as pw:

@@ -118,7 +118,7 @@ def main():
         os.environ.update(LLM_BASE_URL=f"http://127.0.0.1:{model.server_port}/v1", LLM_API_KEY="loopback-only",
                           LLM_MODEL="local-test", LLM_PROVIDER="openai-compatible", FINGRAPH_WEB_CHAT="1",
                           FINGRAPH_PI_USAGE_DB=str(Path(tmp) / "test.sqlite"), FINGRAPH_AS_OF=DAY,
-                          FINGRAPH_OFFLINE="0", FINGRAPH_LLM_TEST_TOKEN_LIMIT="1000000")
+                          FINGRAPH_OFFLINE="0", FINGRAPH_CHAT_TEST_TOKEN_LIMIT="1000000")
         with patch("dotenv.load_dotenv", return_value=False):
             from app import app
         try:
